@@ -28,6 +28,7 @@ function html(){
    ${G('support','input','แท็บป้อนค่า',B('sp-p0','🏗️','0. รูปแบบ · โหมด')+B('sp-p1','📏','1. ระยะ · น้ำหนัก')+B('sp-p1a','🧮','1ก. Load Case')+B('sp-p2','🔩','2. วัสดุ · หน้าตัด')+B('sp-as','🎯','ชิ้นที่เลือก'))}
    ${G('support','input','แก้ไข',B('sp-jt','🧷','3. จุดต่อ','จุดต่อ แผ่นยึด รอยเชื่อม Bolt|เปิดหน้าแก้ไขที่แผ่นยึดจุดแรก (หรือดับเบิลคลิกในรูป)')+B('sp-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Support เต็มจอ'))}
    ${G('anchor','view','ผลตรวจ · รายงาน',B('an-r1','✅','สรุปผลตรวจ')+B('an-r2','📊','เปรียบเทียบโหมด')+B('an-r3','🔀','ปฏิสัมพันธ์ T–V')+B('an-r4','📑','รายการคำนวณ'))}
+   ${G('anchor','view','เชื่อม Support','','rbAnSync')}
    ${G('anchor','view','รูป',B('an-fig','🖼️','รูป 2D / 3D','ไปที่รูป|เลื่อนไปที่การ์ดผังแปลน 2D / รูปตัด / ภาพ 3D'))}
    ${G('support','view','ผลตรวจ · รายงาน',B('sp-brief','⚡','ผลย่อ · Ratio')+B('sp-full2','📑','ผลละเอียด')+B('sp-calc','🧾','รายการคำนวณ'))}
    ${G('support','view','รูป',B('sp-fig','🖼️','แบบจำลอง 2D','ไปที่แบบจำลองและผลวิเคราะห์ 2D'))}
@@ -41,7 +42,7 @@ function app(){ const a=document.querySelector('.app-tab.active'); return a?a.da
 function paint(){
   const r=$('rbBar'); if(!r) return; const ap=app(); r.hidden=ap==='help';
   r.querySelectorAll('.rb-mt').forEach(b=>{ const on=b.dataset.rbt===mtab; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
-  r.querySelectorAll('.rb-grp').forEach(g=>{ g.hidden=g.dataset.rbtab!==mtab||!(g.dataset.rbapp==='all'||g.dataset.rbapp===ap)||(!g.querySelector('.rb-btn')); });
+  r.querySelectorAll('.rb-grp').forEach(g=>{ g.hidden=g.dataset.rbtab!==mtab||!(g.dataset.rbapp==='all'||g.dataset.rbapp===ap)||(!g.querySelector('.rb-btn,.ss-backbar.on')); });
   document.body.classList.add('rb-on');
 }
 function moveBtn(el,grp,ic){ if(!el||!$(grp)||el.closest('#rbBar')) return; el.classList.add('rb-btn','rb-moved');

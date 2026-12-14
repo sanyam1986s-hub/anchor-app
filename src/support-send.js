@@ -120,7 +120,7 @@ function ok(){
   $('ssStatus').textContent='🌀 กำลังทะลุมิติไป Anchor to Concrete…';
   const i=Math.min(S.i,G.list.length-1), view=S.view, label=view==='all'?`ทุกจุด (${G.list.length})`:G.list[i].label;
   const go=()=>{ try{ window.SupportUI.sendToAnchor(i,view==='all'?'all':undefined); }catch(e){ console.error(e); }
-    S.sent={i,view,label,tpl:G.tpl,at:Date.now()}; S.busy=false; close(); paintBack(); arrive(); if(window.AnchorSync) AnchorSync.linked(); };
+    S.sent={i,view,label,tpl:G.tpl,at:Date.now()}; S.busy=false; close(); if(window.Ribbon) Ribbon.tab='view'; paintBack(); arrive(); if(window.AnchorSync) AnchorSync.linked(); };
   if(reduce()||API.delay<=0) go(); else later(go,API.delay);
 }
 /* ---------- ถึงหน้า Anchor: แสงวาร์ปจาง + ปุ่มลอย ↩ กลับไป Support ---------- */
@@ -128,18 +128,21 @@ function arrive(){
   if(reduce()) return; const a=document.createElement('div'); a.className='ss-arrive'; a.setAttribute('aria-hidden','true'); a.innerHTML='<i></i><i></i>';
   document.body.appendChild(a); setTimeout(()=>a.remove(),900);
 }
+/* v2.9.4 แถบเชื่อม Support ย้ายจากแถบลอยด้านล่าง → ด้านบน ในแท็บ Ribbon 📊 แสดงผล (กลุ่ม “เชื่อม Support”) */
+function dock(b){ const g=$('rbAnSync'), it=g&&g.querySelector('.rb-items'); if(it&&b.parentNode!==it){ it.appendChild(b); b.classList.add('ss-inrb'); } return b; }
 function backEl(){
-  let b=$('ssBack'); if(b) return b;
+  let b=$('ssBack'); if(b) return dock(b);
   b=document.createElement('div'); b.id='ssBack'; b.className='ss-backbar';
   b.innerHTML=`<button type="button" class="ss-bk" data-ssb="back" data-tip="ย้อนกลับไป Support|กลับไปหน้า Support เหล็ก + จุดต่อ (Model เดิม) เพื่อแก้ค่าแล้วส่งใหม่">↩ ย้อนกลับไป Support</button><button type="button" class="ss-bk ss-sync" data-ssb="sync" data-tip="ส่งค่ากลับไป Support|ส่งแผ่นเหล็ก B · N · t · จำนวน Anchor · f'c · h<sub>a</sub> ที่แก้ในหน้า Anchor กลับไปที่ Support แล้วคำนวณ Model ใหม่ รูปอัปเดตทันที">⇄ ส่งค่ากลับ Support</button><button type="button" class="ss-bk ss-pull" data-ssb="pull" data-tip="ดึงแรงล่าสุดจาก Support|แทนตาราง Load Case ในหน้า Anchor ด้วยแรงล่าสุดจาก Model Support (ทุกจุดยึดที่รับมา)">🔄 ดึงแรง</button><span class="ss-bl" id="ssBackL"></span><button type="button" class="ss-bx" data-ssb="x" aria-label="ซ่อน">✕</button>`;
-  document.body.appendChild(b);
+  document.body.appendChild(b); dock(b);
   b.addEventListener('click',e=>{ const t=e.target.closest('[data-ssb]'); if(!t) return;
     if(t.dataset.ssb==='back') back(); else if(t.dataset.ssb==='sync'){ if(window.AnchorSync) AnchorSync.toSupport(); } else if(t.dataset.ssb==='pull'){ if(window.AnchorSync) AnchorSync.pull(true); } else { S.sent=null; paintBack(); if(window.AnchorSync) AnchorSync.paint(); } });
   return b;
 }
 function curTab(){ const a=document.querySelector('.app-tab.active'); return a?a.dataset.tab:''; }
 function paintBack(){ const b=backEl(); const on=!!S.sent&&curTab()==='anchor';
-  b.classList.toggle('on',on); if(S.sent) $('ssBackL').innerHTML=`🚀 รับค่าจาก Support ${esc(S.sent.tpl)} · ${esc(S.sent.label)}`; }
+  b.classList.toggle('on',on); if(S.sent) $('ssBackL').innerHTML=`🚀 รับค่าจาก Support ${esc(S.sent.tpl)} · ${esc(S.sent.label)}`;
+  if(window.Ribbon) Ribbon.paint(); }
 function back(){
   const s=S.sent; if(typeof window.showAppTab==='function') window.showAppTab('support');
   paintBack(); const c=$('spSvg'); const card=c&&c.closest('.card');

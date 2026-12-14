@@ -79,7 +79,7 @@ const vis=g=>!g.hidden;
  ok($('anchorSize').value===sz0&&$('hef').value===hf0,'คำนวณทางเลือกแล้วค่าในแบบไม่เปลี่ยน');
  const pick=so.find(b=>!b.classList.contains('cur')); const zv=pick.dataset.aeopt.split('|')[1]; pick.click(); pick.dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true})); await sleep(120); /* v2.9.2: คลิก = เลือก/แก้ · ดับเบิลคลิก = ใช้ทันที */
  ok($('anchorSize').value===zv&&w.calculateAll().list[0].res.inputs.sizeKey===zv,'คลิกทางเลือก → ใช้ขนาด '+zv+' และตรวจสอบใหม่');
- AE.select('concrete'); await sleep(40); ok(p1.querySelectorAll('[data-aeopt^="fc|"]').length>=3&&p1.querySelectorAll('[data-aeopt^="cond|"]').length>=2,'คอนกรีต: ทางเลือก f\'c ±2 + สภาพคอนกรีต');
+ AE.select('concrete'); await sleep(40); ok(p1.querySelectorAll('[data-aeopt^="fc|"]').length>=3&&p1.querySelectorAll('[data-aeopt^="cond|"]').length===0&&!!p1.querySelector('[data-cond-lock]'),'คอนกรีต: ทางเลือก f\'c ±2 · สภาพคอนกรีต 🔒 ล็อกตามตั้งค่า (v2.9.4)');
  pr.querySelector('[data-aest="3"]').click(); await sleep(30); ok(/ตรวจสอบ · ใช้ในแบบ/.test(pr.querySelector('[data-aest-p="3"]').textContent)&&pr.querySelector('[data-aest-p="3"] .ae-st3hint'),'③ ตรวจสอบ · ใช้');
  pr.querySelector('[data-aest="2"]').click(); AE.close(true); await sleep(30);
  /* ---------- Support: ผลตรวจมีแท็บ + Ribbon ---------- */

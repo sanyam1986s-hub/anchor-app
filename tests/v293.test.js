@@ -13,20 +13,20 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok(Math.abs(pw.ws-28.26)<0.05&&Math.abs(pw.ww-18.65)<0.05&&Math.abs(pw.D-215.8)<0.3,`ท่อ 6" Sch40: เหล็ก ${pw.ws.toFixed(2)} + น้ำ ${pw.ww.toFixed(2)} = ${pw.w.toFixed(2)} kg/m × 4.6 ม. = ${pw.D.toFixed(1)} kg`);
  /* โมเดลเรขาคณิต */
  const C=SE.SECTIONS['C-100x50x5x7.5'];
- const md=SE.buildModel({tpl:'T6',p:{a:12,H:30,Lb:36,L:70,e:10},secs:{arm:C,post:C,brace:C}});
+ const md=SE.buildModel({tpl:'T6',p:{a:10,H:30,Lb:36,L:70},secs:{arm:C,post:C,brace:C}});
  const N=id=>md.nodes.find(n=>n.id===id);
- ok(N('B').x===12&&N('C').y===-30&&N('E').x===48&&N('P').x===70&&N('T').x===80&&md.loadNodes.P==='P','โหนด A B C E P T ตามระยะ a 12 · H 30 · Lb 36 · L 70 · e 10');
- ok(md.members.map(m=>m.id).join()==='AB,BC,CE,EP,BE,PT'&&md.members.find(m=>m.id==='BE').kind==='truss'&&md.plates.length===1&&/คานคอนกรีต/.test(md.plates[0].label),'Member AB BC CE EP BE(ค้ำยัน) PT · แผ่นยึด 1 แผ่นที่ A (คานคอนกรีต)');
- const md2=SE.buildModel({tpl:'T6',p:{a:12,H:30,Lb:90,L:70,e:0},secs:{arm:C,post:C,brace:C}});
- ok(md2.nodes.find(n=>n.id==='E').x<70&&!md2.nodes.find(n=>n.id==='T'),'Lb ยาวเกินจุดแขวน → ปลายค้ำยันถูกจำกัดก่อนจุด P · e = 0 → ไม่มีปลายยื่น');
+ ok(N('B').x===0&&N('A').x===0&&N('A').y===-10&&N('C').y===-30&&N('E').x===36&&N('P').x===70&&!N('T')&&md.loadNodes.P==='P','v2.9.4 โหนด B A C E P (เสาแนบคาน · แผ่นที่ A ห่างยอดเสา a 10 · H 30 · Lb 36 · L 70 · ไม่มี T)');
+ ok(md.members.map(m=>m.id).sort().join()==='AC,BA,BE,CE,EP'&&md.members.find(m=>m.id==='BE').kind==='truss'&&md.plates.length===1&&md.plates[0].node==='A'&&/คานคอนกรีต/.test(md.plates[0].label),'v2.9.4 Member BA AC (เสา) CE EP (แขน) BE (ค้ำยัน) · ไม่มี AB/PT · แผ่นยึดที่ A บนเสา');
+ const md2=SE.buildModel({tpl:'T6',p:{a:10,H:30,Lb:90,L:70},secs:{arm:C,post:C,brace:C}});
+ ok(md2.nodes.find(n=>n.id==='E').x<70&&!md2.nodes.find(n=>n.id==='T'),'Lb ยาวเกินจุดแขวน → ปลายค้ำยันถูกจำกัดก่อนจุด P · ไม่มีปลายยื่น');
  /* หน้าเว็บ */
  w.showAppTab('support'); await sleep(120);
  const card=d.querySelector('.sp-tpl[data-tpl="T6"]'); ok(!!card&&card.querySelector('svg circle'),'การ์ดแบบ 6 มีรูปไอคอน (ท่อแขวน)');
  const pB0=$('sp_pB').value;
  card.click(); await sleep(350);
  ok(['arm','post','brace'].every(g=>$('sp_t_'+g).value==='C'),'หน้าตัดตั้งต้นทุกกลุ่ม = Channel');
- ok($('sp_pB').value==='15'&&$('sp_pN').value==='15'&&$('sp_ptp').value==='0.6'&&$('sp_pn').value==='1'&&U.isLocked('sp_pB'),'แผ่นยึด 15×15 cm หนา 6 มม. · Anchor 1 ต่อแถว (ล็อกตามแบบ)');
- ok($('sp_ha').value==='20'&&$('sp_cedge').value==='12.5','คานคอนกรีต 20×40 → h_a 20 · ระยะขอบ (40−15)/2 = 12.5 cm');
+ ok($('sp_pB').value==='25'&&$('sp_pN').value==='20'&&$('sp_ptp').value==='0.9'&&$('sp_pn').value==='2'&&U.isLocked('sp_pB'),'v2.9.4 แผ่นยึด 25×20 cm หนา 9 มม. · Anchor 2 ต่อแถว ข้างเสา (ล็อกตามแบบ)');
+ ok($('sp_ha').value==='20'&&$('sp_cedge').value==='10','คานคอนกรีต 20×40 → h_a 20 · ระยะขอบ (40−20)/2 = 10 cm');
  const ld=k=>d.querySelector(`#supportApp .sp-ld[data-k="P"][data-c="${k}"]`);
  ok(ld('D').value==='216'&&ld('L').value==='115'&&!!$('spPipe').querySelector('#sp_pipe'),'แรงตั้งต้นที่จุด P: D 216 · L 115 kg + ตัวช่วยน้ำหนักท่อ');
  /* โหมดตรวจสอบตามแบบ */
@@ -36,7 +36,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok(L&&L.cfg.tpl==='T6'&&L.an.model.members.every(m=>m.sec.name==='C-100x50x5x7.5'),'คำนวณแบบ 6 ด้วย C-100×50×5×7.5 ทุกชิ้น');
  const fin=Object.values(L.an.res).every(r=>Object.values(r.members).every(m=>isFinite(m.Mmax)&&isFinite(m.Nmax))&&isFinite(r.reactions.A.Mz));
  ok(fin,'ผลวิเคราะห์ 2D ทุกชุดแรงเป็นตัวเลข (ไม่มี NaN)');
- const mc=L.mcs.map(x=>x.m.id+' '+x.chk.ratio.toFixed(3)).join(' · '); ok(L.mcs.length===6&&L.mcs.every(x=>isFinite(x.chk.ratio)),'ตรวจ Member AISC ครบ 6 ชิ้น: '+mc);
+ const mc=L.mcs.map(x=>x.m.id+' '+x.chk.ratio.toFixed(3)).join(' · '); ok(L.mcs.length===5&&L.mcs.every(x=>isFinite(x.chk.ratio)),'ตรวจ Member AISC ครบ 5 ชิ้น: '+mc);
  ok(L.pcs.length===1&&isFinite(L.pcs[0].w.pc.ratio)&&isFinite(L.pcs[0].w.wc.ratio),`ตรวจแผ่นเหล็ก DG1 ${L.pcs[0].w.pc.ratio.toFixed(3)} · รอยเชื่อม ${L.pcs[0].w.wc.ratio.toFixed(3)}`);
  ok(L.dfs.length>=1&&/จุด P/.test(L.dfs[0].name)&&Math.abs(L.dfs[0].L-70)<1e-9,`ตรวจการโก่งตัวที่จุดแขวน: δ ${L.dfs[0].val.toFixed(3)} ≤ 70/180 = ${L.dfs[0].lim.toFixed(3)} cm`);
  /* ตัวช่วยท่อ 4" ระยะ 3.0 ม. */
@@ -52,13 +52,13 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  pop.querySelector('[data-mp-t="rcBeam"]').click(); await sleep(20); mf('b',25); mf('h',50); await sleep(20);
  ok(/25/.test($('spmOut').textContent)&&!!pop.querySelector('svg'),'กรอกหน้าตัดคาน 25×50 → รูปตัวอย่าง + ค่า Anchor อัปเดตทันที');
  pop.querySelector('[data-mp-ok]').click(); await sleep(350);
- ok(pop.hidden&&$('sp_ha').value==='25'&&$('sp_cedge').value==='17.5'&&U._st.last.cfg.cedge===17.5,'✔ ใช้จุดยึดนี้ → คาน 25×50 → h_a 25 · ระยะขอบ (50−15)/2 = 17.5 cm');
+ ok(pop.hidden&&$('sp_ha').value==='25'&&$('sp_cedge').value==='15'&&U._st.last.cfg.cedge===15,'✔ ใช้จุดยึดนี้ → คาน 25×50 → h_a 25 · ระยะขอบ (50−20)/2 = 15 cm');
  /* ระยะแขวนท่อ */
  set('sp_p_L',90); await sleep(350); L=U._st.last;
  ok(L.an.model.nodes.find(n=>n.id==='P').x===90&&Math.abs(L.dfs[0].L-90)<1e-9,'แก้ระยะผนัง → จุดแขวนท่อ L = 90 cm → คำนวณใหม่');
  /* รูป 2D */
  d.querySelector('.sp-dg[data-dg="G"]').click(); await sleep(80);
- const sv=$('spSvg').textContent; ok(/a = 12/.test(sv)&&/Lb = /.test(sv)&&/L = 90 cm/.test(sv)&&/H = 30/.test(sv)&&/ค้ำยัน ยาว/.test(sv)&&/ท่อ 4"/.test(sv),'รูป 2D มีมิติ a · Lb · L · H · e · ความยาวค้ำยัน · ท่อแขวน');
+ const sv=$('spSvg').textContent; ok(/a = 10/.test(sv)&&/Lb = /.test(sv)&&/L = 90 cm/.test(sv)&&/H = 30/.test(sv)&&/ค้ำยัน ยาว/.test(sv)&&/ท่อ 4"/.test(sv),'รูป 2D มีมิติ a · Lb · L · H · ความยาวค้ำยัน · ท่อแขวน');
  /* ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17) */
  U.sendToAnchor(0); await sleep(300);
  ok($('ha').value==='25'&&+$('panelH').value===50,'ส่งไปหน้า Anchor: h_a 25 · ความลึกคอนกรีต (แนวดิ่ง) = '+$('panelH').value+' cm = ความลึกคาน');
@@ -69,9 +69,9 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  w.DocCenter.close&&w.DocCenter.close();
  /* ออกจากแบบ 6 → คืนค่าแผ่นเดิม */
  d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(300);
- ok(!U.isLocked('sp_ptp')||$('sp_ptp').value!=='0.6','กลับไปแบบ 2 → ไม่ติดค่าแผ่นของแบบ 6 (B เดิม '+pB0+')');
+ ok(!U.isLocked('sp_ptp')||$('sp_ptp').value!=='0.9','กลับไปแบบ 2 → ไม่ติดค่าแผ่นของแบบ 6 (B เดิม '+pB0+')');
  d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(300);
- ok($('sp_pB').value==='15'&&$('sp_ha').value==='25','กลับเข้าแบบ 6 → จำค่าแผ่น/คานที่แก้ไว้');
+ ok($('sp_pB').value==='25'&&$('sp_ha').value==='25','กลับเข้าแบบ 6 → จำค่าแผ่น/คานที่แก้ไว้');
  /* จุดยึดคานเหล็ก (ข้าง) → Bolt AISC J3 แทน Anchor */
  d.querySelector('[data-spm-open="0"]').click(); await sleep(40); pop.querySelector('[data-mp-t="stBeam"]').click(); await sleep(20); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
  ok(/คานเหล็ก \(Bolt\)/.test(L.pcs[0].label)&&L.pcs[0].sb&&isFinite(L.pcs[0].sb.ratio)&&L.pcs[0].sb.steps.length>=4,`คานเหล็ก → ตรวจ Bolt ยึด AISC J3 (เฉือน/ดึงร่วม/แบกทาน/ระยะ/เอวรับดัด) ratio ${L.pcs[0].sb&&L.pcs[0].sb.ratio.toFixed(3)}`);

@@ -156,8 +156,8 @@ function optsHtml(){
     const SE=window.SupportEngine, fl=(SE&&SE.CONCRETE_TH||[]).map(x=>x[0]), cf=$('fc').value;
     if(fl.length) out.push(`<h4>🧱 กำลังคอนกรีต f'c (ksc ทรงกระบอก) — ±2 ชั้นจากที่ใช้อยู่</h4><div class="se-opts">${around(fl,cf,2).map(v=>{
       const A=trial(()=>{ $('fc').value=v; }); return optCard('fc',v,v+' ksc','',A,+v===+cf); }).join('')}</div>`);
-    const cc=$('concreteCond'); if(cc) out.push(`<h4>สภาพคอนกรีต</h4><div class="se-opts">${[...cc.options].map(o=>{
-      const A=trial(()=>{ cc.value=o.value; }); return optCard('cond',o.value,esc(o.textContent),'',A,o.value===cc.value); }).join('')}</div>`);
+    /* v2.9.4 สภาพคอนกรีต 🔒 ล็อกตามที่ตั้งค่าไว้ — ไม่เสนอทางเลือก/ไม่ให้ Auto เปลี่ยน (แก้ได้เฉพาะที่ขั้น ① ชนิด · วัสดุ) */
+    const cc=$('concreteCond'); if(cc){ const o=cc.selectedOptions&&cc.selectedOptions[0]; out.push(`<h4>สภาพคอนกรีต</h4><p class="ae-condlock" data-cond-lock="1">🔒 ล็อกตามที่ตั้งค่า: <b>${esc(o?o.textContent:cc.value)}</b> — ไม่ปรับอัตโนมัติ · แก้ได้ที่ขั้น ① ชนิด · วัสดุ</p>`); }
   }
   if(k==='plate'){
     const AL=window.AnchorLayout, ct=parseFloat(($('p3T')||{}).value)||2.0, L=(window.SupportEngine&&SupportEngine.PLATE_T)||[0.6,0.8,0.9,1.0,1.2,1.6,1.9,2.0,2.2,2.5,2.8,3.2,3.6,4.0,5.0];
@@ -215,7 +215,7 @@ let fixMsg='', fixT=0;
 function applyFix(i){ const AL=window.AnchorLayout; if(!AL||!AL.applyFix) return; const t=AL.applyFix(i); if(t==null) return; fixMsg=t; clearTimeout(fixT); fixT=setTimeout(()=>{ fixMsg=''; },15000); patCache=null; dirty=false; upd(()=>showStep(step)); }
 function useOpt(v){ const [k,x]=v.split('|'); const set=(id,val)=>{ const o=$(id); if(!o) return; o.value=val; o.dispatchEvent(new Event('input',{bubbles:true})); o.dispatchEvent(new Event('change',{bubbles:true})); };
   if(k==='size'){ $('anchorSize').value=x; if(typeof applySizePreset==='function') applySizePreset(); set('anchorSize',x); }
-  else if(k==='hef') set('hef',x); else if(k==='fc') set('fc',x); else if(k==='cond') set('concreteCond',x); else if(k==='pt'){ set('p3T',x); if($('ly_pt')) set('ly_pt',x); }
+  else if(k==='hef') set('hef',x); else if(k==='fc') set('fc',x); else if(k==='pt'){ set('p3T',x); if($('ly_pt')) set('ly_pt',x); }
   dirty=false; upd(()=>showStep(step)); }
 function step3Html(){ const st=state(), A=st.A;
   return `<h4>③ ตรวจสอบ · ใช้ในแบบ</h4><p class="${st.ok?'ae-okmsg':'ae-bad'}">${st.ok?'✅ ผ่านทุก Load Case และระยะ/ผังทุกข้อ':'❌ '+esc(st.msg)}</p>

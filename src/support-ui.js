@@ -36,7 +36,7 @@ function icon(t){
   if(t==='T2') g=W+`<line x1="8" y1="30" x2="90" y2="30" ${m}/>`+P(90,30);
   if(t==='T3') g=W+`<line x1="8" y1="18" x2="90" y2="18" ${m}/><line x1="8" y1="52" x2="56" y2="18" ${b}/>`+P(90,18);
   if(t==='T4') g=F+`<line x1="20" y1="58" x2="20" y2="16" ${m}/><line x1="20" y1="16" x2="88" y2="16" ${m}/>`+P(88,16);
-  if(t==='T6') g=W+`<line x1="8" y1="14" x2="30" y2="14" ${m}/><line x1="30" y1="14" x2="30" y2="42" ${m}/><line x1="30" y1="42" x2="94" y2="42" ${m}/><line x1="30" y1="14" x2="62" y2="42" ${b}/><line x1="80" y1="42" x2="80" y2="50" stroke="#5a6472" stroke-width="1.6"/><circle cx="80" cy="55" r="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>`;
+  if(t==='T6') g=W+`<rect x="9" y="18" width="3" height="12" fill="#8a95a3"/><line x1="14" y1="12" x2="14" y2="42" ${m}/><line x1="14" y1="42" x2="94" y2="42" ${m}/><line x1="14" y1="12" x2="56" y2="42" ${b}/><line x1="80" y1="42" x2="80" y2="50" stroke="#5a6472" stroke-width="1.6"/><circle cx="80" cy="55" r="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>`;
   if(t==='T5') g=F+`<line x1="50" y1="58" x2="50" y2="18" ${m}/><line x1="12" y1="18" x2="88" y2="18" ${m}/>`+P(88,18)+P(12,18);
   return `<svg viewBox="0 0 100 68" width="100" height="68">${g}</svg>`;
 }
@@ -140,7 +140,7 @@ function braceKind(t){ return t==='T1'?'braceT':'braceC'; }
 function buildTplInputs(){
   const T=SE.TEMPLATES[st.tpl];
   document.querySelectorAll('.sp-tpl').forEach(b=>b.classList.toggle('active',b.dataset.tpl===st.tpl));
-  $('spParams').innerHTML=T.params.map(([k,lab,def])=>{ const v=st.pvals[st.tpl+k]??def; return `<div class="field"><label data-pk="${k}">${lab}, cm</label><input type="number" id="sp_p_${k}" data-k="${k}" value="${v}" step="5" min="1"></div>`; }).join('');
+  $('spParams').innerHTML=T.params.map(([k,lab,def,mn])=>{ const v=st.pvals[st.tpl+k]??def; return `<div class="field"><label data-pk="${k}">${lab}, cm</label><input type="number" id="sp_p_${k}" data-k="${k}" value="${v}" step="5" min="${mn??1}"></div>`; }).join('');
   $('spRootWrap').style.display=T.rootOpt?'':'none'; $('sp_root').value=T.rootDefault;
   const keys=st.tpl==='T5'?[['P','P1 (แขนขวา, จุด C)'],['P2','P2 (แขนซ้าย, จุด E)']]:(st.tpl==='T6'?[['P','P (จุดแขวนท่อ, จุด P)']]:[['P','P (ปลายแขน, จุด C)']]);
   const pw6=st.tpl==='T6'?SE.pipeWeight('6"',4.6):null;
@@ -259,7 +259,7 @@ function steelBolt(cfg,pd,Tanc,Vanc){ const m=pd.mnt; if(!m||isRC(m)) return nul
   const r=SE.steelBoltCheck({Tb:T,Vb:V,d:m.bd,grade:m.bg,tp:pd.pl.tp,sec,type:m.type,pos:m.pos,Fu:cfg.mat.Fu,pl:pd.pl}); r.Tb=T; r.Vb=V; return r; }
 /* แบบ 6: ป้ายระยะตามตำแหน่ง (ยึดข้าง / วางบน) */
 function relabelParams(){ if(st.tpl!=='T6') return; const top=(mountsOf('T6')[0]||{}).pos==='top';
-  const L=top?{a:'ระยะแผ่นยึด → จุดค้ำยันบนเสา (a)',H:'ระยะจุดค้ำยัน → ยอดเสา (H)',Lb:'ระยะเสา → ปลายค้ำยันบนแขน (Lb)',L:'ระยะเสา → จุดแขวนท่อ (L)',e:'ระยะยื่นเลยจุดแขวน (e)'}:null;
+  const L=top?{a:'ระยะแผ่นยึด → จุดค้ำยันบนเสา (a)',H:'ระยะจุดค้ำยัน → ยอดเสา (H)',Lb:'ระยะเสา → ปลายค้ำยันบนแขน (Lb)',L:'ระยะเสา → จุดแขวนท่อ = ปลายแขน (L)'}:null;
   SE.TEMPLATES.T6.params.forEach(([k,lab])=>{ const e=document.querySelector(`#spParams label[data-pk="${k}"]`); if(e) e.textContent=(L?L[k]:lab)+', cm'; }); }
 /* ขอบเขตชิ้นส่วนรองรับ (พิกัดแบบจำลอง cm) สำหรับมาตราส่วนผัง 2D */
 function mountBox(cfg,md){ let b=null; const add=(a,c,d,e)=>{ b=b?[Math.min(b[0],a),Math.min(b[1],c),Math.max(b[2],d),Math.max(b[3],e)]:[a,c,d,e]; };
@@ -420,7 +420,7 @@ function mpApply(){
 const num=(id,d)=>{ const e=$(id); const v=e?parseFloat(e.value):NaN; return isFinite(v)?v:d; };
 function readCfg(){
   const T=SE.TEMPLATES[st.tpl], p={};
-  T.params.forEach(([k,,def])=>{ p[k]=Math.max(1,num('sp_p_'+k,def)); st.pvals[st.tpl+k]=p[k]; });
+  T.params.forEach(([k,,def,mn])=>{ p[k]=Math.max(mn??1,num('sp_p_'+k,def)); st.pvals[st.tpl+k]=p[k]; });
   const secs={}; Object.keys(T.groups).forEach(g=>{ secs[g]=SE.orientSec(SE.SECTIONS[$('sp_s_'+g).value],axOf(g)); st.axes[st.tpl+g]=axOf(g); });
   const loads={}; document.querySelectorAll('.sp-ld').forEach(i=>{ (loads[i.dataset.k]=loads[i.dataset.k]||{})[i.dataset.c]=parseFloat(i.value)||0; });
   const LP=window.SupportLoads?SupportLoads.part(st.tpl):{combos:SE.COMBOS,mloads:[],cases:SE.LOAD_CASES};
@@ -485,7 +485,7 @@ function plateDefs(cfg,an){
   return an.model.plates.map((pd,i)=>{
     const g=an.model.members.find(m=>m.id===pd.member);
     const P=i===0?cfg.plate:Object.assign({},cfg.plate,cfg.plate2,{ed:Math.min(cfg.plate.ed,cfg.plate2.N/4),ed2:Math.min(cfg.plate.ed2,cfg.plate2.B/4)});
-    return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:{B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec},idx:i});
+    return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:{B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec,par:!!pd.par},idx:i});
   });
 }
 /* ---------------- v2.6 แผ่นรวม A + D (แผ่นยึดผนัง 2 จุดซ้อน/ชิดกัน → แผ่นเดียว) ---------------- */
@@ -569,7 +569,7 @@ function plateChecks(cfg,an,forceSep){
       const R=an.res[c.id].reactions[pd.node], pf=SE.plateForces(pd.face,R);
       const pc=SE.plateCheck(pd.pl,pf);
       const LwT=pd.sec.type==='ROD'?Math.PI*pd.sec.dia:2*(pd.sec.b||pd.sec.d)+2*(pd.sec.t||0.5);
-      const wc=SE.weldCheck(pd.sec,cfg.w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},pd.pl.tp,LwT);
+      const wc=SE.weldCheck(pd.par?Object.assign({},pd.sec,{par:true,Lp:pd.pl.N}):pd.sec,cfg.w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},pd.pl.tp,LwT);
       // anchors per row / shear per anchor
       const nRow=pd.pl.nPerRow, nTot=2*nRow;
       const Tanc = pc.both ? (pc.Tu/nRow) : (isFinite(pc.Tu)&&pc.Tu>0 ? pc.Tu/nRow : 0);
@@ -615,6 +615,7 @@ function plateFootprint(cfg,k){
   const m=md.members.find(x=>x.id===pd.member), s=m.sec, nd=id=>md.nodes.find(n=>n.id===id);
   const a=nd(m.i), b=nd(m.j), L=Math.hypot(b.x-a.x,b.y-a.y)||1;
   const dep=s.depth||s.d||s.dia||5, wid=s.width||s.bf||s.b||s.dia||5;
+  if(pd.par){ const P=k?cfg.plate2:cfg.plate; return {dep:(P&&P.N)||20,wid,face:pd.face,par:true}; }   // v2.9.4 เสาทาบแผ่นตลอด N
   // ความยาวรอยตัดบนแผ่น: แผ่นผนัง (ตั้งฉาก x) → dep/|cosθx| ; แผ่นพื้น (ตั้งฉาก y) → dep/|cosθy|
   const c=pd.face==='wall'?Math.abs((b.x-a.x)/L):Math.abs((b.y-a.y)/L);
   return {dep:dep/Math.max(0.35,c),wid,face:pd.face};
@@ -624,6 +625,8 @@ function autoGeom(cfg,log){
     const fp=plateFootprint(cfg,k); if(!fp) return; const P=cfg[key], L=id=>isLocked('sp_'+c+id);
     if(key==='plate'){ if(!L('ed')) P.ed=STD.ed; if(!L('ed2')) P.ed2=STD.ed2; }
     const ed=key==='plate'?P.ed:Math.min(cfg.plate.ed,STD.ed), ed2=key==='plate'?P.ed2:Math.min(cfg.plate.ed2,STD.ed2);
+    if(fp.par){ if(!L('N')) P.N=Math.max(STD.Nmin,P.N||0); if(!L('B')) P.B=Math.max(Bmin,up5(fp.wid+2*(STD.cNut+ed2))); if(!L('n')) P.nPerRow=2;
+      log.push(`แผ่น A (เสาทาบแผ่น): Anchor อยู่ข้างเสา 2 ดอกต่อแถว → B = b + 2(${STD.cNut}+${ed2}) = ${fp.wid.toFixed(1)} + ${2*(STD.cNut+ed2)} ⇒ <b>${P.B}</b> cm, N ⇒ <b>${P.N}</b> cm`); return; }
     if(!L('N')) P.N=Math.max(STD.Nmin,up5(fp.dep+2*(STD.cNut+ed)));
     if(!L('B')) P.B=Math.max(Bmin,up5(fp.wid+5),up5(2*ed2+STD.sMin));
     if(!L('n')) P.nPerRow=(P.B-2*ed2)>=STD.sMin?(P.B-2*ed2>=45?3:2):1;
@@ -704,7 +707,8 @@ function validate(cfg){
   const W=[]; const bad=(id,msg)=>{ W.push(msg); const e=$(id); if(e) e.classList.add('sp-badval'); };
   document.querySelectorAll('.sp-badval').forEach(e=>e.classList.remove('sp-badval'));
   const T=SE.TEMPLATES[cfg.tpl];
-  T.params.forEach(([k,lab])=>{ if(!(cfg.p[k]>=10&&cfg.p[k]<=1000)) bad('sp_p_'+k,`${lab} = ${cfg.p[k]} cm อยู่นอกช่วงใช้งาน 10–1,000 cm`); });
+  if(cfg.tpl==='T6'&&SE.mountOf(cfg,0).pos!=='top'&&cfg.p.a>cfg.p.H) bad('sp_p_a',`ตำแหน่งแผ่น a = ${cfg.p.a} cm เกินความยาวเสา H = ${cfg.p.H} cm → ใช้ a = H (แผ่นที่โคนเสา)`);
+  T.params.forEach(([k,lab,,mn])=>{ if(!(cfg.p[k]>=(mn??10)&&cfg.p[k]<=1000)) bad('sp_p_'+k,`${lab} = ${cfg.p[k]} cm อยู่นอกช่วงใช้งาน ${mn??10}–1,000 cm`); });
   Object.entries(cfg.loads).forEach(([k,q])=>{ if(q.D<0||q.L<0) W.push(`แรง ${k}: D และ L ต้องไม่ติดลบ (ทิศลงเป็นบวก)`); });
   if(!(cfg.fc>=150&&cfg.fc<=600)) bad('sp_fc',`f'c = ${cfg.fc} ksc นอกช่วง 150–600 ksc`);
   if(!(cfg.A2A1>=1&&cfg.A2A1<=4)) bad('sp_a2a1','A2/A1 ต้องอยู่ระหว่าง 1–4 (AISC J8)');
@@ -721,7 +725,8 @@ function validate(cfg){
     const ed=k?Math.min(cfg.plate.ed,P.N/4):P.ed, ed2=k?Math.min(cfg.plate.ed2,P.B/4):P.ed2;
     if(!k&&ed<2.2) bad('sp_ped',`ed = ${ed} cm < ระยะขอบต่ำสุด AISC J3.4 (M16 = 2.2 cm)`);
     if(!k&&ed2<2.2) bad('sp_ped2',`ed2 = ${ed2} cm < ระยะขอบต่ำสุด AISC J3.4 (M16 = 2.2 cm)`);
-    const clr=P.N/2-ed-fp.dep/2; if(clr<2.5) bad('sp_'+c+'N',`${k?'แผ่น D':'แผ่น A'}: แถว Anchor ห่างผิวชิ้นส่วนเพียง ${clr.toFixed(1)} cm (< 2.5 cm ใส่น็อตไม่ได้) — เพิ่ม N เป็น ≥ ${up5(fp.dep+2*(STD.cNut+ed))} cm`);
+    if(fp.par){ const cx=(P.nPerRow>1?P.B/2-ed2:0)-fp.wid/2; if(cx<2.5) bad(P.nPerRow>1?'sp_'+c+'B':'sp_'+c+'n',`แผ่น A (เสาทาบแผ่น): Anchor ห่างขอบเสาเพียง ${cx.toFixed(1)} cm (&lt; 2.5 cm ชนเสา/ใส่น็อตไม่ได้) — ใช้ Anchor 2 ดอกต่อแถว และ B ≥ ${up5(fp.wid+2*(STD.cNut+ed2))} cm`); }
+    else { const clr=P.N/2-ed-fp.dep/2; if(clr<2.5) bad('sp_'+c+'N',`${k?'แผ่น D':'แผ่น A'}: แถว Anchor ห่างผิวชิ้นส่วนเพียง ${clr.toFixed(1)} cm (< 2.5 cm ใส่น็อตไม่ได้) — เพิ่ม N เป็น ≥ ${up5(fp.dep+2*(STD.cNut+ed))} cm`); }
     if(P.B<fp.wid) bad('sp_'+c+'B',`${k?'แผ่น D':'แผ่น A'}: B = ${P.B} cm แคบกว่าชิ้นส่วน (${fp.wid.toFixed(1)} cm)`);
     if(P.nPerRow>1&&(P.B-2*ed2)/(P.nPerRow-1)<6*1.6) bad('sp_'+c+'n',`${k?'แผ่น D':'แผ่น A'}: ระยะห่าง Anchor ${((P.B-2*ed2)/(P.nPerRow-1)).toFixed(1)} cm < 6d (M16 = 9.6 cm)`);
   });
@@ -815,14 +820,15 @@ function drawModel(cfg,an){
       const Lbr=Math.hypot(q.xE,q.H), ang=Math.atan2(q.H,q.xE)/Math.PI*180;
       g+=`<text x="${X(q.xE/2)+10}" y="${Y(q.a+q.H/2)+16}" class="sp-dim">ค้ำยัน ยาว ${Lbr.toFixed(1)} cm · ${ang.toFixed(1)}°</text>`;
       const pp=nd('P'); g+=`<line x1="${X(pp.x)}" y1="${Y(pp.y)+4}" x2="${X(pp.x)}" y2="${Y(pp.y)+16}" stroke="#5a6472" stroke-width="1.6"/><circle cx="${X(pp.x)}" cy="${Y(pp.y)+26}" r="10" fill="none" stroke="#c0392b" stroke-width="2"/><text x="${X(pp.x)+14}" y="${Y(pp.y)+30}" class="sp-dim">ท่อ ${esc6($('sp_pipe')?SE.pipeWeight($('sp_pipe').value,1).name:'6"')}</text>`; }
-    if(cfg.tpl==='T6'&&wall){ const q=SE.t6Geo(p), yb6=Y(-q.H)+54;
-      g+=dim(X(0),Y(0)-30,X(q.a),Y(0)-30,'a = '+p.a)+dim(X(q.a),yb6,X(q.xE),yb6,'Lb = '+(q.xE-q.a).toFixed(0))+dim(X(q.xE),yb6,X(q.L),yb6,(q.L-q.xE).toFixed(0)+' cm')
-        +dim(X(0),yb6+30,X(q.L),yb6+30,'L = '+q.L+' cm (ผนัง → จุดแขวนท่อ)')+(q.e>0?dim(X(q.L),yb6,X(q.L+q.e),yb6,'e = '+q.e):'')
-        +dim(X(0)-34,Y(0),X(0)-34,Y(-q.H),'H = '+p.H,[-26,0]);
-      const Lbr=Math.hypot(q.xE-q.a,q.H), ang=Math.atan2(q.H,q.xE-q.a)/Math.PI*180;
-      g+=`<text x="${X((q.a+q.xE)/2)+10}" y="${Y(-q.H/2)-4}" class="sp-dim">ค้ำยัน ยาว ${Lbr.toFixed(1)} cm · ${ang.toFixed(1)}°</text>`;
+    if(cfg.tpl==='T6'&&wall){ const q=SE.t6Geo(p), yb6=Y(-q.H)+54, mb6=mountBox(cfg,md), xr=(mb6?X(mb6[0]):X(0)-20)-22;
+      /* v2.9.4 เสาชิดผิวคาน: มิติ a (ยอดเสา → กึ่งกลางแผ่น) + H ทางซ้าย · Lb · L · e ด้านล่าง */
+      g+=(q.a>0?dim(xr,Y(0),xr,Y(-q.a),'a = '+q.a,[-26,0]):'')+dim(xr-30,Y(0),xr-30,Y(-q.H),'H = '+q.H,[-26,0])
+        +dim(X(0),yb6,X(q.xE),yb6,'Lb = '+q.xE.toFixed(0))+dim(X(q.xE),yb6,X(q.L),yb6,(q.L-q.xE).toFixed(0)+' cm')
+        +dim(X(0),yb6+30,X(q.L),yb6+30,'L = '+q.L+' cm (ผิวคาน → จุดแขวนท่อ)')+(q.e>0?dim(X(q.L),yb6,X(q.L+q.e),yb6,'e = '+q.e):'');
+      const Lbr=Math.hypot(q.xE,q.H), ang=Math.atan2(q.H,q.xE)/Math.PI*180;
+      g+=`<text x="${X(q.xE/2)+10}" y="${Y(-q.H/2)-4}" class="sp-dim">ค้ำยัน ยาว ${Lbr.toFixed(1)} cm · ${ang.toFixed(1)}°</text>`;
       const pp=nd('P'); g+=`<line x1="${X(pp.x)}" y1="${Y(pp.y)+4}" x2="${X(pp.x)}" y2="${Y(pp.y)+16}" stroke="#5a6472" stroke-width="1.6"/><circle cx="${X(pp.x)}" cy="${Y(pp.y)+26}" r="10" fill="none" stroke="#c0392b" stroke-width="2"/><text x="${X(pp.x)+14}" y="${Y(pp.y)+30}" class="sp-dim">ท่อ ${esc6($('sp_pipe')?SE.pipeWeight($('sp_pipe').value).name:'6"')} (แขวนเกลียว)</text>`; }
-    md.members.forEach(m=>{ const a=nd(m.i),b=nd(m.j); if(m.id==='BC'&&cfg.tpl!=='T5'&&cfg.tpl!=='T4'&&cfg.tpl!=='T6') return; if(cfg.tpl==='T6'&&/^(AB|CE|PT|AC|BE)$/.test(m.id)) return; g+=`<text x="${(X(a.x)+X(b.x))/2+6}" y="${(Y(a.y)+Y(b.y))/2+16}" class="sp-sec">${m.sec.name}${axTag(m.sec)}</text>`; });
+    md.members.forEach(m=>{ const a=nd(m.i),b=nd(m.j); if(m.id==='BC'&&cfg.tpl!=='T5'&&cfg.tpl!=='T4'&&cfg.tpl!=='T6') return; if(cfg.tpl==='T6'&&/^(AB|BA|CE|AE|PT|AC|BE)$/.test(m.id)) return; g+=`<text x="${(X(a.x)+X(b.x))/2+6}" y="${(Y(a.y)+Y(b.y))/2+16}" class="sp-sec">${cfg.tpl==='T6'&&m.id==='EP'?'แขน '+(md.members.find(z=>z.group==='arm'&&z.j==='E')||{i:'C'}).i+'–P (หน้าตัดเดียวกัน): ':''}${m.sec.name}${axTag(m.sec)}</text>`; });
   }
   // v2.5 แรงบน Member (แบบ ETABS) + เส้นคลิกเลือก Member เพื่อเปิดหน้าต่างป้อนแรง
   if(window.SupportLoads) g+=SupportLoads.svg(cfg,md,X,Y,st.combo);

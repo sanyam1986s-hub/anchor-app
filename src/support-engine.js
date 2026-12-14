@@ -78,19 +78,27 @@ const ANCHOR_MAT_TH = [
   ['SD40 เหล็กข้ออ้อย (มอก.24)','มอก. 24','ksc',4000,5700],
   ['SD50 เหล็กข้ออ้อย (มอก.24)','มอก. 24','ksc',5000,6300],
 ].map(([k,std,u,fy,fu])=>{ const c=u==='MPa'?MPA:u==='ksi'?KSI:1; return {key:k,std,unit:u,raw:[fy,fu],fya:r10(fy*c),futa:r10(fu*c)}; });
-function materialTableHTML(){
-  const n=v=>Number(v).toLocaleString('en-US');
-  let h='<div class="mat-tbl"><h4>1) เหล็กรูปพรรณและแผ่นเหล็ก (ksc = MPa × 10.197 · ksi × 70.307)</h4><table class="sp-table"><tr><th>วัสดุ</th><th>มาตรฐาน</th><th>F<sub>y</sub> t≤16 มม.</th><th>F<sub>y</sub> 16–40</th><th>F<sub>y</sub> &gt;40</th><th>F<sub>u</sub></th><th>การใช้งาน</th></tr>';
-  STEEL_TABLE.forEach(([k,std,,u,a,b,c,fu,use])=>{ const m=STEEL_MAT[k]; h+=`<tr><td>${k.split(' (')[0]}</td><td>${std}</td><td>${n(m.Fy)}<br><span class="hint">${a} ${u}</span></td><td>${n(m.Fy40)}</td><td>${n(m.Fy100)}</td><td>${n(m.Fu)}<br><span class="hint">${fu} ${u}</span></td><td>${use}</td></tr>`; });
-  h+='</table><h4>2) Bolt จุดต่อ (AISC J3.2: F<sub>nt</sub> = 0.75F<sub>u</sub>, F<sub>nv</sub> = 0.45F<sub>u</sub> (N) / 0.563F<sub>u</sub> (X))</h4><table class="sp-table"><tr><th>เกรด</th><th>F<sub>u</sub></th><th>F<sub>nt</sub></th><th>F<sub>nv</sub></th></tr>';
-  Object.entries(BOLT_GRADES).forEach(([k,g])=>{ h+=`<tr><td>${k}</td><td>${n(g.Fu)}</td><td>${n(g.Fnt)}</td><td>${n(g.Fnv)}</td></tr>`; });
-  h+='</table><h4>3) Anchor (ACI 17: f<sub>uta</sub> ≤ min(1.9f<sub>ya</sub>, 8,790 ksc))</h4><table class="sp-table"><tr><th>วัสดุ</th><th>มาตรฐาน</th><th>f<sub>ya</sub></th><th>f<sub>uta</sub></th></tr>';
-  ANCHOR_MAT_TH.forEach(a=>{ h+=`<tr><td>${a.key}</td><td>${a.std}</td><td>${n(a.fya)}<br><span class="hint">${a.raw[0]} ${a.unit}</span></td><td>${n(a.futa)}<br><span class="hint">${a.raw[1]} ${a.unit}</span></td></tr>`; });
-  h+='</table><h4>4) ลวดเชื่อม</h4><table class="sp-table"><tr><th>ลวดเชื่อม</th><th>F<sub>EXX</sub> (ksc)</th></tr>';
-  Object.entries(ELECTRODES).forEach(([k,v])=>{ h+=`<tr><td>${k.split(' (')[0]}</td><td>${n(v)}</td></tr>`; });
-  h+='</table><h4>5) คอนกรีต (f\'c ทรงกระบอก ↔ ลูกบาศก์ 15 ซม. โดยประมาณ)</h4><table class="sp-table"><tr><th>f\'c ทรงกระบอก (ksc)</th><th>≈ ลูกบาศก์ (ksc)</th><th>E<sub>c</sub> = 15,100√f\'c (ksc)</th></tr>';
-  CONCRETE_TH.forEach(([c,q])=>{ h+=`<tr><td>${c}</td><td>${q}</td><td>${n(r10(15100*Math.sqrt(c)))}</td></tr>`; });
-  h+='</table><p class="hint">หมายเหตุ: ใช้ค่าต่ำสุดตามมาตรฐาน · ตรวจกับเอกสาร มอก. ฉบับล่าสุดและใบรับรองวัสดุ (Mill certificate) ของโครงการ · เหล็กข้ออ้อยใช้เป็น Anchor ให้ตรวจ A<sub>se</sub> ตามพื้นที่หน้าตัดระบุ</p></div>';
+/* materialTableHTML(sel) — ไม่ส่ง sel = ตารางอ้างอิงทั้งคลัง (หน้า Support)
+   v2.9.4: ส่ง sel = เฉพาะวัสดุที่ใช้ออกแบบจริงจากการตั้งค่า (รายการคำนวณ) {steel:[key], bolt:[grade], anc:{key,fya,futa}, fexx, fc} */
+function materialTableHTML(sel){
+  const n=v=>Number(v).toLocaleString('en-US'), S=sel||null; let k=0, h='<div class="mat-tbl">';
+  const hd=t=>`<h4>${++k}) ${t}</h4>`;
+  const st=STEEL_TABLE.filter(([key])=>!S||(S.steel||[]).includes(key));
+  if(st.length){ h+=hd('เหล็กรูปพรรณและแผ่นเหล็ก (ksc = MPa × 10.197 · ksi × 70.307)')+'<table class="sp-table"><tr><th>วัสดุ</th><th>มาตรฐาน</th><th>F<sub>y</sub> t≤16 มม.</th><th>F<sub>y</sub> 16–40</th><th>F<sub>y</sub> &gt;40</th><th>F<sub>u</sub></th><th>การใช้งาน</th></tr>';
+    st.forEach(([key,std,,u,a,b,c,fu,use])=>{ const m=STEEL_MAT[key]; h+=`<tr><td>${key.split(' (')[0]}</td><td>${std}</td><td>${n(m.Fy)}<br><span class="hint">${a} ${u}</span></td><td>${n(m.Fy40)}</td><td>${n(m.Fy100)}</td><td>${n(m.Fu)}<br><span class="hint">${fu} ${u}</span></td><td>${use}</td></tr>`; }); h+='</table>'; }
+  const bg=Object.entries(BOLT_GRADES).filter(([g])=>!S||(S.bolt||[]).includes(g));
+  if(bg.length){ h+=hd('Bolt (AISC J3.2: F<sub>nt</sub> = 0.75F<sub>u</sub>, F<sub>nv</sub> = 0.45F<sub>u</sub> (N) / 0.563F<sub>u</sub> (X))')+'<table class="sp-table"><tr><th>เกรด</th><th>F<sub>u</sub></th><th>F<sub>nt</sub></th><th>F<sub>nv</sub></th></tr>';
+    bg.forEach(([g,v])=>{ h+=`<tr><td>${g}</td><td>${n(v.Fu)}</td><td>${n(v.Fnt)}</td><td>${n(v.Fnv)}</td></tr>`; }); h+='</table>'; }
+  const am=ANCHOR_MAT_TH.filter(a=>!S||(S.anc&&(a.key===S.anc.key||(Math.abs(a.fya-S.anc.fya)<=10&&Math.abs(a.futa-S.anc.futa)<=10))));
+  if(am.length){ h+=hd('Anchor (ACI 17: f<sub>uta</sub> ≤ min(1.9f<sub>ya</sub>, 8,790 ksc))')+'<table class="sp-table"><tr><th>วัสดุ</th><th>มาตรฐาน</th><th>f<sub>ya</sub></th><th>f<sub>uta</sub></th></tr>';
+    am.forEach(a=>{ h+=`<tr><td>${a.key}</td><td>${a.std}</td><td>${n(a.fya)}<br><span class="hint">${a.raw[0]} ${a.unit}</span></td><td>${n(a.futa)}<br><span class="hint">${a.raw[1]} ${a.unit}</span></td></tr>`; }); h+='</table>'; }
+  else if(S&&S.anc){ h+=hd('Anchor (ACI 17)')+`<table class="sp-table"><tr><th>วัสดุ</th><th>f<sub>ya</sub></th><th>f<sub>uta</sub></th></tr><tr><td>${S.anc.key||'ตามที่ตั้งค่า'}</td><td>${n(S.anc.fya)}</td><td>${n(S.anc.futa)}</td></tr></table>`; }
+  const el=Object.entries(ELECTRODES).filter(([,v])=>!S||(S.fexx&&Math.abs(v-S.fexx)<1));
+  if(el.length){ h+=hd('ลวดเชื่อม')+'<table class="sp-table"><tr><th>ลวดเชื่อม</th><th>F<sub>EXX</sub> (ksc)</th></tr>'; el.forEach(([key,v])=>{ h+=`<tr><td>${key.split(' (')[0]}</td><td>${n(v)}</td></tr>`; }); h+='</table>'; }
+  const cr=!S?CONCRETE_TH:(S.fc>0?[[S.fc,(CONCRETE_TH.find(([c])=>c===S.fc)||[0,r10(S.fc*1.15)])[1]]]:[]);
+  if(cr.length){ h+=hd('คอนกรีต (f\'c ทรงกระบอก ↔ ลูกบาศก์ 15 ซม. โดยประมาณ)')+'<table class="sp-table"><tr><th>f\'c ทรงกระบอก (ksc)</th><th>≈ ลูกบาศก์ (ksc)</th><th>E<sub>c</sub> = 15,100√f\'c (ksc)</th></tr>';
+    cr.forEach(([c,q])=>{ h+=`<tr><td>${c}</td><td>${q}</td><td>${n(r10(15100*Math.sqrt(c)))}</td></tr>`; }); h+='</table>'; }
+  h+=`<p class="hint">${S?'แสดงเฉพาะวัสดุที่ใช้ออกแบบจริงตามการตั้งค่า · ':''}หมายเหตุ: ใช้ค่าต่ำสุดตามมาตรฐาน · ตรวจกับเอกสาร มอก. ฉบับล่าสุดและใบรับรองวัสดุ (Mill certificate) ของโครงการ · เหล็กข้ออ้อยใช้เป็น Anchor ให้ตรวจ A<sub>se</sub> ตามพื้นที่หน้าตัดระบุ</p></div>`;
   return h;
 }
 const BOLT_DIA = {M12:1.2, M16:1.6, M20:2.0, M22:2.2, M24:2.4};
@@ -312,16 +320,18 @@ const TEMPLATES = {
   /* v2.9.3 แบบ 6 ตามสเก็ตช์ผู้ใช้ "Support ท่อดับเพลิงหลังโครงหลังคา" — ผู้ใช้ยืนยันว่ายึดกับคานคอนกรีต (คานปูน):
      แผ่นยึดข้างคาน คสล. ด้วย Anchor (ตรวจ ACI 318-25 บทที่ 17) (A) → แขนบนสั้น AB → เสาสั้น BC (ลึก H) → แขนล่าง C–E–P–T (P = จุดแขวนท่อ, ระยะจากผนัง L ปรับได้)
      + ค้ำยันเฉียง BE · เชื่อมในโรงงานทุกจุด (โครงแข็ง) · หน้าตัดตั้งต้นเหล็กรางน้ำ C-100×50×5×7.5 · แผ่น 15×15×0.6 cm */
-  T6:{name:'แบบ 6 — ท่อดับเพลิง: แขนยื่นยึดข้างคานคอนกรีต + เสาสั้น + ค้ำยัน', mount:'wall',
-      params:[['a','ระยะแผ่นยึด → เสาสั้น (a)',12],['H','ความลึกเสาสั้น (H)',30],['Lb','ระยะเสาสั้น → ปลายค้ำยัน (Lb)',36],['L','ระยะผนัง → จุดแขวนท่อ (L)',70],['e','ระยะยื่นเลยจุดแขวน (e)',10]],
-      groups:{arm:'แขนบน/แขนล่าง (Arm)',post:'เสาสั้น (Post)',brace:'ค้ำยันเฉียง (Brace)'}, rootOpt:false, rootDefault:'fix',
+  /* v2.9.4 ผู้ใช้สั่งตัดแขนบน AB → แผ่นยึดเชื่อมติดเสา BC โดยตรง (เสาวางชิดผิวคาน) และกำหนดตำแหน่งแผ่นบนเสาได้ (a = ยอดเสา B → กึ่งกลางแผ่น A) */
+  T6:{name:'แบบ 6 — ท่อดับเพลิง: เสาสั้นยึดข้างคานคอนกรีต + แขนยื่น + ค้ำยัน', mount:'wall',
+      params:[['a','ตำแหน่งแผ่นยึด: ยอดเสา B → กึ่งกลางแผ่น A (a)',10,0],['H','ความลึกเสาสั้น (H)',30],['Lb','ระยะเสาสั้น → ปลายค้ำยัน (Lb)',36],['L','ระยะผิวคาน → จุดแขวนท่อ = ปลายแขน (L)',70]],
+      groups:{arm:'แขนยื่นถึงจุดแขวน P (หน้าตัด/วัสดุเดียวกันตลอด)',post:'เสาสั้น (Post)',brace:'ค้ำยันเฉียง (Brace)'}, rootOpt:false, rootDefault:'fix',
       defSec:{arm:'C-100x50x5x7.5',post:'C-100x50x5x7.5',brace:'C-100x50x5x7.5'},
-      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.6,sp_pn:1,sp_ha:20,sp_cedge:12.5}, pipe:true, mountPos:true, mountDef:[{type:'rcBeam',b:20,h:40}]},
+      plateDef:{sp_pB:25,sp_pN:20,sp_ptp:0.9,sp_pn:2,sp_ha:20,sp_cedge:10}, pipe:true, mountPos:true, mountDef:[{type:'rcBeam',b:20,h:40}]},
 };
 /* v2.9.3 ระยะจริงของแบบ 6 (บังคับให้ a < E < P : ค้ำยันลงก่อนจุดแขวน) */
 function t6Geo(p,top){ const a=Math.max(1,p.a);
-  if(top){ const L=Math.max(p.L,4), xE=Math.min(Math.max(1,p.Lb),L-2); return {a,H:Math.max(1,p.H),L,xE,e:Math.max(0,p.e||0)}; }
-  const L=Math.max(p.L,a+4), xE=Math.min(a+Math.max(1,p.Lb),L-2); return {a,H:Math.max(1,p.H),L,xE,e:Math.max(0,p.e||0)}; }
+  if(top){ const L=Math.max(p.L,4), xE=Math.min(Math.max(1,p.Lb),L-2); return {a,H:Math.max(1,p.H),L,xE,e:0}; }
+  /* v2.9.4 ยึดข้าง: เสา BC ชิดผิวคาน (x = 0) · แผ่นยึด A อยู่บนเสาที่ระยะ a จากยอด B (0 ≤ a ≤ H) */
+  const H=Math.max(1,p.H), aS=Math.min(Math.max(0,+p.a||0),H), L=Math.max(p.L,4), xE=Math.min(Math.max(1,p.Lb),L-2); return {a:aS,H,L,xE,e:0}; }   // v2.9.4 ผู้ใช้สั่งตัด PT → P = ปลายแขน
 /* v2.9.3 Bolt ยึดแผ่นเข้ากับคาน/เสาเหล็ก (ต่อ 1 ดอก) — AISC 360-22 J3.6 · J3.7 · J3.11 + ความหนาชิ้นส่วนรับแรงดึงเฉพาะที่ (AISC Manual Part 9, ไม่คิด prying)
    o = {Tb,Vb (kg/ดอก), d:'M12', grade, tp (แผ่น cm), sec (หน้าตัดคาน/เสา), pos, Fu, pl:{B,N,ed,ed2,nPerRow}} */
 function steelBoltCheck(o){
@@ -391,14 +401,15 @@ function buildModel(cfg){
     supports={A:[1,1,1]}; loadNodes={P:'P'};
     plates=[{node:'A',member:'AC',face:'floor',label:'แผ่นยึดบนคานคอนกรีต (Anchor) ที่จุด A'}];
   } else if(t==='T6'){
-    const g=t6Geo(p);
-    nodes=[{id:'A',x:0,y:0},{id:'B',x:g.a,y:0},{id:'C',x:g.a,y:-g.H},{id:'E',x:g.xE,y:-g.H},{id:'P',x:g.L,y:-g.H}];
-    members=[{id:'AB',i:'A',j:'B',sec:S.arm,kind:'frame',group:'arm'},{id:'BC',i:'B',j:'C',sec:S.post,kind:'frame',group:'post'},
-      {id:'CE',i:'C',j:'E',sec:S.arm,kind:'frame',group:'arm'},{id:'EP',i:'E',j:'P',sec:S.arm,kind:'frame',group:'arm'},
-      {id:'BE',i:'B',j:'E',sec:S.brace,kind:'truss',group:'brace'}];
+    /* v2.9.4 ไม่มีแขนบน AB: เสา B–A–C ชิดผิวคาน · แผ่นยึด A เชื่อมติดข้างเสา (ชิ้นส่วนขนานแผ่น) · ถ้า a = 0 แผ่นอยู่ที่ยอดเสา, a = H อยู่ที่โคนเสา */
+    const g=t6Geo(p), up=g.a>1e-6, dn=g.a<g.H-1e-6, nT=up?'B':'A', nB=dn?'C':'A';
+    nodes=[]; if(up) nodes.push({id:'B',x:0,y:0}); nodes.push({id:'A',x:0,y:-g.a}); if(dn) nodes.push({id:'C',x:0,y:-g.H});
+    nodes.push({id:'E',x:g.xE,y:-g.H},{id:'P',x:g.L,y:-g.H});
+    members=[]; if(up) members.push({id:'BA',i:'B',j:'A',sec:S.post,kind:'frame',group:'post'}); if(dn) members.push({id:'AC',i:'A',j:'C',sec:S.post,kind:'frame',group:'post'});
+    members.push({id:nB+'E',i:nB,j:'E',sec:S.arm,kind:'frame',group:'arm'},{id:'EP',i:'E',j:'P',sec:S.arm,kind:'frame',group:'arm'},{id:nT+'E',i:nT,j:'E',sec:S.brace,kind:'truss',group:'brace'});
     if(g.e>0){ nodes.push({id:'T',x:g.L+g.e,y:-g.H}); members.push({id:'PT',i:'P',j:'T',sec:S.arm,kind:'frame',group:'arm'}); }
     supports={A:[1,1,1]}; loadNodes={P:'P'};
-    plates=[{node:'A',member:'AB',face:'wall',label:'แผ่นยึดข้างคานคอนกรีต (Anchor) ที่จุด A'}];
+    plates=[{node:'A',member:dn?'AC':'BA',face:'wall',par:true,label:'แผ่นยึดข้างคานคอนกรีต (Anchor) ที่จุด A'}];
   }
   plates.forEach((pl,k)=>{ const m=mountOf(cfg,k); pl.mnt=m; pl.label=mountLabel(pl.label,m,pl.face,pl.node); });
   return {tpl:t,nodes,members,supports,loadNodes,plates,joints,root};
@@ -613,6 +624,7 @@ function memberCheck(sec, mat, F, opt){
 /* ---------------- Plate on concrete — AISC Design Guide 1 (3rd ed.) + J8 ----------------
    pl = {B, N, tp, Fy, fc, A2A1, ed (edge→anchor row along N), ed2 (edge→outer anchor across B), nPerRow, sec}
    f  = {P (+ = อัดเข้าคอนกรีต), M (≥0, kg-cm), V (≥0)} */
+const STD_CNUT=4;   // cm ระยะว่างน็อต/ประแจจากผิวชิ้นส่วน
 function plateCheck(pl, f){
   const steps=[]; const B=pl.B, N=pl.N, Fy=pl.Fy;
   const sqrtA=Math.min(2, Math.sqrt(Math.max(1,pl.A2A1||1)));
@@ -636,17 +648,20 @@ function plateCheck(pl, f){
   }
   // plate thickness
   const s=pl.sec||{type:'H',d:10,bf:10,tf:1};
-  const dd=s.depth||s.d, bb=s.width||s.bf;
-  const m=(N-0.95*dd)/2, n=(s.type==='H'||s.type==='C')?(B-0.8*bb)/2:(B-0.95*bb)/2;
+  /* v2.9.4 ชิ้นส่วนขนานแผ่น (เสาเชื่อมทาบแผ่นตลอดความยาว N): แผ่นถูกเสาค้ำตลอด N → ยื่นเฉพาะด้านข้าง n = (B − 0.95b)/2 */
+  const dd=pl.par?N/0.95:(s.depth||s.d), bb=s.width||s.bf;
+  const m=(N-0.95*dd)/2, n=(s.type==='H'||s.type==='C')&&!pl.par?(B-0.8*bb)/2:(B-0.95*bb)/2;
   const l=Math.max(m,n,0.1);
   let tb=0, ht='';
   if(Y>0 && q>0){ const fp=q/B; tb = Y>=l ? 1.5*l*Math.sqrt(fp/Fy) : 2.11*Math.sqrt(fp*Y*(l-Y/2)/Fy);
     ht=`m = (N−0.95d)/2 = (${N}−0.95×${dd.toFixed(1)})/2 = ${m.toFixed(2)} ; n = ${n.toFixed(2)} → l = ${l.toFixed(2)} cm ; f<sub>p</sub> = ${fp.toFixed(1)} ksc<br>`+
        (Y>=l?`Y ≥ l → t<sub>p,req</sub> = 1.5·l·√(f<sub>p</sub>/F<sub>y</sub>) = 1.5×${l.toFixed(2)}×√(${fp.toFixed(1)}/${Fy}) = ${tb.toFixed(2)} cm (DG1 3.3.14a)`:`Y &lt; l → t<sub>p,req</sub> = 2.11√(f<sub>p</sub>Y(l−Y/2)/F<sub>y</sub>) = ${tb.toFixed(2)} cm (DG1 3.4.7b)`); }
   const flange=(s.type==='H'||s.type==='C')?(s.tf||0):(s.t||0);
-  const x=fr-dd/2+flange/2; let tt=0;
+  const x=pl.par?((pl.nPerRow>1?B/2-pl.ed2:0)-bb/2):(fr-dd/2+flange/2); let tt=0;
   const Tplate=both?Tu:Tu;
-  if(Tplate>0 && x>0){ tt=2.11*Math.sqrt(Tplate*x/(B*Fy)); ht+=`<br>ด้านแรงดึง: x = f − d/2 + t<sub>f</sub>/2 = ${x.toFixed(2)} cm → t<sub>p,req</sub> = 2.11√(T<sub>u</sub>x/(B·F<sub>y</sub>)) = 2.11√(${Tplate.toFixed(0)}×${x.toFixed(2)}/(${B}×${Fy})) = ${tt.toFixed(2)} cm (DG1 3.4.8)`; }
+  if(pl.par&&Tplate>0){ if(x<STD_CNUT){ ok=false; ht+=`<br>ด้านแรงดึง: Anchor อยู่ห่างขอบเสาเพียง x = ${x.toFixed(2)} cm (&lt; ${STD_CNUT} cm ใส่น็อตไม่ได้/ชนเสา) → <b class="fail">ต้องใช้ Anchor ≥ 2 ดอกต่อแถว และ B ≥ b + 2(${STD_CNUT} + ระยะขอบ)</b>`; }
+    if(x>0){ const b1=Math.min(N/2,2*x), be=2*b1; tt=2.11*Math.sqrt(Tplate*x/(be*Fy)); ht+=`<br>ด้านแรงดึง (แผ่นยื่นสองข้างเสา, Anchor ข้างละแถว): x = (B/2 − ระยะขอบ) − b/2 = (${B}/2 − ${pl.ed2}) − ${bb.toFixed(1)}/2 = ${x.toFixed(2)} cm ; ความกว้างรับต่อข้าง b<sub>1</sub> = min(N/2, 2x) = ${b1.toFixed(1)} cm → b<sub>eff</sub> = 2b<sub>1</sub> = ${be.toFixed(1)} cm<br>t<sub>p,req</sub> = 2.11√(T<sub>u</sub>x/(b<sub>eff</sub>F<sub>y</sub>)) = 2.11√(${Tplate.toFixed(0)}×${x.toFixed(2)}/(${be.toFixed(1)}×${Fy})) = ${tt.toFixed(2)} cm (DG1 3.4.8)`; } }
+  else if(Tplate>0 && x>0){ tt=2.11*Math.sqrt(Tplate*x/(B*Fy)); ht+=`<br>ด้านแรงดึง: x = f − d/2 + t<sub>f</sub>/2 = ${x.toFixed(2)} cm → t<sub>p,req</sub> = 2.11√(T<sub>u</sub>x/(B·F<sub>y</sub>)) = 2.11√(${Tplate.toFixed(0)}×${x.toFixed(2)}/(${B}×${Fy})) = ${tt.toFixed(2)} cm (DG1 3.4.8)`; }
   else if(Tplate>0){ ht+='<br>ด้านแรงดึง: x ≤ 0 (Anchor อยู่ภายในหน้าตัด) → ไม่ควบคุม'; }
   const treq=Math.max(tb,tt);
   steps.push({t:'ความหนาแผ่นเหล็ก — AISC DG1',h:ht+`<br>t<sub>p,req</sub> = ${treq.toFixed(2)} cm ; t<sub>p</sub> = ${pl.tp} cm → <b>${(treq/pl.tp).toFixed(3)}</b>`,ok:pl.tp>=treq-1e-9});
@@ -715,7 +730,9 @@ const WELD_MIN = t => t<=0.6?0.3:(t<=1.3?0.5:(t<=1.9?0.6:0.8));   // Table J2.4 
 function weldCheck(sec, w, FEXX, f, tPlate, LwTruss){
   const phiRn=0.75*0.60*FEXX*0.707*w;     // kg/cm
   let Lw, Sw, Lv, h='';
-  if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){
+  if(sec.par){ const Lp=sec.Lp||20; Lw=2*Lp; Lv=Lw; Sw=2*Lp*Lp/6;
+    h=`รอยเชื่อมเสาทาบแผ่น (2 แนวตามขอบปีกเสา ยาวเท่าแผ่น N): L<sub>w</sub> = 2×${Lp} = ${Lw.toFixed(1)} cm ; S<sub>w</sub> = 2N²/6 = ${Sw.toFixed(1)} cm² ; เส้นรับเฉือน = ${Lv.toFixed(1)} cm`; }
+  else if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){
     const hw=sec.d-2*sec.tf; Lw=2*sec.bf+2*(sec.bf-sec.tw)+2*hw; Lv=2*sec.bf;
     const Iw=2*sec.bf**3/12+2*(sec.bf-sec.tw)**3/12+2*hw*(sec.tw/2)**2; Sw=Iw/(sec.bf/2);
     h=`รอยเชื่อมรอบหน้าตัด (ดัดรอบแกนรอง): L<sub>w</sub> = ${Lw.toFixed(1)} cm ; S<sub>w,y</sub> = ${Sw.toFixed(1)} cm² ; เส้นรับเฉือน (ปีก) = 2b<sub>f</sub> = ${Lv.toFixed(1)} cm`;
