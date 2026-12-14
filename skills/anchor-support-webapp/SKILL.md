@@ -148,3 +148,28 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - print CSS (support.css v2.9): .sm-dockp static, rt-hide แสดง, .rb-dlg static, override `body.hide-* #anchorApp #anResCard` ด้วย 2-id selector
 - คู่มือ 7.17 (FIG rb_file, rb_input, rb_sp, rb_proj, an_bar, an_a2, an_as, an_asc, an_res, sp_rescalc, ae_st1, ae_st3 · EX rb_proj, an_in, an_as, an_res, ae_st1)
 - tests/v29.test.js (≈50 checks) · ปรับ v22test · v252layout · v282mdl · release รวม 23 ชุด
+
+## v2.9.1 — ส่งค่ากลับ Anchor → Support · ซิงก์แรงไปมา · ชุดคำสั่งหน้าแก้ไขกลุ่มเดียว (14 ธ.ค. 2569)
+- คำขอ: ปุ่มส่งค่าแผ่นที่แก้ใน Anchor กลับ Support (รูปอัปเดตทันที) · แรงอัปเดตไปมาเมื่อแก้แรง/ชนิด · รวมคำสั่งหน้าแก้ไข Anchor เป็นชุดเดียว ตัดซ้ำ เติมที่ขาด
+- ไฟล์ใหม่ `src/anchor-sync.js` (build.py ต่อจาก ribbon.js) = `window.AnchorSync` {toSupport, pull, auto, linked, setAuto, paint, plates, anVals, state}
+  - plates(): หลายจุด = index ทุกจุดของ AnchorPoints · จุดเดียว = [SupportSend.state.sent.i]
+  - toSupport(): เขียน sp_p*/sp_q*/sp_m* (B·N·tp·n) ตาม face (wall ตรง · floor สลับ B/N) · nb คู่ → nPerRow=nb/2 · sp_fc/sp_ha จากจุด active · ล็อก AUTO_F · U.compute() · pull(true,quiet) · เปิด support + asy-flash · คืน {at,ch,done,anc}
+  - pull(force): เทียบ key(lcRows) · ไม่ force = ข้ามจุดที่ผู้ใช้แก้แรงเอง (state.edited) · หลายจุดเขียนผ่าน `AP.computeAll(designFn)`
+  - auto(): debounce 60 ms เรียกจาก hook SupportLoads.afterCompute (ใน support-send.js) · ปิดได้ด้วย #asyAuto (localStorage asyAuto)
+  - แถบ #asyBar (.asy-bar) หลัง #spMdlBar · ซ่อนจนกว่าจะเชื่อม
+- support-ui: แยก `lcRows(i)` (ULT combo → {name,Nua,Vua,dir,eN,eV}) ใช้ทั้ง loadPlate และ AnchorSync · export lcRows, isLocked
+- support-send: #ssBack เพิ่ม data-ssb sync/pull · ✕ = ยกเลิกเชื่อม + paint
+- anchor-editor: หัวเหลือชื่อ/DCR/#aeUpd · `#aeCmds` 4 กลุ่ม `.ae-cg` (ตรวจสอบ upd/auto · มุมมอง 3D data-aev · เชื่อม Support sync/pull · ปิด close) · ลบ .ae-3dbar และปุ่มขั้น ③ (เหลือ .ae-st3hint)
+- แรงที่แก้เองใน Anchor ไม่ย้อนเป็นแรง Member ได้ (ไม่มี inverse) → แจ้งผู้ใช้
+- คู่มือ 7.18 hp-sync (FIG sy_back, sy_bar, ae_cmds · EX sy_back, sy_force) · tests/v291.test.js (30 checks) · v29 ขั้น ③ ตรวจ .ae-st3hint · release รวม 24 ชุด
+
+## v2.9.2 — 📑 เอกสาร (รายการคำนวณ · แบบก่อสร้าง · BOQ) · 🔩 จัดรูปแบบ Bolt · คอนกรีตล็อก · ทางเลือกมีรูป · ปุ่มแก้ไขทันที (14 ธ.ค. 2569)
+- คำขอ: รายการคำนวณอัตโนมัติแบบ ETABS (ละเอียด/สรุป มีกรอบ) · ชุดแบบก่อสร้าง (Mark · รูปด้าน · ตัด · ขยาย · 3D · สเกล) · Ribbon เอกสาร popup แก้ได้ 100% · ย้ายตารางพิกัดเข้าแท็บ ② · ดับเบิลคลิกแผ่นเหล็กเลือกรูปแบบ Bolt (รูปแรเงา) · Auto ล็อกคอนกรีต · การ์ดทางเลือกมีรูป คลิก=เลือก/แก้ ดับเบิลคลิก=ใช้ · ปุ่มแก้ไขในรายการไม่ผ่าน · ซ่อน KPI หน้า Anchor · แท็บป้อนค่า Support สีฟ้าอ่อน
+- `src/doc-center.js` = `window.DocCenter` {open(mode calc|sum|dwg|boq), close, setMode, parts, boqRows, boqCsv, docHtml, _elev} · popup #dcPop (.dc-top · .dc-side #dcTree #dcOpts · #dcView) · Ribbon เมนู `doc` ปุ่ม dc-calc/dc-sum/dc-dwg/dc-boq
+  - รูปด้าน elevSvg: bboxS margin = max(30, 26k) · มิติแนวนอนใต้คาน (ยึดผนัง) · แนวดิ่งขวา · ค้ำยันด้านนอก −(hh+6) · ป้าย Mark ชิ้นเดียวกันครั้งเดียว (seenMk) · secSvg มิติ off +7 (นอกหน้าตัด) tf ซ้าย
+- `src/anchor-pattern.js` = `window.AnchorPattern` {open, close, data, best, thumb} · popup #apPop 16 การ์ด .ap-card[data-apk] · #apEd (data-ape sx/sy/B/N, data-ap-use) · #apAuto · global click [data-ap-open] · Ribbon an-pat
+- anchor-layout: `patternOptions()` / `usePattern(o)` / `lockedEdges()` (แผงมีขนาด → edgesFromPanel) · applyL ค่าเริ่มต้น `inputEdges()` = ด้านที่พิมพ์ใช้ค่าพิมพ์ ด้านว่างล็อกตามแผง · handler ช่อง ly_d* ใช้ userEdges() (ผู้ใช้ลบ = ขอบไกล) · autoDesign/pattern ใช้ lockedEdges → ไม่ขยายคอนกรีต · applyL ไม่ล้าง ANCHOR3D_MEMBER (coverMember)
+- anchor-editor: กลุ่ม coords (#aeCoordHome) ในแท็บ ② (coordIn/coordOut ย้าย .coord-side) · optPic รูปย่อ · optSelect + #aeOptEd · dblclick ใช้ทันที · patHtml [data-aepat] · fixBtns .ae-fixbtn[data-aefix] (.conc = เปลี่ยนคอนกรีต) + fixMsg 15 s
+- console.js: `.cmd-kpis.kpi-off` เมื่อ tab=anchor · support.css: #spInTabs ตัวแปร --sp-lb/--sp-lb2/--sp-lbl/--sp-lbt/--sp-lba (ฟ้าอ่อน + น้ำเงินเข้ม) กับ .sp-intab/.sp-tpl/.sp-mode
+- คู่มือ 7.19 hp-doc (FIG dc_top, dc_side, dc_elev, dc_boq, ap_pop, ae_optpic, ae_fixes, ae_coords, sp_intabs · EX dc_calc, dc_dwg, dc_boq, ap_case, ap_res, ap_auto, ae_fix)
+- tests: v292.test.js (เอกสาร) · v292bolt.test.js (รูปแบบ Bolt/ล็อกคอนกรีต/รูป/ปุ่มแก้/ฟ้าอ่อน) · v29 คลิกทางเลือกเปลี่ยนเป็น dblclick · v21 ผ่านด้วย inputEdges · release รวม 26 ชุด

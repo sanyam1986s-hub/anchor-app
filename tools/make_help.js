@@ -373,6 +373,81 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const SL=w.SupportLayout; if(SL){ SL.setView('calc'); await sleep(30); FIG.sp_rescalc=shot(d.querySelector('#spResCard .viewbar')||$('spResCard').firstElementChild); SL.setView('brief'); }
       RB.tab=t0; w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.9 fig error',e&&e.stack); }
+  /* ---------- v2.9.1 ส่งค่ากลับ Anchor → Support · ซิงก์แรง · ชุดคำสั่งหน้าแก้ไข ---------- */
+  try{ const AS=w.AnchorSync, SS=w.SupportSend, U=w.SupportUI, AE=w.AnchorEditor; if(AS&&SS&&U){
+      const ev=(o,t)=>o.dispatchEvent(new w.Event(t,{bubbles:true})); const st0=SS.step, dl0=SS.delay; SS.step=0; SS.delay=0;
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl, lk0=JSON.stringify(U._st.lock);
+      const tb=d.querySelector('.sp-tpl[data-tpl="T2"]'); if(tb){ tb.click(); await sleep(250);
+        const p0=JSON.parse(JSON.stringify(U._st.last.pcs[0])); SS.open(0,'one'); await sleep(40); d.querySelector('#ssPop [data-ss="ok"]').click(); await sleep(200);
+        const keep={B:$('p3B').value,N:$('p3N').value,T:$('p3T').value,fc:$('fc').value,lc:$('lcTable').querySelector('tbody').innerHTML};
+        FIG.sy_back=shot($('ssBack'));
+        AE.open(); await sleep(60); FIG.ae_cmds=shot($('aeCmds')); AE.close(true); await sleep(30);
+        const wall=p0.face==='wall', B1=p0.pl.B+5, N1=p0.pl.N+5, set=(id,v)=>{ $(id).value=String(v); ev($(id),'input'); ev($(id),'change'); };
+        set('p3B',wall?B1:N1); set('p3N',wall?N1:B1); set('p3T',2.0); w.update(); await sleep(60);
+        const r=AS.toSupport(); await sleep(250); const q=U._st.last.pcs[0];
+        FIG.sy_bar=shot($('asyBar'));
+        EX.sy_back=`ตัวอย่าง T2 (${p0.label}): ส่งไป Anchor ได้แผ่น ${p0.pl.B} × ${p0.pl.N} × ${p0.pl.tp*10} มม. · ในหน้า Anchor แก้เป็น B ${B1} cm · N ${N1} cm · t 20 มม. → กด ⇄ ส่งค่ากลับ Support → Support แผ่น ${q.pl.B} × ${q.pl.N} × ${q.pl.tp*10} มม. (🔒 ล็อก) · แถบ ⇄ แสดง “${(($('asyBar').querySelector('.asy-msg')||{}).textContent||'').replace(/\s+/g,' ').trim().slice(0,110)}…”`;
+        const ld=d.querySelector('.sp-ld'), rA=U.lcRows(0); if(ld){ const v0=+ld.value; ld.value=String(v0*2); ev(ld,'input'); U.compute(); await sleep(200);
+          const rB=U.lcRows(0), n1=d.querySelector('#lcTable tbody tr .lc-Nua');
+          EX.sy_force=`ใน Support แก้แรงแรกบน Member จาก ${v0} เป็น ${v0*2} kg → แรงที่จุดยึด ${rA[0].name}: N<sub>ua</sub> ${rA[0].Nua} → ${rB[0].Nua} kg · V<sub>ua</sub> ${rA[0].Vua} → ${rB[0].Vua} kg → ตาราง Load Case หน้า Anchor = ${n1?n1.value:'-'} kg ทันที (ซิงก์อัตโนมัติ)`;
+          ld.value=String(v0); ev(ld,'input'); }
+        U._st.lock=JSON.parse(lk0); { const xb=$('ssBack')&&$('ssBack').querySelector('[data-ssb="x"]'); if(xb) xb.click(); }
+        const tb0=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb0) tb0.click(); await sleep(200);
+        set('p3B',keep.B); set('p3N',keep.N); set('p3T',keep.T); set('fc',keep.fc); $('lcTable').querySelector('tbody').innerHTML=keep.lc; if(w.renumberLC) w.renumberLC(); w.update(); await sleep(60); }
+      SS.step=st0; SS.delay=dl0; w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.9.1 fig error',e&&e.stack); }
+  /* ---------- v2.9.2 📑 เอกสาร (รายการคำนวณ · แบบก่อสร้าง · BOQ) · 🔩 จัดรูปแบบ Bolt · ทางเลือกมีรูป · ปุ่มแก้ไขทันที ---------- */
+  try{ const DC=w.DocCenter, U=w.SupportUI; if(DC&&U){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;
+      const tb=d.querySelector('.sp-tpl[data-tpl="T1"]'); if(tb){ tb.click(); await sleep(300); }
+      FIG.sp_intabs=shot(d.querySelector('#spInTabs .sp-inhead')||$('spInTabs'));
+      DC.open('calc'); await sleep(120); const pop=$('dcPop');
+      FIG.dc_top=shot(pop.querySelector('.dc-top')); FIG.dc_side=shot(pop.querySelector('.dc-side'));
+      const sh=[...pop.querySelectorAll('#dcView .dc-sheet')], P=DC.parts();
+      EX.dc_calc=`แบบ 1 (T1) แขนยื่นยึดผนัง + เหล็กยึดรั้ง: กด 📑 รายการคำนวณ → สร้างทันที ${sh.length} แผ่น A4 · ชิ้นส่วนหลัก ${P.mem.map(m=>m.mark).join(', ')} · แผ่นยึด ${(P.pl||[]).map(m=>m.mark).join(', ')||'-'} · Anchor ${(P.anc||[]).map(m=>m.mark).join(', ')||'AB1'} · ทุกแผ่นมีกรอบ + Title block`;
+      pop.querySelector('[data-dcm="dwg"]')&&pop.querySelector('[data-dcm="dwg"]').click(); await sleep(150);
+      const ds=[...$('dcView').querySelectorAll('.dc-sheet.dc-dwg')]; const el=ds[1]&&ds[1].querySelector('svg.dc-svg');
+      if(el){ const c=el.cloneNode(true); c.setAttribute('width','100%'); c.removeAttribute('height'); c.setAttribute('style','max-width:720px;background:#fff'); FIG.dc_elev=`<div class="hp-shot" inert>${c.outerHTML}</div>`; }
+      EX.dc_dwg=`ชุดแบบ ${ds.length} แผ่น A3: ① หมายเหตุทั่วไป + ตารางวัสดุมีเบอร์ (${P.mem.map(m=>m.mark+' '+m.name).join(' · ')}) ② รูปด้าน ${(/มาตราส่วน 1 : (\d+)/.exec(ds[1]?ds[1].textContent:'')||['','-'])[1]==='-'?'':'มาตราส่วน 1 : '+(/มาตราส่วน 1 : (\d+)/.exec(ds[1].textContent)||[])[1]} ③ รูปตัดทุกหน้าตัด ④ แบบขยายแผ่นยึด ⑤ รูป 3D`;
+      pop.querySelector('[data-dcm="boq"]')&&pop.querySelector('[data-dcm="boq"]').click(); await sleep(150);
+      const rows=DC.boqRows(); FIG.dc_boq=shot($('dcView').querySelector('table'));
+      EX.dc_boq=rows.slice(0,6).map(r=>`${r.mark} ${r.qty.toFixed(1)} ${r.unit}`).join(' · ')+` · รวมทั้งสิ้น ${((($('dcView').querySelector('.dc-grand')||{}).textContent||'').match(/[\d,]+\.\d+/)||['-'])[0]} บาท (ราคาประมาณ แก้ได้)`;
+      DC.close(); const tb0=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb0) tb0.click(); await sleep(200); }
+  }catch(e){ console.log('v2.9.2 doc fig error',e&&e.stack); }
+  try{ const AL=w.AnchorLayout, AP=w.AnchorPattern, AE=w.AnchorEditor; if(AL&&AP&&AE){ w.showAppTab('anchor'); await sleep(80);
+      const ids=['anchorType','anchorSize','steelGrade','fc','hef','panelW','panelH','ha','concreteCond','abrgInput','p3B','p3N','p3T','ly_dL','ly_dR','ly_dT','ly_dB'], keep={}; ids.forEach(i=>{ if($(i)) keep[i]=$(i).value; });
+      const rowsB=[...d.querySelectorAll('#coordTable tbody tr')].map(tr=>[+tr.querySelector('.bx').value,+tr.querySelector('.by').value]);
+      const lcs=[...d.querySelectorAll('#lcTable tbody tr')].map(tr=>[tr.querySelector('.lc-Nua').value,tr.querySelector('.lc-Vua').value]);
+      const pc0=Object.assign({},w.ANCHOR_PLATE_C||{x:0,y:0}), mem0=w.ANCHOR3D_MEMBER;
+      const setB=pts=>{ const tb=d.querySelector('#coordTable tbody'); tb.innerHTML=''; pts.forEach(([x,y])=>tb.appendChild(w.boltRow(x,y))); w.renumberBolts(); };
+      /* ตัวอย่างหน้างาน: เสา คสล. เดิมหน้ากว้าง 20 cm ยาว 120 cm · ha 20 cm · Adhesive M12 hef 9 · f'c 240 แตกร้าว */
+      $('anchorType').value='Adhesive'; $('anchorSize').value='M12'; w.applySizePreset(); $('hef').value=9; $('fc').value=240; $('concreteCond').value='cracked';
+      set('panelW',20); set('panelH',120); set('ha',20);
+      [...d.querySelectorAll('#lcTable tbody tr')].forEach((tr,i)=>{ tr.querySelector('.lc-Nua').value=i?300:500; tr.querySelector('.lc-Vua').value=i?250:400; });
+      w.update(); await sleep(60);
+      AE.open(); await sleep(60); AE.select('plate'); AP.open(); await sleep(120);
+      const D=AP.data(), pass=D.list.filter(o=>o.pass), fit=D.list.filter(o=>o.fit), best=AP.best(), no=D.list.find(o=>o.key==='2x1');
+      const c14=$('apPop').querySelector('.ap-card[data-apk="1x3"]'); if(c14&&!c14.disabled){ c14.click(); await sleep(40); }
+      FIG.ap_pop=shot($('apPop').querySelector('.ap-box')||$('apPop'));
+      EX.ap_case=`เสา คสล. เดิม หน้ากว้าง 20 cm × ยาว 120 cm · h<sub>a</sub> 20 cm · f'c 240 ksc แตกร้าว · Adhesive M12 h<sub>ef</sub> 9 cm · N<sub>ua</sub> 500 kg · V<sub>ua</sub> 400 kg`;
+      EX.ap_res=`จาก 16 รูปแบบ วางได้ ${fit.length} รูปแบบ · ผ่าน ACI ${pass.length} รูปแบบ (${pass.slice(0,4).map(o=>o.key.replace('x','×')+' DCR '+f3(o.dcr)).join(' · ')||'ไม่มี'}) · 2×1 ใช้ไม่ได้: ${no?no.why.replace(/<[^>]+>/g,''):'-'}`;
+      EX.ap_auto=best?`⚡ Auto เลือก ${best.key.replace('x','×')} = ${best.n} ดอก${best.nx>1?' · s<sub>x</sub> '+f1(best.sx)+' cm':''}${best.ny>1?' · s<sub>y</sub> '+f1(best.sy)+' cm':''} · แผ่นเหล็ก ${f1(best.B)} × ${f1(best.N)} cm อัตโนมัติ · DCR ${f3(best.dcr)} · คอนกรีตยังเป็น 20 × 120 × 20 cm`:'ไม่มีรูปแบบที่ผ่าน → ปุ่ม ⚡ Auto เป็นสีเทา ให้เพิ่มขนาด/h_ef ก่อน';
+      if(best){ $('apAuto').click(); await sleep(150); } else AP.close();
+      AE.select(null); AE.showStep(1); await sleep(100); const p1=$('aeProps').querySelector('[data-aest-p="1"]');
+      const hc=p1&&[...p1.querySelectorAll('[data-aeopt^="hef|"]')].find(b=>!b.classList.contains('cur')); if(hc){ hc.click(); await sleep(40); }
+      FIG.ae_optpic=shot(p1);
+      /* ปุ่มแก้ไขทันที: ทำให้ไม่ผ่านด้วยระยะห่างแคบ */
+      AL.usePattern(Object.assign({},AP.data().list.find(o=>o.key==='1x2'),{sy:6})); await sleep(60); AE.upd(); await sleep(150);
+      const fb=[...$('aeRatio').querySelectorAll('[data-aefix]')]; FIG.ae_fixes=shot($('aeRatio').querySelector('.ae-fixes')||$('aeRatio'));
+      const sp=fb.find(b=>/เพิ่มระยะห่าง/.test(b.textContent)); let s2='-';
+      if(sp){ sp.click(); await sleep(250); const ys=[...d.querySelectorAll('#coordTable tbody tr')].map(r=>+r.querySelector('.by').value); s2=f1(Math.abs(ys[1]-ys[0])); }
+      EX.ae_fix=`1×2 ระยะห่าง s<sub>y</sub> 6 cm → ❌ s &lt; s<sub>min</sub> · มีปุ่ม 🛠️ ${fb.length} ปุ่ม · กด "เพิ่มระยะห่าง" → s<sub>y</sub> = ${s2} cm · ผังและผลอัปเดตทันที ขึ้น ✔ นำไปใช้แล้ว · คอนกรีต ${$('panelW').value} × ${$('panelH').value} cm ไม่เปลี่ยน`;
+      AE.showStep(2); await sleep(40); FIG.ae_coords=shot($('aeProps').querySelector('[data-grp="coords"]'));
+      AE.close(true); await sleep(40);
+      ids.forEach(i=>{ if(keep[i]!=null&&$(i)) $(i).value=keep[i]; }); setB(rowsB);
+      [...d.querySelectorAll('#lcTable tbody tr')].forEach((tr,i)=>{ if(lcs[i]){ tr.querySelector('.lc-Nua').value=lcs[i][0]; tr.querySelector('.lc-Vua').value=lcs[i][1]; } });
+      w.ANCHOR_PLATE_C=pc0; w.ANCHOR3D_MEMBER=mem0; w.update(); await sleep(60); }
+  }catch(e){ console.log('v2.9.2 bolt fig error',e&&e.stack); }
   /* ---------- v2.8.2 แท็บ 🏗️ สร้าง/แก้ไข Model (การ์ดหัวย้ายเข้าแผง) ---------- */
   try{ const U=w.SupportUI, DK=w.SupportDock, SEd=w.SupportEditor; if(U&&DK&&$('spMdlPane')){
       w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl, mode0=U._st.mode;

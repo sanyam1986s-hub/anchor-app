@@ -741,6 +741,13 @@ function restore(s){
 
 /* ---------------- link to ACI 17 anchor module ---------------- */
 /* ตั้งค่าหน้า Anchor ให้เป็นแผ่นยึดจุดที่ i (ไม่เปลี่ยนแท็บ ไม่คำนวณ) */
+/* v2.9.1 แรงทุก Load Combination ที่แผ่นยึด i → แถว Load Case ของหน้า Anchor (ใช้ทั้งส่งไปและซิงก์แรงอัตโนมัติ) */
+function lcRows(i){
+  if(!st.last) return []; const {cfg}=st.last; const p=st.last.pcs[i]; if(!p) return []; const pl=p.pl, face=p.face;
+  return ULT(cfg).map(c=>{ let f, pc; if(p.merged){ pc=mergedAt(st.last.an,p,c.id); f=pc.pf; } else { const R=st.last.an.res[c.id].reactions[p.node]; f=SE.plateForces(face,R); pc=SE.plateCheck(pl,f); }
+    const N=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
+    return {name:c.id+' '+(p.merged?p.nodes.join('+'):p.node),Nua:Math.round(N),Vua:Math.round(f.V),dir:f.shearDir,eN:+(pc.both?pc.eN:0).toFixed(2),eV:0}; });
+}
 function loadPlate(i){
   if(!st.last) return; const {cfg}=st.last; const p=st.last.pcs[i]; if(!p) return;
   const pl=p.pl, pf=p.w.pf, face=p.face;
@@ -754,9 +761,7 @@ function loadPlate(i){
   anchors.forEach(a=>tb.appendChild(boltRow(+a.x.toFixed(2),+a.y.toFixed(2)))); if(typeof renumberBolts==='function') renumberBolts();
   // load cases: governing + all ultimate combos at this plate
   const lb=document.querySelector('#lcTable tbody'); lb.innerHTML='';
-  ULT(cfg).forEach(c=>{ let f, pc; if(p.merged){ pc=mergedAt(st.last.an,p,c.id); f=pc.pf; } else { const R=st.last.an.res[c.id].reactions[p.node]; f=SE.plateForces(face,R); pc=SE.plateCheck(pl,f); }
-    const N=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
-    lb.appendChild(lcRow({name:c.id+' '+(p.merged?p.nodes.join('+'):p.node),Nua:Math.round(N),Vua:Math.round(f.V),dir:f.shearDir,eN:+(pc.both?pc.eN:0).toFixed(2),eV:0})); });
+  lcRows(i).forEach(r=>lb.appendChild(lcRow(r)));
   if(typeof renumberLC==='function') renumberLC();
   // 3D plate & member stub
   set('p3B',face==='wall'?pl.B:pl.N); set('p3N',face==='wall'?pl.N:pl.B); set('p3T',pl.tp);
@@ -812,5 +817,5 @@ function init(){
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();

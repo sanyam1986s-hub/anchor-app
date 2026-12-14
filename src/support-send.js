@@ -120,7 +120,7 @@ function ok(){
   $('ssStatus').textContent='🌀 กำลังทะลุมิติไป Anchor to Concrete…';
   const i=Math.min(S.i,G.list.length-1), view=S.view, label=view==='all'?`ทุกจุด (${G.list.length})`:G.list[i].label;
   const go=()=>{ try{ window.SupportUI.sendToAnchor(i,view==='all'?'all':undefined); }catch(e){ console.error(e); }
-    S.sent={i,view,label,tpl:G.tpl,at:Date.now()}; S.busy=false; close(); paintBack(); arrive(); };
+    S.sent={i,view,label,tpl:G.tpl,at:Date.now()}; S.busy=false; close(); paintBack(); arrive(); if(window.AnchorSync) AnchorSync.linked(); };
   if(reduce()||API.delay<=0) go(); else later(go,API.delay);
 }
 /* ---------- ถึงหน้า Anchor: แสงวาร์ปจาง + ปุ่มลอย ↩ กลับไป Support ---------- */
@@ -131,10 +131,10 @@ function arrive(){
 function backEl(){
   let b=$('ssBack'); if(b) return b;
   b=document.createElement('div'); b.id='ssBack'; b.className='ss-backbar';
-  b.innerHTML=`<button type="button" class="ss-bk" data-ssb="back" data-tip="ย้อนกลับไป Support|กลับไปหน้า Support เหล็ก + จุดต่อ (Model เดิม) เพื่อแก้ค่าแล้วส่งใหม่">↩ ย้อนกลับไป Support</button><span class="ss-bl" id="ssBackL"></span><button type="button" class="ss-bx" data-ssb="x" aria-label="ซ่อน">✕</button>`;
+  b.innerHTML=`<button type="button" class="ss-bk" data-ssb="back" data-tip="ย้อนกลับไป Support|กลับไปหน้า Support เหล็ก + จุดต่อ (Model เดิม) เพื่อแก้ค่าแล้วส่งใหม่">↩ ย้อนกลับไป Support</button><button type="button" class="ss-bk ss-sync" data-ssb="sync" data-tip="ส่งค่ากลับไป Support|ส่งแผ่นเหล็ก B · N · t · จำนวน Anchor · f'c · h<sub>a</sub> ที่แก้ในหน้า Anchor กลับไปที่ Support แล้วคำนวณ Model ใหม่ รูปอัปเดตทันที">⇄ ส่งค่ากลับ Support</button><button type="button" class="ss-bk ss-pull" data-ssb="pull" data-tip="ดึงแรงล่าสุดจาก Support|แทนตาราง Load Case ในหน้า Anchor ด้วยแรงล่าสุดจาก Model Support (ทุกจุดยึดที่รับมา)">🔄 ดึงแรง</button><span class="ss-bl" id="ssBackL"></span><button type="button" class="ss-bx" data-ssb="x" aria-label="ซ่อน">✕</button>`;
   document.body.appendChild(b);
   b.addEventListener('click',e=>{ const t=e.target.closest('[data-ssb]'); if(!t) return;
-    if(t.dataset.ssb==='back') back(); else { S.sent=null; paintBack(); } });
+    if(t.dataset.ssb==='back') back(); else if(t.dataset.ssb==='sync'){ if(window.AnchorSync) AnchorSync.toSupport(); } else if(t.dataset.ssb==='pull'){ if(window.AnchorSync) AnchorSync.pull(true); } else { S.sent=null; paintBack(); if(window.AnchorSync) AnchorSync.paint(); } });
   return b;
 }
 function curTab(){ const a=document.querySelector('.app-tab.active'); return a?a.dataset.tab:''; }
@@ -159,7 +159,7 @@ function hook(){
   const sat=window.showAppTab; if(typeof sat==='function'&&!sat._ss){ const fn=function(){ const r=sat.apply(this,arguments); try{ paintBack(); if(arguments[0]==='support') mountBtn(); }catch(e){} return r; };
     Object.keys(sat).forEach(k=>{ fn[k]=sat[k]; }); fn._ss=1; window.showAppTab=fn; }
   if(window.SupportLoads&&!SupportLoads.__ss){ SupportLoads.__ss=1; const pa=SupportLoads.afterCompute;
-    SupportLoads.afterCompute=function(){ const r=pa.apply(this,arguments); setTimeout(()=>{ mountBtn(); const p=$('ssPop'); if(p&&p.classList.contains('open')&&!S.busy) render(false); },0); return r; }; }
+    SupportLoads.afterCompute=function(){ const r=pa.apply(this,arguments); setTimeout(()=>{ mountBtn(); const p=$('ssPop'); if(p&&p.classList.contains('open')&&!S.busy) render(false); if(window.AnchorSync) AnchorSync.auto(); },0); return r; }; }
 }
 function init(){ hook(); mountBtn(); setTimeout(mountBtn,0); }
 Object.assign(API,{open,close,ok,back,gather,checks:(v)=>{ const G=gather(); return G?checks(G,v||sel(G)):[]; }});

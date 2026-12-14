@@ -12,7 +12,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const U=w.SupportUI, SEd=w.SupportEditor, SM=w.SupportModel;
  ok(!!SM&&typeof SM.openPop==='function'&&typeof SM.saveModel==='function','มีโมดูล SupportModel');
  // 1) layout
- const mc=$('spSvg').closest('.card'), kids=[...mc.children].map(e=>e.id||e.tagName);
+ const mc=$('spSvg').closest('.card'), kids=[...mc.children].filter(e=>e.id!=='asyBar').map(e=>e.id||e.tagName);
  ok(mc.contains($('spInTabs'))&&mc.contains($('spParams'))&&mc.contains($('sp_pB')),'ข้อมูลออกแบบ (ระยะ · หน้าตัด · แผ่นยึด) อยู่ในการ์ดแบบจำลอง 2D');
  ok(kids[0]==='H2'&&kids.indexOf('spMdlBar')===1&&kids.indexOf('spInTabs')===2&&$('spInBody').contains($('spAssign')),'ลำดับ: หัวการ์ด → แถบ Model → แท็บป้อนค่าเดียว (🎯 ชิ้นที่เลือก เป็นแท็บย่อย) → รูป');
  ok(/ป้อนค่า/.test($('spInTabs').querySelector('.sp-intitle').textContent)&&/Assign/.test($('spInTabs').querySelector('[data-in="as"]').textContent),'หัวข้อ “📝 ป้อนค่า” + แท็บย่อย 🎯 ชิ้นที่เลือก (Assign)');

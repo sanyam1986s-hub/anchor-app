@@ -96,6 +96,8 @@ function autoCmd(){ const tab=curTab(); status('busy','⚙️ กำลังอ
 function kpi(l,v,s,cls,target,step){ return `<button type="button" class="kpi ${cls||''}" data-go="${target}" data-step="${step||''}" title="กดเพื่อดูรายละเอียด"><span class="k-go">↗</span><span class="k-l">${l}</span><span class="k-v">${v}</span><span class="k-s">${s||''}</span></button>`; }
 function refreshKPI(){
   const box=$('cmdKpis'); if(!box) return; const tab=curTab(); let h='';
+  /* v2.9.2: หน้า Anchor ไม่แสดงแถบการ์ดสรุป (ผลเต็มอยู่ในการ์ดผลตรวจ) — ยังสร้างไว้ให้คู่มือ/ลิงก์ภายในใช้ */
+  box.classList.toggle('kpi-off',tab==='anchor');
   if(tab==='anchor'&&S.last&&S.last.list.length){
     const A=S.last, g=A.list[A.governIdx], r=g.res, I=r.inputs;
     const tm=r.tensionModes.find(m=>!m.na&&Math.abs(m.val-r.phiNn)<1e-6)||{label:'-'}, sm=r.shearModes.find(m=>!m.na&&Math.abs(m.val-r.phiVn)<1e-6)||{label:'-'};

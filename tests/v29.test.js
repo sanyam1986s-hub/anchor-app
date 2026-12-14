@@ -9,7 +9,7 @@ const vis=g=>!g.hidden;
  await sleep(700);
  /* ---------- Ribbon ---------- */
  const R=$('rbBar');
- ok(!!R&&R.previousElementSibling===d.querySelector('.app-tabs')&&R.querySelectorAll('.rb-mt').length===4,'Ribbon อยู่ใต้แท็บโปรแกรม: เมนู ไฟล์ · ป้อนค่า · แสดงผล · ช่วยเหลือ');
+ ok(!!R&&R.previousElementSibling===d.querySelector('.app-tabs')&&R.querySelectorAll('.rb-mt').length===5,'Ribbon อยู่ใต้แท็บโปรแกรม: เมนู ไฟล์ · ป้อนค่า · แสดงผล · เอกสาร (v2.9.2) · ช่วยเหลือ');
  w.showAppTab('anchor'); await sleep(150); w.Ribbon.tab='file';
  const grp=()=>[...R.querySelectorAll('.rb-grp')].filter(vis).map(g=>g.querySelector('.rb-gl').textContent);
  ok(grp().join('|')==='โครงการ|พิมพ์ · ส่งต่อ|แอป','Anchor · ไฟล์: '+grp().join('|'));
@@ -77,10 +77,10 @@ const vis=g=>!g.hidden;
  ok(AE.step===1&&so.length===5&&so.filter(b=>b.classList.contains('cur')).length===1&&ho.length>=3,'① ทางเลือกขนาด ±2 ('+so.length+') และ hef ('+ho.length+') พร้อม DCR');
  const sz0=$('anchorSize').value, hf0=$('hef').value; ok(so.every(b=>/DCR \d/.test(b.textContent)),'ทุกการ์ดแสดง DCR');
  ok($('anchorSize').value===sz0&&$('hef').value===hf0,'คำนวณทางเลือกแล้วค่าในแบบไม่เปลี่ยน');
- const pick=so.find(b=>!b.classList.contains('cur')); const zv=pick.dataset.aeopt.split('|')[1]; pick.click(); await sleep(120);
+ const pick=so.find(b=>!b.classList.contains('cur')); const zv=pick.dataset.aeopt.split('|')[1]; pick.click(); pick.dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true})); await sleep(120); /* v2.9.2: คลิก = เลือก/แก้ · ดับเบิลคลิก = ใช้ทันที */
  ok($('anchorSize').value===zv&&w.calculateAll().list[0].res.inputs.sizeKey===zv,'คลิกทางเลือก → ใช้ขนาด '+zv+' และตรวจสอบใหม่');
  AE.select('concrete'); await sleep(40); ok(p1.querySelectorAll('[data-aeopt^="fc|"]').length>=3&&p1.querySelectorAll('[data-aeopt^="cond|"]').length>=2,'คอนกรีต: ทางเลือก f\'c ±2 + สภาพคอนกรีต');
- pr.querySelector('[data-aest="3"]').click(); await sleep(30); ok(/ตรวจสอบ · ใช้ในแบบ/.test(pr.querySelector('[data-aest-p="3"]').textContent)&&pr.querySelector('[data-aest-p="3"] [data-ae="close"]'),'③ ตรวจสอบ · ใช้');
+ pr.querySelector('[data-aest="3"]').click(); await sleep(30); ok(/ตรวจสอบ · ใช้ในแบบ/.test(pr.querySelector('[data-aest-p="3"]').textContent)&&pr.querySelector('[data-aest-p="3"] .ae-st3hint'),'③ ตรวจสอบ · ใช้');
  pr.querySelector('[data-aest="2"]').click(); AE.close(true); await sleep(30);
  /* ---------- Support: ผลตรวจมีแท็บ + Ribbon ---------- */
  w.showAppTab('support'); await sleep(200); w.Ribbon.tab='file';

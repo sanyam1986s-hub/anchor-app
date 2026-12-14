@@ -11,7 +11,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
-const MENU=[['file','📁','ไฟล์'],['input','📝','ป้อนค่า'],['view','📊','แสดงผล'],['help','❓','ช่วยเหลือ']];
+const MENU=[['file','📁','ไฟล์'],['input','📝','ป้อนค่า'],['view','📊','แสดงผล'],['doc','📑','เอกสาร'],['help','❓','ช่วยเหลือ']];
 let mtab=LS.get('rbTab','file');
 const B=(id,ic,tx,tip)=>`<button type="button" class="rb-btn" data-rb="${id}" data-tip="${tip||tx}"><span class="rb-ic">${ic}</span><span class="rb-tx">${tx}</span></button>`;
 const G=(app,tab,label,inner,id)=>`<div class="rb-grp" data-rbapp="${app}" data-rbtab="${tab}"${id?` id="${id}"`:''}><div class="rb-items">${inner}</div><div class="rb-gl">${label}</div></div>`;
@@ -24,13 +24,16 @@ function html(){
    ${G('support','file','พิมพ์','','rbSpOut')}
    ${G('all','file','แอป','','rbAppOut')}
    ${G('anchor','input','แท็บป้อนค่า',B('an-a1','⚓','1. ชนิด · วัสดุ')+B('an-a2','🧱','2. ผัง · ขอบคอนกรีต')+B('an-a3','➡️','3. แรงกระทำ')+B('an-as','🎯','ชิ้นที่เลือก'))}
-   ${G('anchor','input','แก้ไข',B('an-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Anchor เต็มจอ|แก้พิกัด Bolt ขนาดคอนกรีต ha ระยะขอบ แผ่นเหล็ก พร้อม Ratio สด')+B('an-bolt','📍','พิกัด Bolt','ตารางพิกัด Bolt|เปิดหน้าแก้ไขเต็มจอที่ Anchor ดอกที่ 1'))}
+   ${G('anchor','input','แก้ไข',B('an-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Anchor เต็มจอ|แก้พิกัด Bolt ขนาดคอนกรีต ha ระยะขอบ แผ่นเหล็ก พร้อม Ratio สด')+B('an-bolt','📍','พิกัด Bolt','ตารางพิกัด Bolt|เปิดหน้าแก้ไขเต็มจอที่ Anchor ดอกที่ 1')+B('an-pat','🔩','รูปแบบ Bolt','จัดรูปแบบ Bolt|รูปแบบการจัด Bolt เป็นรูปแรเงา + รายละเอียด คลิกเลือก · แผ่นเหล็กปรับอัตโนมัติ · คอนกรีตคงตามที่ป้อน (หรือดับเบิลคลิกที่แผ่นเหล็ก)'))}
    ${G('support','input','แท็บป้อนค่า',B('sp-p0','🏗️','0. รูปแบบ · โหมด')+B('sp-p1','📏','1. ระยะ · น้ำหนัก')+B('sp-p1a','🧮','1ก. Load Case')+B('sp-p2','🔩','2. วัสดุ · หน้าตัด')+B('sp-as','🎯','ชิ้นที่เลือก'))}
    ${G('support','input','แก้ไข',B('sp-jt','🧷','3. จุดต่อ','จุดต่อ แผ่นยึด รอยเชื่อม Bolt|เปิดหน้าแก้ไขที่แผ่นยึดจุดแรก (หรือดับเบิลคลิกในรูป)')+B('sp-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Support เต็มจอ'))}
    ${G('anchor','view','ผลตรวจ · รายงาน',B('an-r1','✅','สรุปผลตรวจ')+B('an-r2','📊','เปรียบเทียบโหมด')+B('an-r3','🔀','ปฏิสัมพันธ์ T–V')+B('an-r4','📑','รายการคำนวณ'))}
    ${G('anchor','view','รูป',B('an-fig','🖼️','รูป 2D / 3D','ไปที่รูป|เลื่อนไปที่การ์ดผังแปลน 2D / รูปตัด / ภาพ 3D'))}
    ${G('support','view','ผลตรวจ · รายงาน',B('sp-brief','⚡','ผลย่อ · Ratio')+B('sp-full2','📑','ผลละเอียด')+B('sp-calc','🧾','รายการคำนวณ'))}
    ${G('support','view','รูป',B('sp-fig','🖼️','แบบจำลอง 2D','ไปที่แบบจำลองและผลวิเคราะห์ 2D'))}
+   ${G('all','doc','รายการคำนวณ',B('dc-calc','📑','รายการคำนวณ ละเอียด','จัดทำรายการคำนวณแบบละเอียด|popup ติ๊กเลือกหัวข้อแบบ ETABS · ปก สารบัญ โครงการ วัสดุ ชิ้นส่วน น้ำหนัก รูป 2D/3D ผลออกแบบ · พิมพ์ / บันทึก')+B('dc-sum','🧾','รายการคำนวณ สรุป','จัดทำรายการคำนวณแบบสรุป|ครบทุกหัวข้อแต่ย่อ (ตาราง + ผลตรวจ ไม่มีสมการทีละขั้น)'))}
+   ${G('all','doc','แบบก่อสร้าง',B('dc-dwg','📐','ชุดแบบก่อสร้าง','สร้างชุดแบบก่อสร้างอัตโนมัติ|หมายเหตุวัสดุ · ตารางวัสดุมีเบอร์ · รูปด้าน · รูปตัด · แบบขยาย · 3D แรเงา · กรอบ + Title block ปรับสเกลได้'))}
+   ${G('all','doc','ปริมาณ · ราคา',B('dc-boq','💰','BOQ','บัญชีปริมาณวัสดุ (BOQ)|ปริมาณจากแบบจำลอง Mark เดียวกับแบบ · ราคาแก้ได้ · เผื่อเศษ · ค่าแรง · VAT · ส่งออก CSV'))}
    ${G('all','help','คู่มือ',B('help','📖','คู่มือการใช้งาน','เปิดแท็บคู่มือ|ขั้นตอนใช้งานละเอียดพร้อมรูปและตัวอย่างงานจริง'),'rbHelp')}
   </div>`;
 }
@@ -71,9 +74,11 @@ function act(id){
   const AD=window.AnchorDock, AR=window.AnchorResults, AE=window.AnchorEditor, SL=window.SupportLayout, SE=window.SupportEditor;
   let m;
   if(id==='proj') proj(true);
+  else if((m=/^dc-(\w+)$/.exec(id))&&window.DocCenter) DocCenter.open(m[1]);
   else if((m=/^sm-(\w+)$/.exec(id))) sm(m[1]);
   else if((m=/^an-(a\d|as)$/.exec(id))&&AD){ AD.open(m[1]); scrollTo($('dualCard')); }
   else if(id==='an-full'&&AE) AE.open(AE.sel);
+  else if(id==='an-pat'&&window.AnchorPattern) AnchorPattern.open();
   else if(id==='an-bolt'&&AE) AE.open('bolt:0');
   else if((m=/^an-(r\d)$/.exec(id))&&AR){ AR.setTab(m[1]); scrollTo($('anResCard')); }
   else if(id==='an-fig') scrollTo($('dualCard'));

@@ -150,6 +150,11 @@ const D={
 'กาว Adhesive ≈ (ml, +20%)':'Adhesive ≈ (ml, +20%)','น้ำหนักเหล็ก Anchor (kg)':'Anchor steel weight (kg)','น้ำหนักแผ่นเหล็ก (kg)':'Plate weight (kg)','น้ำหนักเหล็กรวม (kg)':'Total steel weight (kg)',
 'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
 'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
+/* ---- v2.9.2 ศูนย์เอกสาร ---- */
+'เอกสาร':'Documents','รายการคำนวณ ละเอียด':'Calc report (full)','รายการคำนวณ สรุป':'Calc report (summary)','ชุดแบบก่อสร้าง':'Construction drawings','แบบก่อสร้าง':'Drawings','ปริมาณ · ราคา':'Quantity · cost',
+/* ---- v2.9.1 ชุดคำสั่งหน้าแก้ไข · เชื่อม Anchor ⇄ Support ---- */
+'⇄ ส่งค่ากลับ Support':'⇄ Send back to Support','🔄 ดึงแรง':'🔄 Pull forces','🔄 ดึงแรงจาก Support':'🔄 Pull forces from Support','ตรวจสอบ':'Check','มุมมอง 3D':'3D view','เชื่อม Support':'Support link',
+'📐 ตรงผัง 2D':'📐 Match 2D plan','🧊 ไอโซ':'🧊 Iso','⬇️ ด้านบน':'⬇️ Top','➡️ ด้านข้าง':'➡️ Side','⇄ เชื่อมกับ Anchor':'⇄ Linked to Anchor','ซิงก์แรงอัตโนมัติ':'Auto-sync forces','🔄 ส่งแรงไป Anchor':'🔄 Send forces to Anchor','⚓ ไปหน้า Anchor':'⚓ Go to Anchor',
 /* ---- v2.9 Ribbon · แท็บป้อนค่า Anchor · ผลตรวจมีแท็บ ---- */
 'ไฟล์':'File','ป้อนค่า':'Input','แสดงผล':'View','ช่วยเหลือ':'Help','โครงการ':'Project','ข้อมูลโครงการ':'Project info','พิมพ์ · ส่งต่อ':'Print · share','แอป':'App','พิมพ์':'Print',
 'บันทึก Model':'Save Model','เปิด Model':'Open Model','จุดต่อที่บันทึก':'Saved joints','แท็บป้อนค่า':'Input tabs','แก้ไข':'Edit','แก้ไขเต็มจอ':'Full-screen edit','พิกัด Bolt':'Bolt coordinates',

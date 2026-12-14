@@ -51,9 +51,12 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  dm('both').click(); await sleep(60); ok($('dualPlan').dataset.view==='plan'&&!!$('dualPlan').querySelector('.ae-hit [data-part="bolt:0"]'),'back to 2D + 3D → plan with click layer');
  const bb=$('dualTools').querySelector('[data-ae-open="bolt"]'); ok(!!bb&&/แก้ไขตำแหน่ง Bolt/.test(bb.textContent),'pink "📍 แก้ไขตำแหน่ง Bolt" button on the single view');
  bb.click(); await sleep(80);
- ok($('aeFull').classList.contains('open')&&$('aeMain').contains($('coordTable'))&&AE.sel==='bolt:0'&&d.querySelector('#coordTable tbody tr.ae-row'),'bolt button → popup with coordinate table, bolt #1 row focused');
+ ok($('aeFull').classList.contains('open')&&$('aeProps').contains($('coordTable'))&&AE.sel==='bolt:0'&&d.querySelector('#coordTable tbody tr.ae-row'),'bolt button → popup with coordinate table, bolt #1 row focused');
+ { const gp=$('aeProps').querySelector('.ae-grp[data-grp="coords"]'), p2=$('aeProps').querySelector('[data-aest-p="2"]');
+   ok(gp&&gp.contains($('coordTable'))&&gp.contains($('panelW'))&&gp.contains($('ha'))&&p2.contains(gp)&&!p2.hidden&&gp.classList.contains('on')&&$('aeMain').querySelector('.plan-flex.ae-nocoord')&&!$('aeMain').querySelector('.coord-side'),'v2.9.2: Anchor coordinate table + X/Y/ha sit in tab ② ป้อน / แก้ค่า (group 📍 highlighted), plan gets full width'); }
  ok(['diagForceSel','dimToggleBtn'].every(id=>$('aeMain').querySelector('.diagram-side .viewbar').contains($(id))),'display toggles follow into the popup');
  AE.close(true); await sleep(40);
+ ok(bc.querySelector('.plan-flex > .coord-side + .diagram-side')&&!bc.querySelector('.plan-flex.ae-nocoord'),'v2.9.2: close → coordinate panel back beside the plan in the hidden card (print layout unchanged)');
  ok(!$('aeFull').classList.contains('open')&&bc.contains($('coordTable'))&&$('dualTools').contains($('dimToggleBtn'))&&$('dualCard').contains($('geomSummary')),'close → table back in hidden card, toggles back on the single view');
  const kc=[...d.querySelectorAll('#cmdKpis .kpi')].find(x=>x.dataset.go==='coordTable');
  if(kc){ kc.click(); await sleep(60); ok($('aeFull').classList.contains('open'),'KPI "Anchor" → opens the bolt popup'); AE.close(true); await sleep(30); }
@@ -62,7 +65,7 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  const origCard=$('diagram').closest('.card');
  fire($('diagram').querySelector('[data-part="bolt:2"]'),'click'); fire($('diagram').querySelector('[data-part="bolt:2"]'),'dblclick'); await sleep(80);
  const ae=$('aeFull');
- ok(ae&&ae.classList.contains('open')&&$('aeMain').contains($('coordTable'))&&$('aeMain').contains($('diagram')),'double-click bolt #3 → full-screen editor with bolt table + 2D plan');
+ ok(ae&&ae.classList.contains('open')&&$('aeProps').contains($('coordTable'))&&$('aeMain').contains($('diagram')),'double-click bolt #3 → full-screen editor with bolt table + 2D plan');
  ok(AE.sel==='bolt:2'&&$('aeChip').textContent.includes('Anchor #3'),'editor focused on: '+$('aeChip').textContent);
  const rows=[...d.querySelectorAll('#coordTable tbody tr')];
  ok(rows[2].classList.contains('ae-row')&&rows.filter(r=>r.classList.contains('ae-row')).length===1,'bolt #3 row highlighted pink in the table');
