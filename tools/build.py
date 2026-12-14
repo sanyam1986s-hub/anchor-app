@@ -29,7 +29,7 @@ if 'id="anchorApp"' not in s:
     s = s.replace('<div class="wrap">', '<div id="anchorApp">\n<div class="wrap">', 1)
     s = s.replace('\n<footer>', '\n</div><!-- /anchorApp -->\n<div id="supportApp" style="display:none"></div>\n<footer>', 1)
 # scripts before </body>
-js = '<script>\n' + src('support-engine.js') + '\n</script>\n<script>\n' + src('anchor3d.js') + '\n</script>\n<script>\n' + src('support-ui.js') + '\n</script>\n<script>\n' + src('anchor-ext.js') + '\n</script>'
+js = '<script>\n' + src('support-engine.js') + '\n</script>\n<script>\n' + src('anchor3d.js') + '\n</script>\n<script>\n' + src('support-ui.js') + '\n</script>\n<script>\n' + src('anchor-ext.js') + '\n</script>\n<script>\n' + src('anchor-layout.js') + '\n</script>'
 s = put(s, '<!--V2-JS-BEGIN-->', '<!--V2-JS-END-->', js, '</body>')
 # version labels
 s = re.sub(r'<title>.*?</title>', f'<title>Anchor &amp; Support Design v{VER} — ACI 318-25 บทที่ 17 + AISC 360-22</title>', s, count=1, flags=re.S)

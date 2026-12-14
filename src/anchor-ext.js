@@ -49,7 +49,7 @@ function inject3D(){
     if(e.target.closest('[data-png]')){ const a=document.createElement('a'); a.href=viewer.toDataURL(); a.download='Anchor3D.png'; a.click(); }
   });
   // clear member stub when user edits plate manually
-  ['p3B','p3N'].forEach(id=>$(id).addEventListener('input',()=>{ window.ANCHOR3D_MEMBER=null; }));
+  ['p3B','p3N'].forEach(id=>$(id).addEventListener('input',()=>{ window.ANCHOR3D_MEMBER=null; window.ANCHOR_PLATE_C=null; }));
   window.addEventListener('resize',()=>{ if(currentView==='3d') viewer.redraw(); });
 }
 function scene3D(res){
@@ -57,7 +57,7 @@ function scene3D(res){
   const pB=parseFloat($('p3B').value), pN=parseFloat($('p3N').value), pT=parseFloat($('p3T').value);
   const cx=(G.xmin+G.xmax)/2, cy=(G.ymin+G.ymax)/2;
   const B=pB>0?pB:Math.max(10,G.extentX+10), N=pN>0?pN:Math.max(10,G.extentY+10);
-  return {panel:{W:I.panelW,H:I.panelH,ha:I.ha}, plate:{B,N,t:pT>0?pT:2.0,cx:pB>0?0:cx,cy:pN>0?0:cy}, member:window.ANCHOR3D_MEMBER||null,
+  return {panel:{W:I.panelW,H:I.panelH,ha:I.ha}, plate:{B,N,t:pT>0?pT:2.0,cx:pB>0?((window.ANCHOR_PLATE_C||{}).x||0):cx,cy:pN>0?((window.ANCHOR_PLATE_C||{}).y||0):cy}, member:window.ANCHOR3D_MEMBER||null,
     bolts:G.bolts, hef:I.hef, da:I.da, atype:I.atype, color:anchorColor(I.atype).main,
     forces:{N:I.Nua,V:I.Vua,dir:I.shearDir}, title:`${I.sizeKey} ${anchorColor(I.atype).label} · h_ef ${I.hef} cm · ${I.n} ดอก · ${I.lcName}`};
 }
@@ -104,7 +104,7 @@ function injectMode(){
   grid.before(card);
   card.addEventListener('click',e=>{
     const m=e.target.closest('[data-amode]'); if(m){ card.querySelectorAll('[data-amode]').forEach(b=>b.classList.toggle('active',b===m)); $('aDesignPanel').style.display=m.dataset.amode==='design'?'':'none'; return; }
-    if(e.target.closest('#adRun')) autoDesignAnchor();
+    if(e.target.closest('#adRun')){ if(window.AnchorLayout) AnchorLayout.autoDesign({show3d:true}); else autoDesignAnchor(); }
     if(e.target.closest('#etRun')) importEtabs();
   });
 }
@@ -175,7 +175,7 @@ function importEtabs(){
     msg.innerHTML=`✅ นำเข้า ${pick.length} จาก ${rows.length} แถว (หน่วย × ${f} → kg) — แรงถอนสูงสุด ${pick[0].Nua.toLocaleString()} kg`;
   }catch(e){ msg.innerHTML='❌ '+e.message; }
 }
-window.AnchorExt={parseEtabs,importEtabs,autoDesignAnchor};
+window.AnchorExt={parseEtabs,importEtabs,autoDesignAnchor,scene3D};
 
 /* ---------------- init ---------------- */
 function init(){

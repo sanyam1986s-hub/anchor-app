@@ -1,0 +1,476 @@
+/* ==========================================================================
+   ANCHOR LAYOUT v2.1 — จัดเรียง Anchor + กำหนดระยะอัตโนมัติ + ขอบคอนกรีตรายด้าน
+                        + แก้ไข/ล็อกรายค่า + ตรวจสอบทันที + ข้อเสนอแก้ไขพร้อมปุ่มนำไปใช้
+                        + ผังแปลน 2D และภาพ 3D แสดงพร้อมกัน
+   ระบบพิกัด: ศูนย์กลางแผ่นเหล็ก (plate center) = จุดอ้างอิงของผัง Anchor และระยะขอบคอนกรีต
+   ตารางพิกัดเดิมของแอปวัดจากศูนย์กลางคอนกรีตรองรับ → แปลงด้วย window.ANCHOR_PLATE_C
+   กำลังรับแรงคำนวณด้วยฟังก์ชันเดิมของแอป (calculateAll) — ไฟล์นี้จัดการผัง การค้นหา และการแสดงผล
+   ========================================================================== */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const r05u=v=>Math.ceil(v*2-1e-9)/2, r05d=v=>Math.floor(v*2+1e-9)/2;
+const f1=v=>(Math.round(v*10)/10).toFixed(1);
+const SIDES=['L','R','T','B'], SIDE_TH={L:'ซ้าย',R:'ขวา',T:'บน',B:'ล่าง'};
+
+/* ======================= pure helpers (unit-tested) ======================= */
+// ACI 318-25 Table 17.9.2(a): ระยะห่าง/ระยะขอบต่ำสุด เมื่อไม่มีข้อมูลผลิตภัณฑ์
+function minGeom(atype,da){
+  if(atype==='Castin')     return {smin:4*da, cmin:6*da, sTxt:'4d<sub>a</sub>', cTxt:'6d<sub>a</sub> (Cast-in ขันแรงบิด)'};
+  if(atype==='Mechanical') return {smin:6*da, cmin:8*da, sTxt:'6d<sub>a</sub>', cTxt:'8d<sub>a</sub> (Torque-controlled)'};
+  return {smin:6*da, cmin:6*da, sTxt:'6d<sub>a</sub>', cTxt:'6d<sub>a</sub> (Adhesive)'};
+}
+function plateEdgeMin(da){ return Math.max(2.5, r05u(1.5*da)); }          // ≈ AISC J3.4
+function hefLimits(atype,da,ha,hmin){
+  const lo=Math.max(atype==='Adhesive'?4*da:0, hmin||0);
+  const hi= atype==='Adhesive'?Math.min(20*da,ha/1.5) : atype==='Mechanical'? ha/1.5 : ha-5;
+  return [lo,hi];
+}
+function farDist(hef){ return Math.max(30, r05u(3*hef)); }                // ขอบ "ไกล" = max(3h_ef, 30 cm) จาก Anchor ริมสุด
+// ผังกริดรอบศูนย์กลางแผ่น (ox, oy = เยื้องศูนย์กลุ่มจากศูนย์แผ่น)
+function gridPts(L){
+  const pts=[];
+  for(let j=0;j<L.ny;j++) for(let i=0;i<L.nx;i++)
+    pts.push([+(L.ox+(i-(L.nx-1)/2)*L.sx).toFixed(2), +(L.oy+(j-(L.ny-1)/2)*L.sy).toFixed(2)]);
+  return pts;
+}
+// ช่วงระยะห่างที่ใช้ได้: กลุ่มต้องห่างขอบคอนกรีตทั้งสองข้าง ≥ c_min  (dNeg/dPos = ระยะจากศูนย์แผ่นถึงขอบ, Infinity = ไกล)
+function spacingRange(n,dNeg,dPos,o,g,smax){
+  const half=Math.min(dNeg-g.cmin+o, dPos-g.cmin-o);
+  if(n<=1) return {ok:half>=-1e-9, lo:0, hi:0};
+  const lo=r05u(g.smin); let hi=isFinite(half)?r05d(2*half/(n-1)):Infinity; hi=Math.min(hi,smax||60);
+  return {ok:hi>=lo-1e-9, lo, hi};
+}
+// แปลงขอบคอนกรีต (จากศูนย์แผ่น) → ขนาดคอนกรีตรองรับและตำแหน่งศูนย์แผ่นในพิกัดของแอป
+function panelFromEdges(d){ const W=d.L+d.R, H=d.T+d.B; return {W,H,pc:{x:(d.L-d.R)/2, y:(d.B-d.T)/2}}; }
+function inferGrid(bolts){
+  if(!bolts.length) return null;
+  const ux=[...new Set(bolts.map(b=>+b.x.toFixed(2)))].sort((a,b)=>a-b), uy=[...new Set(bolts.map(b=>+b.y.toFixed(2)))].sort((a,b)=>a-b);
+  if(ux.length*uy.length!==bolts.length||ux.length>4||uy.length>4) return null;
+  const even=u=>u.length<3||u.every((v,i)=>i<2||Math.abs((v-u[i-1])-(u[1]-u[0]))<0.02);
+  if(!even(ux)||!even(uy)) return null;
+  const set=new Set(bolts.map(b=>b.x.toFixed(2)+','+b.y.toFixed(2)));
+  for(const x of ux) for(const y of uy) if(!set.has(x.toFixed(2)+','+y.toFixed(2))) return null;
+  return {nx:ux.length, ny:uy.length, sx:ux.length>1?+(ux[1]-ux[0]).toFixed(2):0, sy:uy.length>1?+(uy[1]-uy[0]).toFixed(2):0,
+          ox:+((ux[0]+ux[ux.length-1])/2).toFixed(2), oy:+((uy[0]+uy[uy.length-1])/2).toFixed(2)};
+}
+function minPairSpacing(b){ let s=Infinity; for(let i=0;i<b.length;i++) for(let j=i+1;j<b.length;j++) s=Math.min(s,Math.hypot(b[i].x-b[j].x,b[i].y-b[j].y)); return s; }
+function edgeDists(bolts,W,H){ const xs=bolts.map(b=>b.x), ys=bolts.map(b=>b.y);
+  return {L:W/2+Math.min(...xs), R:W/2-Math.max(...xs), T:H/2-Math.max(...ys), B:H/2+Math.min(...ys)}; }
+// ตรวจสอบเรขาคณิตอย่างเร็ว (ใช้ในการค้นหา)
+function geomOk(bolts,W,H,atype,da,hef,ha){
+  const g=minGeom(atype,da);
+  if(bolts.length>1 && minPairSpacing(bolts)<g.smin-1e-6) return false;
+  const c=edgeDists(bolts,W,H); if(Math.min(c.L,c.R,c.T,c.B)<g.cmin-1e-6) return false;
+  const [,hi]=hefLimits(atype,da,ha,0); if(hef>hi+1e-6) return false;
+  if(atype==='Adhesive'&&hef<4*da-1e-6) return false;
+  return true;
+}
+
+/* ============================ state ============================ */
+const KEYS=['size','hef','nx','ny','sx','sy','ox','oy','pe','pt'];
+const LABEL={size:'ขนาด Anchor',hef:'h<sub>ef</sub> ระยะฝัง (cm)',nx:'จำนวนแถวตาม X (n<sub>x</sub>)',ny:'จำนวนแถวตาม Y (n<sub>y</sub>)',
+  sx:'ระยะห่างตาม X, s<sub>x</sub> (cm)',sy:'ระยะห่างตาม Y, s<sub>y</sub> (cm)',ox:'เยื้องกลุ่มจากศูนย์แผ่น X, o<sub>x</sub> (cm)',oy:'เยื้องกลุ่มจากศูนย์แผ่น Y, o<sub>y</sub> (cm)',
+  pe:'ระยะ Anchor ถึงขอบแผ่น e (cm)',pt:'ความหนาแผ่นเหล็ก t (cm)'};
+const SHORT={size:'ขนาด',hef:'h<sub>ef</sub>',nx:'n<sub>x</sub>',ny:'n<sub>y</sub>',sx:'s<sub>x</sub>',sy:'s<sub>y</sub>',ox:'o<sub>x</sub>',oy:'o<sub>y</sub>',pe:'e',pt:'t'};
+const DEF_LOCK={size:false,hef:false,nx:false,ny:false,sx:false,sy:false,ox:true,oy:true,pe:false,pt:true};
+let lock=Object.assign({},DEF_LOCK), custom=false, busy=false, timer=null, lastMsg='', fixes=[];
+const PC=()=>window.ANCHOR_PLATE_C||{x:0,y:0};
+
+function lyNum(k){ const e=$('ly_'+k); return e?parseFloat(e.value):NaN; }
+function setLy(k,v){ const e=$('ly_'+k); if(!e||document.activeElement===e) return; e.value=(k==='size'?v:+(+v).toFixed(2)); }
+function edgesFromPanel(){ const W=parseFloat($('panelW').value)||0, H=parseFloat($('panelH').value)||0, p=PC();
+  return {L:W/2+p.x, R:W/2-p.x, T:H/2-p.y, B:H/2+p.y}; }
+// ระยะขอบที่ผู้ใช้กำหนด (ช่องว่าง = ไกล → Infinity)
+function userEdges(){ const d={}; SIDES.forEach(s=>{ const v=parseFloat(($('ly_d'+s)||{}).value); d[s]=v>0?v:Infinity; }); return d; }
+function readL(){
+  const L={size:$('anchorSize').value, hef:parseFloat($('hef').value)||0};
+  ['nx','ny','sx','sy','ox','oy','pe','pt'].forEach(k=>L[k]=lyNum(k));
+  const sz=($('ly_size')||{}).value; if(sz&&ANCHOR_SIZES[sz]) L.size=sz; const h=lyNum('hef'); if(h>0) L.hef=h;
+  L.nx=Math.min(4,Math.max(1,Math.round(L.nx||1))); L.ny=Math.min(4,Math.max(1,Math.round(L.ny||1)));
+  ['sx','sy','ox','oy'].forEach(k=>{ if(!isFinite(L[k])) L[k]=0; });
+  if(!(L.pe>0)) L.pe=plateEdgeMin(ANCHOR_SIZES[L.size].da); if(!(L.pt>0)) L.pt=parseFloat(($('p3T')||{}).value)||2.0;
+  return L;
+}
+function tbodyEl(){ return document.querySelector('#coordTable tbody'); }
+function getB(){ return typeof getBolts==='function'?getBolts():[]; }
+function setRows(rows){ const tb=tbodyEl(); tb.innerHTML=''; rows.forEach(([x,y])=>tb.appendChild(boltRow(x,y))); renumberBolts(); }
+
+/* เขียนผังลงแอป: ขนาด, h_ef, ขนาดคอนกรีตรองรับจากขอบรายด้าน, พิกัด Anchor, แผ่นเหล็ก */
+function applyL(L,opt){
+  opt=opt||{};
+  if($('anchorSize').value!==L.size){ $('anchorSize').value=L.size; applySizePreset(); }
+  $('hef').value=(+L.hef).toFixed(1);
+  if(!opt.keepBolts){
+    const pts=gridPts(L), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), fd=farDist(L.hef), u=opt.edges||userEdges();
+    const d={L:isFinite(u.L)?u.L:-Math.min(...xs)+fd, R:isFinite(u.R)?u.R:Math.max(...xs)+fd, B:isFinite(u.B)?u.B:-Math.min(...ys)+fd, T:isFinite(u.T)?u.T:Math.max(...ys)+fd};
+    const P=panelFromEdges(d);
+    $('panelW').value=+P.W.toFixed(2); $('panelH').value=+P.H.toFixed(2); window.ANCHOR_PLATE_C=P.pc;
+    setRows(pts.map(([x,y])=>[+(x+P.pc.x).toFixed(2),+(y+P.pc.y).toFixed(2)]));
+    if(opt.plate!==false){
+      $('p3B').value=+((L.nx-1)*L.sx+2*L.pe).toFixed(1); $('p3N').value=+((L.ny-1)*L.sy+2*L.pe).toFixed(1); window.ANCHOR3D_MEMBER=null;
+    }
+  }
+  if($('p3T')) $('p3T').value=L.pt;
+  KEYS.forEach(k=>setLy(k,L[k]));
+}
+function snapshot(){ return {size:$('anchorSize').value,hef:$('hef').value,abrg:$('abrgInput').value,rows:getB().map(b=>[b.x,b.y]),
+  W:$('panelW').value,H:$('panelH').value,ha:$('ha').value,pB:$('p3B').value,pN:$('p3N').value,pT:($('p3T')||{}).value,pc:Object.assign({},PC())}; }
+function restore(s){ $('anchorSize').value=s.size; $('hef').value=s.hef; $('abrgInput').value=s.abrg; setRows(s.rows);
+  $('panelW').value=s.W; $('panelH').value=s.H; $('ha').value=s.ha; $('p3B').value=s.pB; $('p3N').value=s.pN; if($('p3T')) $('p3T').value=s.pT; window.ANCHOR_PLATE_C=s.pc; }
+
+/* ============================ UI ============================ */
+function inject(){
+  const card=$('anchorModeCard'); if(!card||$('lyPanel')) return;
+  const sizes=Object.keys(ANCHOR_SIZES);
+  const fld=k=>{
+    const inp= k==='size' ? `<select id="ly_size">${sizes.map(s=>`<option>${s}</option>`).join('')}</select>`
+      : `<input type="number" id="ly_${k}" step="${k==='nx'||k==='ny'?1:(k==='pt'?0.1:0.5)}" ${k==='nx'||k==='ny'?'min="1" max="4"':''}>`;
+    return `<div class="field ly-f"><label>${LABEL[k]}</label><div class="ly-in">${inp}<button type="button" class="ly-lk" data-k="${k}" title="สลับ 🔓 อัตโนมัติ / 🔒 ล็อก"></button></div></div>`;
+  };
+  const p=document.createElement('div'); p.id='lyPanel';
+  p.innerHTML=`<h3 class="ly-h">🧱 ขอบคอนกรีตรายด้าน <span class="hint">— ระยะจากศูนย์กลางแผ่นเหล็ก/เสา ถึงขอบคอนกรีต · เว้นว่าง = ไม่มีขอบใกล้ (ใช้ max(3h<sub>ef</sub>, 30 cm) จาก Anchor ริมสุด)</span></h3>
+    <div class="ly-edges">${SIDES.map(s=>`<div class="field"><label>ขอบ${SIDE_TH[s]} d<sub>${s}</sub> (cm)</label><input type="number" id="ly_d${s}" step="0.5" min="0" placeholder="ไกล"></div>`).join('')}
+      <div class="ly-mini"><svg id="lyMini" viewBox="0 0 120 120"></svg></div></div>
+    <h3 class="ly-h">📐 จัดเรียง Anchor และระยะต่าง ๆ <span class="hint">— 🔓 = โปรแกรมกำหนดให้ · 🔒 = ใช้ค่าที่คุณป้อน (แก้ช่องใดก็ล็อกช่องนั้นให้)</span></h3>
+    <div class="ly-grid">${KEYS.map(fld).join('')}</div>
+    <div class="ly-bar">
+      <button type="button" class="action-btn" id="lyRun" style="background:#1a7f37">⚙️ ปรับหาระยะอัตโนมัติให้ผ่านทุกข้อ (ค่าที่ 🔓)</button>
+      <button type="button" class="small-btn" id="lyUnlock">🔓 ปลดล็อกทั้งหมด</button>
+      <button type="button" class="small-btn" id="lyLockAll">🔒 ล็อกทั้งหมด</button>
+      <button type="button" class="small-btn" id="lyGrid" style="display:none">↺ ใช้ผังกริดตามค่าด้านบน</button>
+      <label class="ly-live"><input type="checkbox" id="lyLive"> ⚡ ปรับค่าที่ 🔓 ใหม่ทันทีเมื่อแก้ค่าใด ๆ</label>
+    </div>
+    <div id="lyNote" class="hint"></div>
+    <div id="lyCheck" class="sp-log"></div>`;
+  card.querySelector('.sp-modebar').after(p);
+  const hm=$('adHmin'); if(hm && !$('adNmin')){
+    const f=document.createElement('div'); f.className='field';
+    f.innerHTML=`<label>จำนวน Anchor ขั้นต่ำ (ผังที่โปรแกรมเลือก)</label><select id="adNmin"><option>1</option><option>2</option><option selected>4</option><option>6</option></select>`;
+    hm.closest('.field').after(f);
+  }
+  card.querySelectorAll('[data-amode]').forEach(b=>b.addEventListener('click',()=>{ $('lyLive').checked=b.dataset.amode==='design'; }));
+  p.addEventListener('click',e=>{
+    const lk=e.target.closest('.ly-lk');
+    if(lk){ const k=lk.dataset.k; lock[k]=!lock[k]; paintLocks(); if(!lock[k] && $('lyLive').checked) schedule(); return; }
+    const fx=e.target.closest('[data-fix]'); if(fx){ const f=fixes[+fx.dataset.fix]; if(f){ lastMsg='🛠️ นำไปใช้แล้ว: '+f.text; f.apply(); update(); } return; }
+    if(e.target.closest('#lyRun')){ autoDesign({show3d:true}); return; }
+    if(e.target.closest('#lyUnlock')){ KEYS.forEach(k=>lock[k]=false); lock.ox=lock.oy=true; paintLocks(); return; }
+    if(e.target.closest('#lyLockAll')){ KEYS.forEach(k=>lock[k]=true); paintLocks(); return; }
+    if(e.target.closest('#lyGrid')){ custom=false; applyL(readL()); update(); return; }
+  });
+  const onEdit=e=>{
+    const id=(e.target.id||''); if(!id.startsWith('ly_')) return;
+    const k=id.slice(3); lastMsg='';
+    if(/^d[LRTB]$/.test(k)){ if(!custom) applyL(readL(),{plate:false}); else applyEdgesKeep(); }
+    else {
+      lock[k]=true; paintLocks(); const L=readL();
+      if(k==='size'){ $('anchorSize').value=L.size; applySizePreset(); }
+      else if(k==='hef'){ $('hef').value=L.hef; }
+      else if(k==='pt'){ if($('p3T')) $('p3T').value=L.pt; }
+      else { custom=false; applyL(L); }
+    }
+    if($('lyLive').checked) schedule();
+  };
+  p.addEventListener('input',onEdit); p.addEventListener('change',onEdit);
+  // แก้ค่าที่อื่นในแท็บ Anchor
+  const watch=e=>{
+    if(busy) return;
+    const t=e.target; if(!t||!t.closest||!t.closest('#anchorApp')||t.closest('#lyPanel')||t.closest('#etabsImp')||t.closest('#aDesignPanel')||t.closest('#a3dWrap')||t.closest('#dualCard')) return;
+    if(t.id==='anchorSize'){ lock.size=true; paintLocks(); }
+    if(t.id==='hef'){ lock.hef=true; paintLocks(); }
+    if(t.id==='panelW'||t.id==='panelH'){ const d=edgesFromPanel(); SIDES.forEach(s=>{ const el=$('ly_d'+s); if(el) el.value=+d[s].toFixed(2); }); }
+    if(t.closest('#titleBlockCard')||/^proj/.test(t.id||'')) return;
+    lastMsg='';
+    if($('lyLive').checked && !t.closest('#coordTable')) schedule();
+  };
+  document.addEventListener('input',watch,true); document.addEventListener('change',watch,true);
+  // ขอบเริ่มต้นจากคอนกรีตรองรับปัจจุบัน
+  const d=edgesFromPanel(); SIDES.forEach(s=>{ $('ly_d'+s).value=+d[s].toFixed(2); });
+  paintLocks(); injectDual(); injectMaterials();
+}
+/* ---------- วัสดุตามมาตรฐานไทยในแท็บ Anchor ---------- */
+function injectMaterials(){
+  const SE=window.SupportEngine; if(!SE||$('matDetA')) return;
+  if(typeof STEEL_GRADES!=='undefined'){
+    SE.ANCHOR_MAT_TH.forEach(a=>{ if(!STEEL_GRADES[a.key]) STEEL_GRADES[a.key]={fya:a.fya,futa:a.futa}; });
+    const sel=$('steelGrade'), v=sel.value; fillSelect('steelGrade',STEEL_GRADES); sel.value=v;
+  }
+  const fc=$('fc'); if(fc && !$('fcPreset')){
+    const s=document.createElement('select'); s.id='fcPreset'; s.className='fc-preset'; s.title='ชั้นคุณภาพคอนกรีต';
+    s.innerHTML='<option value="">f\'c จากตาราง (ทรงกระบอก ≈ ลูกบาศก์)</option>'+SE.CONCRETE_TH.map(([c,q])=>`<option value="${c}">${c} ksc ทรงกระบอก ≈ ${q} ksc ลูกบาศก์</option>`).join('');
+    fc.after(s);
+    s.addEventListener('change',()=>{ if(s.value){ fc.value=s.value; } });
+    fc.addEventListener('input',()=>{ s.value=''; });
+  }
+  const card=$('anchorModeCard'); const d=document.createElement('details'); d.id='matDetA'; d.className='mat-det';
+  d.innerHTML='<summary>📋 ตารางวัสดุตามมาตรฐานที่ใช้ในประเทศไทย (Anchor / เหล็ก / Bolt / ลวดเชื่อม / คอนกรีต) — เกรด Anchor ทั้งหมดเลือกได้ในช่อง “เกรดเหล็ก Anchor”</summary>'+SE.materialTableHTML();
+  card.appendChild(d);
+}
+// ผังกำหนดเอง: เปลี่ยนขอบโดยคงตำแหน่ง Anchor เทียบศูนย์แผ่น
+function applyEdgesKeep(){
+  const p0=PC(), rel=getB().map(b=>[b.x-p0.x,b.y-p0.y]), xs=rel.map(r=>r[0]), ys=rel.map(r=>r[1]), u=userEdges(), fd=farDist(parseFloat($('hef').value)||10);
+  const d={L:isFinite(u.L)?u.L:-Math.min(...xs)+fd, R:isFinite(u.R)?u.R:Math.max(...xs)+fd, B:isFinite(u.B)?u.B:-Math.min(...ys)+fd, T:isFinite(u.T)?u.T:Math.max(...ys)+fd};
+  const P=panelFromEdges(d); $('panelW').value=+P.W.toFixed(2); $('panelH').value=+P.H.toFixed(2); window.ANCHOR_PLATE_C=P.pc;
+  setRows(rel.map(([x,y])=>[+(x+P.pc.x).toFixed(2),+(y+P.pc.y).toFixed(2)]));
+}
+function paintLocks(){
+  document.querySelectorAll('#lyPanel .ly-lk').forEach(b=>{ const on=lock[b.dataset.k]; b.textContent=on?'🔒':'🔓'; b.classList.toggle('on',on);
+    const f=b.closest('.ly-f'); if(f) f.classList.toggle('locked',on); });
+}
+function schedule(){ clearTimeout(timer); timer=setTimeout(()=>autoDesign({live:true}),400); }
+
+/* ---------- mini sketch of edges ---------- */
+function drawMini(bolts,W,H){
+  const svg=$('lyMini'); if(!svg||!W||!H) return;
+  const k=100/Math.max(W,H), X=x=>60+x*k, Y=y=>60-y*k, p=PC();
+  const pB=parseFloat($('p3B').value), pN=parseFloat($('p3N').value);
+  let h=`<rect x="${X(-W/2)}" y="${Y(H/2)}" width="${W*k}" height="${H*k}" fill="#e9edf3" stroke="#8090a8"/>`;
+  if(pB>0&&pN>0) h+=`<rect x="${X(p.x-pB/2)}" y="${Y(p.y+pN/2)}" width="${pB*k}" height="${pN*k}" fill="#b9c4d4" stroke="#405070" stroke-width=".8"/>`;
+  h+=bolts.map(b=>`<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="2.2" fill="#1a7f37"/>`).join('');
+  h+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="1.4" fill="#c0392b"/>`;
+  svg.innerHTML=h;
+}
+
+/* ============== instant check + failure details + fixes (after every update) ============== */
+function refresh(all){
+  const box=$('lyCheck'); if(!box) return;
+  const bolts=getB(), size=$('anchorSize').value, z=ANCHOR_SIZES[size]; if(!z) return;
+  const atype=$('anchorType').value, da=z.da, hef=parseFloat($('hef').value)||0, ha=parseFloat($('ha').value)||0;
+  const W=parseFloat($('panelW').value)||0, H=parseFloat($('panelH').value)||0, pc=PC();
+  const gi=inferGrid(bolts); custom=!gi;
+  if(gi){ setLy('nx',gi.nx); setLy('ny',gi.ny); setLy('sx',gi.sx); setLy('sy',gi.sy); setLy('ox',gi.ox-pc.x); setLy('oy',gi.oy-pc.y); }
+  setLy('size',size); setLy('hef',hef);
+  if(!(lyNum('pe')>0)) setLy('pe',plateEdgeMin(da));
+  if(!(lyNum('pt')>0)) setLy('pt',parseFloat(($('p3T')||{}).value)||2.0);
+  const de=edgesFromPanel(); SIDES.forEach(s=>{ const el=$('ly_d'+s); if(el){ el.placeholder='ไกล ('+f1(de[s])+')'; if(el.value!==''&&document.activeElement!==el&&Math.abs(parseFloat(el.value)-de[s])>0.01) el.value=+de[s].toFixed(2); } });
+  $('lyGrid').style.display=custom?'':'none';
+  $('lyNote').innerHTML=custom?'⚠️ ผังปัจจุบันกำหนดพิกัดเองในตาราง (ไม่ใช่กริดสม่ำเสมอ) — การปรับอัตโนมัติจะคงพิกัดไว้และหาเฉพาะขนาด/h<sub>ef</sub> · กด “↺ ใช้ผังกริด” เพื่อใช้ค่าด้านบน':'';
+  drawMini(bolts,W,H);
+  fixes=[];
+  if(!bolts.length){ box.innerHTML='ไม่มี Anchor'; box.className='sp-log ng'; return; }
+  const g=minGeom(atype,da), rows=[]; let nFail=0;
+  const fixBtn=(text,apply)=>{ fixes.push({text,apply}); return `<div class="ly-fix">💡 ${text} <button type="button" class="ly-apply" data-fix="${fixes.length-1}">✔ นำไปใช้</button></div>`; };
+  const row=(t,pass,ref,fx)=>{ rows.push(`<div class="ly-row ${pass?'':'bad'}">${pass?'✅':'❌'} ${t}${ref?` <span class="hint">[${ref}]</span>`:''}${!pass&&fx?fx:''}</div>`); if(!pass) nFail++; };
+  const L=readL(), canGrid=!custom;
+  const relayout=(mod,lockKeys)=>()=>{ const L2=Object.assign(readL(),mod); (lockKeys||[]).forEach(k=>lock[k]=true); paintLocks(); applyL(L2); };
+  const autoBtn=()=>fixBtn('ให้โปรแกรมปรับหาค่าที่ 🔓 ใหม่ทั้งหมดจนผ่านทุกข้อ',()=>{ autoDesign({}); });
+
+  // 1) spacing
+  if(bolts.length>1){
+    const s=minPairSpacing(bolts), pass=s>=g.smin-1e-6; let fx='';
+    if(!pass){
+      if(canGrid){ const sNew=r05u(g.smin), mod={}; if(L.nx>1&&L.sx<g.smin-1e-6) mod.sx=sNew; if(L.ny>1&&L.sy<g.smin-1e-6) mod.sy=sNew;
+        fx+=fixBtn(`เพิ่มระยะห่าง ${Object.keys(mod).map(k=>SHORT[k]).join(', ')} เป็น ${f1(sNew)} cm`,relayout(mod,Object.keys(mod))); }
+      fx+=autoBtn();
+    }
+    row(`ระยะห่างน้อยสุด s = ${f1(s)} cm ${pass?'≥':'&lt;'} s<sub>min</sub> = ${g.sTxt} = ${g.smin/da} × ${da} = ${f1(g.smin)} cm`,pass,'ACI 17.9.2',fx);
+  }
+  // 2) concrete edges, each side
+  const c=edgeDists(bolts,W,H), cm=Math.min(c.L,c.R,c.T,c.B);
+  SIDES.forEach(sd=>{
+    const pass=c[sd]>=g.cmin-1e-6; let fx='';
+    if(!pass){
+      const need=r05u((sd==='L'||sd==='B'?-1:1)*0+((sd==='L')?-(Math.min(...bolts.map(b=>b.x))-pc.x):(sd==='R')?(Math.max(...bolts.map(b=>b.x))-pc.x):(sd==='B')?-(Math.min(...bolts.map(b=>b.y))-pc.y):(Math.max(...bolts.map(b=>b.y))-pc.y))+g.cmin);
+      fx+=fixBtn(`ขยายขอบคอนกรีตด้าน${SIDE_TH[sd]} d<sub>${sd}</sub> เป็น ${f1(need)} cm (จากศูนย์แผ่น)`,()=>{ $('ly_d'+sd).value=need; if(custom) applyEdgesKeep(); else applyL(readL(),{plate:false}); });
+      if(canGrid){
+        const axis=(sd==='L'||sd==='R')?'x':'y', n=axis==='x'?L.nx:L.ny, u=edgesFromPanel();
+        const r=axis==='x'?spacingRange(n,u.L,u.R,L.ox,g,999):spacingRange(n,u.B,u.T,L.oy,g,999);
+        if(n>1&&r.ok) fx+=fixBtn(`ลดระยะห่าง s<sub>${axis}</sub> เป็น ${f1(r.hi)} cm ให้ห่างขอบได้ ≥ ${f1(g.cmin)} cm`,relayout({['s'+axis]:r.hi},['s'+axis]));
+        const o=axis==='x'?L.ox:L.oy, room=(sd==='L'||sd==='B')?1:-1, shift=r05u(g.cmin-c[sd]);
+        const opp=sd==='L'?'R':sd==='R'?'L':sd==='T'?'B':'T';
+        if(c[opp]-shift>=g.cmin-1e-6) fx+=fixBtn(`เลื่อนกลุ่ม Anchor ออกจากขอบ${SIDE_TH[sd]} ${f1(shift)} cm (o<sub>${axis}</sub> = ${f1(o+room*shift)} cm)`,relayout({['o'+axis]:o+room*shift},['o'+axis]));
+      }
+      const smaller=Object.keys(ANCHOR_SIZES).filter(k=>ANCHOR_SIZES[k].da<da&&minGeom(atype,ANCHOR_SIZES[k].da).cmin<=cm+1e-6).pop();
+      if(smaller) fx+=fixBtn(`ใช้ขนาดเล็กลงเป็น ${smaller} (c<sub>min</sub> = ${f1(minGeom(atype,ANCHOR_SIZES[smaller].da).cmin)} cm) แล้วตรวจกำลังใหม่`,()=>{ lock.size=true; paintLocks(); $('anchorSize').value=smaller; applySizePreset(); });
+    }
+    row(`ขอบ${SIDE_TH[sd]} c<sub>a,${sd}</sub> = ${f1(c[sd])} cm ${pass?'≥':'&lt;'} c<sub>min</sub> = ${g.cTxt} = ${f1(g.cmin)} cm`,pass,'ACI 17.9.2',fx);
+  });
+  // 3) embedment limits
+  const [,hHi]=hefLimits(atype,da,ha,0);
+  { const pass=hef<=hHi+1e-6; let fx='';
+    if(!pass){ const hN=r05d(hHi), haN=atype==='Castin'?r05u(hef+5):r05u(1.5*hef);
+      fx+=fixBtn(`ลด h<sub>ef</sub> เป็น ${f1(hN)} cm`,()=>{ lock.hef=true; paintLocks(); $('hef').value=hN.toFixed(1); });
+      fx+=fixBtn(`เพิ่มความหนาคอนกรีต h<sub>a</sub> เป็น ${f1(haN)} cm`,()=>{ $('ha').value=haN; }); }
+    if(atype==='Castin') row(`h<sub>ef</sub> = ${f1(hef)} cm ${pass?'≤':'&gt;'} h<sub>a</sub> − 5 = ${f1(ha)} − 5 = ${f1(hHi)} cm`,pass,'ระยะหุ้มใต้หัว Anchor',fx);
+    else if(atype==='Mechanical') row(`h<sub>ef</sub> = ${f1(hef)} cm ${pass?'≤':'&gt;'} h<sub>a</sub>/1.5 = ${f1(ha)}/1.5 = ${f1(hHi)} cm`,pass,'ACI 17.9.4',fx);
+    else row(`h<sub>ef</sub> = ${f1(hef)} cm ${pass?'≤':'&gt;'} min(20d<sub>a</sub>, h<sub>a</sub>/1.5) = min(${f1(20*da)}, ${f1(ha/1.5)}) = ${f1(hHi)} cm`,pass,'ACI 17.6.5.2, 17.9.4',fx);
+    if(atype==='Adhesive'){ const p2=hef>=4*da-1e-6; row(`h<sub>ef</sub> = ${f1(hef)} cm ${p2?'≥':'&lt;'} 4d<sub>a</sub> = 4 × ${da} = ${f1(4*da)} cm`,p2,'ACI 17.6.5.2',p2?'':fixBtn(`เพิ่ม h<sub>ef</sub> เป็น ${f1(r05u(4*da))} cm`,()=>{ lock.hef=true; paintLocks(); $('hef').value=r05u(4*da).toFixed(1); })); }
+  }
+  // 4) plate
+  const pB=parseFloat($('p3B').value), pN=parseFloat($('p3N').value);
+  if(pB>0&&pN>0){
+    const xs=bolts.map(b=>b.x-pc.x), ys=bolts.map(b=>b.y-pc.y);
+    const eX=Math.min(pB/2+Math.min(...xs), pB/2-Math.max(...xs)), eY=Math.min(pN/2+Math.min(...ys), pN/2-Math.max(...ys)), e=Math.min(eX,eY), em=plateEdgeMin(da), pass=e>=em-1e-6;
+    row(`ระยะ Anchor ถึงขอบแผ่น e = min(${f1(eX)}, ${f1(eY)}) = ${f1(e)} cm ${pass?'≥':'&lt;'} max(1.5d<sub>a</sub>, 2.5) = max(${f1(1.5*da)}, 2.5) = ${f1(em)} cm`,pass,'AISC J3.4 (แนะนำ)',
+      canGrid?fixBtn(`ขยายแผ่นให้ e = ${f1(em)} cm → ${f1((L.nx-1)*L.sx+2*em)} × ${f1((L.ny-1)*L.sy+2*em)} cm`,()=>{ lock.pe=true; paintLocks(); applyL(Object.assign(readL(),{pe:em})); }):'');
+    const fit=pB<=W+1e-6&&pN<=H+1e-6;
+    if(!fit) row(`แผ่นเหล็ก ${f1(pB)} × ${f1(pN)} cm ใหญ่กว่าคอนกรีตรองรับ ${f1(W)} × ${f1(H)} cm`,false,'ตรวจสอบขนาด',
+      fixBtn(`ขยายขอบคอนกรีตให้ครอบแผ่น + 5 cm ทุกด้าน`,()=>{ const d=edgesFromPanel(); const need={L:pB/2+5,R:pB/2+5,T:pN/2+5,B:pN/2+5}; SIDES.forEach(s=>{ if(d[s]<need[s]) $('ly_d'+s).value=need[s]; }); if(custom) applyEdgesKeep(); else applyL(readL(),{plate:false}); }));
+  }
+  // 5) strength, every load case, with details of what fails
+  all=all||window.lastAll||(typeof lastAll!=='undefined'?lastAll:null);
+  if(all&&all.list&&all.list.length){
+    const gv=all.list[all.governIdx];
+    const detail=all.list.filter(x=>!x.ok).map(x=>{ const r=x.res;
+      const mN=r.tensionModes.find(m=>m.val===r.phiNn), mV=r.shearModes.find(m=>m.val===r.phiVn);
+      return `<div class="ly-sub">• ${x.lc.name}: N<sub>ua</sub> ${Math.round(r.inputs.Nua).toLocaleString()} / φN<sub>n</sub> ${Math.round(r.phiNn).toLocaleString()} kg = ${r.ratioN.toFixed(3)} (${mN?mN.label+' '+mN.ref:'-'}) · V<sub>ua</sub> ${Math.round(r.inputs.Vua).toLocaleString()} / φV<sub>n</sub> ${Math.round(r.phiVn).toLocaleString()} kg = ${r.ratioV.toFixed(3)} (${mV?mV.label+' '+mV.ref:'-'}) · ${r.ratioN>0.2&&r.ratioV>0.2?`N+V = ${r.ratioSum.toFixed(3)} &gt; 1.2`:'อัตราส่วน &gt; 1.0'}</div>`; }).join('');
+    let fx='';
+    if(!all.allOk){
+      const sug=suggestStrength(atype,ha,bolts,W,H);
+      sug.forEach(s=>{ fx+=fixBtn(s.text,s.apply); });
+      fx+=autoBtn();
+    }
+    row(`กำลัง ACI 17 ทุก Load Case: DCR สูงสุด = ${gv.dcr.toFixed(3)} ${all.allOk?'≤ 1.0':'&gt; 1.0'} (กรณีวิกฤต ${gv.lc.name})${detail}`,all.allOk,'ACI 17.5, 17.8',fx);
+  }
+  const head=`<b>${nFail?`❌ ไม่ผ่าน ${nFail} รายการ — ดูข้อเสนอแก้ไขด้านล่าง`:'✅ ผ่านทุกข้อ'}</b> — ${size} · ${bolts.length} ดอก${gi?` (${gi.nx}×${gi.ny})`:' (ผังกำหนดเอง)'} · h<sub>ef</sub> ${f1(hef)} cm · คอนกรีต ${f1(W)} × ${f1(H)} × ${f1(ha)} cm`;
+  box.innerHTML=head+rows.join('')+(lastMsg?`<div class="ly-msg">${lastMsg}</div>`:'');
+  box.className='sp-log '+(nFail?'ng':'ok');
+}
+// ข้อเสนอด้านกำลัง: ปรับค่าเดียวโดยคงค่าอื่น (ทดลองคำนวณจริงแล้วคืนค่า)
+function suggestStrength(atype,ha,bolts,W,H){
+  const out=[], snap=snapshot(), sizes=Object.keys(ANCHOR_SIZES), cur=snap.size, da0=ANCHOR_SIZES[cur].da, h0=parseFloat(snap.hef)||0;
+  const step=parseFloat(($('adStep')||{}).value)||1;
+  busy=true;
+  try{
+    // ก) เพิ่ม h_ef
+    const [,hi]=hefLimits(atype,da0,ha,0);
+    for(let h=Math.ceil((h0+0.01)/step)*step; h<=hi+1e-9; h+=step){ $('hef').value=h.toFixed(1); const a=calculateAll(); if(a&&a.allOk){ const hv=h; out.push({text:`เพิ่ม h<sub>ef</sub> เป็น ${f1(hv)} cm (คงขนาด ${cur})`,apply:()=>{ lock.hef=true; paintLocks(); $('hef').value=hv.toFixed(1); }}); break; } }
+    $('hef').value=snap.hef;
+    // ข) เพิ่มขนาด
+    for(const sz of sizes.slice(sizes.indexOf(cur)+1)){ const d=ANCHOR_SIZES[sz].da; $('anchorSize').value=sz; applySizePreset();
+      if(!geomOk(bolts,W,H,atype,d,h0,ha)) continue; const a=calculateAll(); if(a&&a.allOk){ out.push({text:`เปลี่ยนขนาดเป็น ${sz} (คง h<sub>ef</sub> ${f1(h0)} cm)`,apply:()=>{ lock.size=true; paintLocks(); $('anchorSize').value=sz; applySizePreset(); }}); break; } }
+    // ค) เพิ่มความหนาคอนกรีต เมื่อ h_ef ถูกจำกัดด้วย h_a
+    if(!out.length && hi<h0+3*step){ const haN=r05u(atype==='Castin'?h0+5+3*step:1.5*(h0+3*step)); out.push({text:`เพิ่มความหนาคอนกรีต h<sub>a</sub> เป็น ${f1(haN)} cm เพื่อให้ฝังลึกได้มากขึ้น`,apply:()=>{ $('ha').value=haN; }}); }
+  } finally { restore(snap); busy=false; }
+  return out;
+}
+const origTB=window.renderTitleBlock;
+window.renderTitleBlock=function(){ const r=origTB?origTB.apply(this,arguments):undefined; if(!busy){ try{ refresh(); }catch(e){ console.error(e); } } return r; };
+
+/* ============================ 2D + 3D side by side ============================ */
+let dualViewer=null, dualOn=true;
+function injectDual(){
+  const mc=$('anchorModeCard'); if(!mc||$('dualCard')) return;
+  const c=document.createElement('div'); c.className='card'; c.id='dualCard';
+  c.innerHTML=`<h2>🖼️ ผังแปลน 2D + ภาพ 3D (แสดงพร้อมกัน — อัปเดตทันทีเมื่อแก้ค่า)
+     <button type="button" class="small-btn" id="dualToggle" style="margin-left:auto">ซ่อน</button></h2>
+   <div class="dual-grid" id="dualGrid">
+     <div class="dual-pane"><div class="dual-cap">ผังแปลน (Plan View) · พิกัดและระยะขอบ</div><svg id="dualPlan" viewBox="0 0 500 500"></svg></div>
+     <div class="dual-pane"><div class="dual-cap">ภาพ 3D · ลากเพื่อหมุน · ล้อเมาส์ซูม ·
+        <button type="button" class="dimbtn" data-dv="iso">ไอโซเมตริก</button><button type="button" class="dimbtn" data-dv="top">บน</button><button type="button" class="dimbtn" data-dv="front">หน้า</button><button type="button" class="dimbtn" data-dv="side">ข้าง</button></div>
+        <canvas id="dualCanvas"></canvas></div>
+   </div>`;
+  mc.after(c);
+  dualViewer=Anchor3D.create($('dualCanvas'));
+  c.addEventListener('click',e=>{
+    const v=e.target.closest('[data-dv]'); if(v){ dualViewer.setView(v.dataset.dv); return; }
+    if(e.target.closest('#dualToggle')){ dualOn=!dualOn; $('dualGrid').style.display=dualOn?'':'none'; $('dualToggle').textContent=dualOn?'ซ่อน':'แสดง'; if(dualOn) update(); }
+  });
+  window.addEventListener('resize',()=>{ if(dualOn&&dualViewer) dualViewer.redraw(); });
+}
+const prevRender=window.renderDiagram;
+window.renderDiagram=function(res){
+  const r=prevRender(res);
+  if(dualOn && !busy && $('dualPlan')){
+    try{
+      if(typeof currentView!=='undefined' && currentView!=='plan'){ const cv=currentView; currentView='plan'; prevRender(res); copyPlan(); currentView=cv; prevRender(res); }
+      else copyPlan();
+      if(dualViewer && window.AnchorExt && AnchorExt.scene3D) dualViewer.setScene(res?AnchorExt.scene3D(res):null);
+    }catch(e){ console.error(e); }
+  }
+  return r;
+};
+function copyPlan(){ const d=$('diagram'), t=$('dualPlan'); if(!d||!t) return; t.setAttribute('viewBox',d.getAttribute('viewBox')||'0 0 500 500'); t.innerHTML=d.innerHTML; }
+
+/* ============================ automatic design ============================ */
+const PATTERNS=[[1,1],[2,1],[1,2],[2,2],[3,2],[2,3],[3,3],[4,2],[2,4],[4,3],[3,4],[4,4]];
+function autoDesign(opt){
+  opt=opt||{}; if(busy) return null; busy=true; clearTimeout(timer);
+  const t0=Date.now(), cur=readL(), atype=$('anchorType').value, ha=parseFloat($('ha').value)||0;
+  const allSizes=Object.keys(ANCHOR_SIZES);
+  let i0=0,i1=allSizes.length-1; if($('adMin')&&$('adMax')){ const a=allSizes.indexOf($('adMin').value), b=allSizes.indexOf($('adMax').value); i0=Math.min(a,b); i1=Math.max(a,b); }
+  const sizes=lock.size?[cur.size]:allSizes.slice(i0,i1+1);
+  const step=parseFloat(($('adStep')||{}).value)||1, hmin=parseFloat(($('adHmin')||{}).value)||6, nmin=parseInt(($('adNmin')||{}).value)||4;
+  const keepBolts=custom||(lock.nx&&lock.ny&&lock.sx&&lock.sy&&lock.ox&&lock.oy);
+  const ue=userEdges();
+  const saved=snapshot();
+  let pats;
+  if(keepBolts) pats=[null];
+  else if(lock.nx&&lock.ny) pats=[[cur.nx,cur.ny]];
+  else if(lock.nx) pats=[1,2,3,4].map(n=>[cur.nx,n]).filter(p=>p[0]*p[1]>=Math.min(nmin,cur.nx*4));
+  else if(lock.ny) pats=[1,2,3,4].map(n=>[n,cur.ny]).filter(p=>p[0]*p[1]>=Math.min(nmin,cur.ny*4));
+  else pats=PATTERNS.filter(p=>p[0]*p[1]>=nmin);
+  let best=null, bestFail=null, evals=0; const why=new Set();
+  const nB=getB().length, W0=parseFloat(saved.W)||0, H0=parseFloat(saved.H)||0, keptB=getB();
+  try{
+  for(const pat of pats){
+    const n=pat?pat[0]*pat[1]:nB;
+    for(const sz of sizes){
+      const da=ANCHOR_SIZES[sz].da, g=minGeom(atype,da);
+      let lo,hi; if(lock.hef){ lo=hi=cur.hef; } else { [lo,hi]=hefLimits(atype,da,ha,hmin); lo=Math.ceil(lo/step-1e-9)*step; }
+      if(hi<lo-1e-9){ why.add(`${sz}: h<sub>a</sub> = ${f1(ha)} cm บางเกินสำหรับ h<sub>ef</sub> ≥ ${f1(lo)} cm`); continue; }
+      if(!pat && !geomOk(keptB,W0,H0,atype,da,Math.min(Math.max(lo,0),hi),ha) && !lock.size){
+        const cc=edgeDists(keptB,W0,H0); if(Math.min(cc.L,cc.R,cc.T,cc.B)<g.cmin-1e-6||(nB>1&&minPairSpacing(keptB)<g.smin-1e-6)){ why.add(`${sz}: ผังเดิมไม่ผ่านระยะห่าง/ระยะขอบต่ำสุด`); continue; } }
+      const pe=lock.pe?cur.pe:plateEdgeMin(da);
+      for(let h=lo; h<=hi+1e-9; h+=step){
+        const cost=n*da*h; if(best&&cost>best.cost+1e-9) break;
+        let strat=['keep'];
+        if(pat){
+          const fd=farDist(h), dd={L:isFinite(ue.L)?ue.L:Infinity,R:isFinite(ue.R)?ue.R:Infinity,T:isFinite(ue.T)?ue.T:Infinity,B:isFinite(ue.B)?ue.B:Infinity};
+          let rx=spacingRange(pat[0],dd.L,dd.R,cur.ox,g,Math.max(r05u(g.smin),r05d(3*h))), ry=spacingRange(pat[1],dd.B,dd.T,cur.oy,g,Math.max(r05u(g.smin),r05d(3*h)));
+          if(lock.sx&&pat[0]>1) rx={ok:true,lo:cur.sx,hi:cur.sx}; if(lock.sy&&pat[1]>1) ry={ok:true,lo:cur.sy,hi:cur.sy};
+          if(!rx.ok||!ry.ok){ why.add(`${pat[0]}×${pat[1]} ${sz}: ขอบคอนกรีตแคบเกินสำหรับ s<sub>min</sub> ${f1(g.smin)} / c<sub>min</sub> ${f1(g.cmin)} cm`); break; }
+          const pick=(r,nn,k)=>{ if(nn<=1) return 0; const v=k==='max'?r.hi:k==='min'?r.lo:r05d(k*h); return Math.min(r.hi,Math.max(r.lo,v)); };
+          strat=[...new Set(['min',1.5,2,3,'max'].map(k=>pick(rx,pat[0],k)+'|'+pick(ry,pat[1],k)))];
+          void fd;
+        }
+        let foundHere=false;
+        for(const st of strat){
+          const L=Object.assign({},cur,{size:sz,hef:+h.toFixed(1),pe});
+          if(pat){ const [a,b]=st.split('|').map(Number); Object.assign(L,{nx:pat[0],ny:pat[1],sx:a,sy:b}); }
+          applyL(L,{keepBolts:!pat,plate:false,edges:ue}); evals++;
+          const all=calculateAll(); if(!all) continue;
+          const B=getB(), Wc=parseFloat($('panelW').value), Hc=parseFloat($('panelH').value);
+          const gok=geomOk(B,Wc,Hc,atype,da,h,ha);
+          const dcr=Math.max(...all.list.map(x=>x.dcr)), area=pat?((L.nx-1)*L.sx+2*pe)*((L.ny-1)*L.sy+2*pe):0;
+          if(all.allOk&&gok){ foundHere=true;
+            if(!best||cost<best.cost-1e-9||(Math.abs(cost-best.cost)<1e-9&&(area<best.area-1e-9||(Math.abs(area-best.area)<1e-9&&dcr<best.dcr))))
+              best={L,cost,dcr,area,gov:all.list[all.governIdx].lc.name,n}; }
+          else if(!bestFail||dcr<bestFail.dcr) bestFail={L,dcr,n};
+        }
+        if(foundHere) break;
+      }
+    }
+  }
+  } catch(e){ console.error(e); }
+  let msg;
+  if(best){
+    restore(saved);
+    applyL(best.L,{keepBolts:keepBolts,plate:!keepBolts,edges:ue});
+    const L=best.L, B=(L.nx-1)*L.sx+2*L.pe, N=(L.ny-1)*L.sy+2*L.pe;
+    const chg=KEYS.filter(k=>!lock[k]).map(k=>SHORT[k]).join(', ');
+    msg=`⚙️ <b>ผลปรับอัตโนมัติ:</b> ${L.size} × ${best.n} ดอก${keepBolts?' (คงผังเดิม)':` (${L.nx}×${L.ny}, s<sub>x</sub> ${f1(L.sx)}, s<sub>y</sub> ${f1(L.sy)} cm)`}, h<sub>ef</sub> ${f1(L.hef)} cm`+
+      (keepBolts?'':`, แผ่นเหล็ก ${f1(B)} × ${f1(N)} × ${L.pt} cm (e = ${f1(L.pe)} cm)`)+
+      ` — DCR สูงสุด ${best.dcr.toFixed(3)} (${best.gov}) ผ่านทุก Load Case และระยะต่ำสุดทุกด้าน · เกณฑ์ประหยัด: n × d<sub>a</sub> × h<sub>ef</sub> = ${best.cost.toFixed(1)} cm² ต่ำสุด แล้วแผ่นเล็กสุด · ทดลอง ${evals} แบบ ใน ${Date.now()-t0} ms`+
+      (chg?`<br><span class="hint">ค่าที่โปรแกรมกำหนด (🔓): ${chg} · ค่าที่ 🔒 คงตามที่ป้อน</span>`:'');
+  } else {
+    restore(saved);
+    msg=`❌ <b>ไม่พบชุดค่าที่ผ่านทุกข้อ</b> ภายใต้ค่าที่ 🔒 ไว้ (ทดลอง ${evals} แบบ) — คงค่าเดิมไว้`+
+      (bestFail?`<br>ใกล้ที่สุด: ${bestFail.L.size} × ${bestFail.n} ดอก h<sub>ef</sub> ${f1(bestFail.L.hef)} cm DCR ${bestFail.dcr.toFixed(3)}`:'')+
+      (why.size?`<br><span class="hint">${[...why].slice(0,4).join(' · ')}</span>`:'')+
+      `<br>แนะนำ: ปลดล็อกค่าเพิ่ม, ขยายขอบคอนกรีต/ความหนา h<sub>a</sub>, เพิ่มขนาดสูงสุดที่พิจารณา หรือลดจำนวนขั้นต่ำ`;
+  }
+  lastMsg=msg;
+  const ad=$('adResult'); if(ad){ ad.style.display=''; ad.innerHTML=msg; ad.className='sp-log '+(best?'ok':'ng'); }
+  busy=false;
+  update();
+  if(opt.show3d && typeof setView==='function') setView('3d');
+  return best?{size:best.L.size,hef:best.L.hef,nx:best.L.nx,ny:best.L.ny,sx:best.L.sx,sy:best.L.sy,pe:best.L.pe,n:best.n,dcr:best.dcr,evals}:{fail:true,evals,near:bestFail&&bestFail.dcr};
+}
+
+window.AnchorLayout={autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
+  fixes:()=>fixes, applyFix:i=>{ const f=fixes[i]; if(f){ f.apply(); update(); return f.text; } return null; },
+  lock:()=>lock, setLock:(k,v)=>{lock[k]=v;paintLocks();}, isCustom:()=>custom};
+if(typeof document!=='undefined' && document.getElementById('anchorModeCard')){ inject(); update(); }
+})();

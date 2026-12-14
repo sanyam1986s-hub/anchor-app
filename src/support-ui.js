@@ -68,8 +68,9 @@ function shell(){
    <div class="card"><h2>2. วัสดุและหน้าตัดเหล็ก (AISC 360-22 LRFD)</h2>
      <div class="row2">
        <div class="field"><label>ชนิดเหล็กรูปพรรณ</label><select id="sp_mat">${opts(Object.keys(SE.STEEL_MAT),'SS400 (มอก.1227 / JIS G3101)')}</select></div>
-       <div class="field"><label>F<sub>y</sub> / F<sub>u</sub> (ksc)</label><input type="text" id="sp_fyfu" readonly></div>
+       <div class="field"><label>F<sub>y</sub> / F<sub>u</sub> (ksc) ตามความหนา</label><input type="text" id="sp_fyfu" readonly></div>
      </div>
+     <details class="mat-det"><summary>📋 ตารางวัสดุตามมาตรฐานที่ใช้ในประเทศไทย (มอก. / JIS / ASTM) — คลิกเพื่อเปิด</summary>${SE.materialTableHTML()}</details>
      <div id="spSecs"></div>
      <div class="row3">
        <div class="field"><label>K (แรงอัด) ชิ้นส่วนรับแรงอัด</label><input type="number" id="sp_k" value="1.0" step="0.1"></div>
@@ -84,6 +85,10 @@ function shell(){
        <div class="field"><label>N (cm)</label><input type="number" id="sp_pN" value="30" step="1"></div>
        <div class="field"><label>ความหนา t<sub>p</sub> (มม.)</label><select id="sp_ptp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.6)}</select></div>
      </div>
+     <div class="row2">
+       <div class="field"><label>วัสดุแผ่นเหล็ก (F<sub>y</sub> ลดตามความหนา t &gt; 16 / 40 มม.)</label><select id="sp_pmat">${opts(Object.keys(SE.STEEL_MAT).filter(k=>/^(SS|SM|ASTM A36|ASTM A572)/.test(k)),'SS400 (มอก.1227 / JIS G3101)')}</select></div>
+       <div class="field"><label>F<sub>y</sub> แผ่นที่ความหนาปัจจุบัน (ksc)</label><input type="text" id="sp_pfy" readonly></div>
+     </div>
      <div class="row3">
        <div class="field"><label>ระยะขอบแผ่น → แถว Anchor (ตาม N), cm</label><input type="number" id="sp_ped" value="5" step="0.5"></div>
        <div class="field"><label>ระยะขอบแผ่น → Anchor ริม (ตาม B), cm</label><input type="number" id="sp_ped2" value="5" step="0.5"></div>
@@ -91,7 +96,7 @@ function shell(){
      </div>
      <div id="spPlate2"></div>
      <div class="row3">
-       <div class="field"><label>f'c คอนกรีต (ksc)</label><input type="number" id="sp_fc" value="240" step="10"></div>
+       <div class="field"><label>f'c คอนกรีต (ksc) · <select id="sp_fcp" class="fc-preset" title="ชั้นคุณภาพคอนกรีต">${'<option value="">เลือกจากตาราง</option>'+SE.CONCRETE_TH.map(([c,q])=>`<option value="${c}">${c} ทรงกระบอก ≈ ${q} ลูกบาศก์</option>`).join('')}</select></label><input type="number" id="sp_fc" value="240" step="10"></div>
        <div class="field"><label>√(A<sub>2</sub>/A<sub>1</sub>) → ใส่ A<sub>2</sub>/A<sub>1</sub> (1–4)</label><input type="number" id="sp_a2a1" value="1" step="0.5"></div>
        <div class="field"><label>ความหนาผนัง/พื้นคอนกรีต h<sub>a</sub> (cm)</label><input type="number" id="sp_ha" value="20" step="1"></div>
      </div>
@@ -176,7 +181,8 @@ function readCfg(){
   const secs={}; Object.keys(T.groups).forEach(g=>{ secs[g]=SE.SECTIONS[$('sp_s_'+g).value]; });
   const loads={}; document.querySelectorAll('.sp-ld').forEach(i=>{ (loads[i.dataset.k]=loads[i.dataset.k]||{})[i.dataset.c]=parseFloat(i.value)||0; });
   const matKey=$('sp_mat').value, mat=SE.STEEL_MAT[matKey];
-  return {tpl:st.tpl,p,secs,loads,root:T.rootOpt?$('sp_root').value:T.rootDefault,mat,matKey,sw:$('sp_sw').value==='1',
+  const pmat=($('sp_pmat')||{}).value||'SS400 (มอก.1227 / JIS G3101)';
+  return {tpl:st.tpl,p,secs,loads,pmat,root:T.rootOpt?$('sp_root').value:T.rootDefault,mat,matKey,sw:$('sp_sw').value==='1',
     dlim:num('sp_dlim',180),K:num('sp_k',1),kLb:num('sp_lb',1),Cb:num('sp_cb',1),
     plate:{B:num('sp_pB',20),N:num('sp_pN',30),tp:num('sp_ptp',1.6),ed:num('sp_ped',5),ed2:num('sp_ped2',5),nPerRow:num('sp_pn',2)},
     plate2:{B:num('sp_qB',15),N:num('sp_qN',20),tp:num('sp_qtp',1.2),nPerRow:num('sp_qn',1)},
@@ -198,7 +204,8 @@ function memberChecks(cfg,an){
     SE.COMBOS.filter(c=>c.ult).forEach(c=>{
       const r=an.res[c.id].members[m.id];
       const F={Nt:Math.max(0,r.Nmax),Nc:Math.max(0,-r.Nmin),M:Math.abs(r.Mmax),V:Math.abs(r.Vmax),L:r.L};
-      const mc=SE.memberCheck(m.sec,cfg.mat,F,{kind:m.kind,K:cfg.K,kLb:m.group==='arm'?cfg.kLb:1,Cb:cfg.Cb});
+      const tmax=Math.max(m.sec.tf||0,m.sec.tw||0,m.sec.t||0), matT=Object.assign({},cfg.mat,{Fy:SE.fyAt(cfg.matKey,tmax)});
+      const mc=SE.memberCheck(m.sec,matT,F,{kind:m.kind,K:cfg.K,kLb:m.group==='arm'?cfg.kLb:1,Cb:cfg.Cb});
       mc.F=F; mc.combo=c.name;
       if(!worst||mc.ratio>worst.ratio) worst=mc;
     });
@@ -224,7 +231,7 @@ function plateDefs(cfg,an){
   return an.model.plates.map((pd,i)=>{
     const g=an.model.members.find(m=>m.id===pd.member);
     const P=i===0?cfg.plate:Object.assign({},cfg.plate,cfg.plate2,{ed:Math.min(cfg.plate.ed,cfg.plate2.N/4),ed2:Math.min(cfg.plate.ed2,cfg.plate2.B/4)});
-    return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:{B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:cfg.mat.Fy,fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec},idx:i});
+    return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:{B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec},idx:i});
   });
 }
 function plateChecks(cfg,an){
@@ -286,8 +293,8 @@ function autoDesign(cfg){
       an=runAll(cfg); const pcs=plateChecks(cfg,an); const pc=pcs[i]; if(!pc) return;
       const P=key==='plate'?cfg.plate:cfg.plate2;
       if(!isFinite(pc.w.pc.Tu)){ P.N+=5; continue; }
-      const treq=Math.max(...SE.COMBOS.filter(c=>c.ult).map(c=>{ const R=an.res[c.id].reactions[pc.node]; return SE.plateCheck(pc.pl,SE.plateForces(pc.face,R)).treq; }));
-      const t=SE.PLATE_T.find(x=>x>=treq-1e-9);
+      const treqAt=tt=>Math.max(...SE.COMBOS.filter(c=>c.ult).map(c=>{ const R=an.res[c.id].reactions[pc.node]; return SE.plateCheck(Object.assign({},pc.pl,{tp:tt,Fy:SE.fyAt(cfg.pmat,tt)}),SE.plateForces(pc.face,R)).treq; }));
+      const t=SE.PLATE_T.find(x=>x>=treqAt(x)-1e-9);
       if(t===undefined){ P.N+=5; P.B+=5; continue; }
       P.tp=t; break;
     }
@@ -314,6 +321,7 @@ function writeBack(cfg){
   set('sp_pB',cfg.plate.B); set('sp_pN',cfg.plate.N); set('sp_ptp',cfg.plate.tp);
   set('sp_qB',cfg.plate2.B); set('sp_qN',cfg.plate2.N); set('sp_qtp',cfg.plate2.tp);
   set('sp_w',cfg.w); set('sp_bd',cfg.bolt.d); set('sp_bn',cfg.bolt.n); set('sp_btp',cfg.bolt.tp);
+  updMat();
 }
 
 /* ---------------- drawing ---------------- */
@@ -407,7 +415,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
     pcs.map(p=>anchorBox(cfg,p)).join('');
   // detail
   let d='';
-  d+=`<details open><summary>ก. ข้อมูลออกแบบและแบบจำลอง</summary><div class="sp-sb">รูปแบบ: <b>${SE.TEMPLATES[cfg.tpl].name}</b> · จุด A: <b>${cfg.root==='fix'?'ยึดแน่น (Fixed)':'ยึดหมุน (Pinned)'}</b> · เหล็ก ${cfg.matKey} F<sub>y</sub> = ${cfg.mat.Fy} ksc, F<sub>u</sub> = ${cfg.mat.Fu} ksc · E = 2,040,000 ksc<br>
+  d+=`<details open><summary>ก. ข้อมูลออกแบบและแบบจำลอง</summary><div class="sp-sb">รูปแบบ: <b>${SE.TEMPLATES[cfg.tpl].name}</b> · จุด A: <b>${cfg.root==='fix'?'ยึดแน่น (Fixed)':'ยึดหมุน (Pinned)'}</b> · เหล็ก ${cfg.matKey} F<sub>y</sub> = ${cfg.mat.Fy} ksc (t ≤ 16 มม.; ${cfg.mat.Fy40} ksc เมื่อ 16 &lt; t ≤ 40 มม.), F<sub>u</sub> = ${cfg.mat.Fu} ksc · แผ่นเหล็ก ${cfg.pmat} F<sub>y</sub> = ${SE.fyAt(cfg.pmat,cfg.plate.tp)} ksc ที่ t<sub>p</sub> ${(cfg.plate.tp*10).toFixed(0)} มม. · E = 2,040,000 ksc<br>
     ระยะ: ${Object.entries(cfg.p).map(([k,v])=>k+' = '+v+' cm').join(', ')} · แรง: ${Object.entries(cfg.loads).map(([k,q])=>`${k}: D ${q.D}, L ${q.L}, H ${q.H} kg`).join(' ; ')}<br>
     วิเคราะห์: Direct Stiffness Method 2D (3 DOF/จุด) — ชิ้นส่วนแขน/เสา = Frame, Tie/ค้ำยัน = Truss (ปลายหมุน) · คุณสมบัติหน้าตัดคำนวณจากมิติ (ไม่รวมรัศมีโค้ง → ค่าเผื่อปลอดภัยเล็กน้อย)</div></details>`;
   mcs.forEach(x=>{ const F=x.chk.F; d+=`<details><summary>ข. ชิ้นส่วน ${x.m.id} — ${x.m.sec.name} : ${okTag(x.chk.ok)} (${f3(x.chk.ratio)})</summary>
@@ -459,6 +467,7 @@ function sendToAnchor(i){
   if(typeof renumberLC==='function') renumberLC();
   // 3D plate & member stub
   set('p3B',face==='wall'?pl.B:pl.N); set('p3N',face==='wall'?pl.N:pl.B); set('p3T',pl.tp);
+  window.ANCHOR_PLATE_C={x:0,y:0};
   const s=p.sec; window.ANCHOR3D_MEMBER = (s.type==='H'||s.type==='C'||s.type==='RHS')?{type:s.type,d:s.d,bf:s.bf,tw:s.tw,tf:s.tf,t:s.t,len:Math.max(20,s.d*1.5),axis:face==='wall'?'y':'x'}:null;
   window.showAppTab('anchor');
   if(typeof setView==='function') setView('3d');
@@ -481,7 +490,9 @@ function init(){
   });
   const onChange=e=>{ e.stopPropagation();
     if(e.target.classList.contains('sp-type')) fillSecSel(e.target.dataset.g);
-    if(e.target.id==='sp_mat') updMat();
+    if(e.target.id==='sp_mat'||e.target.id==='sp_pmat'||e.target.id==='sp_ptp') updMat();
+    if(e.target.id==='sp_fcp'&&e.target.value){ $('sp_fc').value=e.target.value; }
+    if(e.target.id==='sp_fc'&&$('sp_fcp')) $('sp_fcp').value='';
     if(e.target.id==='sp_combo'){ st.combo=e.target.value; if(st.last) drawModel(st.last.cfg,st.last.an); return; }
     // manual edit of an auto-designed field in design mode → switch to check mode so the user's value is kept
     if(st.mode==='design' && e.type==='change' && /^sp_(s_|ptp|qtp|w$|bd|bn|btp)/.test(e.target.id)){ st.mode='check'; setModeUI(); }
@@ -490,7 +501,8 @@ function init(){
   document.querySelector('.sp-dg[data-dg="M"]').classList.add('active'); st.diag='M';
   updMat(); compute();
 }
-function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} / Fu ${m.Fu}`; }
+function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
+  const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
 window.SupportUI={init,compute,sendToAnchor,print,_st:st,_readCfg:readCfg,_runAll:runAll};
 })();

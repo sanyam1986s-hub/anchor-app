@@ -17,23 +17,83 @@ const G = 784000;             // ksc
 const RHO = 7.85e-3;          // kg/cm³
 
 /* ---------------- Materials ---------------- */
-const STEEL_MAT = {
-  'SS400 (มอก.1227 / JIS G3101)': {Fy:2450, Fu:4100},
-  'SM490 (JIS G3106)':            {Fy:3250, Fu:4900},
-  'ASTM A36':                     {Fy:2530, Fu:4080},
-  'ASTM A572 Gr.50':              {Fy:3515, Fu:4570},
-  'STKR400 (ท่อเหลี่ยม JIS G3466)': {Fy:2450, Fu:4100},
-  'SR24 (เหล็กเส้นกลม มอก.20)':    {Fy:2400, Fu:3900},
-};
-// AISC 360-22 Table J3.2 (ksi → ksc ×70.307)
+/* ---------------- ตารางวัสดุตามมาตรฐานที่ใช้ในประเทศไทย (v2.1) ----------------
+   ค่ากำลังตามมาตรฐาน (MPa หรือ ksi) แปลงเป็น ksc: 1 MPa = 10.197 ksc, 1 ksi = 70.307 ksc (ปัดเป็น 10 ksc)
+   Fy ขึ้นกับความหนา: t ≤ 16 มม. / 16 < t ≤ 40 มม. / t > 40 มม. (JIS G3101, G3106 ที่ มอก.1227 อ้างอิง)        */
+const MPA=10.197, KSI=70.307, r10=v=>Math.round(v/10)*10;
+// [ชื่อ, มาตรฐาน, กลุ่ม, หน่วย, Fy(t≤16), Fy(16–40), Fy(>40), Fu, การใช้งาน]
+const STEEL_TABLE = [
+  ['SS400 (มอก.1227 / JIS G3101)','มอก. 1227 / JIS G3101','รีดร้อน','MPa',245,235,215,400,'เหล็กรูปพรรณ H, I, C, L และแผ่นเหล็กทั่วไป'],
+  ['SS490 (มอก.1227 / JIS G3101)','มอก. 1227 / JIS G3101','รีดร้อน','MPa',285,275,255,490,'โครงสร้างทั่วไปกำลังสูงขึ้น (ไม่เน้นงานเชื่อม)'],
+  ['SS540 (มอก.1227 / JIS G3101)','มอก. 1227 / JIS G3101','รีดร้อน','MPa',400,390,390,540,'กำลังสูง ไม่แนะนำงานเชื่อม (t ≤ 40 มม.)'],
+  ['SM400 (มอก.1227 / JIS G3106)','มอก. 1227 / JIS G3106','รีดร้อน (เชื่อมได้)','MPa',245,235,215,400,'โครงสร้างงานเชื่อม'],
+  ['SM490 (มอก.1227 / JIS G3106)','มอก. 1227 / JIS G3106','รีดร้อน (เชื่อมได้)','MPa',325,315,295,490,'โครงสร้างงานเชื่อม กำลังสูง'],
+  ['SM490Y (มอก.1227 / JIS G3106)','มอก. 1227 / JIS G3106','รีดร้อน (เชื่อมได้)','MPa',365,355,335,490,''],
+  ['SM520 (มอก.1227 / JIS G3106)','มอก. 1227 / JIS G3106','รีดร้อน (เชื่อมได้)','MPa',365,355,335,520,''],
+  ['SM570 (มอก.1227 / JIS G3106)','มอก. 1227 / JIS G3106','รีดร้อน (เชื่อมได้)','MPa',460,450,430,570,''],
+  ['SSC400 (มอก.1228 ขึ้นรูปเย็น / JIS G3350)','มอก. 1228 / JIS G3350','ขึ้นรูปเย็น','MPa',245,245,245,400,'เหล็กรูปพรรณขึ้นรูปเย็น (C, Lip channel)'],
+  ['STK400 (ท่อกลม มอก.107 / JIS G3444)','มอก. 107 / JIS G3444','ท่อ','MPa',235,235,235,400,'ท่อกลมโครงสร้าง'],
+  ['STK490 (ท่อกลม มอก.107 / JIS G3444)','มอก. 107 / JIS G3444','ท่อ','MPa',315,315,315,490,''],
+  ['STK500 (ท่อกลม / JIS G3444)','JIS G3444','ท่อ','MPa',355,355,355,500,''],
+  ['STKR400 (ท่อเหลี่ยม มอก.107 / JIS G3466)','มอก. 107 / JIS G3466','ท่อ','MPa',245,245,245,400,'ท่อเหลี่ยม/สี่เหลี่ยมผืนผ้า'],
+  ['STKR490 (ท่อเหลี่ยม มอก.107 / JIS G3466)','มอก. 107 / JIS G3466','ท่อ','MPa',325,325,325,490,''],
+  ['ASTM A36','ASTM A36','ASTM','ksi',36,36,36,58,'เหล็กรูปพรรณ/แผ่น (นำเข้า)'],
+  ['ASTM A572 Gr.50','ASTM A572','ASTM','ksi',50,50,50,65,''],
+  ['ASTM A992','ASTM A992','ASTM','ksi',50,50,50,65,'W-shape'],
+  ['ASTM A500 Gr.B (HSS เหลี่ยม)','ASTM A500','ASTM','ksi',46,46,46,58,'HSS'],
+  ['ASTM A53 Gr.B (ท่อ)','ASTM A53','ASTM','ksi',35,35,35,60,''],
+  ['SR24 (เหล็กเส้นกลม มอก.20)','มอก. 20','เหล็กเส้น','ksc',2400,2400,2400,3900,'เหล็กเส้นกลม/เหล็กยึด'],
+];
+const STEEL_MAT = {};
+STEEL_TABLE.forEach(([k,std,grp,u,f1,f2,f3,fu,use])=>{ const c=u==='MPa'?MPA:u==='ksi'?KSI:1;
+  STEEL_MAT[k]={Fy:r10(f1*c), Fu:r10(fu*c), Fy40:r10(f2*c), Fy100:r10(f3*c), std, grp, unit:u, raw:[f1,f2,f3,fu], use}; });
+// Fy ตามความหนา (t เป็น cm)
+function fyAt(key,t){ const m=STEEL_MAT[key]||STEEL_MAT['SS400 (มอก.1227 / JIS G3101)']; const mm=(t||0)*10; return mm<=16?m.Fy:(mm<=40?m.Fy40:m.Fy100); }
+// AISC 360-22 Table J3.2: Fnt = 0.75Fu, Fnv = 0.45Fu (N) / 0.563Fu (X)  (ค่า ASTM ตามตาราง ksi → ksc ×70.307)
 const BOLT_GRADES = {
-  'ASTM A307 / Class 4.6':        {Fnt:3164, Fnv:1898},
-  'ASTM F3125 A325 / 8.8 (N)':    {Fnt:6328, Fnv:3797},
-  'ASTM F3125 A325 / 8.8 (X)':    {Fnt:6328, Fnv:4781},
-  'ASTM F3125 A490 / 10.9 (N)':   {Fnt:7945, Fnv:4781},
+  'ASTM A307 / Class 4.6':        {Fnt:3164, Fnv:1898, Fu:4220},
+  'ASTM F3125 A325 / 8.8 (N)':    {Fnt:6328, Fnv:3797, Fu:8440},
+  'ASTM F3125 A325 / 8.8 (X)':    {Fnt:6328, Fnv:4781, Fu:8440},
+  'ASTM F3125 A490 / 10.9 (N)':   {Fnt:7945, Fnv:4781, Fu:10550},
 };
+[['ISO 898-1 / JIS B1180 Class 4.6',400],['ISO 898-1 / JIS B1180 Class 5.6',500],['ISO 898-1 / JIS B1180 Class 8.8',800],['ISO 898-1 / JIS B1180 Class 10.9',1040],['JIS B1186 F10T (แรงยึดสูง)',1000]]
+  .forEach(([k,fu])=>{ const Fu=fu*MPA;
+    BOLT_GRADES[k+' (N)']={Fnt:r10(0.75*Fu), Fnv:r10(0.45*Fu), Fu:r10(Fu)};
+    if(fu>=800) BOLT_GRADES[k+' (X)']={Fnt:r10(0.75*Fu), Fnv:r10(0.563*Fu), Fu:r10(Fu)}; });
+// ลวดเชื่อม: FEXX (ksc)
+const ELECTRODES = {'E70XX (FEXX 4,920 ksc)':4920, 'E60XX (FEXX 4,220 ksc)':4220,
+  'E4303/E4316 (มอก.49 / JIS Z3211, 430 MPa = 4,380 ksc)':r10(430*MPA), 'E4916 (JIS Z3211, 490 MPa = 5,000 ksc)':r10(490*MPA),
+  'E80XX (AWS A5.5, 80 ksi = 5,620 ksc)':r10(80*KSI)};
+// คอนกรีต: f'c ทรงกระบอก (ksc) ↔ กำลังลูกบาศก์ 15 ซม. โดยประมาณ (ใช้ค่าตามข้อกำหนดโครงการ/ผลทดสอบเป็นหลัก)
+const CONCRETE_TH = [[180,210],[210,240],[240,280],[280,320],[300,350],[320,380],[350,400],[400,450]];
+// วัสดุ Anchor (fya / futa ksc) สำหรับแท็บ Anchor ACI 17
+const ANCHOR_MAT_TH = [
+  ['JIS B1220 ABR400 / ABM400 (Anchor bolt)','JIS B1220','MPa',235,400],
+  ['JIS B1220 ABR490 / ABM490 (Anchor bolt)','JIS B1220','MPa',325,490],
+  ['SS400 เกลียวตลอด (มอก.1227)','มอก. 1227','MPa',245,400],
+  ['ISO 898-1 Class 5.6','ISO 898-1','MPa',300,500],
+  ['ASTM A193 B7 (แท่งเกลียว Chemical anchor)','ASTM A193','ksi',105,125],
+  ['SR24 เหล็กเส้นกลม (มอก.20)','มอก. 20','ksc',2400,3900],
+  ['SD30 เหล็กข้ออ้อย (มอก.24)','มอก. 24','ksc',3000,4900],
+  ['SD40 เหล็กข้ออ้อย (มอก.24)','มอก. 24','ksc',4000,5700],
+  ['SD50 เหล็กข้ออ้อย (มอก.24)','มอก. 24','ksc',5000,6300],
+].map(([k,std,u,fy,fu])=>{ const c=u==='MPa'?MPA:u==='ksi'?KSI:1; return {key:k,std,unit:u,raw:[fy,fu],fya:r10(fy*c),futa:r10(fu*c)}; });
+function materialTableHTML(){
+  const n=v=>Number(v).toLocaleString('en-US');
+  let h='<div class="mat-tbl"><h4>1) เหล็กรูปพรรณและแผ่นเหล็ก (ksc = MPa × 10.197 · ksi × 70.307)</h4><table class="sp-table"><tr><th>วัสดุ</th><th>มาตรฐาน</th><th>F<sub>y</sub> t≤16 มม.</th><th>F<sub>y</sub> 16–40</th><th>F<sub>y</sub> &gt;40</th><th>F<sub>u</sub></th><th>การใช้งาน</th></tr>';
+  STEEL_TABLE.forEach(([k,std,,u,a,b,c,fu,use])=>{ const m=STEEL_MAT[k]; h+=`<tr><td>${k.split(' (')[0]}</td><td>${std}</td><td>${n(m.Fy)}<br><span class="hint">${a} ${u}</span></td><td>${n(m.Fy40)}</td><td>${n(m.Fy100)}</td><td>${n(m.Fu)}<br><span class="hint">${fu} ${u}</span></td><td>${use}</td></tr>`; });
+  h+='</table><h4>2) Bolt จุดต่อ (AISC J3.2: F<sub>nt</sub> = 0.75F<sub>u</sub>, F<sub>nv</sub> = 0.45F<sub>u</sub> (N) / 0.563F<sub>u</sub> (X))</h4><table class="sp-table"><tr><th>เกรด</th><th>F<sub>u</sub></th><th>F<sub>nt</sub></th><th>F<sub>nv</sub></th></tr>';
+  Object.entries(BOLT_GRADES).forEach(([k,g])=>{ h+=`<tr><td>${k}</td><td>${n(g.Fu)}</td><td>${n(g.Fnt)}</td><td>${n(g.Fnv)}</td></tr>`; });
+  h+='</table><h4>3) Anchor (ACI 17: f<sub>uta</sub> ≤ min(1.9f<sub>ya</sub>, 8,790 ksc))</h4><table class="sp-table"><tr><th>วัสดุ</th><th>มาตรฐาน</th><th>f<sub>ya</sub></th><th>f<sub>uta</sub></th></tr>';
+  ANCHOR_MAT_TH.forEach(a=>{ h+=`<tr><td>${a.key}</td><td>${a.std}</td><td>${n(a.fya)}<br><span class="hint">${a.raw[0]} ${a.unit}</span></td><td>${n(a.futa)}<br><span class="hint">${a.raw[1]} ${a.unit}</span></td></tr>`; });
+  h+='</table><h4>4) ลวดเชื่อม</h4><table class="sp-table"><tr><th>ลวดเชื่อม</th><th>F<sub>EXX</sub> (ksc)</th></tr>';
+  Object.entries(ELECTRODES).forEach(([k,v])=>{ h+=`<tr><td>${k.split(' (')[0]}</td><td>${n(v)}</td></tr>`; });
+  h+='</table><h4>5) คอนกรีต (f\'c ทรงกระบอก ↔ ลูกบาศก์ 15 ซม. โดยประมาณ)</h4><table class="sp-table"><tr><th>f\'c ทรงกระบอก (ksc)</th><th>≈ ลูกบาศก์ (ksc)</th><th>E<sub>c</sub> = 15,100√f\'c (ksc)</th></tr>';
+  CONCRETE_TH.forEach(([c,q])=>{ h+=`<tr><td>${c}</td><td>${q}</td><td>${n(r10(15100*Math.sqrt(c)))}</td></tr>`; });
+  h+='</table><p class="hint">หมายเหตุ: ใช้ค่าต่ำสุดตามมาตรฐาน · ตรวจกับเอกสาร มอก. ฉบับล่าสุดและใบรับรองวัสดุ (Mill certificate) ของโครงการ · เหล็กข้ออ้อยใช้เป็น Anchor ให้ตรวจ A<sub>se</sub> ตามพื้นที่หน้าตัดระบุ</p></div>';
+  return h;
+}
 const BOLT_DIA = {M12:1.2, M16:1.6, M20:2.0, M22:2.2, M24:2.4};
-const ELECTRODES = {'E70XX (FEXX 4,920 ksc)':4920, 'E60XX (FEXX 4,220 ksc)':4220};
 const PLATE_T = [0.6,0.8,0.9,1.0,1.2,1.6,1.9,2.0,2.2,2.5,2.8,3.2,3.6,4.0,5.0];   // cm
 const WELD_W  = [0.3,0.4,0.5,0.6,0.8,1.0,1.2];                                   // cm
 
@@ -478,7 +538,7 @@ function aciInteraction(rN, rV){
   return {ok:rN+rV<=1.2, dcr:(rN+rV)/1.2, rule:'N/φN + V/φV ≤ 1.2'};
 }
 
-const API={E,STEEL_MAT,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear};
 root.SupportEngine=API;
