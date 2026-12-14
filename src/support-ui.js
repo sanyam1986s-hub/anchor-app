@@ -162,9 +162,10 @@ function buildTplInputs(){
     +(st.tpl==='T6'?`<div class="field sp-epf"><label data-pk="EP">ระยะปลายค้ำยัน E → จุดแขวนท่อ P (EP), cm</label><input type="number" id="sp_p_EP" data-ep="1" step="1" min="2" title="EP = L − Lb · แก้ EP → L = Lb + EP (คง Lb)"></div><div class="field sp-epf sp-ytf"><label data-pk="yt">ระยะกลางแผ่น A → หลังคาน (y<sub>t</sub>), cm</label><input type="number" id="sp_myt" data-yt="1" step="1" min="1" title="y_t = ระยะจากกึ่งกลางแผ่น A ขึ้นไปถึงผิวบนคาน คสล. · ค่าตั้งต้น h/2 · ใช้คำนวณระยะขอบ c บน/ล่าง ของ Anchor (ACI 17)"></div>`:'');
   epSync(); epInit(); ytSync();
   $('spRootWrap').style.display=T.rootOpt?'':'none'; $('sp_root').value=T.rootDefault;
+  /* v2.9.9 แรงที่ป้อน D, L, H ค่าเริ่มต้น = 0 ทุกแบบ (ตัวอย่าง/ทดสอบใช้ค่าตัวอย่างผ่าน window.__SP_DEMO_LOADS) */
   const keys=st.tpl==='T5'?[['P','P1 (แขนขวา, จุด C)'],['P2','P2 (แขนซ้าย, จุด E)']]:(st.tpl==='T6'?[['P','P (จุดแขวนท่อ, จุด P)']]:[['P','P (ปลายแขน, จุด C)']]);
   const pw6=st.tpl==='T6'?SE.pipeWeight('6"',4.6):null;
-  $('spLoads').innerHTML=keys.map(([k,t])=>`<tr><td>${t}</td><td><select class="sp-ldt" data-k="${k}">${opts(LDT_T,'gen')}</select></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="D" value="${pw6?Math.round(pw6.D):(k==='P2'?150:200)}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="L" value="${pw6?115:(k==='P2'?300:500)}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="H" value="0"></td></tr>`).join(''); ldtPaint();
+  $('spLoads').innerHTML=keys.map(([k,t])=>`<tr><td>${t}</td><td><select class="sp-ldt" data-k="${k}">${opts(LDT_T,'gen')}</select></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="D" value="${window.__SP_DEMO_LOADS?(pw6?Math.round(pw6.D):(k==='P2'?150:200)):0}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="L" value="${window.__SP_DEMO_LOADS?(pw6?115:(k==='P2'?300:500)):0}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="H" value="0"></td></tr>`).join(''); ldtPaint();
   const groups=Object.entries(T.groups);
   $('spSecs').innerHTML=groups.map(([g,lab])=>{ const kind=g==='brace'?braceKind(st.tpl):(g==='post'&&st.tpl==='T6'?'arm':g); const t0=SE.SECTIONS[defSec(g)].type;
     const ax0=st.axes[st.tpl+g]||'major';
@@ -354,8 +355,8 @@ function mountTxt(m,cfg){ if(!m) return '—'; const nm=SE.mountName(m), at=m.po
 function mountSync(cfg){
   let face='wall'; try{ face=(SE.buildModel(cfg).plates[0]||{}).face||'wall'; }catch(e){}
   const m=SE.mountOf(cfg,0); if(!isRC(m)||m.type==='rcWall') return;
-  const mc=SE.mountConcrete(m,face,cfg.plate,{ha:cfg.ha,cedge:cfg.cedge}); cfg.ha=mc.ha; cfg.cedge=+mc.c.toFixed(1);
-  const ha=$('sp_ha'), ce=$('sp_cedge'); if(ha) ha.value=cfg.ha; if(ce) ce.value=cfg.cedge;
+  /* v2.9.9 ไม่เขียนค่าเสา/คาน คสล. ทับช่อง h_a และระยะขอบรอบแผ่น (ช่องนี้เป็นค่าของผนัง/พื้น) — เดิมทำให้จุดยึดผนังอื่น (เช่นจุด D) ได้ระยะขอบ 0 ผิด · ค่าของแต่ละจุดคำนวณจาก mountConcrete ของจุดนั้นเอง */
+  return;
 }
 /* Bolt ยึดแผ่นเข้ากับคาน/เสาเหล็ก (ต่อดอก) — AISC J3 */
 function steelBolt(cfg,pd,Tanc,Vanc){ const m=pd.mnt; if(!m||isRC(m)) return null; const sec=SE.SECTIONS[m.sec]; if(!sec) return null;
@@ -441,6 +442,26 @@ function mpOpen(k){
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pop.hidden) mpClose(); }); }
   pop.hidden=false; document.body.classList.add('spm-on'); mpRender();
 }
+/* v2.9.9 แก้จุดยึดจากรูป: คลิกแผ่น/คอนกรีต/ชิ้นส่วนรองรับใน 2D หรือ 3D → แผง 🎯 แสดงช่องจุดยึดของจุดนั้น · แก้แล้วคำนวณใหม่ทันที (ca, h_a, DCR ตามค่าใหม่) */
+function mountDraft(){ const L=st.last; return L.an.model.plates.map(pl=>{ const m=Object.assign({},SE.MOUNT_DEF[pl.mnt.type]||{},pl.mnt); if(m.type==='rcWall'){ if(m.t==null) m.t=num('sp_ha',20); if(m.c==null) m.c=num('sp_cedge',30); } return m; }); }
+function mountEdit(k,patch){ const L=st.last; if(!L) return; const d=mountDraft(); k=Math.min(Math.max(0,k|0),d.length-1); let m=d[k];
+  if(patch.type&&patch.type!==m.type){ const t2=patch.type; m=Object.assign({},SE.MOUNT_DEF[t2]||{},{type:t2,pos:m.pos}); if(t2==='rcWall'){ m.t=num('sp_ha',20); m.c=num('sp_cedge',30); } }
+  Object.keys(patch).forEach(f=>{ if(f==='type') return; if(f==='fc'){ const v=parseFloat(patch.fc); if(v>0&&$('sp_fc')) $('sp_fc').value=v; return; } m[f]=/^(sec|bd|bg|pos)$/.test(f)?patch[f]:(parseFloat(patch[f])||0); });
+  d[k]=m; st.mp={k,d,fc:null}; mpApply(); }
+function mountInfo(k){ const L=st.last; if(!L) return ''; const p=(L.pcs||[])[k]; if(!p) return ''; const m=p.mnt; if(!isRC(m)) return 'ตรวจ Bolt ยึด'+SE.mountName(m)+' (AISC 360-22 J3)';
+  const mc=SE.mountConcrete(m,p.face,p.pl,{ha:L.cfg.ha,cedge:L.cfg.cedge}), ca=SE.mountCa(mc,p.face,p.pl);
+  return mc.h+'<br>'+(ca?ca.h+'<br>':'')+`→ หน้า Anchor: คอนกรีต <b>${mc.W.toFixed(1)} × ${mc.H.toFixed(1)} cm</b> · h<sub>a</sub> <b>${mc.ha} cm</b> · f'c <b>${L.cfg.fc} ksc</b> · Anchor <b>${ca?ca.n:2*p.pl.nPerRow} ดอก</b>`; }
+function mountForm(k){ const L=st.last; if(!L) return ''; const pls=L.an.model.plates; if(!pls[k]) return ''; const m=mountDraft()[k], top=pls[k].face==='floor';
+  const T=SE.MOUNT_TYPES||{}, o=(v,t,sel)=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`;
+  const f=(fl,lab,v,x)=>`<div class="field"><label>${lab}</label><input type="number" data-mte="${fl}" data-mtk="${k}" value="${v??''}" ${x||'step="1" min="1"'}></div>`;
+  let fs=`<div class="field"><label>ชนิดโครงสร้างที่ยึด</label><select data-mte="type" data-mtk="${k}">${Object.keys(T).map(t=>o(t,SE.mountName({type:t}),m.type)).join('')}</select></div>`;
+  if(m.type==='rcWall') fs+=f('t',top?'ความหนาพื้น t = h<sub>a</sub> (cm)':'ความหนาผนัง t = h<sub>a</sub> (cm)',m.t)+f('c','ระยะขอบคอนกรีตรอบแผ่น c (cm)',m.c,'step="1" min="0"');
+  else if(m.type==='rcBeam') fs+=f('b','คาน คสล. กว้าง b (cm)',m.b)+f('h','คาน คสล. ลึก h (cm)',m.h)+(top?'':f('yt','กลางแผ่น → หลังคาน y<sub>t</sub> (cm)',m.yt!=null&&m.yt!==''?m.yt:+SE.beamYt(m,pls[k].N||(L.pcs[k]||{pl:{}}).pl.N).toFixed(1)));
+  else if(m.type==='rcCol') fs+=f('b',`เสา คสล. หน้ากว้าง b (cm) ${top?'(แนว N)':'(แนว B)'}`,m.b)+f('h',`เสา คสล. ลึก h (cm) ${top?'(แนว B)':'(ทิศฝัง Anchor)'}`,m.h);
+  else fs+=`<div class="field"><label>หน้าตัด H</label><select data-mte="sec" data-mtk="${k}">${SE.sectionsOfTypes(['H']).map(x=>o(x.name,x.name,m.sec)).join('')}</select></div><div class="field"><label>Bolt</label><select data-mte="bd" data-mtk="${k}">${Object.keys(SE.BOLT_DIA).map(x=>o(x,x,m.bd)).join('')}</select></div>`;
+  if(isRC(m)) fs+=f('fc',"f'c (ksc) — ใช้ร่วมทุกจุด",num('sp_fc',240),'step="10" min="100"');
+  return `<div class="sp-mte"><b>🧱 จุดยึด ${esc6(L.pcs[k]?L.pcs[k].label.replace(/^.*ที่จุด\s*/,'จุด '):'')}</b> <span class="hint">แก้แล้วคำนวณใหม่ทันที</span><div class="ae-fs">${fs}</div><p class="hint sp-mti">${mountInfo(k)}</p><button type="button" class="action-btn" data-spm-open="${k}">🧱 หน้าตั้งค่าจุดยึด (รูป + ทุกจุด)</button></div>`; }
+document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.mte) return; mountEdit(+t.dataset.mtk,{[t.dataset.mte]:t.value}); },true);
 function mpClose(){ const p=$('spMountPop'); if(p) p.hidden=true; document.body.classList.remove('spm-on'); }
 function mpField(f,lab,val,extra){ return `<div class="field"><label>${lab}</label><input type="number" data-mp-f="${f}" value="${val}" ${extra||'step="5" min="5"'}></div>`; }
 function mpRender(){
@@ -474,7 +495,8 @@ function mpPreview(){
   const L=st.last, k=st.mp.k, m=st.mp.d[k], face=mpFace(k), pl=mpPl(k), pv=$('spmPrev'), out=$('spmOut'); if(!pv||!out) return;
   pv.innerHTML=mpSvg(m,face,pl);
   if(isRC(m)){ const mc=SE.mountConcrete(m,face,pl,{ha:m.t!=null?m.t:L.cfg.ha,cedge:m.c!=null?m.c:L.cfg.cedge});
-    out.innerHTML=`<b>→ ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17)</b><br>${mc.h}<br>คอนกรีตที่ส่งไปหน้า Anchor: <b>${mc.W.toFixed(1)} × ${mc.H.toFixed(1)} cm</b> · h<sub>a</sub> <b>${mc.ha} cm</b>${mc.c<6*1.2?` <span class="sp-warn">⚠ ระยะขอบ ${mc.c.toFixed(1)} cm น้อย — Breakout/Side-face blowout ลดลงมาก</span>`:''}`; return; }
+    const ca=SE.mountCa(mc,face,pl), cm=ca?ca.min:mc.c, fcv=st.mp.fc!=null?st.mp.fc:num('sp_fc',240);
+    out.innerHTML=`<b>→ ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17)</b><br>${mc.h}<br>${ca?ca.h+'<br>':''}คอนกรีตที่ส่งไปหน้า Anchor: <b>W ${mc.W.toFixed(1)} × H ${mc.H.toFixed(1)} cm</b> · h<sub>a</sub> <b>${mc.ha} cm</b> · f'c <b>${fcv} ksc</b> · แผ่น B ${pl.B} × N ${pl.N} cm · Anchor <b>${ca?ca.n:2*pl.nPerRow} ดอก</b>${cm<6*1.2?` <span class="sp-warn">⚠ c<sub>a,min</sub> ${cm.toFixed(1)} cm น้อย — Breakout/Side-face blowout ลดลงมาก</span>`:''}`; return; }
   const p=(L.pcs||[]).find(x=>x.idx===k)||(L.pcs||[])[0]; const sec=SE.SECTIONS[m.sec];
   if(!p||!sec){ out.innerHTML='—'; return; }
   const r=SE.steelBoltCheck({Tb:Math.max(0,p.w.Tanc||0),Vb:Math.abs(p.w.Vanc||0),d:m.bd,grade:m.bg,tp:pl.tp,sec,type:m.type,pos:m.pos||(face==='floor'?'top':'side'),Fu:L.cfg.mat.Fu,pl});
@@ -654,6 +676,10 @@ function mergedDef(cfg,an,mi){
 }
 function mergedAt(an,d,cid,pl){ return SE.mergedPlateCheck(pl||d.pl,d.parts.map(p=>Object.assign({},p,{R:an.res[cid].reactions[p.id]}))); }
 function weldOf(cfg,sec,R,face,tp){ const pf=SE.plateForces(face,R), LwT=sec.type==='ROD'?Math.PI*sec.dia:2*(sec.b||sec.d)+2*(sec.t||0.5); return SE.weldCheck(sec,cfg.w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},tp,LwT,METH(cfg)); }
+/* v2.9.9 แรงต่อ Anchor = ค่าสูงสุดจากทุกชุดแรง Anchor (UB) แยก T กับ V พร้อมชื่อชุดที่ควบคุม (เดิมใช้ชุดที่แผ่น/รอยเชื่อมวิกฤต ซึ่งอาจไม่ใช่ชุดที่ Anchor รับแรงมากสุด
+   และ ASD แสดงชื่อชุดใช้งานแทนชุดประลัย) · ancT = ชุดที่แรงดึง Anchor สูงสุด → ใช้กำหนดด้านแรงดึง/แรงที่ส่งไปหน้า Anchor */
+function ancEnv(worst,ub){ if(!ub.length) return worst; let aT=ub[0], aV=ub[0]; ub.forEach(r=>{ if(r.Tanc>aT.Tanc+1e-9) aT=r; if(r.Vanc>aV.Vanc+1e-9) aV=r; });
+  return Object.assign({},worst,{Tanc:aT.Tanc,Vanc:aV.Vanc,cT:aT.combo,cV:aV.combo,ancT:aT}); }
 function mergedEntry(cfg,an,mi){
   const d=mergedDef(cfg,an,mi); let worst=null, wOk=true;
   const one=(c,pl)=>{ const pc=mergedAt(an,d,c.id,pl); let wc=null;
@@ -661,7 +687,7 @@ function mergedEntry(cfg,an,mi){
     const nRow=d.pl.nPerRow, Tanc=(isFinite(pc.Tu)&&pc.Tu>0)?pc.Tu/nRow:0, Vanc=pc.pf.V/(2*nRow), score=Math.max(pc.ratio,wc.ratio);
     return {combo:c,R:pc.R,pf:pc.pf,pc,wc,Tanc,Vanc,score}; };
   PD(cfg).forEach(c=>{ const rec=one(c); if(!rec.wc.ok) wOk=false; if(!worst||rec.score>worst.score) worst=rec; });
-  if(worst&&isASD(cfg)){ let anc=null; UB(cfg).forEach(c=>{ const r=one(c,ancPl(d.pl)); if(!anc||r.score>anc.score) anc=r; }); if(anc) worst=Object.assign({},worst,{Tanc:anc.Tanc,Vanc:anc.Vanc,anc}); }
+  if(worst){ let anc=null; const ub=UB(cfg).map(c=>one(c,isASD(cfg)?ancPl(d.pl):undefined)); if(isASD(cfg)) ub.forEach(r=>{ if(!anc||r.score>anc.score) anc=r; }); if(anc) worst=Object.assign({},worst,{anc}); worst=ancEnv(worst,ub); }
   return Object.assign(d,{w:worst,wOk});
 }
 function autoMerge(cfg,an,log,mi){
@@ -725,10 +751,11 @@ function plateChecks(cfg,an,forceSep){
       const Vanc = pf.V/nTot;
       return {combo:c,R,pf,pc,wc,Tanc,Vanc,score:Math.max(pc.ratio,wc.ratio)}; };
     PD(cfg).forEach(c=>{ const rec=one(c,pd.pl); if(!rec.wc.ok) wOk=false; if(!worst||rec.score>worst.score) worst=rec; });
-    let anc=null;
-    UB(cfg).forEach(c=>{ const r=one(c,isASD(cfg)?ancPl(pd.pl):pd.pl); if(isASD(cfg)&&(!anc||r.score>anc.score)) anc=r;
+    let anc=null; const ub=[];
+    UB(cfg).forEach(c=>{ const r=one(c,isASD(cfg)?ancPl(pd.pl):pd.pl); ub.push(r); if(isASD(cfg)&&(!anc||r.score>anc.score)) anc=r;
       const sb=steelBolt(cfg,pd,r.Tanc,r.Vanc); if(sb&&(!sbW||sb.ratio>sbW.ratio)){ sbW=sb; sbW.combo=c; } });
-    if(worst&&isASD(cfg)&&anc) worst=Object.assign({},worst,{Tanc:anc.Tanc,Vanc:anc.Vanc,anc});
+    if(worst&&isASD(cfg)&&anc) worst=Object.assign({},worst,{anc});
+    if(worst) worst=ancEnv(worst,ub);
     return Object.assign(pd,{w:worst,wOk,sb:sbW});
   });
 }
@@ -1091,7 +1118,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   d+=`<details><summary>ค. ตรวจการโก่งตัว (ใช้งาน D+L) : ${okTag(dfs.every(x=>x.ok))}</summary>${dfs.map(x=>`<div class="sp-step ${x.ok?'':'bad'}"><div class="sp-st">${x.ok?'✔':'✘'} ${x.name}</div><div class="sp-sb">${x.h} → <b>${(x.val/x.lim).toFixed(3)}</b></div></div>`).join('')}</details>`;
   pcs.forEach(p=>{ const pf=p.w.pf; d+=`<details><summary>ง. ${p.label} — ${okTag(p.w.pc.ok&&p.w.wc.ok)} (${f3(Math.max(p.w.pc.ratio,p.w.wc.ratio))})</summary>
     <div class="sp-sb">แรงที่แผ่น (${p.w.combo.name}): P<sub>u</sub> = ${f0(pf.P)} kg ${pf.P>=0?'(อัดเข้าคอนกรีต)':'(ถอนออก)'}, M<sub>u</sub> = ${(pf.M/100).toFixed(1)} kg-m, V<sub>u</sub> = ${f0(pf.V)} kg · ${p.face==='wall'?'แผ่นติดผนัง: แรงตั้งฉากผนัง = R<sub>x</sub>, แรงเฉือน = R<sub>y</sub>':'แผ่นฐานบนพื้น: แรงอัด = R<sub>y</sub>, แรงเฉือน = R<sub>x</sub>'}</div>
-    <div class="sp-sb">จุดยึด: <b>${mountTxt(p.mnt,cfg)}</b>${p.sb?'':' · '+SE.mountConcrete(p.mnt,p.face,p.pl,{ha:cfg.ha,cedge:cfg.cedge}).h}</div>
+    <div class="sp-sb">จุดยึด: <b>${mountTxt(p.mnt,cfg)}</b>${p.sb?'':(()=>{ const mc=SE.mountConcrete(p.mnt,p.face,p.pl,{ha:cfg.ha,cedge:cfg.cedge}), ca=SE.mountCa(mc,p.face,p.pl); return ' · '+mc.h+(ca?' · c<sub>a,min</sub> = '+ca.min.toFixed(1)+' cm':''); })()}</div>
     ${stepsHtml(p.w.pc.steps)}${stepsHtml(p.w.wc.steps)}
     ${p.sb?`<div class="sp-step"><div class="sp-st">➜ Bolt ยึดแผ่นเข้ากับ${SE.mountName(p.mnt)} ${esc6(p.mnt.sec)} — ${2*p.pl.nPerRow}-${p.mnt.bd} ${esc6(p.mnt.bg)} (${p.sb.combo.name})</div><div class="sp-sb">T<sub>u</sub> = ${f0(p.sb.Tb)} kg/ดอก · V<sub>u</sub> = ${f0(p.sb.Vb)} kg/ดอก · F<sub>u</sub> ชิ้นส่วนรองรับ = ${cfg.mat.Fu} ksc</div></div>${stepsHtml(p.sb.steps)}`:''}
     <div class="sp-step"${p.sb?' hidden':''}><div class="sp-st">➜ แรงต่อ Anchor (ส่งไปตรวจ ACI 318-25 บทที่ 17)</div><div class="sp-sb">${p.w.pc.both?`แรงถอนทั้ง 2 แถว: แถวดึงมาก T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`:`แถวด้านดึง T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`} = <b>${f0(p.w.Tanc)} kg/ดอก</b> ; เฉือน V<sub>u</sub> = ${f0(pf.V)} ÷ ${2*p.pl.nPerRow} = <b>${f0(p.w.Vanc)} kg/ดอก</b></div></div></details>`; });
@@ -1099,10 +1126,11 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   d+=methodBlock(cfg)+`<p class="hint">อ้างอิง: ${METH(cfg)==='ASD89'?'AISC ASD 1989 9th Ed. (D1, E2, F1, F2, F3, F4, H1, H2, J2.5, J9, Table B5.1) · ':''}AISC 360-22 (D2, E3, B4.1, F2, F3, F7, G2, G4, H1, J2.4, J3.6, J3.7, J3.11, J8, App.8) · AISC Design Guide 1 (3rd Ed.) · ACI 318-25 บทที่ 17 (ตรวจ Anchor ในแท็บ Anchor) · ชุดผสมแรง: ${(SE.ANCHOR_SETS[cfg.aset]||SE.ANCHOR_SETS.TH).ref} — วิศวกรผู้ออกแบบต้องตรวจสอบรายละเอียดการต่อ ระยะขอบ Bolt (J3.4) และ Block Shear (J4.3) ประกอบ</p>`;
   $('spDetail').innerHTML=d;
 }
+const ancCb=w=>{ const t=w.cT&&w.cT.name, v=w.cV&&w.cV.name; return !t?(w.combo&&w.combo.name)||'':(t===v?t:'T: '+t+' · V: '+v); };
 function anchorBox(cfg,p){
   const mb=`<button type="button" class="action-btn spm-open" data-spm-open="${p.idx|0}" data-tip="จุดยึด|เลือกชนิดโครงสร้างที่ยึดแผ่นนี้ (คาน/เสา/ผนังคอนกรีต · คาน/เสาเหล็ก) + ตำแหน่ง + หน้าตัด">🧱 จุดยึด: ${mountTxt(p.mnt,cfg)}</button>`;
   if(p.sb) return `<div class="sp-anc sp-anc-st"><div><b>${p.label}</b> — Bolt ${2*p.pl.nPerRow}-${p.mnt.bd}: T<sub>u</sub> = <b>${f0(p.sb.Tb)}</b> kg/ดอก, V<sub>u</sub> = <b>${f0(p.sb.Vb)}</b> kg/ดอก · Ratio <b class="${ratioCls(p.sb.ratio)}">${f3(p.sb.ratio)}</b> ${okTag(p.sb.ok)} (AISC J3 · ${p.sb.combo.name})</div>${mb}</div>`;
-  return `<div class="sp-anc">${mb}<div><b>${p.label}</b> — Anchor ${2*p.pl.nPerRow} ดอก: T<sub>u</sub> = <b>${f0(p.w.Tanc)}</b> kg/ดอก, V<sub>u</sub> = <b>${f0(p.w.Vanc)}</b> kg/ดอก (${p.w.combo.name})</div>
+  return `<div class="sp-anc">${mb}<div><b>${p.label}</b> — Anchor ${2*p.pl.nPerRow} ดอก: T<sub>u</sub> = <b>${f0(p.w.Tanc)}</b> kg/ดอก, V<sub>u</sub> = <b>${f0(p.w.Vanc)}</b> kg/ดอก (${ancCb(p.w)})</div>
     <button type="button" class="action-btn" onclick="window.SupportSend?SupportSend.open(${p.idx}):SupportUI.sendToAnchor(${p.idx})">🚀 ส่งไปตรวจ/ออกแบบ Anchor (ACI 17) + ดู 3D</button></div>`;
 }
 
@@ -1216,7 +1244,7 @@ function lcRows(i){
 }
 function loadPlate(i){
   if(!st.last) return; const {cfg}=st.last; const p=st.last.pcs[i]; if(!p) return;
-  const pl=p.pl, AW=p.w.anc||p.w, pf=AW.pf, face=p.face;
+  const pl=p.pl, AW=(p.w.ancT&&p.w.ancT.Tanc>0)?p.w.ancT:(p.w.anc||p.w), pf=AW.pf, face=p.face;
   const anchors=AW.pc.both||!(AW.pc.Tu>0) ? SE.anchorLayout(face,pl) : SE.tensionAnchors(face,pl,pf.tensionSide);
   const Nua=AW.pc.both?AW.pc.Tall:Math.max(0,isFinite(AW.pc.Tu)?AW.pc.Tu:0);
   const eN=AW.pc.both?AW.pc.eN:0;
@@ -1293,5 +1321,5 @@ function init(){
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,mountClose:mpClose,mountsOf,setMounts,mountTxt,init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,loadPlate:i=>loadPlate(i),mountEdit,mountForm,mountInfo,mountClose:mpClose,mountsOf,setMounts,mountTxt,init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();

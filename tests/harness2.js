@@ -5,7 +5,7 @@ function load(path,url){
   vc.on('error',e=>errors.push('console.error: '+(e&&e.stack||e)));
   const ops={count:0,fills:0,texts:[]};
   const dom=new JSDOM(html,{url:url||undefined,runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,
-    beforeParse(w){w.alert=m=>errors.push('alert: '+m);w.matchMedia=()=>({matches:false,addListener(){},removeListener(){}});w.URL.createObjectURL=()=>'blob:x';w.print=()=>{};w.scrollTo=()=>{};
+    beforeParse(w){if(!process.env.ZERO_LOADS) w.__SP_DEMO_LOADS=1; w.alert=m=>errors.push('alert: '+m);w.matchMedia=()=>({matches:false,addListener(){},removeListener(){}});w.URL.createObjectURL=()=>'blob:x';w.print=()=>{};w.scrollTo=()=>{};
       const ctx=new Proxy({},{get(t,k){ if(k==='measureText') return s=>({width:String(s).length*6}); if(k==='createLinearGradient') return ()=>({addColorStop(){}});
         if(k==='fill') return ()=>{ops.fills++;ops.count++;}; if(k==='fillText') return (s)=>{ops.texts.push(String(s));ops.count++;};
         if(k in t) return t[k]; return ()=>{ops.count++;}; }, set(t,k,v){t[k]=v;return true;}});

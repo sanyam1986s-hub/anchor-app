@@ -7,6 +7,8 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
 (async()=>{
  await sleep(600); const SE=w.SupportEngine, U=w.SupportUI;
+ /* v2.9.9 ค่าคอนกรีตของจุดยึดไม่เขียนทับช่อง sp_ha / sp_cedge แล้ว → ตรวจจาก mountConcrete ของแผ่นแรก */
+ const mcA=()=>{ const L=U._st.last, p=L.pcs[0]; return SE.mountConcrete(p.mnt,p.face,p.pl,{ha:L.cfg.ha,cedge:L.cfg.cedge}); };
  /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  ok(!!SE.TEMPLATES.T6&&SE.TEMPLATES.T6.mount==='wall'&&/ท่อดับเพลิง/.test(SE.TEMPLATES.T6.name),'คลังแบบมีแบบ 6: '+SE.TEMPLATES.T6.name);
  /* น้ำหนักท่อ 6" Sch40 */
@@ -53,7 +55,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  pop.querySelector('[data-mp-t="rcBeam"]').click(); await sleep(20); mf('b',25); mf('h',50); await sleep(20);
  ok(/25/.test($('spmOut').textContent)&&!!pop.querySelector('svg'),'กรอกหน้าตัดคาน 25×50 → รูปตัวอย่าง + ค่า Anchor อัปเดตทันที');
  pop.querySelector('[data-mp-ok]').click(); await sleep(350);
- ok(pop.hidden&&$('sp_ha').value==='25'&&$('sp_cedge').value==='15'&&U._st.last.cfg.cedge===15,'✔ ใช้จุดยึดนี้ → คาน 25×50 → h_a 25 · ระยะขอบ (50−20)/2 = 15 cm');
+ ok(pop.hidden&&mcA().ha===25&&Math.abs(mcA().c-15)<1e-9,'✔ ใช้จุดยึดนี้ → คาน 25×50 → h_a 25 · ระยะขอบ (50−20)/2 = 15 cm');
  /* ระยะแขวนท่อ */
  set('sp_p_L',90); await sleep(350); L=U._st.last;
  ok(L.an.model.nodes.find(n=>n.id==='P').x===90&&Math.abs(L.dfs[0].L-90)<1e-9,'แก้ระยะผนัง → จุดแขวนท่อ L = 90 cm → คำนวณใหม่');
@@ -73,7 +75,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(300);
  ok(!U.isLocked('sp_ptp')||$('sp_ptp').value!=='0.9','กลับไปแบบ 2 → ไม่ติดค่าแผ่นของแบบ 6 (B เดิม '+pB0+')');
  d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(300);
- ok($('sp_pB').value==='25'&&$('sp_ha').value==='25','กลับเข้าแบบ 6 → จำค่าแผ่น/คานที่แก้ไว้');
+ ok($('sp_pB').value==='25'&&mcA().ha===25,'กลับเข้าแบบ 6 → จำค่าแผ่น/คานที่แก้ไว้');
  /* จุดยึดคานเหล็ก (ข้าง) → Bolt AISC J3 แทน Anchor */
  d.querySelector('[data-spm-open="0"]').click(); await sleep(40); pop.querySelector('[data-mp-t="stBeam"]').click(); await sleep(20); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
  ok(/คานเหล็ก \(Bolt\)/.test(L.pcs[0].label)&&L.pcs[0].sb&&isFinite(L.pcs[0].sb.ratio)&&L.pcs[0].sb.steps.length>=4,`คานเหล็ก → ตรวจ Bolt ยึด AISC J3 (เฉือน/ดึงร่วม/แบกทาน/ระยะ/เอวรับดัด) ratio ${L.pcs[0].sb&&L.pcs[0].sb.ratio.toFixed(3)}`);
@@ -84,7 +86,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  /* วางบนคานคอนกรีต (บน) */
  d.querySelector('[data-spm-open="0"]').click(); await sleep(40); pop.querySelector('[data-mp-t="rcBeam"]').click(); pop.querySelector('[data-mp-pos="top"]').click(); await sleep(20); mf('b',25); mf('h',50); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
  const ids=L.an.model.nodes.map(n=>n.id).join('');
- ok(ids.startsWith('ACBEP')&&L.pcs[0].face==='floor'&&/แผ่นยึดบนคานคอนกรีต/.test(L.pcs[0].label)&&$('sp_ha').value==='50','วางบนคาน 25×50 → เสาตั้งจาก A · แผ่นยึดหน้าพื้น · h_a 50 cm');
+ ok(ids.startsWith('ACBEP')&&L.pcs[0].face==='floor'&&/แผ่นยึดบนคานคอนกรีต/.test(L.pcs[0].label)&&mcA().ha===50,'วางบนคาน 25×50 → เสาตั้งจาก A · แผ่นยึดหน้าพื้น · h_a 50 cm');
  ok(L.mcs.every(x=>isFinite(x.chk.ratio))&&L.dfs.some(x=>/ยอดเสา/.test(x.name)),'วิเคราะห์แบบวางบนคาน: Member ครบ + ตรวจการเอียงตัวที่ยอดเสา');
  U.sendToAnchor(0); await sleep(300); ok($('ha').value==='50'&&+$('panelW').value===25,'ส่ง Anchor (บนคาน): h_a 50 · ความกว้างคอนกรีต 25 cm');
  /* แบบ 1 จุด D ยึดเสาเหล็ก · แบบ 4 ฐานบนเสาคอนกรีต */
@@ -93,7 +95,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  pop.querySelector('[data-mp-t="stCol"]').click(); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
  ok(/ข้างเสาเหล็ก \(Bolt\) ที่จุด D/.test(L.pcs[L.pcs.length-1].label)&&L.pcs[L.pcs.length-1].sb,'แบบ 1 จุด D → ยึดข้างเสาเหล็กด้วย Bolt (ตรวจ AISC J3)');
  d.querySelector('.sp-tpl[data-tpl="T4"]').click(); await sleep(350); d.querySelector('[data-spm-open="0"]').click(); await sleep(40); pop.querySelector('[data-mp-t="rcCol"]').click(); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
- ok(/แผ่นฐานเสา \(Base Plate\) บนเสาคอนกรีต/.test(L.pcs[0].label)&&$('sp_ha').value==='100','แบบ 4 → Base Plate บนเสาคอนกรีต 40×40 · h_a 100 cm');
+ ok(/แผ่นฐานเสา \(Base Plate\) บนเสาคอนกรีต/.test(L.pcs[0].label)&&mcA().ha===100,'แบบ 4 → Base Plate บนเสาคอนกรีต 40×40 · h_a 100 cm');
  ok(JSON.stringify(U.snapshot()).includes('rcCol'),'บันทึกโปรเจกต์เก็บจุดยึดทุกจุด');
  w.DocCenter.open('calc'); await sleep(200); ok(/จุดยึด:/.test($('dcView').textContent),'รายการคำนวณระบุจุดยึดของแต่ละแผ่น'); w.DocCenter.close&&w.DocCenter.close();
  ok(errors.length===0,'ไม่มี JS error'+(errors.length?': '+errors.slice(0,3).join(' | '):''));

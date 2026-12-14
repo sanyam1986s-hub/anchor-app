@@ -435,6 +435,11 @@ function mountLabel(label,m,face,node){
    pl = {B,N} ; face 'wall' → X = B, Y = N ; 'floor' → X = N, Y = B ; base = {ha, cedge} ค่าจากช่องผนัง/พื้น */
 /* v2.9.7 ระยะกลางแผ่น → หลังคาน (คานคอนกรีต ยึดข้าง) : ว่าง = h/2 · จำกัดให้แผ่นอยู่ในความลึกคาน N/2 ≤ y_t ≤ h − N/2 */
 function beamYt(m,N){ const h=+m.h||40, n=Math.min(+N||0,h), v=+m.yt; return Math.min(Math.max(isFinite(v)&&m.yt!==''&&m.yt!=null?v:h/2,n/2),h-n/2); }
+/* v2.9.9 ระยะขอบจริงของ Anchor (ศูนย์ดอก → ผิวคอนกรีต) ที่หน้า Anchor ใช้ตรวจ ACI 318-25 บทที่ 17 (c_a,min) — ไม่ใช่ระยะขอบแผ่น */
+function mountCa(mc,face,pl){ let an=[]; try{ an=anchorLayout(face,pl); }catch(e){} if(!an.length) return null; const cy=isFinite(mc.cy)?mc.cy:0, r=v=>+(+v).toFixed(1);
+  const xm=Math.max(...an.map(a=>Math.abs(a.x))), yT=Math.max(...an.map(a=>a.y+cy)), yB=Math.min(...an.map(a=>a.y+cy));
+  const cx=mc.W/2-xm, ct=mc.H/2-yT, cb=mc.H/2+yB, min=Math.min(cx,ct,cb);
+  return {cx,ct,cb,min,n:an.length,h:`ระยะศูนย์ Anchor → ผิวคอนกรีต (ใช้ตรวจ ACI 17): c<sub>a,x</sub> = W/2 − x<sub>max</sub> = ${r(mc.W/2)} − ${r(xm)} = <b>${r(cx)} cm</b> · c<sub>a,บน</sub> = ${r(mc.H/2)} − ${r(yT)} = <b>${r(ct)} cm</b> · c<sub>a,ล่าง</sub> = ${r(mc.H/2)} − ${r(-yB)} = <b>${r(cb)} cm</b> → c<sub>a,min</sub> = <b>${r(min)} cm</b> (${an.length} ดอก)`}; }
 function mountConcrete(m,face,pl,base){
   const X=face==='wall'?pl.B:pl.N, Y=face==='wall'?pl.N:pl.B, ce=base.cedge, r=v=>+(+v).toFixed(1);
   if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${face==='floor'?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
@@ -1058,7 +1063,7 @@ function pipeWeight(name,span,sch){
   const ws=r[2][sc][1], ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
   return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
-const API={beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   DESIGN_METHODS,ANCHOR_SETS,methodCombos,methodSetKey,methodOf,memberCheckASD89,memberDesign,plateMeth,analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;

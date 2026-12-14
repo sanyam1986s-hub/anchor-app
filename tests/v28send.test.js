@@ -32,8 +32,8 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  ok(P.querySelectorAll('#ssStages .done').length===2&&P.querySelector('#ssStages .on').dataset.sg==='3','สถานะ ① ✓ ② ✓ ③ พร้อม');
  // values = formula of loadPlate
  const G=SS.gather(), d0=G.list[0], p0=pcs[0], cfg=w.SupportUI._st.last.cfg;
- const N0=p0.w.pc.both?p0.w.pc.Tall:Math.max(0,p0.w.pc.Tu||0);
- ok(Math.abs(d0.Nua-N0)<1e-6&&Math.abs(d0.Vua-Math.abs(p0.w.pf.V))<1e-6,`ค่า N_ua = ${Math.round(d0.Nua)} kg · V_ua = ${Math.round(d0.Vua)} kg ตรงกับแผ่น ${p0.label}`);
+ const AW=(p0.w.ancT&&p0.w.ancT.Tanc>0)?p0.w.ancT:(p0.w.anc||p0.w), N0=AW.pc.both?AW.pc.Tall:Math.max(0,AW.pc.Tu||0);   // v2.9.9 ใช้ชุดแรง Anchor (ประลัย) เหมือน loadPlate
+ ok(Math.abs(d0.Nua-N0)<1e-6&&Math.abs(d0.Vua-Math.abs(AW.pf.V))<1e-6,`ค่า N_ua = ${Math.round(d0.Nua)} kg · V_ua = ${Math.round(d0.Vua)} kg ตรงกับแผ่น ${p0.label}`);
  const W0=(p0.face==='wall'?p0.pl.B:p0.pl.N)+2*cfg.cedge; ok(Math.abs(d0.W-W0)<1e-9,`คอนกรีตกว้าง = แผ่น + 2×ระยะขอบ = ${W0} cm`);
  // ↩ ย้อนกลับ = ไม่ส่ง
  P.querySelector('[data-ss="back"]').click(); await sleep(40);

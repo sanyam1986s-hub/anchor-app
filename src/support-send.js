@@ -22,13 +22,14 @@ const clearT=()=>{ S.timers.forEach(clearTimeout); S.timers=[]; };
 
 /* ---------- ข้อมูลที่จะส่ง (สูตรเดียวกับ loadPlate ใน support-ui.js) ---------- */
 function plateData(p,cfg){
-  const pl=p.pl, pc=p.w.pc, pf=p.w.pf, face=p.face;
+  const AW=(p.w.ancT&&p.w.ancT.Tanc>0)?p.w.ancT:(p.w.anc||p.w);   // v2.9.9 ใช้ชุดแรง Anchor (ประลัย) ที่แรงดึงสูงสุด — ไม่ใช่ชุดใช้งานของแผ่น (ASD)
+  const pl=p.pl, pc=AW.pc, pf=AW.pf, face=p.face;
   let nAll=2*(pl.nPerRow||0), nT=nAll;
   try{ nAll=SE.anchorLayout(face,pl).length; nT=(pc.both||!(pc.Tu>0))?nAll:SE.tensionAnchors(face,pl,pf.tensionSide).length; }catch(e){}
   const Nua=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
   const mc=SE.mountConcrete?SE.mountConcrete(p.mnt,face,pl,{ha:cfg.ha,cedge:cfg.cedge}):{W:(face==='wall'?pl.B:pl.N)+2*cfg.cedge,H:(face==='wall'?pl.N:pl.B)+2*cfg.cedge,ha:cfg.ha,c:cfg.cedge}, W=mc.W, H=mc.H;
   return {label:p.label,face,sec:(p.sec&&p.sec.name)||'',B:pl.B,N:pl.N,tp:pl.tp,nAll,nT,Nua,Vua:Math.abs(pf.V||0),dir:pf.shearDir||'',
-    eN:pc.both?(pc.eN||0):0,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(p.w.combo&&p.w.combo.name)||'',W,H,ha:mc.ha,fc:cfg.fc,ce:+(+mc.c).toFixed(1),merged:!!p.merged,steel:!!p.sb};
+    eN:pc.both?(pc.eN||0):0,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(AW.combo&&AW.combo.name)||'',W,H,ha:mc.ha,fc:cfg.fc,ce:+(+mc.c).toFixed(1),merged:!!p.merged,steel:!!p.sb};
 }
 function gather(){
   const U=window.SupportUI; const L=U&&U._st&&U._st.last; if(!L||!L.pcs||!L.pcs.length) return null;

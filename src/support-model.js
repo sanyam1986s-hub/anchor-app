@@ -85,7 +85,8 @@ function assign(){
     else if(t==='plate'){ const MG=l.pcs&&l.pcs[0]&&l.pcs[0].merged;
       title=`🎯 Assign: ${esc(ed.partTH(sel))}`;
       const ids=MG?['sp_mB','sp_mN','sp_mtp','sp_mn','sp_ped','sp_ped2','sp_w']:id===((md.plates[0]||{}).node)?['sp_pB','sp_pN','sp_ptp','sp_pn','sp_ped','sp_ped2','sp_w']:['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'];
-      body=`<div class="ae-fs">${ids.map(k=>mirror(k,null,a.__reg)).join('')}</div>${$('sp_merge')?'<div class="sp-mbtns"><button type="button" class="action-btn" data-spm="1">🔗 รวมเป็นแผ่นเดียว</button><button type="button" class="action-btn" data-spm="0">↔ แยก 2 แผ่น</button><button type="button" class="action-btn" data-spm="">⚙️ อัตโนมัติ</button></div>':''}`; } }
+      const pk=Math.max(0,md.plates.findIndex(x=>x.node===id)), mf=U()&&U().mountForm?U().mountForm(pk):'';
+      body=mf+`<div class="ae-fs">${ids.map(k=>mirror(k,null,a.__reg)).join('')}</div>${$('sp_merge')?'<div class="sp-mbtns"><button type="button" class="action-btn" data-spm="1">🔗 รวมเป็นแผ่นเดียว</button><button type="button" class="action-btn" data-spm="0">↔ แยก 2 แผ่น</button><button type="button" class="action-btn" data-spm="">⚙️ อัตโนมัติ</button></div>':''}`; } }
   a.innerHTML=`<div class="sm-ahead"><b>${title}</b>${chip}<span class="ae-sp"></span>${sel?btns+'<button type="button" class="action-btn" data-as="clear">✖ ยกเลิกเลือก</button>':''}</div>${body}`;
   a.classList.toggle('on',!!sel); sync(a);
 }

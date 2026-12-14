@@ -247,3 +247,10 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - ทดสอบ v298 ⑰ ทิศ/ค่าแรง T1–T6, ⑱ ตรวจมือ Statics (ΣF=ΣM=0, M_support = P×arm + wL²/2), ⑲ คลิกนอกแผงทั้ง Anchor/Support × ลำดับขั้นตอน/อิสระ × 2D/3D/แถบคำสั่ง.
 - คลิกนอกแผงป้อนค่า: ยกเว้นเฉพาะปุ่ม toggle `[data-adock],[data-dock]` และ popup/dialog — แถบคำสั่งทั้งแถบไม่ถูกยกเว้นแล้ว.
 - คู่มือ 9ค.8 + make_help `png3s(...,view,ov)` วาด overlay ใน 3D.
+
+## v2.9.9 (15 ธ.ค. 2569)
+- แรงเริ่มต้น D/L/H และ N_ua/V_ua = 0 (ทดสอบที่ต้องการแรงตัวอย่าง: harness2 ตั้ง `window.__SP_DEMO_LOADS=1` เว้นแต่ `ZERO_LOADS=1`)
+- `mountSync` ไม่เขียนค่าเสา/คานทับ sp_ha / sp_cedge อีกต่อไป · `SE.mountCa(mc,face,pl)` = ระยะศูนย์ Anchor → ขอบคอนกรีตจริง (c_a,min)
+- คลิกจุดยึดใน 2D (`[data-spm-dbl]`) / 3D (key `mount:k`) → select `plate:<node>` → ฟอร์ม `.sp-mte` (`SupportUI.mountForm/mountEdit`) แก้แล้ว compute ทันที
+- Traceability: `ancEnv(worst,ub)` → `p.w.Tanc/Vanc` = สูงสุดของทุกชุด UB แยก T/V, `cT/cV` = ชุดที่ควบคุม, `ancT` = record ชุดแรงดึงสูงสุด (loadPlate / support-send ใช้ ancT ก่อน anc)
+- ทดสอบ: tests/v299.test.js (ค่า 0, จุดยึด, คลิกแก้), tests/v299t.test.js (ผลวิเคราะห์ → ค่าออกแบบ T1–T6 × ASD89/LRFD + NFPA) · Help หัวข้อ 9ง.

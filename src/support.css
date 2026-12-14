@@ -1058,3 +1058,6 @@ svg.ps-hold .ae-hit .ae-sel{stroke-width:2.6}
 .sp-3dsep{font-size:12px;font-weight:600;color:#0B2545;margin-top:4px;}
 .sp-3dchk{display:flex;align-items:center;gap:4px;font-size:12px;}
 .sp-d3.active{background:#0B2545;color:#fff;}
+/* v2.9.9 แก้จุดยึดในแผง 🎯 */
+.sp-mte{border:1px solid #c9d6e2;border-radius:8px;padding:6px 8px;margin:4px 0 8px;background:#f7fafc}
+.sp-mte .sp-mti{margin:4px 0;line-height:1.5}

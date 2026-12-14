@@ -48,6 +48,7 @@ function create(canvas){
     const s=scene, E=s.ext, span=Math.max(40,E.x1-E.x0,E.z1-E.z0), Wy=Math.max(60,span*0.55);
     const conc=[180,186,192], steel={arm:[38,70,110],post:[30,58,96],brace:[198,146,20]};
     // ผนัง / พื้น
+    K='mount:0';   // v2.9.9 คลิกคอนกรีตใน 3D = เลือกจุดยึด A → แก้ค่าได้
     if(s.wall) obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],-18,0,-Wy/2,Wy/2,E.z0-25,E.z1+25,conc,0.55,'conc');
     else obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],E.x0-35,E.x1+35,-Wy/2,Wy/2,-15,0,conc,0.55,'conc');
     // แผ่นเหล็ก + Anchor

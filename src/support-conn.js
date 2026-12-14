@@ -55,7 +55,7 @@ function unlockAll(ids){ const L=lock(); (ids||UI().AUTO_F).forEach(id=>delete L
 function part(k){
   const L=UI()._st.last; if(!L) return null; const cfg=L.cfg;
   if(k==='A'||k==='D'){ const i=k==='A'?0:1, pc=L.pcs[i]; if(!pc) return null;
-    const fp=footprint(cfg,i); return {k,cfg,pc,P:pc.pl,face:pc.face,sec:pc.sec,fp,label:pc.label,c:pc.merged?'m':(k==='A'?'p':'q'),fk:pc.merged?'M':k}; }
+    const fp=footprint(cfg,i); return {k,cfg,pc,P:pc.pl,mnt:pc.mnt,face:pc.face,sec:pc.sec,fp,label:pc.label,c:pc.merged?'m':(k==='A'?'p':'q'),fk:pc.merged?'M':k}; }
   const j=L.jcs[0]; if(!j) return null; return {k,cfg,j,label:j.label,sec:(L.an.model.members.find(m=>m.id===(j.type==='endplate'?'BC':'AB'))||{}).sec};
 }
 function footprint(cfg,i){ try{ const md=SE().buildModel(cfg), pd=md.plates[i], m=md.members.find(x=>x.id===pd.member), nd=id=>md.nodes.find(n=>n.id===id);
@@ -229,8 +229,9 @@ function scene3(pt){
   const P=pt.P, cfg=pt.cfg, wall=pt.face==='wall', lay=SE().anchorLayout(pt.face,Object.assign({},P,{ed:pt.k==='A'?P.ed:Math.min(cfg.plate.ed,P.N/4),ed2:pt.k==='A'?P.ed2:Math.min(cfg.plate.ed2,P.B/4)}));
   const B=wall?P.B:P.N, N=wall?P.N:P.B, s=pt.sec||{};
   const mem=(s.type==='H'||s.type==='C'||s.type==='RHS')?{type:s.type,d:s.d,bf:s.bf,tw:s.tw,tf:s.tf,t:s.t,len:Math.max(20,s.d*1.5),axis:wall!==(s.axis==='minor')?'y':'x'}:null;
-  return {panel:{W:B+2*cfg.cedge,H:N+2*cfg.cedge,ha:cfg.ha},plate:{B,N,t:P.tp,cx:0,cy:0},member:mem,bolts:lay.map((b,i)=>({x:b.x,y:b.y,id:i+1})),hef:Math.min(12,cfg.ha*0.6),da:1.6,atype:'Adhesive',
-    forces:{N:pt.pc.w.Tanc*Math.max(1,P.nPerRow),V:pt.pc.w.pf.V,dir:pt.pc.w.pf.shearDir||'down'},title:`${pt.label} — 3D`};
+  const mc=(SE().mountConcrete&&pt.mnt)?SE().mountConcrete(pt.mnt,pt.face,P,{ha:cfg.ha,cedge:cfg.cedge}):{W:B+2*cfg.cedge,H:N+2*cfg.cedge,ha:cfg.ha};  /* v2.9.9 คอนกรีตตามชนิดจุดยึดจริง */
+  return {panel:{W:mc.W,H:mc.H,ha:mc.ha},plate:{B,N,t:P.tp,cx:0,cy:0},member:mem,bolts:lay.map((b,i)=>({x:b.x,y:b.y,id:i+1})),hef:Math.min(12,mc.ha*0.6),da:1.6,atype:'Adhesive',
+    forces:{N:pt.pc.w.Tanc*Math.max(1,P.nPerRow),V:pt.pc.w.Vanc*2*Math.max(1,P.nPerRow),dir:((pt.pc.w.ancT||pt.pc.w).pf||{}).shearDir||'down'},title:`${pt.label} — 3D`};
 }
 
 /* ---------- คลัง ---------- */

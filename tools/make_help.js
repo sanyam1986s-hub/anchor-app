@@ -15,7 +15,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fire=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const set=(id,v,ev)=>{ const e=$(id); e.value=String(v); fire(e,ev||'input'); fire(e,'change'); };
 const FIG={}, EX={};
-const f0=x=>Math.round(x).toLocaleString('en-US'), f1=x=>(+x).toFixed(1), f3=x=>(+x).toFixed(3);
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f0=x=>Math.round(x).toLocaleString('en-US'), f1=x=>(+x).toFixed(1), f3=x=>(+x).toFixed(3);
 const clean=s=>s.replace(/\s(id|onclick)="[^"]*"/g,'').replace(/<button/g,'<button tabindex="-1" disabled');
 function svgFig(id,w,keepHit){ const el=$(id); if(!el) return ''; const c=el.cloneNode(true); c.removeAttribute('id'); if(!keepHit){ c.querySelectorAll('.ae-hit').forEach(x=>x.remove()); c.classList.remove('ae-on'); } c.querySelectorAll('.ae-hit title').forEach(x=>x.remove()); c.setAttribute('class','hp-svg'+(keepHit&&el.classList.contains('ae-on')?' ae-on':'')+(keepHit&&el.classList.contains('sp-selon')?' hp-selon':'')); if(w) c.setAttribute('style','max-width:'+w+'px'); return c.outerHTML.replace(/\sid="(?!arrow|dim|cut|clip|panelGrad|cardShadow|softShadow|spHatch|spAr)[^"]*"/g,''); }
 function shot(el){ return el?`<div class="hp-shot" inert>${clean(el.outerHTML)}</div>`:''; }
@@ -795,6 +795,25 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const q1=L.cfg.loads.P, q2=L.cfg.loads.P2, P1=fD*q1.D+fL*q1.L, P2=fD*q2.D+fL*q2.L, m5=L.an.model, n5=id=>m5.nodes.find(n=>n.id===id), a1=n5('C').x-n5('B').x, a2=n5('B').x-n5('E').x, R5=L.an.res[cid].reactions.A;
       EX.ld_t5=`T5 แขนสองข้าง: P = ${f0(P1)} kg ที่ +${a1} cm · P2 = ${f0(P2)} kg ที่ −${a2} cm → M<sub>A</sub> = ${f0(P1)}×${a1} − ${f0(P2)}×${a2} = <b>${((P1*a1-P2*a2)/100).toFixed(1)} kg-m</b> (น้ำหนักแขนสองข้างหักล้างกัน · โปรแกรม ${(Math.abs(R5.Mz)/100).toFixed(1)}) · R<sub>Ay</sub> = ${f0(P1)} + ${f0(P2)} + น้ำหนักโครง = ${R5.Ry.toFixed(1)} kg ✔`;
       tb('T2'); await sleep(200); }
+    /* 9ง. v2.9.9 จุดยึดคอนกรีต (คลิกแก้ในรูป) + การดึงแรงออกแบบจากผลวิเคราะห์ (Traceability) — T1 ค่าจริงหน้างาน */
+    { const tb=k=>{ const b=d.querySelector('.sp-tpl[data-tpl="'+k+'"]'); if(b) b.click(); };
+      tb('T1'); await sleep(300); const keep=JSON.parse(JSON.stringify(U.mountsOf('T1')));
+      U.mountEdit(0,{type:'rcCol'}); await sleep(250); U.mountEdit(0,{b:30}); await sleep(150); U.mountEdit(0,{h:30}); await sleep(300);
+      let L=U._st.last; const pA=L.pcs[0], pD=L.pcs[1], mA=SE.mountConcrete(pA.mnt,pA.face,pA.pl,{ha:L.cfg.ha,cedge:L.cfg.cedge}), mD=SE.mountConcrete(pD.mnt,pD.face,pD.pl,{ha:L.cfg.ha,cedge:L.cfg.cedge}), ca=SE.mountCa(mA,pA.face,pA.pl);
+      const tmp=d.createElement('div'); tmp.className='sp-assign'; tmp.innerHTML=U.mountForm(0); d.body.appendChild(tmp); FIG.mte=shot(tmp); tmp.remove();
+      FIG.mt2d=svgFig('spSvg',640);
+      const xm=Math.max(...SE.anchorLayout(pA.face,pA.pl).map(a=>Math.abs(a.x)));
+      EX.mt_ca=`จุด A = เสา คสล. ${mA.W}×${mA.ha} cm, แผ่น B = ${pA.pl.B} cm: c = (b − B)/2 = (${mA.W} − ${pA.pl.B})/2 = ${mA.c} cm (ขอบแผ่น→ผิวเสา) · Anchor x<sub>max</sub> = ${xm} cm → <b>c<sub>a,x</sub> = b/2 − x<sub>max</sub> = ${mA.W/2} − ${xm} = ${ca.cx} cm</b> · c<sub>a,min</sub> = ${ca.min} cm · ส่งหน้า Anchor: แผงคอนกรีต ${mA.W}×${+mA.H.toFixed(1)} cm, h<sub>a</sub> = ${mA.ha} cm · จุด D (ผนัง) ยังใช้ระยะขอบ ${mD.c} cm → ${mD.W}×${mD.H} cm (ไม่ถูกทับ)`;
+      U.setMounts('T1',keep); U.compute(); await sleep(300);
+      /* Traceability T1 (LRFD + ชุด Anchor วสท.) */
+      const ms=$('sp_method'), m0=ms.value; ms.value='LRFD'; ms.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(350);
+      L=U._st.last; const UB=U.UB(L.cfg), cA=UB[0], rr=L.an.res, mc=L.mcs.find(x=>x.m.id==='DB')||L.mcs[0], cM=L.an.combos.find(c=>c.name===mc.chk.combo), rM=rr[cM.id].members[mc.m.id];
+      const pd=L.pcs.find(p=>p.node==='D')||L.pcs[0], Rd=rr[(UB.find(c=>c.name===pd.w.cT.name)||cA).id].reactions[pd.node], n=pd.pl.nPerRow;
+      EX.tr_t1=`<table class="hp-tbl"><tr><th>รายการ</th><th>ผลวิเคราะห์ (ชุดที่ควบคุม)</th><th>ค่าที่ใช้ออกแบบ</th></tr>`+
+        `<tr><td>ค้ำ ${mc.m.id} (โครงเหล็ก)</td><td>N = +${f0(rM.Nmax)} kg (ดึง) · ${esc(mc.chk.combo)}</td><td>N<sub>t</sub> = max(0, N<sub>max</sub>) = ${f0(mc.chk.F.Nt)} kg · N<sub>c</sub> = ${f0(mc.chk.F.Nc)} → ratio ${mc.chk.ratio.toFixed(3)}</td></tr>`+
+        `<tr><td>แผ่นยึด ${pd.node} (ผนัง)</td><td>R<sub>x</sub> = ${f0(Rd.Rx)} · R<sub>y</sub> = ${f0(Rd.Ry)} kg · M<sub>z</sub> = ${((Rd.Mz||0)/100).toFixed(1)} kg-m</td><td>P = R<sub>x</sub> = ${f0(pd.w.pf.P)} kg (ลบ = ถอนออกจากผนัง) · V = |R<sub>y</sub>| = ${f0(pd.w.pf.V)} kg · M = |M<sub>z</sub>|</td></tr>`+
+        `<tr><td>Anchor ${2*n} ดอก ที่ ${pd.node}</td><td>T = −P = ${f0(-pd.w.pf.P)} kg (ถอนทั้ง 2 แถว) · ${esc(pd.w.cT.name)}</td><td>T<sub>u</sub> = [T/2 + M/(2f)] ÷ ${n} ดอก/แถว = <b>${f0(pd.w.Tanc)} kg/ดอก</b> · V<sub>u</sub> = V/${2*n} = <b>${f0(pd.w.Vanc)} kg/ดอก</b> → หน้า ACI 17 ทุกชุด Anchor (${UB.length} ชุด)</td></tr></table>`;
+      ms.value=m0; ms.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(300); }
   }catch(e){ console.log('v2.9.8 fig error',e&&e.stack); }
   EX.gen=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
   EX.ver=(d.querySelector('.ver-badge')||{textContent:''}).textContent.trim();
