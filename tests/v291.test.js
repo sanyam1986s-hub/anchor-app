@@ -29,7 +29,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const r=AS.toSupport(); await sleep(250);
  const L2=U._st.last.pcs[0].pl;
  ok(r&&L2.B===B1&&L2.N===N1&&Math.abs(L2.tp-2.0)<1e-9,`⇄ ส่งค่ากลับ: Support แผ่น ${p0.label} = ${L2.B}×${L2.N}×${L2.tp*10} มม. (เดิม ${p0.pl.B}×${p0.pl.N}×${p0.pl.tp*10})`);
- ok(U._st.last.cfg.fc===280&&$('sp_fc').value==='280',"f'c ส่งกลับ = 280 ksc");
+ ok(U._st.last.pcs[0].pl.fc===280&&(U.mountsOf(U._st.tpl)[U._st.last.pcs[0].idx|0]||{}).fc===280,"f'c ส่งกลับ = 280 ksc (เก็บเป็น f'c ของจุดยึดนั้น v2.9.12)");
  ok(nb%2===0?L2.nPerRow===nb/2:true,`จำนวน Anchor ${nb} ดอก → ${L2.nPerRow} ดอก/แถว`);
  ok(U._st.lock.sp_pB&&U._st.lock.sp_pN&&U._st.lock.sp_ptp,'ค่าที่รับกลับถูก 🔒 ล็อก (ออกแบบอัตโนมัติไม่ทับ)');
  ok(d.querySelector('.app-tab.active').dataset.tab==='support','หลังส่งกลับ → เปิดหน้า Support (รูปคำนวณใหม่)');

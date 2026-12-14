@@ -101,8 +101,8 @@ function parts(c){
       const L1=memLen(md,m); map[k].ids.push(m.id); map[k].lens.push(L1); map[k].len+=L1; if(map[k].grp.indexOf(GRP[m.group]||m.group)<0) map[k].grp.push(GRP[m.group]||m.group); });
     P.mem.forEach(x=>{ x.w=x.sec.w||0; x.wt=x.w*x.len/100; x.paint=secPerim(x.sec)*x.len/1e4; });
     const pmap={};
-    (L.pcs||[]).forEach(p=>{ const pl=p.pl, stl=!!p.sb, mn=p.mnt||{}, k=`${pl.B}x${pl.N}x${pl.tp}`+(stl?'|'+mn.type+mn.sec+mn.bd:'')+(!stl&&pl.ad?`|ad:${pl.ad.size}/${pl.ad.hef}/${pl.ad.tk}/`+JSON.stringify(pl.bn||[]):''); const nb=(SE_anchorLayout(c,p.face,pl)||[]).length;
-      if(!pmap[k]){ pmap[k]={mark:'PL'+(P.pl.length+1),B:pl.B,N:pl.N,tp:pl.tp,ed:pl.ed,ed2:pl.ed2,nPerRow:pl.nPerRow,bn:!stl&&pl.bn?pl.bn:null,ad:!stl&&pl.ad?pl.ad:null,face:p.face,n:0,nodes:[],labels:[],nb,sec:p.sec,pcs:[],steel:stl,mnt:mn,par:!!p.par}; P.pl.push(pmap[k]); }
+    (L.pcs||[]).forEach(p=>{ const pl=p.pl, stl=!!p.sb, mn=p.mnt||{}, k=`${pl.B}x${pl.N}x${pl.tp}`+(stl?'|'+mn.type+mn.sec+mn.bd:'')+(!stl&&pl.ad?`|ad:${pl.ad.size}/${pl.ad.hef}/${pl.ad.tk}/`+JSON.stringify(pl.bn||[]):'')+(!stl?'|fc:'+fcP(c,p):''); /* v2.9.12 f'c ต่างกัน = คนละเบอร์ */ const nb=(SE_anchorLayout(c,p.face,pl)||[]).length;
+      if(!pmap[k]){ pmap[k]={mark:'PL'+(P.pl.length+1),B:pl.B,N:pl.N,tp:pl.tp,ed:pl.ed,ed2:pl.ed2,nPerRow:pl.nPerRow,bn:!stl&&pl.bn?pl.bn:null,ad:!stl&&pl.ad?pl.ad:null,fc:stl?0:fcP(c,p),face:p.face,n:0,nodes:[],labels:[],nb,sec:p.sec,pcs:[],steel:stl,mnt:mn,par:!!p.par}; P.pl.push(pmap[k]); }
       pmap[k].n++; pmap[k].nodes.push(p.node); pmap[k].labels.push(p.label); pmap[k].pcs.push(p); });
     P.pl.forEach(x=>{ x.wt1=x.B*x.N*x.tp*STEEL_RHO; x.wt=x.wt1*x.n; });
     const nAnc=P.pl.filter(x=>!x.steel).reduce((s,x)=>s+x.nb*x.n,0), sz=A&&A.size||(($('anchorSize')||{}).value)||'M12', hef=A&&A.hef||+(($('hef')||{}).value)||10;
@@ -298,8 +298,11 @@ function calcSections(c){
       const bg=[...new Set(P.bolt.map(x=>x.grade).filter(Boolean))];
       bg.forEach(g=>{ const ds=[...new Set(P.bolt.filter(x=>x.grade===g).map(x=>x.d))].join(', '); r.push([P.bolt.some(x=>x.grade===g&&x.mount)?'Bolt ยึดแผ่นกับเหล็ก':'Bolt จุดต่อ',esc(g),`Ø ${esc(ds)}`]); }); sel.bolt=bg;
       if(P.weld.length){ const fe=cfg.FEXX||4920; r.push(['ลวดเชื่อม',fe>=4900?'E70XX':'E60XX',`F<sub>EXX</sub> = ${nf(fe)} ksc · ขาเชื่อม ${fx((cfg.w||0.3)*10,0)} mm`]); sel.fexx=fe; } }
-    const fc=an?(A&&A.fc||(cfg&&cfg.fc)):0;
-    if(fc){ r.push(['คอนกรีต',"f'c",`${nf(fc)} ksc (${fx(fc*0.0980665,1)} MPa)`]); sel.fc=+fc; }
+    /* v2.9.12 f'c ตามชนิดคอนกรีตของแต่ละจุดยึด (ค่าเดียวกับตารางจุดต่อ/หน้า Anchor) · หน้า Anchor อย่างเดียว = f'c หน้า Anchor */
+    const fcm=fcMarks(c);
+    if(fcm.length) fcm.forEach(([v,mk])=>r.push([fcm.length>1?'คอนกรีต ('+esc(mk)+')':'คอนกรีต',"f'c",`${nf(v)} ksc (${fx(v*0.0980665,1)} MPa)`]));
+    else if(an&&A&&A.fc) r.push(['คอนกรีต',"f'c",`${nf(A.fc)} ksc (${fx(A.fc*0.0980665,1)} MPa)`]);
+    sel.fc=fcm.length?Math.max(...fcm.map(q=>q[0])):(an&&A&&+A.fc)||0;
     if(an){ r.push(['Anchor',esc(an.type||'-'),`${esc(an.size)} · h<sub>ef</sub> = ${fx(an.hef,1)} cm${AR?` · f<sub>ya</sub> = ${nf(AR.inputs.fya)} · f<sub>uta</sub> = ${nf(AR.inputs.futa)} ksc`:''}`]);
       if(AR) sel.anc={key:((($('steelGrade')||{}).selectedOptions||[])[0]||{}).textContent||'',fya:+AR.inputs.fya,futa:+AR.inputs.futa}; }
     add('mat',tbl(['วัสดุ','ชนิด / เกรด','คุณสมบัติ'],r)+(full&&c.SE.materialTableHTML?`<details class="dc-more" open><summary>คุณสมบัติวัสดุตามมาตรฐาน (เฉพาะที่ใช้ออกแบบ)</summary>${(()=>{ try{ return c.SE.materialTableHTML(sel); }catch(e){ return ''; } })()}</details>`:'')); }
@@ -422,6 +425,10 @@ function conList(c){ const P=c.parts, L=c.L, out=[];
     (L.jcs||[]).forEach((j,i)=>out.push({id:'j:'+i,mark:'J'+(i+1),ord:conOrd('J'+(i+1)),kind:'jt',t:'จุดต่อ Member — '+j.label,j,gp:P.pl.find(x=>x.gusset&&x.mark==='GP'+(i+1))||null})); }
   else if(c.hasA&&P.pl[0]){ const x=P.pl[0]; let s=null; try{ s=window.AnchorPoints&&AnchorPoints.snap?AnchorPoints.snap():null; }catch(e){} out.push({id:'p:'+x.mark,mark:x.mark+' · AB1',ord:conOrd(x.mark),kind:'pl',t:'แผ่นยึด (หน้า Anchor)',x,s,cur:true}); }
   return out.sort((a,b)=>a.ord-b.ord); }
+/* v2.9.12 f'c ของจุดยึด: ค่าจากแบบรอยต่อหน้า Anchor (ad.fc) ถ้ามี ไม่งั้นค่าที่ป้อนในจุดยึด (ตามชนิดคอนกรีต) */
+function fcP(c,p){ const pl=p.pl||{}; return +((pl.ad&&pl.ad.fc)||pl.fc||(c.SE&&c.SE.fcOf?c.SE.fcOf(p.mnt,c.L&&c.L.cfg):0)||(c.L&&c.L.cfg.fc)||240); }
+function fcMarks(c){ const P=c.parts||{}, mp=new Map(); (P.pl||[]).filter(x=>!x.steel&&x.fc>0).forEach(x=>{ const k=+x.fc; if(!mp.has(k)) mp.set(k,[]); mp.get(k).push(x.mark); });
+  return [...mp.entries()].sort((a,b)=>a[0]-b[0]).map(([v,ms])=>[v,ms.join(', ')]); }
 function conSt(m){ const o=S[m||S.mode]; if(!o.con||typeof o.con!=='object') o.con={pick:'all',sel:{},lib:[]}; o.con.sel=o.con.sel||{}; o.con.lib=Array.isArray(o.con.lib)?o.con.lib:[]; return o.con; }
 function conSel(c,m){ const st=conSt(m), all=conList(c), sv=savedCons(), lib=st.lib.map(id=>sv.find(x=>x.id===id)).filter(Boolean);
   const md=st.pick==='sel'?all.filter(x=>st.sel[x.id]):all; return md.concat(lib).sort((a,b)=>a.ord-b.ord); }
@@ -435,7 +442,7 @@ function conRows(c,it){ const x=it.x||(it.rec?recPlate(it.rec,it.mark):null); if
   if(ad) r.push(['ระยะขอบแผ่น ed / ed2 · ระยะห่าง',`${fx(ad.ed,1)} / ${fx(ad.ed2,1)} cm · s<sub>B</sub> ${fx(ad.sb,1)} · s<sub>N</sub> ${fx(ad.sn,1)} cm`]);
   else if(!x.steel) r.push(['ระยะขอบแผ่น ed / ed2',`${fx(x.ed,1)} / ${fx(x.ed2,1)} cm · ${x.nPerRow||'-'} ดอก/แถว`]);
   if(ad) r.push(['คอนกรีต W × H · h<sub>a</sub> · f\'c',`${fx(ad.W,1)} × ${fx(ad.H,1)} · ${fx(ad.ha,1)} cm · ${nf(ad.fc)} ksc`]);
-  else if(!x.steel&&c.L) r.push(['คอนกรีต f\'c',`${nf(c.L.cfg.fc)} ksc`]);
+  else if(!x.steel&&c.L) r.push(['คอนกรีต f\'c',`${nf(x.fc||c.L.cfg.fc)} ksc`]);
   if(ad&&Array.isArray(ad.bn)&&ad.bn.length) r.push(['พิกัด Anchor (b, n) จากศูนย์แผ่น',ad.bn.map((q,i)=>`${i+1}: (${fx(q[0],1)}, ${fx(q[1],1)})`).join(' · ')+' cm']);
   if(x.sec) r.push(['หน้าตัดที่ยึด · รอยเชื่อม',`${esc(x.sec.name||'')} · ขา ${fx(((c.parts.weld[0]||{}).size||0.3)*10,0)} mm E70XX ทุกด้าน`]);
   if(x.n>1||(x.labels||[]).length) r.push(['จำนวน · ตำแหน่ง',`${x.n} แผ่น · ${esc((x.labels||[]).join(', '))}`]);
@@ -532,7 +539,7 @@ function paperDim(mode){ const p=PAPER[S[mode].paper]||PAPER.A4; return mode==='
 function notesHtml(c){ const P=c.parts, L=c.L, cfg=L&&L.cfg, m=cfg&&cfg.mat||{}, a=P.anc[0];
   const li=[`ระยะทั้งหมดเป็นเซนติเมตร (ซม.) ขนาดหน้าตัดเป็นมิลลิเมตร (มม.) เว้นแต่ระบุ — ห้ามวัดระยะจากแบบ`,
     L?`เหล็กรูปพรรณและแผ่นเหล็ก: ${esc(cfg.matKey||'SS400')} F<sub>y</sub> ≥ ${nf(m.Fy)} ksc · F<sub>u</sub> ≥ ${nf(m.Fu)} ksc`:'แผ่นเหล็ก: SS400 (มอก.1227) F<sub>y</sub> ≥ 2,450 ksc',
-    `คอนกรีตเดิมที่ยึด: f'c ≥ ${nf((c.A&&c.A.fc)||(cfg&&cfg.fc)||240)} ksc (ทรงกระบอก) ต้องตรวจสภาพและระยะขอบก่อนเจาะ`,
+    `คอนกรีตเดิมที่ยึด: f'c ≥ ${(()=>{ const q=fcMarks(c); return q.length?q.map(([v,mk])=>nf(v)+' ksc'+(q.length>1?' ('+esc(mk)+')':'')).join(' · '):nf((c.A&&c.A.fc)||(cfg&&cfg.fc)||240)+' ksc'; })()} (ทรงกระบอก) ต้องตรวจสภาพและระยะขอบก่อนเจาะ`,
     a?`Anchor ${esc(a.type||'')}: ${esc(a.size)} ฝังลึก h<sub>ef</sub> = ${fx(a.hef,1)} cm · เจาะ ทำความสะอาดรู และติดตั้งตามคู่มือผู้ผลิต (MPII) · ทดสอบ Pull-out ตามข้อกำหนด`:'',
     P.bolt[0]?`Bolt จุดต่อ: ${esc(P.bolt[0].d)} เกรด ${esc(P.bolt[0].grade)} ขันแน่น (Snug-tight) พร้อมแหวนรอง`:'',
     P.weld[0]?`รอยเชื่อม: ลวดเชื่อม E70XX (F<sub>EXX</sub> = 4,920 ksc) ขาเชื่อม ${fx(P.weld[0].size*10,0)} mm เชื่อมรอบทุกด้าน เว้นแต่ระบุ (AWS D1.1)`:'',

@@ -424,6 +424,8 @@ const MOUNT_DEF={rcWall:{},rcBeam:{b:20,h:40},rcCol:{b:40,h:40},stBeam:{sec:'H-2
 function defaultMount(t,k,face){ const T=TEMPLATES[t]||{}; const d=T.mountDef&&T.mountDef[k]; return Object.assign({type:'rcWall',pos:face==='floor'?'top':'side'},d||{}); }
 function mountOf(cfg,k){ const T=TEMPLATES[cfg.tpl]||{}, face=k===0?T.mount:'wall'; const d=defaultMount(cfg.tpl,k,face==='floor'?'floor':'wall'), u=(cfg.mounts||[])[k]||{}, ty=u.type||d.type, m=Object.assign({},MOUNT_DEF[ty]||{},ty===d.type?d:{pos:d.pos},u,{type:ty});
   if(!T.mountPos) m.pos=(face==='floor')?'top':'side'; if(!MOUNT_TYPES[m.type]) m.type='rcWall'; return m; }
+/* v2.9.12 f'c ของจุดยึดคอนกรีตแต่ละจุด (ตามชนิดคอนกรีตที่ป้อนในจุดยึด) — ว่าง = ค่าตั้งต้นการ์ด 3 (sp_fc) · ใช้ค่าเดียวนี้ทั้งตรวจแผ่น หน้า Anchor ตารางจุดต่อ และตารางวัสดุ */
+function fcOf(m,cfg){ const v=+((m||{}).fc); return v>0?v:+((cfg||{}).fc||240); }
 function mountName(m){ const T=MOUNT_TYPES[m.type]||MOUNT_TYPES.rcWall; return m.pos==='top'&&m.type==='rcWall'?T.nTop:T.n; }
 function mountLabel(label,m,face,node){
   if(!m||(m.type==='rcWall'&&!/คาน|เสา/.test(label))) return label;
@@ -1071,7 +1073,7 @@ function pipeWeight(name,span,sch){
   const ws=r[2][sc][1], ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
   return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
-const API={mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={fcOf,mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   DESIGN_METHODS,ANCHOR_SETS,methodCombos,methodSetKey,methodOf,memberCheckASD89,memberDesign,plateMeth,analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;

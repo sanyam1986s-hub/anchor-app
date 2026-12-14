@@ -42,7 +42,7 @@ const setv=(id,v)=>{ const e=$(id); e.value=String(v); ev(e,'input'); ev(e,'chan
  ok(rec.B===26&&rec.N===30&&rec.tp===1.6&&rec.n===4&&rec.grid&&near(rec.ed,6)&&near(rec.ed2,5)&&rec.W===70&&rec.H===80&&rec.ha===25,`record: แผ่น ${rec.B}×${rec.N}×${rec.tp} · ${rec.n} ดอก grid · ed ${rec.ed} ed2 ${rec.ed2} · คอนกรีต ${rec.W}×${rec.H}×${rec.ha}`);
  AS.toSupport(); await sleep(500);
  ok(d.querySelector('.app-tab.active').dataset.tab==='support','ส่งแล้วพากลับหน้า Support ทันที');
- ok(+$('sp_pB').value===26&&+$('sp_pN').value===30&&+$('sp_ptp').value===1.6&&+$('sp_pn').value===2&&near(+$('sp_ped').value,6)&&near(+$('sp_ped2').value,5)&&+$('sp_fc').value===280,'ช่อง Support: B 26 · N 30 · t 1.6 · 2 ดอก/แถว · ed 6 · ed2 5 · f\'c 280');
+ ok(+$('sp_pB').value===26&&+$('sp_pN').value===30&&+$('sp_ptp').value===1.6&&+$('sp_pn').value===2&&near(+$('sp_ped').value,6)&&near(+$('sp_ped2').value,5)&&w.SupportUI._st.last.pcs[0].pl.fc===280,'ช่อง Support: B 26 · N 30 · t 1.6 · 2 ดอก/แถว · ed 6 · ed2 5 · f\'c 280');
  const L=U._st.last, p0=L.pcs[0], ad=p0.pl.ad;
  ok(!!ad&&ad.size===szv&&ad.hef===11&&JSON.stringify(p0.pl.bn)===JSON.stringify(rec.bn),'Support แผ่นจุด A ได้แบบรอยต่อ (pl.ad · pl.bn) ตรงกับหน้า Anchor');
  const lay=SE.anchorLayout(p0.face,p0.pl).map(q=>[q.x,q.y]).sort().join(';'), want=P.map(q=>[q[0],q[1]]).sort().join(';');

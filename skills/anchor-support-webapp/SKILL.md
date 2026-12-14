@@ -255,17 +255,11 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - Traceability: `ancEnv(worst,ub)` → `p.w.Tanc/Vanc` = สูงสุดของทุกชุด UB แยก T/V, `cT/cV` = ชุดที่ควบคุม, `ancT` = record ชุดแรงดึงสูงสุด (loadPlate / support-send ใช้ ancT ก่อน anc)
 - ทดสอบ: tests/v299.test.js (ค่า 0, จุดยึด, คลิกแก้), tests/v299t.test.js (ผลวิเคราะห์ → ค่าออกแบบ T1–T6 × ASD89/LRFD + NFPA) · Help หัวข้อ 9ง.
 
-## v2.9.10 (15 ธ.ค. 2569)
-- part-select.js: อย่า setPointerCapture ตอน pointerdown (Chrome ส่ง click ไปที่ svg แทนชิ้นส่วน → คลิกเลือกใน 2D ไม่ติด). เก็บ D.pid แล้วค่อย capture เมื่อเริ่มลาก/กรอบเลือก
-- support-dock.js / anchor-dock.js: pointerdown นอกแผง — ถ้าโดน hit ของชิ้นส่วน (#spSvg .sp-mhit/.sp-phit/[data-spm-dbl]/.sp-jhit · .ae-hit [data-part]) ไม่ปิดแผง → onSelect เปิด 🎯; canvas 3D = ปิดทันทีแต่ pend=1 ให้ pick เปิด 🎯; ที่ว่าง/แถบคำสั่ง = ปิดทันที (quiet 700 ms)
-- AnchorDock.cur เป็น 'in' เสมอเมื่อเปิด แท็บอยู่ที่ AnchorDock.tab ('as' = 🎯)
-- test v298 ⑧ แก้ให้คาดหวัง 🎯 (S2 แทนพฤติกรรม H เดิม); v299 ㉑ ครอบคลุมคลิกแผ่น/คอนกรีต/ที่ว่าง
-
-## v2.9.11 (15 ธ.ค. 2569)
-- anchor-sync.js: `AnchorSync.record(k,p)` = แบบรอยต่อ 1 จุด {B,N,tp,n,nRow,grid,ed,ed2,sb,sn,bn[[b,n]],size,type,tk,hef,fc,ha,W,H,cx,cy,res{dcr,ok,lc,…},fk}; toSupport() เพิ่ม `rc.s` = AnchorPoints snapshot ทั้งชุด → เก็บใน `#sp_anc` (JSON ต่อ tpl → key idx/'M') ผ่าน SupportUI.setAncRec
-- Support ใช้ pl.ad (record) + pl.bn (พิกัดจริง) → SE.anchorLayout override · mount.ax = ขนาดคอนกรีต W×H×ha + cx/cy · stale เมื่อแผ่นไม่ตรง (adFit) · แรงเปลี่ยน (fk เทียบ lcRows)
-- คลัง: localStorage 'anchorConnLib' (≤30) · popup #asyPop · ปุ่มใน #aeCmds กลุ่มแรก (upd·auto·save·lib·sync·pull) + Ribbon 'rbAnDes' (an-save/an-lib/an-send/an-pull) · ชิป .asy-fsw
-- ทิศแรง (ตรวจแล้วถูกต้อง ห้ามกลับเครื่องหมาย): R = แรงจากจุดยึดบนโครงสร้าง, แรงบน Anchor = −R · wall: P=Rx (+อัด) V=|Ry| tension top ถ้า Mz≥0 · floor: P=Ry V=|Rx| tension left ถ้า Mz≥0 · แผ่น = combo PD, Anchor = combo UB (ค่าต่างกันได้) · SupportUI.dirRows/dirHtml + ลูกศรม่วง kind:'anc' (3D) / .sp-ancarr (2D) · test v2911dir (มือ vs โปรแกรม T1–T6)
-- doc-center.js: บท 'con' (conCalc) + แผ่น s4 (conDwg) ทีละเบอร์ · conList (PL… ตามด้วย J…) · savedCons (anchorConnLib → S1, S2…) · S[mode].con={pick:'all'|'sel',sel,lib} · S.dwg.lvl full/sum · ancDetail(s) = restore snapshot ใน Anchor → update() → clone #anResBody r1/r4 + setView plan/sectionX/sectionY (showDims=true) + 3D (img3DScene) → คืนค่าเดิม (AnchorPoints.state.busy) · cache ADC
-- tests: v2911 (ส่ง/บันทึก/รูป/รายงาน), v2911dir (ทิศแรง 55), v2911con (รายการ/แบบทีละเบอร์); v29/v291 ปรับค่าที่คาด (กลุ่ม Ribbon ใหม่ · ปุ่มส่งไม่ปิดเมื่อยังไม่ link)
-- v2.9.11 paginate(): หา head/body/foot ด้วย `:scope>` เท่านั้น — plateSvg มี `<rect class="dc-foot">` (ฐานเสา) ถ้าใช้ querySelector('.dc-foot') ธรรมดา relabel จะเขียนกรอบชื่อแบบทับลงในรูป ทำให้หน้าล้น (v298)
+## v2.9.12 — f'c รายจุดยึด + ดับเบิลคลิกแท่นคอนกรีตใน 3D
+- `SE.fcOf(m,cfg)` = `m.fc` (f'c ของจุดยึด) ถ้า > 0 ไม่งั้น `cfg.fc` (ช่อง sp_fc = ค่าตั้งต้น) · `plateDefs/mergedDef` ตั้ง `pl.fc` ด้วยค่านี้ → ใช้ `p.pl.fc` ทุกที่ (adHtml · mountInfo · loadPlate → ช่อง fc หน้า Anchor · SupportSend.plateData)
+- popup จุดยึด: select `[data-mp-fcp]` (SE.CONCRETE_TH) + `mpField('fc')` → `st.mp.d[k].fc` → `mpApply` เก็บ `o.fc` ใน sp_mounts · แผง 🎯 `mountEdit(k,{fc})` เก็บที่ mount ไม่ทับ sp_fc (ไม่มี st.mp.fc แล้ว)
+- AnchorSync.toSupport: `ms[i].fc = a.fc` ต่อจุด (ไม่ set sp_fc อีก) · `adFit` เทียบ `r.fc` กับ `pl.fc` → แก้ f'c ภายหลัง = adOld (ต้องออกแบบรอยต่อใหม่)
+- DocCenter: `fcP(c,p)` (ad.fc → pl.fc → fcOf) · key เบอร์ PL รวม `|fc:` · `fcMarks(c)` = [[f'c, 'PL1, PL2']] ใช้ในตารางวัสดุและหมายเหตุแบบ · conRows fallback ใช้ `x.fc`
+- Support3D.buildScene → `scene.mounts` (type/b/h/t/yt/sec/fc ต่อจุด) · build() วาดแท่นคอนกรีต/เหล็กรองรับรายจุด key `mount:k` tag 'conc' + ป้าย “(ดับเบิลคลิกแก้)” · bbox จาก `s.cb`
+- support-editor hook: `onDbl('mount:k')` → `SupportUI.mountOpen(k)` (ระวัง: บรรทัด hook ต่อเนื่อง ห้ามใส่ // comment กลางบรรทัด)
+- ทดสอบ: tests/v2912.test.js (f'c รายจุด popup/แผง/ส่ง Anchor/ส่งกลับ/รายงาน + 3D ดับเบิลคลิก) · v299 ปรับให้ f'c ในแผงเป็นของจุดยึด

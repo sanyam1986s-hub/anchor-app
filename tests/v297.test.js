@@ -52,7 +52,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const hit=d.querySelector('#spSvg [data-spm-dbl]'); ok(!!hit,'รูปจุดยึดมี hit area ดับเบิลคลิก');
  if(hit){ hit.dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true})); await sleep(150); }
  const mp=$('spMountPop'); ok(!!mp&&!mp.hidden,'ดับเบิลคลิกจุดยึด → popup เปิด');
- ok(!!mp.querySelector('[data-mp-f="yt"]')&&!!mp.querySelector('[data-mp-fc]'),"popup จุดยึดมีช่อง y_t และ f'c");
+ ok(!!mp.querySelector('[data-mp-f="yt"]')&&!!mp.querySelector('[data-mp-f="fc"]')&&!!mp.querySelector('[data-mp-fcp]'),"popup จุดยึดมีช่อง y_t และ f'c");
  U.mountClose(); await sleep(60);
  /* ---------- ⑥ ✏️ กำหนดเอง ---------- */
  CI.scan(); const tp=$('sp_ptp'); ok(!!tp&&[...tp.options].some(o=>o.value==='__cus'),'รายการความหนาแผ่นมี ✏️ กำหนดเอง…');

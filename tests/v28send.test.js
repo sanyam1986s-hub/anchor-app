@@ -54,11 +54,11 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  bk.querySelector('[data-ssb="x"]').click(); await sleep(20); ok(!bk.classList.contains('on'),'✕ ซ่อนปุ่มลอย');
  /* ---------- 5. ตรวจค่าไม่ผ่าน → ส่งไม่ได้ ---------- */
  w.showAppTab('support'); await sleep(60);
- const L=w.SupportUI._st.last, fc0=L.cfg.fc; L.cfg.fc=0; SS.open(0); await sleep(40);
+ const L=w.SupportUI._st.last, fc0=L.pcs[0].pl.fc; L.pcs[0].pl.fc=0; SS.open(0); await sleep(40);
  ok(P.querySelector('[data-ss="ok"]').disabled&&P.classList.contains('ss-bad')&&P.querySelector('.ss-ci.ng'),'f\'c = 0 → ❌ ต้องแก้ก่อน ปุ่มตกลงกดไม่ได้');
  P.querySelector('[data-ss="ok"]').click(); await sleep(60); ok(SS.isOpen,'กดตกลงไม่ได้ผล (ยังไม่ส่ง)');
- L.cfg.fc=fc0; SS.close();
- L.cfg.fc=600; SS.open(0); await sleep(40); ok(!P.querySelector('[data-ss="ok"]').disabled&&P.querySelector('.ss-ci.warn'),'f\'c 600 ksc > 562 → ⚠️ เตือน (ACI 17.3.1) แต่ส่งได้'); L.cfg.fc=fc0; SS.close();
+ L.pcs[0].pl.fc=fc0; SS.close();
+ L.pcs[0].pl.fc=600; SS.open(0); await sleep(40); ok(!P.querySelector('[data-ss="ok"]').disabled&&P.querySelector('.ss-ci.warn'),'f\'c 600 ksc > 562 → ⚠️ เตือน (ACI 17.3.1) แต่ส่งได้'); L.pcs[0].pl.fc=fc0; SS.close();
  /* ---------- 6. Anchor ผัง 2D/3D ---------- */
  w.showAppTab('anchor'); await sleep(60); w.update(); await sleep(80);
  const res=w.calculateAll().list[w.calculateAll().governIdx].res, Wp=res.inputs.panelW, Hp=res.inputs.panelH;

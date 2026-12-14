@@ -21,7 +21,7 @@ function partTH(k){ if(!k) return ''; const [t,id]=k.split(':'); const l=L();
   return k; }
 
 function viewers(){ const v=[]; try{ if(window.SupportUI&&SupportUI._viewer3) v.push(SupportUI._viewer3()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
-function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=(k,e)=>{ if(k&&/^mount:/.test(k)){ const l=L(), pl=l&&l.an.model.plates[+k.slice(6)]; k=pl?'plate:'+pl.node:null; }  if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)&&window.PartSelect){ if(k) PartSelect.toggle(k,'sp'); return; } select(k); }; v.onDbl=k=>open(k,1); v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(undefined,1); return true; }; }
+function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=(k,e)=>{ if(k&&/^mount:/.test(k)){ const l=L(), pl=l&&l.an.model.plates[+k.slice(6)]; k=pl?'plate:'+pl.node:null; }  if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)&&window.PartSelect){ if(k) PartSelect.toggle(k,'sp'); return; } select(k); }; v.onDbl=k=>{ if(k&&/^mount:/.test(k)&&window.SupportUI&&SupportUI.mountOpen){ SupportUI.mountOpen(+k.slice(6)); return; } open(k,1); }; /* v2.9.12 ดับเบิลคลิกแท่นคอนกรีต/ชิ้นส่วนรองรับใน 3D → popup แก้จุดยึด */ v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(undefined,1); return true; }; }
 function select(k,jt){
   sel=k||null; selJoint=jt||null; const svg=$('spSvg'); if(svg) svg.classList.toggle('sp-selon',!!sel);
   if(window.SupportUI&&SupportUI._draw) SupportUI._draw();
@@ -43,7 +43,7 @@ function svgEv(e){
 function wire(){ const s=$('spSvg'); if(s&&!s.dataset.se){ s.dataset.se='1'; s.addEventListener('click',svgEv); s.addEventListener('dblclick',svgEv); }
   const card=s&&s.closest('.card'), h=card&&card.querySelector('h2');
   if(h&&!h.querySelector('.ae-open-btn')) h.insertAdjacentHTML('beforeend','<button type="button" class="ae-open-btn" data-se-open="1" data-tip="เปิดหน้าแก้ไขเต็มจอ|แก้หน้าตัด Member แรงบน Member และแผ่นยึด — ผัง 2D/3D และ Ratio อัปเดตทันที · ปรับอัตโนมัติได้ก่อนปิด">🔍 เปิดหน้าแก้ไขเต็มจอ</button>');
-  if(s&&!document.querySelector('.se-hint')) s.insertAdjacentHTML('beforebegin','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นนั้น · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขทั้งโครง</p>');
+  if(s&&!document.querySelector('.se-hint')) s.insertAdjacentHTML('beforebegin','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นนั้น · ดับเบิลคลิกแท่นคอนกรีต/ชิ้นส่วนรองรับ = popup แก้ชนิด ขนาด ระยะ และ f\'c ของจุดยึด · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขทั้งโครง</p>');
   viewers().forEach(hook);
 }
 

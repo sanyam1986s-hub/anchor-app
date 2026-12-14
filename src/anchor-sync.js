@@ -94,13 +94,15 @@ function toSupport(opt){
     set(pre+'n',rc.nRow,lb+' Anchor/แถว');
     if(pre!=='sp_q'&&rc.grid){ set('sp_ped',rc.ed,'ed'); if(rc.nRow>1) set('sp_ped2',rc.ed2,'ed2'); }
     if(!p.sb){ const i=p.merged?0:(p.idx|0), m0=Object.assign({},p.mnt||{},ms[i]||{}); delete m0.ax; const m1=mountFrom(m0,rc,p.face);
-      if(m1.ax){ ms[i]=Object.assign({},m1); if(i===0&&m1.type==='rcWall'){ set('sp_ha',m1.t,'h_a'); set('sp_cedge',m1.c,'ขอบคอนกรีต'); } } }
+      if(m1.ax){ ms[i]=Object.assign({},m1); if(i===0&&m1.type==='rcWall'){ set('sp_ha',m1.t,'h_a'); set('sp_cedge',m1.c,'ขอบคอนกรีต'); } }
+      /* v2.9.12 f'c ของแบบรอยต่อ → เก็บเป็น f'c ของจุดยึดนี้ (ไม่ทับค่าตั้งต้นของจุดอื่น) */
+      const fcA=+a.fc; if(fcA>0){ const old=+(((ms[i]||m0)||{}).fc)||+L.cfg.fc; ms[i]=Object.assign({},ms[i]||m0,{fc:fcA}); if(Math.abs(old-fcA)>1e-9) ch.push({id:'sp_fc',lab:lb+" f'c",old,val:fcA}); } }
     /* v2.9.11 เก็บข้อมูลออกแบบหน้า Anchor ทั้งชุด (snapshot) ไว้กับแบบรอยต่อ → รายการคำนวณ/แบบขยายทีละเบอร์สร้างสมการ ACI 17 เต็มได้ทุกจุด */
     try{ rc.s=JSON.parse(JSON.stringify(snapOf(k)||null)); }catch(e){ rc.s=null; }
     recs[recKey(p)]=rc;
     done.push({label:lb,B:a.B,N:a.N,tp:a.tp,nb:a.nb,size:a.size,hef:a.hef,type:a.type,dcr:rc.res?rc.res.dcr:NaN,ok:rc.res?rc.res.ok:null,grid:rc.grid}); });
   if(U.setMounts) U.setMounts(tpl,ms.map((m,i)=>m||Object.assign({},(L.an.model.plates[i]||{}).mnt||{})));
-  const a0=anVals(AP?AP.state.active:ks[0]); set('sp_fc',a0.fc,"f'c");
+  const a0=anVals(AP?AP.state.active:ks[0]);   // v2.9.12 f'c ส่งเป็นรายจุด (ms[i].fc) แทนการทับค่าตั้งต้น sp_fc
   if(U.setAncRec) Object.keys(recs).forEach(k=>U.setAncRec(k,recs[k],tpl));
   S.last={at:Date.now(),ch,done,anc:a0};
   if(window.SupportConn&&SupportConn.paintLocks) try{ SupportConn.paintLocks(); }catch(e){}

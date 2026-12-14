@@ -34,7 +34,12 @@ function buildScene(cfg,an,pcs){
   const ext={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...ys),z1:Math.max(...ys)};
   const members=md.members.map(m=>({id:m.id,a:nd(m.i),b:nd(m.j),sec:m.sec,group:m.group,axis:(m.sec&&m.sec.axis)||'major'}));
   const plates=(pcs||[]).map(p=>({node:p.at||nd(p.node),face:p.face,B:p.pl.B,N:p.pl.N,tp:p.pl.tp,ed:p.pl.ed,ed2:p.pl.ed2,nPerRow:p.pl.nPerRow,bn:p.pl.bn||null,hef:p.pl.ad?p.pl.ad.hef:12,label:p.node}));
-  return {wall,ext,members,plates,loads:md.loadNodes,nodes:md.nodes,title:'ภาพ 3D โครง Support — '+(cfg.tplName||cfg.tpl)};
+  /* v2.9.12 แท่นคอนกรีต/ชิ้นส่วนรองรับรายจุดตามชนิดจุดยึด (ผนัง/พื้น/คาน/เสา คสล. หรือเหล็ก) ขนาดตามค่าที่ป้อน → ดับเบิลคลิกเปิด popup แก้จุดยึด */
+  const SE=root.SupportEngine||{};
+  const mounts=(md.plates||[]).map((pl,i)=>{ const m=pl.mnt||{type:'rcWall'}, P=i===0?cfg.plate:Object.assign({},cfg.plate,cfg.plate2||{}), N=(P&&P.N)||30, sc=(SE.SECTIONS||{})[m.sec];
+    return {k:i,face:pl.face,node:nd(pl.node),type:m.type||'rcWall',pos:m.pos,b:+m.b||20,h:+m.h||40,t:m.type==='rcWall'?(+m.t||+cfg.ha||20):0,
+      yt:m.type==='rcBeam'&&SE.beamYt?SE.beamYt(m,N):0,sec:sc?{d:sc.d,bf:sc.bf,tw:sc.tw,tf:sc.tf,name:sc.name||m.sec}:null,fc:SE.fcOf?SE.fcOf(m,cfg):cfg.fc,name:SE.mountName?SE.mountName(m):''}; });
+  return {wall,ext,members,plates,mounts,loads:md.loadNodes,nodes:md.nodes,title:'ภาพ 3D โครง Support — '+(cfg.tplName||cfg.tpl)};
 }
 
 /* v2.9.11 จุด Anchor บนแผ่น [b ตามแนว B, n ตามแนว N] — ผังจริงจากแบบรอยต่อหน้า Anchor หรือผัง 2 แถวมาตรฐาน */
@@ -52,9 +57,23 @@ function create(canvas){
     const s=scene, E=s.ext, span=Math.max(40,E.x1-E.x0,E.z1-E.z0), Wy=Math.max(60,span*0.55);
     const conc=[180,186,192], steel={arm:[38,70,110],post:[30,58,96],brace:[198,146,20]};
     // ผนัง / พื้น
-    K='mount:0';   // v2.9.9 คลิกคอนกรีตใน 3D = เลือกจุดยึด A → แก้ค่าได้
-    if(s.wall) obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],-18,0,-Wy/2,Wy/2,E.z0-25,E.z1+25,conc,0.55,'conc');
-    else obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],E.x0-35,E.x1+35,-Wy/2,Wy/2,-15,0,conc,0.55,'conc');
+    let cb=null; const grow=(x0,x1,y0,y1,z0,z1)=>{ cb=cb?{x0:Math.min(cb.x0,x0),x1:Math.max(cb.x1,x1),y0:Math.min(cb.y0,y0),y1:Math.max(cb.y1,y1),z0:Math.min(cb.z0,z0),z1:Math.max(cb.z1,z1)}:{x0,x1,y0,y1,z0,z1}; };
+    const bx=(x0,x1,y0,y1,z0,z1,rgb,al)=>{ obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],x0,x1,y0,y1,z0,z1,rgb,al,'conc'); grow(x0,x1,y0,y1,z0,z1); };
+    if(!(s.mounts&&s.mounts.length)){ K='mount:0';   // v2.9.9 คลิกคอนกรีตใน 3D = เลือกจุดยึด A → แก้ค่าได้
+      if(s.wall) bx(-18,0,-Wy/2,Wy/2,E.z0-25,E.z1+25,conc,0.55); else bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,-15,0,conc,0.55); }
+    else { let slab=false; const stl=[150,162,178], zlo=E.z0-30, zhi=E.z1+30;
+      s.mounts.forEach(q=>{ K='mount:'+q.k; const n=q.node; if(!n) return; const top=q.face!=='wall', b=q.b, h=q.h, S=q.sec||{d:20,bf:10,tw:0.6,tf:0.9}; let lab='', lp=null;
+        if(q.type==='rcWall'){ if(slab) return; slab=true; const t=Math.min(Math.max(q.t,8),80);
+          if(!top){ bx(n.x-t,n.x,-Wy/2,Wy/2,zlo,zhi,conc,0.55); lp=[n.x-t/2,-Wy/2,zhi]; lab=`${q.name} หนา ${q.t} cm`; } else { bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,n.y-t,n.y,conc,0.55); lp=[E.x0-35,-Wy/2,n.y]; lab=`${q.name} หนา ${q.t} cm`; } }
+        else if(q.type==='rcBeam'){ if(!top){ const zT=n.y+q.yt; bx(n.x-b,n.x,-Wy/2,Wy/2,zT-h,zT,conc,0.55); lp=[n.x-b/2,-Wy/2,zT-h]; } else { bx(n.x-b/2,n.x+b/2,-Wy/2,Wy/2,n.y-h,n.y,conc,0.55); lp=[n.x+b/2,-Wy/2,n.y-h]; } lab=`คาน คสล. ${b}×${h} cm`; }
+        else if(q.type==='rcCol'){ if(!top){ bx(n.x-h,n.x,-b/2,b/2,Math.min(zlo,n.y-60),Math.max(zhi,n.y+60),conc,0.55); lp=[n.x-h,-b/2,Math.min(zlo,n.y-60)]; } else { bx(n.x-b/2,n.x+b/2,-h/2,h/2,n.y-80,n.y,conc,0.55); lp=[n.x+b/2,-h/2,n.y-80]; } lab=`เสา คสล. ${b}×${h} cm`; }
+        else if(q.type==='stBeam'){ if(!top){ const xw=n.x-S.tw/2; bx(xw-S.bf/2,xw+S.bf/2,-Wy/2,Wy/2,n.y+S.d/2-S.tf,n.y+S.d/2,stl,0.85); bx(xw-S.bf/2,xw+S.bf/2,-Wy/2,Wy/2,n.y-S.d/2,n.y-S.d/2+S.tf,stl,0.85); bx(n.x-S.tw,n.x,-Wy/2,Wy/2,n.y-S.d/2+S.tf,n.y+S.d/2-S.tf,stl,0.85); lp=[xw,-Wy/2,n.y-S.d/2]; }
+          else { bx(n.x-S.bf/2,n.x+S.bf/2,-Wy/2,Wy/2,n.y-S.tf,n.y,stl,0.85); bx(n.x-S.bf/2,n.x+S.bf/2,-Wy/2,Wy/2,n.y-S.d,n.y-S.d+S.tf,stl,0.85); bx(n.x-S.tw/2,n.x+S.tw/2,-Wy/2,Wy/2,n.y-S.d+S.tf,n.y-S.tf,stl,0.85); lp=[n.x+S.bf/2,-Wy/2,n.y-S.d]; } lab=`คานเหล็ก ${S.name||''}`; }
+        else { const z0=top?n.y-80:Math.min(zlo,n.y-60), z1=top?n.y:Math.max(zhi,n.y+60);
+          if(!top){ bx(n.x-S.tf,n.x,-S.bf/2,S.bf/2,z0,z1,stl,0.85); bx(n.x-S.d,n.x-S.d+S.tf,-S.bf/2,S.bf/2,z0,z1,stl,0.85); bx(n.x-S.d+S.tf,n.x-S.tf,-S.tw/2,S.tw/2,z0,z1,stl,0.85); lp=[n.x-S.d,-S.bf/2,z0]; }
+          else { bx(n.x-S.d/2,n.x-S.d/2+S.tf,-S.bf/2,S.bf/2,z0,z1,stl,0.85); bx(n.x+S.d/2-S.tf,n.x+S.d/2,-S.bf/2,S.bf/2,z0,z1,stl,0.85); bx(n.x-S.d/2+S.tf,n.x+S.d/2-S.tf,-S.tw/2,S.tw/2,z0,z1,stl,0.85); lp=[n.x+S.d/2,-S.bf/2,z0]; } lab=`เสาเหล็ก ${S.name||''}`; }
+        if(lab&&lp) labels.push({p:lp,t:lab+(q.type.startsWith('rc')?` · f'c ${q.fc} ksc`:'')+' (ดับเบิลคลิกแก้)',c:'#5a6472'}); }); }
+    s.cb=cb;
     // แผ่นเหล็ก + Anchor
     s.plates.forEach(p=>{
       const n=p.node, O=[n.x,0,n.y]; K='plate:'+p.label;
@@ -87,6 +106,7 @@ function create(canvas){
     s.nodes.forEach(n=>labels.push({p:[n.x,0,n.y],t:n.id,c:'#C69214',node:true}));
     if(!s.ov) Object.entries(s.loads||{}).forEach(([k,id])=>{ const n=s.nodes.find(q=>q.id===id); if(n) labels.push({arrow:true,p:[n.x,0,n.y],t:k}); });
     bbox={x0:Math.min(s.wall?-18:E.x0-35,E.x0),x1:E.x1+(s.wall?10:35),y0:-Wy/2,y1:Wy/2,z0:s.wall?E.z0-25:-15,z1:E.z1+(s.wall?25:20)};
+    if(s.cb){ const c=s.cb; bbox={x0:Math.min(c.x0,E.x0-5),x1:Math.max(c.x1,E.x1+10),y0:Math.min(c.y0,-Wy/2),y1:Math.max(c.y1,Wy/2),z0:Math.min(c.z0,E.z0-10),z1:Math.max(c.z1,E.z1+10)}; }
     if(s.ov){ const g=(s.ov.span||span)*0.24; bbox.x0-=g*0.4; bbox.x1+=g; bbox.z0-=g; bbox.z1+=g; }
   }
   function rot(p){ const c=Math.cos(st.yaw),s=Math.sin(st.yaw); const x1=p[0]*c-p[1]*s, y1=p[0]*s+p[1]*c;

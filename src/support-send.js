@@ -29,7 +29,7 @@ function plateData(p,cfg){
   const Nua=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
   const mc=SE.mountConcrete?SE.mountConcrete(p.mnt,face,pl,{ha:cfg.ha,cedge:cfg.cedge}):{W:(face==='wall'?pl.B:pl.N)+2*cfg.cedge,H:(face==='wall'?pl.N:pl.B)+2*cfg.cedge,ha:cfg.ha,c:cfg.cedge}, W=mc.W, H=mc.H;
   return {label:p.label,face,sec:(p.sec&&p.sec.name)||'',B:pl.B,N:pl.N,tp:pl.tp,nAll,nT,Nua,Vua:Math.abs(pf.V||0),dir:pf.shearDir||'',
-    eN:pc.both?(pc.eN||0):0,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(AW.combo&&AW.combo.name)||'',W,H,ha:mc.ha,fc:cfg.fc,ce:+(+mc.c).toFixed(1),merged:!!p.merged,steel:!!p.sb};
+    eN:pc.both?(pc.eN||0):0,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(AW.combo&&AW.combo.name)||'',W,H,ha:mc.ha,fc:+(pl.fc!=null?pl.fc:cfg.fc),ce:+(+mc.c).toFixed(1),merged:!!p.merged,steel:!!p.sb};
 }
 function gather(){
   const U=window.SupportUI; const L=U&&U._st&&U._st.last; if(!L||!L.pcs||!L.pcs.length) return null;
@@ -44,8 +44,9 @@ function checks(G,sel){
   add(bad.length?'ng':'ok',bad.length?`แรงที่จุดยึดไม่ใช่ตัวเลข: ${bad.map(d=>d.label).join(', ')}`:`แรงออกแบบครบทุกจุด: N<sub>ua</sub> สูงสุด ${f0(Math.max(...ds.map(d=>d.Nua)))} kg · V<sub>ua</sub> สูงสุด ${f0(Math.max(...ds.map(d=>d.Vua)))} kg`);
   const fewA=ds.filter(d=>!(d.nAll>=2));
   add(fewA.length?'ng':'ok',fewA.length?`จำนวน Anchor น้อยกว่า 2 ดอก: ${fewA.map(d=>d.label).join(', ')}`:`ผัง Anchor: ${ds.map(d=>d.nAll+' ดอก').join(' · ')} (ดอกรับดึง ${ds.map(d=>d.nT).join(' · ')})`);
-  const fc=+G.cfg.fc;
-  add(!(fc>0)?'ng':(fc>562?'warn':'ok'),!(fc>0)?`f'c ไม่ถูกต้อง`:`f'c = ${f0(fc)} ksc ${fc>562?'> 562 ksc (8,000 psi) — ACI 17.3.1 จำกัดค่าที่ใช้คำนวณ':'≤ 562 ksc (8,000 psi) ตาม ACI 17.3.1'}`);
+  /* v2.9.12 f'c รายจุดตามชนิดคอนกรีตของจุดยึด */
+  const fcs=ds.filter(d=>!d.steel).map(d=>+d.fc), fc=fcs.length?Math.max(...fcs):+G.cfg.fc, fcT=ds.filter(d=>!d.steel).map(d=>`${d.label.replace(/^.*ที่จุด\s*/,'จุด ')} ${f0(d.fc)}`).join(' · ')||f0(fc);
+  add(!(fcs.every(v=>v>0)&&fc>0)?'ng':(fc>562?'warn':'ok'),!(fc>0)?`f'c ไม่ถูกต้อง`:`f'c (ksc) ${fcT} ${fc>562?'— มีค่า > 562 ksc (8,000 psi) ACI 17.3.1 จำกัดค่าที่ใช้คำนวณ':'≤ 562 ksc (8,000 psi) ตาม ACI 17.3.1'}`);
   const ha=+G.cfg.ha;
   add(ha>0?'ok':'ng',ha>0?`ความหนาคอนกรีต h<sub>a</sub> = ${f1(ha)} cm · ระยะขอบแผ่นถึงขอบคอนกรีต ${f1(G.cfg.cedge)} cm`:`ความหนาคอนกรีต h<sub>a</sub> ไม่ถูกต้อง`);
   const geo=ds.filter(d=>!(d.B>0&&d.N>0&&d.tp>0));

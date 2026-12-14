@@ -49,7 +49,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(pA.mnt.b===30&&mA2.W===30&&Math.abs(ca2.cx-(15-xm))<1e-9&&info.includes('30')&&info.includes(ca2.cx.toFixed(0)),'แก้ b = 30 ในแผง → คำนวณใหม่ทันที: W = 30 · c_a,x = 15 − '+xm+' = '+ca2.cx+' cm (แสดงในแผง)');
  const tI=d.querySelector('#spAssign [data-mte="type"]'); tI.value='rcWall'; ev(tI,'change'); await sleep(400);
  ok(U._st.last.pcs[0].mnt.type==='rcWall'&&!!d.querySelector('#spAssign [data-mte="t"]'),'เปลี่ยนชนิดเป็นผนังในแผง → ช่องความหนา/ระยะขอบ ขึ้นทันที');
- const fI=d.querySelector('#spAssign [data-mte="fc"]'); fI.value='280'; ev(fI,'change'); await sleep(400); ok(+$('sp_fc').value===280&&U._st.last.cfg.fc===280,"แก้ f'c = 280 ในแผง → ใช้คำนวณทันที");
+ const fI=d.querySelector('#spAssign [data-mte="fc"]'); fI.value='280'; ev(fI,'change'); await sleep(400); ok(U._st.last.pcs[0].pl.fc===280&&(U.mountsOf(U._st.tpl)[0]||{}).fc===280,"แก้ f'c = 280 ในแผง → เก็บเป็น f'c ของจุดยึดนี้ ใช้คำนวณทันที (v2.9.12)");
  /* ⑤ คลิกคอนกรีตใน 3D → เลือกจุดยึด */
  d.querySelector('.sp-dg[data-dg="3D"]').click(); await sleep(250); w.SupportEditor.select(null); await sleep(60);
  const vw=U._viewer3&&U._viewer3();
