@@ -527,3 +527,59 @@ body.ss-lock{overflow:hidden}
 .sp-intab.active small#smAsLbl{color:#ffd1ea}
 .sm-pop.sm-saveonly .se-steps,.sm-pop.sm-saveonly [data-smgo]{display:none!important}
 @media print{.sp-inbody>#spMdlPane,.sp-inbody>#spAssign{display:none!important}}
+/* ===================== v2.9 Ribbon แบบ SA2D · แท็บป้อนค่า Anchor · ผลตรวจมีแท็บ ===================== */
+.rb{max-width:1500px;margin:8px auto 0;border:1px solid #1c222c;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(20,30,50,.12);background:#fff}
+.rb[hidden]{display:none!important}
+.rb-menu{display:flex;align-items:center;gap:2px;padding:3px 8px;background:linear-gradient(#333e50,#28303d);overflow-x:auto;scrollbar-width:thin}
+.rb-logo{color:#fff;margin-right:12px;font-size:13px;white-space:nowrap}.rb-logo small{color:#9fb0c8;font-weight:400}
+.rb-mt{padding:5px 12px;background:transparent;border:0;border-radius:6px;font:inherit;font-size:12.5px;font-weight:600;color:#dfe6f1;cursor:pointer;white-space:nowrap}
+.rb-mt:hover{background:#3d4a5f;color:#fff}.rb-mt.active{background:#fdfdfe;color:#1d2a3d}
+.rb-tool{display:flex;align-items:stretch;gap:0;padding:4px 6px 0;background:linear-gradient(#fdfdfe,#eef0f4);border-top:1px solid #1c222c;overflow-x:auto;scrollbar-width:thin;min-height:66px}
+.rb-grp{display:flex;flex-direction:column;align-items:center;padding:0 8px;border-right:1px solid #d5dae3}
+.rb-grp[hidden]{display:none!important}
+.rb-items{display:flex;gap:2px;align-items:flex-start;flex:1}
+.rb-gl{font-size:10.5px;color:#6b778a;padding:2px 0 3px;white-space:nowrap}
+.rb-btn{display:inline-flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-width:62px;max-width:96px;padding:4px 6px!important;margin:0!important;border:1px solid transparent!important;border-radius:6px!important;background:transparent!important;color:#1d2a3d!important;font:inherit;font-size:11.5px!important;font-weight:500!important;line-height:1.2;cursor:pointer;box-shadow:none!important;transform:none!important;text-align:center;white-space:normal}
+.rb-btn:hover{background:#e6edf9!important;border-color:#b9c8e3!important}
+.rb-btn[style*="display: none"],.rb-btn[style*="display:none"]{display:none!important}
+.rb-ic{font-size:20px;line-height:1.1}.rb-tx{display:block}
+.action-toolbar.rb-gone{display:none!important}
+body.rb-on #spMdlBar [data-sm]{display:none!important}
+.rb-dlg{display:none;position:fixed;inset:0;z-index:300;background:rgba(10,20,35,.45);align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto}
+.rb-dlg.open{display:flex}
+.rb-dlgbox{background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(920px,100%);overflow:hidden;animation:smDrop .18s ease-out}
+.rb-dlghead{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;background:linear-gradient(#333e50,#28303d);color:#fff}
+.rb-dlgslot>.card{margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.rb-dlgslot>.card>h2{display:none}
+.rb-dlgfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#f6f8fb}
+.an-mdlbar{margin-top:0}.an-mdlhint{font-size:12px}
+.an-intabs.sm-dockp{left:10px;right:10px}
+.sp-inbody>.an-dupgone,.an-dupgone{display:none!important}
+.an-assign h2{font-size:15px}
+.an-assign .ae-fs{display:flex;flex-wrap:wrap;gap:10px}
+.an-assign .ae-f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;min-width:170px}
+.an-assign .ae-f input{padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit}
+.an-assign .ae-f i{font-style:normal;color:#6b778a}
+.an-ro{margin:8px 0;font-size:13px}.an-ro .small-btn{margin-left:6px}
+.an-ok{color:#1a7f37;font-weight:700}.an-ng{color:#c0392b;font-weight:700}
+.an-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media screen{.an-emptycol{display:none!important}}
+.rt-body>.card{margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+.rt-body>.rt-pane.rt-hide{display:none!important}
+#dualTools .ae-open-btn[data-ae-open="1"]{order:-1}
+#spResCalc>.card{margin:8px 0 0!important;border:0!important;box-shadow:none!important;padding:0!important}
+@media (max-width:760px){.rb{border-radius:0;margin-top:0}.rb-btn{min-width:56px;font-size:11px!important}.rb-ic{font-size:18px}.rb-logo{display:none}}
+@media print{
+  .rb,.rb-dlghead,.rb-dlgfoot,#anMdlBar,.an-dupnote,#anInTabs .sp-inhead,.rt-bar{display:none!important}
+  .rb-dlg{display:block!important;position:static!important;background:none!important;padding:0!important}
+  .rb-dlgbox{box-shadow:none!important;width:auto!important;animation:none!important}
+  .rb-dlgslot>.card>h2{display:block}
+  /* v2.9 แผงป้อนค่าแบบเด้ง: พิมพ์เป็นเนื้อหาปกติ (แก้ v2.8 ที่ซ่อนข้อมูลนำเข้าตอนพิมพ์) */
+  .sm-dockp{display:block!important;position:static!important;box-shadow:none!important;max-height:none!important;overflow:visible!important;animation:none!important}
+  .sp-inbody>.sp-inpane.sp-tabhide{display:block!important}
+  .sp-inbody>#spMdlPane,.sp-inbody>#spAssign,.sp-inbody>#anAssign{display:none!important}
+  .rt-body>.rt-pane.rt-hide{display:block!important}
+  #spResCalc[hidden]{display:block!important}
+  /* การ์ดแม่ที่มีการ์ดย่อยอยู่ข้างใน: ไม่ให้กฎซ่อนตามตัวเลือกพิมพ์ (:has) ซ่อนทั้งการ์ด */
+  body.hide-inputs #anchorApp #dualCard,body.hide-verdict #anchorApp #anResCard,body.hide-bars #anchorApp #anResCard,body.hide-detail #anchorApp #anResCard{display:block!important}
+}

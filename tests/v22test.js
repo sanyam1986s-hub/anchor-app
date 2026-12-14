@@ -16,9 +16,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  // step view
  d.querySelector('#cmdView [data-v="step"]').click();
  const vis=s=>C.cardsOf('anchor')[s].filter(c=>!c.classList.contains('wz-hide')&&!c.closest('.wz-hide')).length;
- ok(vis(1)>0&&vis(2)===0&&vis(3)===0,'step view: only step 1 visible ('+vis(1)+' cards)');
+ const shown=id=>!$(id).classList.contains('wz-hide')&&!$(id).closest('.wz-hide');
+ // v2.9: แท็บป้อนค่าอยู่ในการ์ดรูป (#dualCard ขั้น 2 + แสดงขั้น 1) · ผลตรวจ = การ์ดเดียวมีแท็บ (#anResCard ขั้น 3)
+ ok(vis(1)>0&&shown('dualCard')&&!shown('anResCard')&&vis(3)===0,'step view: step 1 = ป้อนค่า (การ์ดรูป + แท็บป้อนค่า) ('+vis(1)+' cards)');
  $('wzNext').click(); ok(vis(2)>0&&vis(1)===0,'Next → step 2 ('+$('wzPos').textContent+')');
- d.querySelector('.wz-tab[data-s="3"]').click(); ok(vis(3)>=3&&vis(2)===0,'tab 3 → results ('+vis(3)+' cards)');
+ d.querySelector('.wz-tab[data-s="3"]').click(); ok(vis(3)>=1&&shown('anResCard')&&!shown('dualCard')&&$('anResBody').querySelectorAll(':scope>.rt-pane').length===4,'tab 3 → results card with 4 tabs ('+vis(3)+' cards)');
  ok($('wzNext').disabled,'Next disabled at step 3');
  const kd=[...d.querySelectorAll('#cmdKpis .kpi')].find(x=>x.dataset.go==='coordTable'); kd.click(); ok(vis(1)>0&&vis(3)===0,'KPI jumps to its step (Anchor → step 1)');
  d.querySelector('#cmdView [data-v="free"]').click(); ok(vis(1)>0&&vis(2)>0&&vis(3)>0,'free view shows all');
@@ -48,8 +50,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  ok($('wzNav').parentElement.id==='supportApp','step nav moved to support tab');
  d.querySelector('#cmdView [data-v="step"]').click();
  const svis=s=>C.cardsOf('support')[s].filter(c=>!c.classList.contains('wz-hide')&&!c.closest('.wz-hide')).length;
- ok(svis(1)>=4&&svis(2)===0&&svis(3)===0,'support step 1 ('+svis(1)+' cards)');
- const pk=[...k].find(x=>x.dataset.go==='sp-d-defl'); pk.click(); ok(svis(3)>=1&&[...d.querySelectorAll('#spDetail details')].some(x=>x.open&&/^ค\./.test(x.querySelector('summary').textContent.trim())),'support KPI opens deflection detail');
+ ok(svis(1)>=2&&svis(2)===0&&svis(3)===0,'support step 1 ('+svis(1)+' cards)');
+ const pk=[...k].find(x=>x.dataset.go==='sp-d-defl'); pk.click(); ok(!$('spResCard').classList.contains('wz-hide')&&w.SupportLayout.view==='calc'&&[...d.querySelectorAll('#spDetail details')].some(x=>x.open&&/^ค\./.test(x.querySelector('summary').textContent.trim())),'support KPI opens deflection detail');
  d.querySelector('#cmdMode [data-m="manual"]').click();
  const L1=d.querySelector('#supportApp input[type=number]'); const v0=$('spVerdict').textContent; L1.value=String(+L1.value*3); fire(L1,'input'); await sleep(300);
  ok($('spVerdict').textContent===v0,'support manual: held'); $('cmdRun').click(); await sleep(300);

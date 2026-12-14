@@ -347,6 +347,32 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
       w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.5 fig error',e&&e.stack); }
+  /* ---------- v2.9 Ribbon · ข้อมูลโครงการ · แท็บป้อนค่า Anchor · ผลตรวจมีแท็บ · หน้าแก้ไข 3 ขั้น ---------- */
+  try{ const RB=w.Ribbon, AD=w.AnchorDock, AR=w.AnchorResults, AE=w.AnchorEditor; if(RB&&AD&&AR&&$('rbBar')){
+      w.showAppTab('anchor'); await sleep(120); const t0=RB.tab;
+      RB.tab='file'; FIG.rb_file=shot($('rbBar')); RB.tab='input'; FIG.rb_input=shot($('rbBar')); RB.tab='view'; FIG.rb_view=shot($('rbBar')); RB.tab=t0;
+      const pv0=$('projName').value, pe0=($('projElement')||{}).value, ev=(o,t)=>o.dispatchEvent(new w.Event(t,{bubbles:true}));
+      RB.act('proj'); await sleep(40); const pv='ต่อเติมกันสาดหน้าอาคาร (ตัวอย่างที่ 1)'; $('projName').value=pv; ev($('projName'),'input'); if($('projElement')){ $('projElement').value='แผ่นฐานเสา C1 บนตอม่อเดิม'; ev($('projElement'),'input'); } w.update(); await sleep(40); FIG.rb_proj=shot(d.querySelector('#rbProj .rb-dlgbox'));
+      EX.rb_proj=`กด 📋 ข้อมูลโครงการ ใน Ribbon ไฟล์ → หน้าต่างเปิด · พิมพ์ชื่องาน “${pv||'-'}” → กด ✔ ตกลง → หัวรายงานแสดง “${((($('reportTitleBlock')||{}).textContent||'').replace(/\s+/g,' ').trim().slice(0,90))}…”`;
+      d.querySelector('#rbProj [data-rbx]').click(); $('projName').value=pv0; ev($('projName'),'input'); if($('projElement')){ $('projElement').value=pe0; ev($('projElement'),'input'); } await sleep(20);
+      AD.open('a2'); await sleep(40); FIG.an_bar=shot($('anMdlBar')); FIG.an_a2=shot($('anInTabs'));
+      const G0=gov(); EX.an_in=`แท็บย่อย 2. ผัง Anchor: ขนาด ${$('ly_size').value} · h<sub>ef</sub> ${$('ly_hef').value} cm · ${$('ly_nx').value}×${$('ly_ny').value} ดอก · ระยะ ${$('ly_sx').value}×${$('ly_sy').value} cm · ขอบคอนกรีต L/R/T/B = ${['dL','dR','dT','dB'].map(k=>$('ly_'+k).value?$('ly_'+k).value+' cm':'ไกล (ไม่มีขอบ)').join(' / ')} → DCR สูงสุด ${f3(G0.g.dcr)} (${G0.g.lc.name})`;
+      AE.select('bolt:0'); await sleep(40); FIG.an_as=shot($('anAssign'));
+      const bx=d.querySelector('#anAssign [data-abolt="0"][data-ax="x"]'), by=d.querySelector('#anAssign [data-abolt="0"][data-ax="y"]');
+      EX.an_as=`คลิก Anchor #1 ในรูปผัง → แผงเด้งมาที่แท็บ 🎯 ชิ้นที่เลือก: X = ${bx?bx.value:'-'} cm · Y = ${by?by.value:'-'} cm (แก้ที่นี่ = แก้ตารางพิกัดจริง) · ขนาด/ h<sub>ef</sub> แสดงเป็นค่าอ่านอย่างเดียว พร้อมปุ่ม ✏️ ไปแก้ที่แท็บ 2`;
+      AE.select('concrete'); await sleep(30); FIG.an_asc=shot($('anAssign')); AE.select(null); AD.close();
+      AR.setTab('r1'); FIG.an_res=shot(d.querySelector('#anResCard .rt-bar'));
+      EX.an_res=`การ์ด 📋 ผลการตรวจสอบ มี 4 แท็บ: ✅ สรุป (${(($('verdictBanner')||{}).textContent||'').replace(/\s+/g,' ').trim().slice(0,60)}…) · 📊 เปรียบเทียบโหมด · 🔀 ปฏิสัมพันธ์ T–V · 📑 รายการคำนวณ`;
+      if(AE){ const sz0=$('anchorSize').value, hf0=$('hef').value; AE.select(null); AE.open(); await sleep(60); AE.showStep(1); await sleep(60);
+        FIG.ae_st1=shot($('aeProps'));
+        const cards=[...$('aeProps').querySelectorAll('[data-aeopt^="size|"]')].map(b=>b.dataset.aeopt.split('|')[1]+' '+((b.textContent.match(/DCR [\d.]+/)||[''])[0])+(b.classList.contains('ng')?' ❌':' ✅'));
+        EX.ae_st1=`ขั้น ① ทางเลือก ±2 (คง h<sub>ef</sub> ${hf0} cm): ${cards.join(' · ')} — การ์ดที่ใช้อยู่ = ${sz0}`;
+        AE.showStep(3); await sleep(30); FIG.ae_st3=shot(d.querySelector('#aeProps [data-aest-p="3"]'));
+        AE.showStep(2); AE.close(true); $('anchorSize').value=sz0; $('hef').value=hf0; ev($('anchorSize'),'change'); w.update(); await sleep(60); }
+      w.showAppTab('support'); await sleep(150); RB.tab='file'; FIG.rb_sp=shot($('rbBar'));
+      const SL=w.SupportLayout; if(SL){ SL.setView('calc'); await sleep(30); FIG.sp_rescalc=shot(d.querySelector('#spResCard .viewbar')||$('spResCard').firstElementChild); SL.setView('brief'); }
+      RB.tab=t0; w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.9 fig error',e&&e.stack); }
   /* ---------- v2.8.2 แท็บ 🏗️ สร้าง/แก้ไข Model (การ์ดหัวย้ายเข้าแผง) ---------- */
   try{ const U=w.SupportUI, DK=w.SupportDock, SEd=w.SupportEditor; if(U&&DK&&$('spMdlPane')){
       w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl, mode0=U._st.mode;

@@ -52,9 +52,9 @@ function build(){
   /* ---- การ์ดผลตรวจใต้แบบจำลอง: ย่อ / ละเอียด ---- */
   const model=cardWith('#spSvg'), verdict=cardWith('#spVerdict');
   const rc=document.createElement('div'); rc.className='card'; rc.id='spResCard';
-  rc.innerHTML=`<h2>✅ ผลการตรวจสอบรวม · แรงปฏิกิริยา</h2>
-   <div class="viewbar sp-resbar"><button type="button" class="viewbtn" data-rv="brief" data-tip="แสดงแบบย่อ|Ratio ทุกรายการ + รายการไม่ผ่าน + คำแนะนำแก้ไข และปุ่มปรับค่า">⚡ ย่อ — Ratio + รายการแก้ไข</button><button type="button" class="viewbtn" data-rv="full" data-tip="แสดงแบบละเอียด|ผลออกแบบ ตารางผลตรวจรวม และแรงปฏิกิริยาที่จุดรองรับทุกชุดแรง">📑 ละเอียด — ผลตรวจรวม + แรงปฏิกิริยา</button></div>
-   <div id="spResBrief" class="sp-brief"></div><div id="spResFull"></div>`;
+  rc.innerHTML=`<h2>✅ ผลการตรวจสอบรวม · แรงปฏิกิริยา · รายการคำนวณ</h2>
+   <div class="viewbar sp-resbar"><button type="button" class="viewbtn" data-rv="brief" data-tip="แสดงแบบย่อ|Ratio ทุกรายการ + รายการไม่ผ่าน + คำแนะนำแก้ไข และปุ่มปรับค่า">⚡ ย่อ — Ratio + รายการแก้ไข</button><button type="button" class="viewbtn" data-rv="full" data-tip="แสดงแบบละเอียด|ผลออกแบบ ตารางผลตรวจรวม และแรงปฏิกิริยาที่จุดรองรับทุกชุดแรง">📑 ละเอียด — ผลตรวจรวม + แรงปฏิกิริยา</button><button type="button" class="viewbtn" data-rv="calc" data-tip="รายการคำนวณ|สมการ + แทนค่า + ผล ของทุกรายการตรวจ (เดิมเป็นการ์ดแยกด้านล่าง)">🧾 รายการคำนวณ — สมการ + แทนค่า</button></div>
+   <div id="spResBrief" class="sp-brief"></div><div id="spResFull"></div><div id="spResCalc"></div>`;
   model.after(rc);
   rc.insertBefore($('spVerdict'),$('spResBrief'));
   $('spResFull').append($('spSummary'),$('spReact'));
@@ -63,7 +63,9 @@ function build(){
     const ed=e.target.closest('[data-sb-edit]'); if(ed&&window.SupportEditor){ const k=ed.dataset.sbEdit; SupportEditor.open(k==='defl'||k==='joint'?undefined:k); return; }
     if(e.target.closest('[data-sb-auto]')&&window.SupportEditor&&SupportEditor.auto){ SupportEditor.auto(); setTimeout(brief,30); } });
   /* ---- การ์ดล่าง: ผลการออกแบบและรายการคำนวณ ---- */
-  const dc=cardWith('#spDetail'); if(dc){ const h=dc.querySelector('h2'); if(h) h.textContent='📑 ผลการออกแบบและรายการคำนวณ — สมการ + แทนค่า + ผล'; dc.id=dc.id||'spCalcCard'; }
+  const dc=cardWith('#spDetail'); if(dc){ const h=dc.querySelector('h2'); if(h) h.textContent='📑 ผลการออกแบบและรายการคำนวณ — สมการ + แทนค่า + ผล'; dc.id=dc.id||'spCalcCard';
+    /* v2.9: ผลตรวจเป็นการ์ดเดียวมีแท็บ — รายการคำนวณย้ายเข้าแท็บ 🧾 */
+    dc.classList.add('sp-calcin'); $('spResCalc').appendChild(dc); }
   new MutationObserver(()=>brief()).observe($('spVerdict'),{childList:true,characterData:true,subtree:true,attributes:true});
   setTab(tab,true); setOpen(open,true); setView(view,true); brief(); paintNav();
   return true;
@@ -81,9 +83,10 @@ function adopt(el,k){ const body=$('spInBody'); if(!body||!el) return false; el.
   if(k==='p0') body.prepend(el); else body.appendChild(el); el.classList.toggle('sp-tabhide',k!==tab); return true; }
 function setOpen(v,quiet){ open=!!v; if(!quiet) LS.set('spInOpen',open?'1':'0'); const b=$('spInTabs'); if(!b) return;
   b.classList.toggle('closed',!open); const t=b.querySelector('.sp-intog'); if(t) t.textContent=open?'▲ ซ่อน':'▼ แสดง'; }
-function setView(v,quiet){ view=v==='full'?'full':'brief'; if(!quiet) LS.set('spResView',view);
+function setView(v,quiet){ view=v==='full'||v==='calc'?v:'brief'; if(!quiet) LS.set('spResView',view);
   document.querySelectorAll('#spResCard [data-rv]').forEach(b=>b.classList.toggle('active',b.dataset.rv===view));
-  const B=$('spResBrief'), F=$('spResFull'); if(B) B.hidden=view!=='brief'; if(F) F.hidden=view!=='full'; }
+  const B=$('spResBrief'), F=$('spResFull'), C=$('spResCalc'); if(B) B.hidden=view!=='brief'; if(F) F.hidden=view!=='full'; if(C) C.hidden=view!=='calc';
+  const V=$('spVerdict'); if(V) V.hidden=view==='calc'; }
 /* คำแนะนำแก้ไขตามชนิดรายการ (เรียงจากวิธีที่ได้ผลมากสุด) */
 function advice(k,mode){
   if(/^mem:/.test(k)) return mode==='design'?'หน้าตัดในคลังยังไม่พอ — ลดระยะยื่น/แรง หรือเพิ่มเหล็กยึดรั้ง (Tie) · เปลี่ยนชนิดเหล็กให้ F<sub>y</sub> สูงขึ้น':'เพิ่มขนาดหน้าตัด หรือหมุนเป็นแกนหลัก (⇕ เอวอยู่ในระนาบดัด) · หรือกด ⚙️ ให้โปรแกรมเลือกหน้าตัด (โหมดออกแบบ)';

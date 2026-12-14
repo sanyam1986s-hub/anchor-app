@@ -137,3 +137,14 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-model: ตัดปุ่ม 🆕 (data-sm=new) · popup `sm-saveonly` popGo ล็อกขั้น 3 · ไม่มี dblclick การ์ดรูปแบบ → popup · loadModel → เด้งแท็บป้อนค่า p1 · Assign ไม่เลือก = คำแนะนำ (ไม่ mirror ช่องระยะ)
 - ปุ่มแท็บย่อยในแผงเรียก setTab ภายใน (ไม่ผ่าน wrapper) — ใช้ได้เมื่อแผงเปิดอยู่
 - tests ปรับ: v252layout · v27model · v28send · v282mdl
+
+## v2.9 — Ribbon SA2D · Anchor แบบ Support · ผลตรวจการ์ดเดียว (14 ธ.ค. 2569)
+- คำขอ: Ribbon แบบ sa2d3d.html · ข้อมูลโครงการไปอยู่ใน Ribbon · หน้า Anchor = แท็บป้อนค่า + คลิกชิ้นส่วนตั้งค่า แบบ Support · ผลตรวจเป็นแท็บ · 🔍 ในแถบรูป · หน้าแก้ไข Anchor 3 ขั้น ±2 (DCR)
+- ไฟล์ใหม่ (build.py ต่อจาก support-dock.js): `anchor-dock.js` (AnchorDock: TABS a1 card1 · a2 #anchorModeCard · a3 card3 · as #anAssign; #anMdlBar หลัง h2 ของ #dualCard; dupHide ซ่อน anchorSize/hef ในการ์ด 1 (.an-dupgone); mirror `data-amir` / `data-abolt`+`data-ax` → ตั้งค่าเดิม + dispatch event เดิม; mirror ห้ามมีคลาส bx/by) · `anchor-results.js` (AnchorResults: #anResCard r1 verdict · r2 modeBars · r3 #interactionCard · r4 #detailCard) · `ribbon.js` (Ribbon: #rbBar หลัง .app-tabs, tab file/input/view/help, กลุ่ม data-rbapp, adopt ย้ายปุ่ม .action-toolbar เข้า Ribbon โดยคงข้อความเดิม (ui-tips จับ regex), #rbProj ห่อ #titleBlockCard, `act(id)`)
+- anchor-layout watch: ยกเว้น `#anAssign` และ `#dualCard` ที่ไม่อยู่ใน `#anInBody` (ไม่งั้น 🔒 hef / live redesign เสีย)
+- คอลัมน์ที่เหลือแต่ .ae-src (boltCard) → `an-emptycol` ซ่อนเฉพาะจอ (พิมพ์ยังมี diagram)
+- anchor-editor: 3 ขั้น `[data-aest]`/`[data-aest-p]`, ① `trial()` snapshot → calculateAll → restore, `[data-aeopt="size|hef|fc|cond|pt|v"]`, useOpt → upd; ANCHOR_SIZES เป็น const ระดับ global (ไม่ใช่ window.*) ใช้ `typeof ANCHOR_SIZES`
+- support-layout: #spResCard มี view brief/full/calc (#spResCalc ถือ #spDetail card) · console goTo เปิดแท็บผลตรวจ/แผงป้อนค่าให้ (AnchorDock.reveal, AnchorResults.reveal)
+- print CSS (support.css v2.9): .sm-dockp static, rt-hide แสดง, .rb-dlg static, override `body.hide-* #anchorApp #anResCard` ด้วย 2-id selector
+- คู่มือ 7.17 (FIG rb_file, rb_input, rb_sp, rb_proj, an_bar, an_a2, an_as, an_asc, an_res, sp_rescalc, ae_st1, ae_st3 · EX rb_proj, an_in, an_as, an_res, ae_st1)
+- tests/v29.test.js (≈50 checks) · ปรับ v22test · v252layout · v282mdl · release รวม 23 ชุด

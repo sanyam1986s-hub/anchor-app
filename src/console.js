@@ -136,9 +136,11 @@ function goTo(key,step){
   const el=findTarget(key); if(!el) return;
   // v2.5.2: เปิดแท็บข้อมูล / มุมมองผลตรวจที่มีเป้าหมายอยู่ก่อนเลื่อนไปหา
   if(window.SupportDock&&SupportDock.reveal) SupportDock.reveal(el); // v2.8.2: แผงเด้งในแถบ Model
-  if(window.SupportLayout){ const pn=el.closest('.sp-inpane'); if(pn) SupportLayout.setTab(pn.dataset.inpane); if(el.closest('#spResFull')) SupportLayout.setView('full'); }
+  if(window.SupportLayout){ const pn=el.closest('.sp-inpane'); if(pn) SupportLayout.setTab(pn.dataset.inpane); if(el.closest('#spResFull')) SupportLayout.setView('full'); if(el.closest('#spResCalc')) SupportLayout.setView('calc'); }
+  if(window.AnchorDock&&AnchorDock.reveal) AnchorDock.reveal(el); if(window.AnchorResults&&AnchorResults.reveal) AnchorResults.reveal(el); // v2.9
   const card=el.closest('.card')||el;
-  if(S.view==='step'&&card.dataset.wzStep&&+card.dataset.wzStep!==(S.step[tab]||1)) setStep(tab,+card.dataset.wzStep,true); if(card.closest('details')) card.closest('details').open=true;
+  const wc=card.dataset.wzStep?card:((card.parentElement&&card.parentElement.closest('[data-wz-step]'))||card); // v2.9: การ์ดย่อย → ใช้ขั้นของการ์ดแม่
+  if(S.view==='step'&&wc.dataset.wzStep&&+wc.dataset.wzStep!==(S.step[tab]||1)&&+(wc.dataset.wzAlso||0)!==(S.step[tab]||1)) setStep(tab,+wc.dataset.wzStep,true); if(card.closest('details')) card.closest('details').open=true;
   el.scrollIntoView({behavior:'smooth',block:'center'});
   card.classList.remove('cmd-flash'); void card.offsetWidth; card.classList.add('cmd-flash');
 }
@@ -151,16 +153,20 @@ function cardsOf(tab){
     const root=$('anchorApp'); if(!root) return out;
     root.querySelectorAll('.card').forEach(c=>{
       if(c.closest('#apAll')) return; // การ์ดเปรียบเทียบหลายจุด แสดงเสมอ
+      if(c.closest('#rbProj')){ c.classList.remove('wz-hide'); return; } // v2.9: ข้อมูลโครงการอยู่ในหน้าต่างของ Ribbon
+      if(c.parentElement&&c.parentElement.closest('.card')){ c.classList.remove('wz-hide'); return; } // v2.9: การ์ดย่อยในแท็บป้อนค่า/ผลตรวจ แสดงตามการ์ดแม่
       let s=1;
-      if(c.id==='anchorModeCard'||c.id==='dualCard') s=2;
+      if(c.id==='dualCard'){ s=2; c.dataset.wzAlso='1'; } // v2.9: แท็บป้อนค่าอยู่ในการ์ดรูป → แสดงทั้งขั้น 1 และ 2
+      else if(c.id==='anchorModeCard') s=2;
       else if(c.querySelector('#verdictBanner,#modeBars')||c.id==='interactionCard'||c.id==='detailCard') s=3;
       out[s].push(c); });
   } else {
     const root=$('supportApp'); if(!root) return out;
     root.querySelectorAll('.card').forEach(c=>{
+      if(c.parentElement&&c.parentElement.closest('.card')){ c.classList.remove('wz-hide'); return; } // v2.9: การ์ดย่อยแสดงตามการ์ดแม่
       let s=1;
       if(c.querySelector('#spSvg')){ c.dataset.wzAlso='2'; } // v2.7: ข้อมูลออกแบบอยู่ในการ์ดแบบจำลอง → แสดงทั้งขั้น 1 และ 2
-      else if(c.id==='spResCard') s=2; // v2.5.2: ผลตรวจรวมอยู่ใต้แบบจำลอง 2D
+      else if(c.id==='spResCard'){ s=2; c.dataset.wzAlso='3'; } // v2.5.2: ผลตรวจรวมอยู่ใต้แบบจำลอง 2D · v2.9 รวมรายการคำนวณ → แสดงขั้น 2 และ 3
       else if(c.querySelector('#spVerdict,#spDetail')) s=3;
       out[s].push(c); });
   }

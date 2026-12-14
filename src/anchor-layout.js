@@ -189,7 +189,7 @@ function inject(){
   // แก้ค่าที่อื่นในแท็บ Anchor
   const watch=e=>{
     if(busy) return;
-    const t=e.target; if(!t||!t.closest||!t.closest('#anchorApp')||t.closest('#lyPanel')||t.closest('#etabsImp')||t.closest('#aDesignPanel')||t.closest('#a3dWrap')||t.closest('#dualCard')) return;
+    const t=e.target; if(!t||!t.closest||!t.closest('#anchorApp')||t.closest('#lyPanel')||t.closest('#etabsImp')||t.closest('#aDesignPanel')||t.closest('#a3dWrap')||t.closest('#anAssign')||(t.closest('#dualCard')&&!t.closest('#anInBody'))) return; // v2.9: ช่องป้อนค่าอยู่ในแท็บป้อนค่าของการ์ดรูป
     if(t.id==='anchorSize'){ lock.size=true; paintLocks(); }
     if(t.id==='hef'){ lock.hef=true; paintLocks(); }
     if(t.id==='panelW'||t.id==='panelH'){ const d=edgesFromPanel(); SIDES.forEach(s=>{ const el=$('ly_d'+s); if(el) el.value=+d[s].toFixed(2); }); }

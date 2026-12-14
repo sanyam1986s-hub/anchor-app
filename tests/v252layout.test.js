@@ -70,7 +70,7 @@ const vis=el=>{ for(let e=el;e&&e!==d.body;e=e.parentElement){ if(e.hidden||/\b(
  const dc=$('spDetail').closest('.card'); ok(/ผลการออกแบบและรายการคำนวณ/.test(dc.querySelector('h2').textContent)&&$('spDetail').children.length>0,'detail card retitled "ผลการออกแบบและรายการคำนวณ" with content');
  /* ขั้นตอน 3 แท็บ + goTo */
  const C=w.AppConsole; C.setStepView('step'); C.setStep('support',2,true); await sleep(30);
- ok(!model.classList.contains('wz-hide')&&!rc.classList.contains('wz-hide')&&dc.classList.contains('wz-hide'),'step 2 = model + result card');
+ ok(!model.classList.contains('wz-hide')&&!rc.classList.contains('wz-hide')&&$('spResCalc').contains(dc),'step 2 = model + result card (v2.9: รายการคำนวณอยู่ในแท็บ 🧾 ของการ์ดผลตรวจ)');
  const leftCol=d.querySelector('#supportApp .grid>.sp-emptycol'); ok(box.closest('.card')===model&&!!leftCol&&w.getComputedStyle(leftCol).display==='none'&&leftCol.parentElement.classList.contains('sp-onecol'),'v2.7: input column moved into the model card; empty column hidden, model full width');
  C.setStep('support',1,true); await sleep(30); ok(!leftCol.classList.contains('wz-hide')&&rc.classList.contains('wz-hide'),'step 1 = input menu');
  C.goTo('sp_pB'); await sleep(60); ok(w.SupportEditor.isOpen&&/^plate:/.test(w.SupportEditor.sel)&&!!d.querySelector('#seFull [data-mir="sp_pB"]'),'v2.8: goTo ช่องแผ่นยึด → เปิดหน้าแก้ไขแผ่นยึดในรูป (มีช่อง B)'); w.SupportEditor.close(true); await sleep(30);

@@ -43,6 +43,7 @@ function select(k){
   sel=k||null; paintHits();
   viewers().forEach(v=>{ hook(v); if(v.select) v.select(sel); });
   if(ed) focusPart(false);
+  if(ed&&ed.classList.contains('open')&&step!==2) showStep(step);
   document.dispatchEvent(new CustomEvent('ae-select',{detail:sel}));
 }
 function svgClick(e){
@@ -57,7 +58,9 @@ const BTN='<button type="button" class="ae-open-btn" data-ae-open="1" data-tip="
 function addButtons(){
   const d=$('diagram'); const card=d&&d.closest('.card'); const h=card&&card.querySelector('h2');
   if(h&&!h.querySelector('.ae-open-btn')) h.insertAdjacentHTML('beforeend',BTN);
-  const dh=$('dualCard')&&$('dualCard').querySelector('h2'); if(dh&&!dh.querySelector('.ae-open-btn')) dh.insertAdjacentHTML('beforeend',BTN);
+  /* v2.9: 🔍 อยู่ในแถบเครื่องมือของรูป (#dualTools) */
+  const dc=$('dualCard'), dt=$('dualTools'), dh=dc&&dc.querySelector('h2'); if(dc&&!dc.querySelector('.ae-open-btn[data-ae-open="1"]')){ if(dt) dt.insertAdjacentHTML('afterbegin',BTN); else if(dh) dh.insertAdjacentHTML('beforeend',BTN); }
+  else if(dt&&dh){ const b=dh.querySelector('.ae-open-btn[data-ae-open="1"]'); if(b) dt.prepend(b); }
   const hint='<p class="hint ae-hint">🖱️ คลิกชิ้นส่วนในผัง 2D / ภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นส่วนนั้น · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขเต็มจอ</p>';
   const gs=$('geomSummary'); if(gs&&!document.querySelector('.ae-hint')) gs.insertAdjacentHTML('beforebegin',hint);
 }
@@ -102,6 +105,66 @@ function propsHtml(){
     grp('plate','▭ แผ่นเหล็ก',`<div class="ae-fs">${mirror('p3B','B ตามแกน X','cm')}${mirror('p3N','N ตามแกน Y','cm')}${mirror('p3T','ความหนา t','cm')}</div><p class="hint">ว่าง = อัตโนมัติ (ครอบ Anchor + ขอบ 5 cm)</p>`)+
     grp('member','┃ ชิ้นส่วนเหล็กที่ยึด',`<p class="hint">ชิ้นส่วนเหล็กมาจากหน้า Support (ส่งไปตรวจ Anchor) — แก้หน้าตัดที่หน้า Support · แสดงในภาพ 3D เท่านั้น</p>`);
 }
+/* ---------------- v2.9 หน้าแก้ไข 3 ขั้น (แบบเดียวกับ Support): ① ทางเลือก ±2 พร้อม DCR · ② ป้อน/แก้ค่า · ③ ตรวจสอบ · ใช้ ---------------- */
+const STEPS=[[1,'① ทางเลือก ±2 (DCR)'],[2,'② ป้อน / แก้ค่า'],[3,'③ ตรวจสอบ · ใช้']];
+let step=2;
+function stepsHtml(){ return `<div class="se-steps ae-steps" role="tablist">${STEPS.map(([n,t])=>`<button type="button" class="se-step" data-aest="${n}">${t}</button>`).join('')}</div>
+  <div class="se-st" data-aest-p="1"></div><div class="se-st" data-aest-p="2">${propsHtml()}</div><div class="se-st" data-aest-p="3"></div>`; }
+const govOf=A=>A&&A.list&&A.list.length?Math.max(...A.list.map(x=>x.dcr)):NaN;
+/* ลองค่า → คำนวณ → คืนค่าเดิม (ไม่เปลี่ยนแบบ) */
+function trial(set){ const c1=$('anchorType')&&$('anchorType').closest('.card'), ids=['anchorSize','hef','fc','concreteCond','p3T','fyaInput','futaInput','abrgInput','steelGrade','steelDuct'];
+  const snap=ids.map(id=>[id,$(id)&&$(id).value]); let A=null;
+  try{ set(); A=calculateAll(); }catch(e){ console.error(e); }
+  snap.forEach(([id,v])=>{ if($(id)&&v!=null) $(id).value=v; }); void c1; return A; }
+function around(list,cur,n){ let i=list.findIndex(v=>String(v)===String(cur)); if(i<0){ i=list.findIndex(v=>+v>=+cur); if(i<0) i=list.length-1; }
+  let lo=Math.max(0,i-n), hi=Math.min(list.length-1,i+n); while(hi-lo<2*n&&(lo>0||hi<list.length-1)){ if(lo>0) lo--; else hi++; } return list.slice(lo,hi+1); }
+function optCard(kind,val,title,sub,A,cur,okOverride){ const d=govOf(A), ok=okOverride!=null?okOverride:(A&&A.allOk);
+  return `<button type="button" class="se-opt${cur?' cur':''}${ok?'':' ng'}" data-aeopt="${kind}|${esc(String(val))}" data-tip="ใช้ค่านี้|คลิก = ใช้ค่านี้และตรวจสอบใหม่ทันที">${cur?'<i>● ใช้อยู่</i>':''}<b>${title}</b><span>${sub||''}</span><span class="${ok?'r-ok':'r-ng'}">${isFinite(d)?'DCR '+f3(d):'—'} ${ok?'✅':'❌'}</span></button>`; }
+function optsHtml(){
+  if(typeof calculateAll!=='function') return '<p class="hint">ยังคำนวณไม่ได้</p>';
+  const k=sel||'', out=[];
+  if(!k||/^bolt:/.test(k)){
+    const sizes=Object.keys(typeof ANCHOR_SIZES!=='undefined'?ANCHOR_SIZES:{}), cs=$('anchorSize').value, ch=parseFloat($('hef').value)||0;
+    out.push(`<h4>⚓ ขนาด Anchor (คง h<sub>ef</sub> ${ch.toFixed(1)} cm) — ±2 ขนาดจากที่ใช้อยู่</h4><div class="se-opts">${around(sizes,cs,2).map(z=>{
+      const A=trial(()=>{ $('anchorSize').value=z; if(typeof applySizePreset==='function') applySizePreset(); $('hef').value=ch.toFixed(1); });
+      return optCard('size',z,esc(z),'d<sub>a</sub> = '+((ANCHOR_SIZES[z]||{}).da||'—')+' cm',A,z===cs); }).join('')}</div>`);
+    const AL=window.AnchorLayout, da=(ANCHOR_SIZES[cs]||{}).da||1, ha=parseFloat($('ha').value)||0, lim=AL&&AL.hefLimits?AL.hefLimits($('anchorType').value,da,ha,0):[0,1e9];
+    const hs=[-2,-1,0,1,2].map(i=>Math.round((ch+i*2.5)*2)/2).filter(h=>h>0&&h>=lim[0]-1e-9&&h<=lim[1]+1e-9);
+    out.push(`<h4>📏 ระยะฝัง h<sub>ef</sub> (ขนาด ${esc(cs)}) — ±2 ช่วง 2.5 cm · ช่วงที่ใช้ได้ ${lim[0].toFixed(1)}–${lim[1].toFixed(1)} cm</h4><div class="se-opts">${hs.map(h=>{
+      const A=trial(()=>{ $('hef').value=h.toFixed(1); }); return optCard('hef',h.toFixed(1),h.toFixed(1)+' cm','ha = '+ha+' cm',A,Math.abs(h-ch)<1e-6); }).join('')}</div>`);
+  }
+  if(k==='concrete'){
+    const SE=window.SupportEngine, fl=(SE&&SE.CONCRETE_TH||[]).map(x=>x[0]), cf=$('fc').value;
+    if(fl.length) out.push(`<h4>🧱 กำลังคอนกรีต f'c (ksc ทรงกระบอก) — ±2 ชั้นจากที่ใช้อยู่</h4><div class="se-opts">${around(fl,cf,2).map(v=>{
+      const A=trial(()=>{ $('fc').value=v; }); return optCard('fc',v,v+' ksc','',A,+v===+cf); }).join('')}</div>`);
+    const cc=$('concreteCond'); if(cc) out.push(`<h4>สภาพคอนกรีต</h4><div class="se-opts">${[...cc.options].map(o=>{
+      const A=trial(()=>{ cc.value=o.value; }); return optCard('cond',o.value,esc(o.textContent),'',A,o.value===cc.value); }).join('')}</div>`);
+  }
+  if(k==='plate'){
+    const AL=window.AnchorLayout, ct=parseFloat(($('p3T')||{}).value)||2.0, L=(window.SupportEngine&&SupportEngine.PLATE_T)||[0.6,0.8,0.9,1.0,1.2,1.6,1.9,2.0,2.2,2.5,2.8,3.2,3.6,4.0,5.0];
+    const lr=lastRes(), A0=typeof calculateAll==='function'?calculateAll():null, B=parseFloat($('p3B').value)||0, N=parseFloat($('p3N').value)||0;
+    const Nmax=A0?Math.max(0,...A0.list.map(x=>x.lc.Nua||0)):0, pc=window.ANCHOR_PLATE_C||{x:0,y:0}, b=typeof getBolts==='function'?getBolts():[];
+    if(AL&&AL.plateReq&&B>0&&N>0){ out.push(`<h4>▭ ความหนาแผ่นเหล็ก t — ±2 ขนาดจากที่ใช้อยู่ (แผ่น ${B} × ${N} cm · N<sub>ua</sub> สูงสุด ${Math.round(Nmax)} kg)</h4><div class="se-opts">${around(L,ct,2).map(t=>{
+        const pr=AL.plateReq(b,pc,B,N,Nmax,t), ok=t>=pr.tr-1e-9; return `<button type="button" class="se-opt${Math.abs(t-ct)<1e-9?' cur':''}${ok?'':' ng'}" data-aeopt="pt|${t}">${Math.abs(t-ct)<1e-9?'<i>● ใช้อยู่</i>':''}<b>t = ${t} cm</b><span>ต้องการ t<sub>req</sub> = ${pr.tr.toFixed(2)} cm</span><span class="${ok?'r-ok':'r-ng'}">t/t<sub>req</sub> = ${pr.tr>0?(t/pr.tr).toFixed(2):'—'} ${ok?'✅':'❌'}</span></button>`; }).join('')}</div>`); }
+    else out.push('<p class="hint">ขนาดแผ่น B × N ยังเป็นอัตโนมัติ — ป้อน B และ N ที่ขั้น ② ก่อน แล้วกลับมาดูทางเลือกความหนา</p>'); void lr;
+  }
+  if(k==='member') out.push('<p class="hint">ชิ้นส่วนเหล็กมาจากหน้า Support — ทางเลือกหน้าตัดอยู่ในหน้าแก้ไขของ Support</p>');
+  if(typeof update==='function') try{ update(); }catch(e){}
+  return `<p class="hint">คลิกการ์ด = ใช้ค่านั้นในแบบและตรวจสอบใหม่ทันที (การ์ดเส้นประ = ไม่ผ่าน) · เลือกชิ้นส่วนในผัง/ภาพ 3D เพื่อดูทางเลือกของชิ้นนั้น</p>`+out.join('');
+}
+function useOpt(v){ const [k,x]=v.split('|'); const set=(id,val)=>{ const o=$(id); if(!o) return; o.value=val; o.dispatchEvent(new Event('input',{bubbles:true})); o.dispatchEvent(new Event('change',{bubbles:true})); };
+  if(k==='size'){ $('anchorSize').value=x; if(typeof applySizePreset==='function') applySizePreset(); set('anchorSize',x); }
+  else if(k==='hef') set('hef',x); else if(k==='fc') set('fc',x); else if(k==='cond') set('concreteCond',x); else if(k==='pt'){ set('p3T',x); if($('ly_pt')) set('ly_pt',x); }
+  dirty=false; upd(()=>showStep(step)); }
+function step3Html(){ const st=state(), A=st.A;
+  return `<h4>③ ตรวจสอบ · ใช้ในแบบ</h4><p class="${st.ok?'ae-okmsg':'ae-bad'}">${st.ok?'✅ ผ่านทุก Load Case และระยะ/ผังทุกข้อ':'❌ '+esc(st.msg)}</p>
+   ${A?`<div class="ae-lcs">${A.list.map((x,i)=>`<span class="ae-lc ${x.ok?'ok':'ng'}${i===A.governIdx?' gov':''}">${esc(x.lc.name)} ${f3(x.dcr)}</span>`).join('')}</div>`:''}
+   <div class="se-st3btn"><button type="button" class="action-btn" data-ae="upd">🔄 อัปเดต / ตรวจสอบ</button><button type="button" class="action-btn" data-ae="auto">⚙️ ปรับอัตโนมัติให้ผ่าน</button><button type="button" class="action-btn primary" data-ae="close">✔ ใช้ในแบบ · ปิด</button></div>`; }
+function showStep(n){ step=Math.min(3,Math.max(1,n|0)); if(!ed) return; const pr=$('aeProps'); if(!pr) return;
+  pr.querySelectorAll('[data-aest]').forEach(b=>b.classList.toggle('active',+b.dataset.aest===step));
+  pr.querySelectorAll('[data-aest-p]').forEach(p=>{ p.hidden=+p.dataset.aestP!==step; });
+  if(step===1){ const b=pr.querySelector('[data-aest-p="1"]'); try{ b.innerHTML=optsHtml(); }catch(e){ console.error(e); b.innerHTML='<p class="hint">คำนวณทางเลือกไม่ได้</p>'; } }
+  if(step===3) pr.querySelector('[data-aest-p="3"]').innerHTML=step3Html(); }
 /* v2.6 แถบงานเฉพาะ (เช่น แก้ไขทางเลือก Auto ±2): banner(html, [{label,fn,primary}], onClose) · banner(null) = ซ่อน */
 let bannerCb=null, bannerClose=null;
 function banner(html,acts,onClose){ if(!ed) build(); const b=$('aeOptBar'); if(!b) return;
@@ -119,10 +182,12 @@ function build(){
      <button type="button" class="action-btn primary" data-ae="autoclose" data-tip="ปรับอัตโนมัติแล้วปิด|ปรับค่าจนผ่าน แล้วปิดหน้าแก้ไข">⚙️ ปรับอัตโนมัติแล้วปิด</button><button type="button" class="action-btn" data-ae="force" data-tip="ปิดโดยไม่ปรับ|เก็บค่าที่แก้ไว้ตามเดิม แม้ยังไม่ผ่าน">ปิดโดยไม่ปรับ</button><button type="button" class="action-btn" data-ae="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
    <div class="ae-body"><div class="ae-main" id="aeMain"></div>
      <div class="ae-side"><div class="ae-3d"><canvas id="ae3d"></canvas><div class="ae-3dbar">${[['plan','📐 ตรงผัง 2D'],['iso','ไอโซ'],['top','ด้านบน'],['side','ด้านข้าง']].map(([k,t])=>`<button type="button" class="viewbtn" data-aev="${k}">${t}</button>`).join('')}</div></div>
-       <div class="ae-props" id="aeProps">${propsHtml()}</div>
+       <div class="ae-props" id="aeProps">${stepsHtml()}</div>
        <div class="ae-ratio" id="aeRatio"></div></div></div>`;
   ($('anchorApp')||document.body).appendChild(ed);
   ed.addEventListener('click',e=>{
+    const sb=e.target.closest('[data-aest]'); if(sb){ showStep(+sb.dataset.aest); return; }
+    const ob=e.target.closest('[data-aeopt]'); if(ob){ useOpt(ob.dataset.aeopt); return; }
     const bb=e.target.closest('[data-aeb]'); if(bb&&bannerCb){ const a=bannerCb[+bb.dataset.aeb]; if(a&&a.fn) a.fn(); return; }
     const b=e.target.closest('[data-ae]'); if(b){ const a=b.dataset.ae;
       if(a==='auto') auto(); else if(a==='upd') upd(); else if(a==='updclose') upd(()=>close(false)); else if(a==='close') close(false); else if(a==='force') close(true);
@@ -145,6 +210,7 @@ function open(part){
   ed.classList.add('open'); unmergeForEditor(); document.documentElement.classList.add('ae-lock'); $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; dirty=false; lastChk=null; updTag();
   if(typeof update==='function') update();
   select(part!==undefined?part:sel);
+  showStep(step);
   setTimeout(()=>{ if(viewer) viewer.redraw(); focusPart(true); },30);
   document.addEventListener('keydown',onKey);
 }
@@ -231,16 +297,16 @@ function refresh(){
 const prev=window.renderDiagram;
 if(typeof prev==='function') window.renderDiagram=function(res){
   const r=prev(res);
-  try{ wire($('diagram')); wire($('dualPlan')); addButtons(); merge(); paintHits(); viewers().forEach(v=>{ hook(v); if(v.select&&v.selected!==sel) v.select(sel); }); }catch(e){ console.error(e); }
+  try{ wire($('diagram')); wire($('dualPlan')); merge(); addButtons(); paintHits(); viewers().forEach(v=>{ hook(v); if(v.select&&v.selected!==sel) v.select(sel); }); }catch(e){ console.error(e); }
   if(ed&&ed.classList.contains('open')){ clearTimeout(tmr); tmr=setTimeout(refresh,20); }
   return r;
 };
-function init(){ wire($('diagram')); wire($('dualPlan')); addButtons(); merge();
+function init(){ wire($('diagram')); wire($('dualPlan')); merge(); addButtons();
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ae-open]'); if(!b) return;
     if(b.dataset.aeOpen==='bolt') open(sel&&/^bolt:/.test(sel)?sel:'bolt:0'); else open(sel); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sel&&!(ed&&ed.classList.contains('open'))&&!$('ldPop')) select(null); });
   paintHits(); viewers().forEach(hook);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.AnchorEditor={open,close,select,refresh,state,merge,upd,banner,get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
+window.AnchorEditor={open,close,select,refresh,state,merge,upd,banner,showStep,useOpt,get step(){ return step; },get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
 })();
