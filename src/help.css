@@ -59,3 +59,6 @@ kbd{display:inline-block;padding:1px 6px;border:1px solid #c5ccd4;border-bottom-
   body.print-help .hp-fig{break-inside:avoid}
   body:not(.print-help) #helpApp{display:none!important}
 }
+
+/* v2.8.2: ภาพแผงเด้ง (dock) ในคู่มือ */
+.hp-shot .sm-dockp{display:block!important;position:static!important;box-shadow:none!important;max-height:none!important;animation:none!important}

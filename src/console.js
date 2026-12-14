@@ -135,6 +135,7 @@ function goTo(key,step){
   if(window.AnchorEditor&&tab==='anchor'){ if(key==='coordTable'){ AnchorEditor.open('bolt:0'); return; } if(key==='diagram'&&document.getElementById('dualCard')) key='dualCard'; }
   const el=findTarget(key); if(!el) return;
   // v2.5.2: เปิดแท็บข้อมูล / มุมมองผลตรวจที่มีเป้าหมายอยู่ก่อนเลื่อนไปหา
+  if(window.SupportDock&&SupportDock.reveal) SupportDock.reveal(el); // v2.8.2: แผงเด้งในแถบ Model
   if(window.SupportLayout){ const pn=el.closest('.sp-inpane'); if(pn) SupportLayout.setTab(pn.dataset.inpane); if(el.closest('#spResFull')) SupportLayout.setView('full'); }
   const card=el.closest('.card')||el;
   if(S.view==='step'&&card.dataset.wzStep&&+card.dataset.wzStep!==(S.step[tab]||1)) setStep(tab,+card.dataset.wzStep,true); if(card.closest('details')) card.closest('details').open=true;

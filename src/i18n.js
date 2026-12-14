@@ -150,6 +150,8 @@ const D={
 'กาว Adhesive ≈ (ml, +20%)':'Adhesive ≈ (ml, +20%)','น้ำหนักเหล็ก Anchor (kg)':'Anchor steel weight (kg)','น้ำหนักแผ่นเหล็ก (kg)':'Plate weight (kg)','น้ำหนักเหล็กรวม (kg)':'Total steel weight (kg)',
 'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
 'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
+/* ---- v2.8.2 แท็บสร้าง/แก้ไข Model ---- */
+'สร้าง / แก้ไข Model — ระบบออกแบบ Support เหล็ก':'Create / edit Model — Steel Support design system','สร้าง/แก้ไข Model':'Create/edit Model','สร้าง Model 3 ขั้น':'Create Model (3 steps)','โหมดการทำงาน · พิมพ์':'Working mode · print','คลิก = ใช้รูปแบบนี้ · ดับเบิลคลิก = สร้าง Model 3 ขั้น':'click = use this type · double-click = create Model in 3 steps',
 /* ---- v2.8.1 หน้าตัดประหยัด ±2 ---- */
 'ประหยัดสุด':'Most economical','ไม่มีขนาดที่ผ่าน':'No passing size',
 /* ---- v2.8 ส่งค่าไป Anchor · แท็บแผงเด้ง · ชั้นการแสดง 2D/3D ---- */

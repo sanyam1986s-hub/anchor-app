@@ -509,3 +509,11 @@ body.ss-lock{overflow:hidden}
 .se-slmsg{margin:4px 0 6px;padding:5px 8px;border-radius:6px;font-size:12.5px}
 .se-slmsg.ok{background:#e8f6ec;color:#0b5d2a}
 .se-slmsg.ng{background:#fde8e8;color:#8a1c1c}
+
+/* ===== v2.8.2 แท็บ 🏗️ สร้าง/แก้ไข Model (การ์ดหัวย้ายเข้าแผง) ===== */
+#supportApp .card.sp-hdrgone{display:none!important}
+.sm-mdlpane{border:1.5px solid #0b4d3b;padding:8px 12px 10px}
+.sm-mdhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--line);color:#0b4d3b}
+.sm-mdsec h4{margin:8px 0 6px;font-size:13px;color:var(--navy2)}.sm-mdsec h4 small{font-weight:400;color:#6b7785;margin-left:6px}
+.sm-mdlpane .sp-modebar{margin:4px 0 2px}.sm-mdlpane #spModeHint{margin:6px 0 0}
+@media print{#supportApp .card.sp-hdrgone{display:none!important}}

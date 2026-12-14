@@ -347,6 +347,23 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
       w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.5 fig error',e&&e.stack); }
+  /* ---------- v2.8.2 แท็บ 🏗️ สร้าง/แก้ไข Model (การ์ดหัวย้ายเข้าแผง) ---------- */
+  try{ const U=w.SupportUI, DK=w.SupportDock, SEd=w.SupportEditor; if(U&&DK&&$('spMdlPane')){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl, mode0=U._st.mode;
+      DK.open('md'); await sleep(60);
+      FIG.md_bar=shot($('spMdlBar')); FIG.md_pane=shot($('spMdlPane'));
+      const T=w.SupportEngine.TEMPLATES, mx=()=>{ const st=SEd.state(); return st.rows.reduce((p,x)=>!p||x.v>p.v?x:p,null); };
+      d.querySelector('#spMdlPane .sp-mode[data-mode="design"]').click(); await sleep(300);
+      d.querySelector('#spMdlPane .sp-tpl[data-tpl="T3"]').click(); await sleep(300);
+      const L=U._st.last, m3=mx();
+      EX.md_case=`กดแท็บ 🏗️ สร้าง/แก้ไข Model → คลิกการ์ด “${T.T3.name}” ในแผง → รูป Model เปลี่ยนทันที: ${L.an.model.members.length} Member (${L.mcs.map(x=>x.m.id+' = '+x.m.sec.name).join(' · ')}) · Ratio สูงสุด ${f3(m3.v)} (${m3.t}) ${m3.v<=1?'✅ ผ่าน':'❌ ไม่ผ่าน'}`;
+      d.querySelector('#spMdlPane .sp-mode[data-mode="check"]').click(); await sleep(300);
+      const m4=mx(); EX.md_mode=`กด ✍️ ป้อนค่าเองและตรวจสอบ ในแผงเดียวกัน → คงหน้าตัดที่ป้อนไว้ ตรวจใหม่ได้ Ratio สูงสุด ${f3(m4.v)} (${m4.t}) · ข้อความใต้ปุ่มเปลี่ยนเป็นคำอธิบายโหมดตรวจสอบ`;
+      EX.md_hide=`การ์ดหัว “ระบบออกแบบ Support เหล็ก” ${d.querySelector('#supportApp .card.sp-hdrgone')?'ถูกซ่อนจากหน้าหลัก':'ยังแสดง'} · หน้าหลักเหลือ: รูป Model 2D (Direct Stiffness) + การ์ดผลตรวจ + รายการคำนวณ`;
+      d.querySelector(`#spMdlPane .sp-mode[data-mode="${mode0}"]`).click(); await sleep(250);
+      const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(250);
+      DK.close(); w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.8.2 fig error',e&&e.stack); }
   /* ---------- v2.8.1 หน้าตัดประหยัด ±2 ทุกชนิดเหล็ก ---------- */
   try{ const U=w.SupportUI, SEd=w.SupportEditor; if(U&&U.sectionList&&SEd&&SEd.useSec){
       w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;

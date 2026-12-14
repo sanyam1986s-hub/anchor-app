@@ -122,3 +122,10 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-editor.js `secListHtml(g,gl)` ในขั้น ① (Member = กลุ่มนั้น, ไม่เลือก = ทุกกลุ่ม) · แถว `.se-slr[data-se-sec="g|type|name"]` คลิก=pick, ดับเบิลคลิก/Enter = `SupportEditor.useSec` → `applyType` (โหมด check) + ข้อความ `.se-slmsg` ok/ng · อยู่ขั้น ① ต่อ.
 - เทสต์ tests/v281sec.test.js · คู่มือ 7.15 `hp-sec2` (FIG sl_list, sl_msg).
 - ถัดไป v2.9: หน้า Anchor แบบ Support (แท็บข้อมูลออกแบบ/Assign เด้ง, คลิกชิ้นส่วน, หน้าแก้ไข 3 ขั้น, หน้าหลักเหลือรูป+รายงาน) + ribbon แบบ sa2d3d (Project Information อยู่ใน ribbon).
+
+## v2.8.2 — แท็บ 🏗️ สร้าง/แก้ไข Model (14 ธ.ค. 2569)
+- support-dock.js `mdlPane(c)`: ย้าย `.sp-tstrip`(#spTpls) + `.sp-modebar` (ตัด .sp-mlabel, รวมปุ่ม 🖨️) + #spModeHint จากการ์ดหัวเข้า `#spMdlPane` (sm-dockp, หลัง #spAssign) · การ์ดหัวที่เหลือแค่ h2 → class `sp-hdrgone` (display:none)
+- PANE={md,in,as} · แท็บ `data-dock="md"` เป็นแท็บแรก · ปุ่ม `[data-sm-go=new]` ในแผง = คลิก `#spMdlBar [data-sm=new]`
+- `SupportDock.reveal(el)` เปิดแผงที่มีเป้าหมาย; console.js goTo เรียกก่อน SupportLayout.setTab
+- help.css `.hp-shot .sm-dockp` แสดงแบบ static ในคู่มือ · คู่มือ 7.16 (FIG md_bar, md_pane · EX md_case, md_mode, md_hide)
+- tests/v282mdl.test.js (21 checks) · release รวม 22 ชุด
