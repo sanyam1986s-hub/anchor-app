@@ -230,3 +230,20 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - ดับเบิลคลิกรูปจุดยึด `[data-spm-dbl]` → `SupportUI.mountOpen(k)` (popup ใช้ `hidden` ไม่ใช่ class open) · popup มีช่อง yt และ f'c
 - หน้าแก้ไข Anchor: mirror fc, concreteCond, ha, steelGrade, fyaInput, futaInput, steelDuct, abrgInput, anchorCat, adhesiveProduct, tau* + ปุ่ม `data-ae-mem`
 - test: tests/v297.test.js (37 ข้อ) · คู่มือหัวข้อ 9ข. + รูปที่ 21–26 (make_help.js บล็อก v2.9.7: FIG t6_yt, ep_f, ce_dlg, ce_asz, ce_sel, mnt_pop7 · EX t6_geo, t6_yt, expr)
+
+## v2.9.8 — เลือก/ลาก/Grid · ASD 89 ค่าเริ่มต้น · ชุดแรง Anchor · φ เลือกได้ · รายการคำนวณ · Title block แบบ (15 ธ.ค. 2569)
+- `src/part-select.js` (PartSelect): คลิก / Ctrl+คลิก / คลิกค้าง-กรอบ / Lasso (Alt) ทุกชิ้นส่วน · `boxSelect(x0,y0,x1,y1)` `lassoSelect(pts)` หน่วย cm พิกัดเดียวกับ `getBolts()` · `setGrid({gx,gy,show,snap,mode})` · ลบ / ➕ Bolt ที่จุด Grid / ย้าย ΔX ΔY / ลูกศรทีละช่อง · Member Support เป็น parametric → ย้ายด้วยพารามิเตอร์ ไม่ใช่การลาก
+- แผงป้อนค่า (anchor-dock / support-dock): pointerdown นอกแผง → ซ่อน
+- วิธีออกแบบ (`cfg.method`, select `sp_method`): `ASD89` ค่าเริ่มต้น · `ASD360` · `LRFD` — `SE.memberDesign(method,…)` → `memberCheckASD89` (D1, E2, F1–F4, H1-1/2/3, H2-1) · ASD360 = 1.5×แรงใช้งานเทียบ φRn (φΩ = 1.5) · `plateMeth(m)` ค่า c1/c2/fp ของแผ่น · `weldCheck(...,meth)` ASD 0.30FEXX
+- ชุดแรง: `methodCombos(method,aset)` รวมชุดเหล็ก (grp S) + ชุด Anchor กำลังประลัย (grp A) · key `M:<method>:<aset>` · helper ใน support-ui: `US(cfg)` เหล็ก, `UB(cfg)` Anchor, `PD(cfg)` แผ่น/รอยเชื่อม, `ancPl()` · `applyMethod(true)` เปลี่ยนวิธี → set combos ใหม่ + compute ทันที · โครงการเก่าที่ไม่มี sp_method → LRFD
+- Anchor (`cfg.aset`, select `sp_aset`): `TH` กฎกระทรวง 2566 ข้อ 7 (ค่าเริ่มต้น) · `ACI` ACI 318-25 Table 5.3.1 · `NFPA` · สมการ ACI 318-25 Ch.17 เต็ม · φ เลือกใน index.html `#phiSrc` (`ACI25` ค่าเริ่มต้น / `EIT` = ACI 318-11 §D.4.5 Cond. B) — `phiSet()` · `SupportUI.phiTxt()` ใส่ในรายงาน
+- doc-center: `S.rs` รูปแบบตัวอักษร/สี · เลขหัวข้ออัตโนมัติ · `S.flow` cont/page · `S.tbpos` ตำแหน่ง Title block รายการคำนวณ · paginate แตก wrapper ลูกเดียว · Title block แผ่นแบบ `S.tb2` (TB2F 22 ช่อง + logo dataURL ≤300 KB, style pdf/old) → `tb2Html()` แถบขวา `--k = W/420` กว้าง max(20, 22.5k) mm
+- make_help.js: ตัวอย่าง 2–3 ตั้ง LRFD+ACI ก่อน (ข้อความคู่มือเดิมอ้าง U2) · บล็อก v2.9.8 ตั้ง ASD89+TH · คู่มือหัวข้อ 9ค. รูป 27–36
+- test: `tests/v298.test.js` (ต้องเข้าถึง `lastResult` ด้วย `w.eval('lastResult')`)
+
+### v2.9.8 (ต่อ) — แรงกระทำ/ผลวิเคราะห์ 2D-3D + คลิกนอกแผง
+- ลูกศรแรง 2D ใช้ `SupportUI.lcOf(cfg,an,cid)` (makeLoadCase จริง) → ทิศตามเครื่องหมาย: Fy<0 ลง, D ติดลบ = แรงยก ↑, H ติดลบ = ←. Reaction (`.sp-rcarr`) แสดงเมื่อแผนภาพ ≠ G.
+- 3D: `SupportUI.overlay(cfg,an,cid,{dg,loads,react})` → scene.ov (arrows load/mload/react, dia M/V/N, dash D, labels) วาดโดย `support3d.drawOv`; แถบ "ผลวิเคราะห์ใน 3D" (.sp-d3) + ติ๊กแรงกระทำ/Reaction. แผนภาพที่เป็นศูนย์แสดง "= 0".
+- ทดสอบ v298 ⑰ ทิศ/ค่าแรง T1–T6, ⑱ ตรวจมือ Statics (ΣF=ΣM=0, M_support = P×arm + wL²/2), ⑲ คลิกนอกแผงทั้ง Anchor/Support × ลำดับขั้นตอน/อิสระ × 2D/3D/แถบคำสั่ง.
+- คลิกนอกแผงป้อนค่า: ยกเว้นเฉพาะปุ่ม toggle `[data-adock],[data-dock]` และ popup/dialog — แถบคำสั่งทั้งแถบไม่ถูกยกเว้นแล้ว.
+- คู่มือ 9ค.8 + make_help `png3s(...,view,ov)` วาด overlay ใน 3D.

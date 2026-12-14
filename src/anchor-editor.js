@@ -25,19 +25,20 @@ function hitLayer(svg,res){
   const isPlan=svg.id==='dualPlan'?(svg.dataset.view||'plan')==='plan':(typeof currentView==='undefined'||currentView==='plan');
   if(!res||!isPlan) return;
   const I=res.inputs, W=+I.panelW||1, H=+I.panelH||1, sc=Math.min(380/W,380/H), X=x=>250+x*sc, Y=y=>250-y*sc;
-  const S=(k,el)=>el.replace(/^<(\w+)/,`<$1 data-part="${k}" class="ae-p${sel===k?' ae-sel':''}"`);
+  const MS=window.PartSelect?PartSelect.keys('an'):[];
+  const S=(k,el)=>el.replace(/^<(\w+)/,`<$1 data-part="${k}" class="ae-p${sel===k?' ae-sel':''}${MS.includes(k)&&sel!==k?' ps-msel':''}"`);
   let g='<g class="ae-hit">';
   g+=S('concrete',`<rect x="${X(-W/2)}" y="${Y(H/2)}" width="${W*sc}" height="${H*sc}" rx="2"/>`);
   try{ const p=window.AnchorExt&&AnchorExt.plateGeom?AnchorExt.plateGeom(res):null;
     if(p) g+=S('plate',`<rect x="${X(p.cx-p.B/2)}" y="${Y(p.cy+p.N/2)}" width="${p.B*sc}" height="${p.N*sc}"/>`); }catch(e){}
   (res.geom.bolts||[]).forEach((b,i)=>{ g+=S('bolt:'+i,`<circle cx="${X(b.x)}" cy="${Y(b.y)}" r="11"/>`); });
   g+='</g>';
-  svg.insertAdjacentHTML('beforeend',g);
+  svg.insertAdjacentHTML('beforeend',g); svg.__aeMap={W,H,sc}; if(window.PartSelect) PartSelect.decorate(svg);   // v2.9.8 Grid จุด + เลือกหลายชิ้น
   svg.querySelectorAll('.ae-hit [data-part]').forEach(el=>{ const t=document.createElementNS('http://www.w3.org/2000/svg','title'); t.textContent=PART_TH(el.dataset.part)+' — คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ'; el.appendChild(t); });
 }
 function paintHits(){ const r=lastRes(); hitLayer($('diagram'),r); hitLayer($('dualPlan'),r); }
 function viewers(){ const v=[]; try{ if(window.AnchorExt&&AnchorExt.viewer3D) v.push(AnchorExt.viewer3D()); }catch(e){} try{ if(window.AnchorLayout&&AnchorLayout.dualViewer) v.push(AnchorLayout.dualViewer()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
-function hook(v){ if(!v||v.__ae) return; v.__ae=1; v.onPick=k=>select(k); v.onDbl=k=>{ if(k==='plate') dblPlate(); else open(k); }; v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(); return true; }; }
+function hook(v){ if(!v||v.__ae) return; v.__ae=1; v.onPick=(k,e)=>{ if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)&&window.PartSelect){ if(k) PartSelect.toggle(k,'an'); return; } select(k); }; v.onDbl=k=>{ if(k==='plate') dblPlate(); else open(k); }; v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(); return true; }; }
 
 /* v2.9.2: ดับเบิลคลิกแผ่นเหล็ก = เปิดหน้าแก้ไขที่แผ่นเหล็ก + popup จัดรูปแบบ Bolt */
 function dblPlate(){ open('plate'); if(window.AnchorPattern) AnchorPattern.open(); }
@@ -50,6 +51,7 @@ function select(k){
 }
 function svgClick(e){
   const svg=e.currentTarget; const h=e.target.closest&&e.target.closest('.ae-hit [data-part]');
+  if(window.PartSelect&&PartSelect.onClick(e,h?h.dataset.part:null,'an')) return;   // v2.9.8 Ctrl+คลิก / หลังลาก
   if(e.type==='dblclick'){ e.preventDefault(); if(h&&h.dataset.part==='plate'){ dblPlate(); return; } if(h) open(h.dataset.part); else if(!(ed&&ed.classList.contains('open'))) open(); return; }
   select(h?h.dataset.part:null);
 }

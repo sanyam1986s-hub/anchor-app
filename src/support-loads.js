@@ -25,7 +25,7 @@ const MODES=[['add','เพิ่มต่อจากเดิม (Add to exist
 const CASE_COL={dead:'#6b7a8f',live:'#1f6feb',wind:'#0f9d58',seismic:'#c0392b',other:'#8e44ad'};
 
 /* ---------------- state ---------------- */
-function fresh(){ return {v:1,set:'ASCE7-LRFD',rev:true,cases:clone(SE.LOAD_CASES),combos:clone(SE.COMBO_SETS['ASCE7-LRFD'].list).map(c=>Object.assign(c,{on:true})),ml:{}}; }
+function fresh(){ const _m=(document.getElementById('sp_method')||{}).value||'ASD89', _a=(document.getElementById('sp_aset')||{}).value||'TH', _k='M:'+_m+':'+_a; const K0=SE.COMBO_SETS[_k]?_k:(SE.COMBO_SETS['M:ASD89:TH']?'M:ASD89:TH':'ASCE7-LRFD'); return {v:1,set:K0,rev:true,cases:clone(SE.LOAD_CASES),combos:clone(SE.COMBO_SETS[K0].list).map(c=>Object.assign(c,{on:true})),ml:{}}; }
 let S=load(), undo=[], tab='combo', model=null, tpl='T1';
 function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&o.v===1&&Array.isArray(o.cases)&&Array.isArray(o.combos)) return Object.assign(fresh(),o); }catch(e){} return fresh(); }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
@@ -77,14 +77,14 @@ function svg(cfg,md,X,Y,comboId){
   });
   g+='</g><defs>'+Object.entries(CASE_COL).map(([k,c])=>`<marker id="spAr_${k}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="${c}"/></marker>`).join('')+'</defs>';
   // v2.5.1 ชิ้นส่วนที่เลือก (ชมพูทึบ) + เส้นโปร่งใสสำหรับคลิกเลือก Member / แผ่นยึด
-  const SEL=window.SupportEditor?SupportEditor.sel:null, ED=!!window.SupportEditor;
-  md.members.forEach(m=>{ if(SEL!=='mem:'+m.id) return; const a=nd(m.i), b=nd(m.j);
+  const SEL=window.SupportEditor?SupportEditor.sel:null, ED=!!window.SupportEditor, MS=window.PartSelect?PartSelect.keys('sp'):[], isS=k=>SEL===k||MS.includes(k);
+  md.members.forEach(m=>{ if(!isS('mem:'+m.id)) return; const a=nd(m.i), b=nd(m.j);
     g+=`<line class="sp-hsel" x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="#e0218a" stroke-width="10" stroke-linecap="round"/>`; });
   const LL=window.SupportUI&&SupportUI._st&&SupportUI._st.last, MG=LL&&LL.pcs&&LL.pcs[0]&&LL.pcs[0].merged?LL.pcs[0]:null;
-  if(MG){ const on=SEL==='plate:'+MG.node, y1=Y(MG.pl.yc+MG.pl.N/2), y2=Y(MG.pl.yc-MG.pl.N/2), yt=Math.min(y1,y2), hh=Math.max(20,Math.abs(y2-y1));
+  if(MG){ const on=isS('plate:'+MG.node), y1=Y(MG.pl.yc+MG.pl.N/2), y2=Y(MG.pl.yc-MG.pl.N/2), yt=Math.min(y1,y2), hh=Math.max(20,Math.abs(y2-y1));
     g+=`<rect class="sp-phit sp-pmerge${on?' sp-hsel':''}" data-plate="${esc(MG.node)}" x="${X(0)-14}" y="${yt}" width="14" height="${hh}" rx="2" fill="${on?'#e0218a':'rgba(111,66,193,.30)'}" stroke="${on?'#8a0f52':'#6f42c1'}" stroke-width="1.4"><title>${esc(MG.label)} ${MG.pl.B}×${MG.pl.N}×${(MG.pl.tp*10).toFixed(0)} มม. — คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ</title></rect><text x="${X(0)-18}" y="${yt+hh/2}" class="sp-mid" text-anchor="end">🔗 แผ่นรวม</text>`; }
   (md.plates||[]).forEach(p=>{ if(MG) return; const n=nd(p.node); if(!n) return; const wl=p.face==='wall', w=wl?12:44, h=wl?44:12, x=X(n.x)-(wl?w:w/2), y=Y(n.y)-(wl?h/2:0);
-    const on=SEL==='plate:'+p.node;
+    const on=isS('plate:'+p.node);
     g+=`<rect class="sp-phit${on?' sp-hsel':''}" data-plate="${esc(p.node)}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${on?'#e0218a':'rgba(96,112,132,.28)'}" stroke="${on?'#8a0f52':'#46586e'}" stroke-width="1.2"><title>${esc(p.label||('แผ่นยึดจุด '+p.node))} — คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ</title></rect>`; });
     // v2.5.5 สัญลักษณ์จุดต่อ Bolt — ดับเบิลคลิก = popup รูปแบบ Bolt
   (md.joints||[]).forEach(j=>{ const n=nd(j.node); if(!n||!window.SupportJoint) return; const cx=X(n.x)+16, cy=Y(n.y)-18;

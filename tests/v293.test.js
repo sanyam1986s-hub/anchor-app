@@ -7,6 +7,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
 (async()=>{
  await sleep(600); const SE=w.SupportEngine, U=w.SupportUI;
+ /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  ok(!!SE.TEMPLATES.T6&&SE.TEMPLATES.T6.mount==='wall'&&/ท่อดับเพลิง/.test(SE.TEMPLATES.T6.name),'คลังแบบมีแบบ 6: '+SE.TEMPLATES.T6.name);
  /* น้ำหนักท่อ 6" Sch40 */
  const pw=SE.pipeWeight('6"',4.6);
@@ -65,6 +66,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  const ca=w.calculateAll(); ok(ca&&ca.list&&ca.list.length>=1,'หน้า Anchor คำนวณตาม ACI 318-25 บทที่ 17 ได้');
  /* เอกสาร */
  w.showAppTab('support'); await sleep(80); w.DocCenter.open('calc'); await sleep(150);
+ { const _r=d.querySelector('input[name="dcFlow"][value="page"]'); if(_r&&!_r.checked){ _r.checked=true; _r.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(300); } } /* v2.9.8: jsdom ไม่มี layout → ทดสอบจำนวนแผ่นแบบไม่ต่อเนื่อง */ 
  ok($('dcView').querySelectorAll('.dc-sheet').length>=8&&/แบบ 6/.test($('dcView').textContent),'รายการคำนวณอัตโนมัติของแบบ 6 สร้างได้');
  w.DocCenter.close&&w.DocCenter.close();
  /* ออกจากแบบ 6 → คืนค่าแผ่นเดิม */

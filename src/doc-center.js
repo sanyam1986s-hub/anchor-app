@@ -17,10 +17,24 @@ const fx=(x,n)=>(x==null||!isFinite(x))?'-':(+x).toFixed(n==null?2:n);
 const nf=(x,n)=>(x==null||!isFinite(x))?'-':(+x).toLocaleString('en-US',{minimumFractionDigits:n||0,maximumFractionDigits:n||0});
 const LK='dcState';
 /* v2.9.4 ค่าตั้งต้นตามผู้ใช้: ข้อมูลจาก Support + Anchor · A4 · กรอบ + Title block · ละเอียด · ติ๊กสรุปผล + หมายเหตุ */
-const DEF={dv:294,mode:'calc',src:'both',lvl:'full',frame:true,zoom:'fit',
+/* v2.9.8 Title block แบบก่อสร้าง ตามไฟล์ตัวอย่าง (แถบขวาแคบ A3) — ทุกช่องป้อนค่าได้ */
+const TB2F=[['company','บริษัท / ผู้จัดทำ (หัวแถบ)','text'],['addr','ที่อยู่ / โทร / เว็บไซต์ (หลายบรรทัด)','area'],['owner','OWNER : เจ้าของโครงการ','area'],['arch','ARCHITECTS : สถาปนิก (ชื่อ · ใบอนุญาต)','area'],
+  ['str','STRUCTURAL ENGINEERS : วิศวกรโครงสร้าง (ชื่อ · ใบอนุญาต)','area'],['elec','ELECTRICAL ENGINEERS : วิศวกรไฟฟ้า','area'],['mech','MECHANICAL ENGINEERS : วิศวกรเครื่องกล','area'],['env','ENVIRONMENTAL ENGINEERING : วิศวกรสิ่งแวดล้อม','area'],
+  ['ind','INDUSTRIAL ENGINEERING : วิศวกรอุตสาหการ','area'],['intr','INTERIOR DESIGNERS : มัณฑนากร','area'],['cont','CONTRACTOR : ผู้รับเหมา','area'],['arch2','ARCHITECTS (ที่ปรึกษา / ผู้ควบคุมงาน)','area'],
+  ['proj','PROJECT NAME : ชื่อโครงการ (ว่าง = ใช้ชื่อโครงการ)','area'],['loc','LOCATION : สถานที่ก่อสร้าง','area'],['title','DRAWING TITLE : ชื่อแบบ (ว่าง = ชื่อแผ่นอัตโนมัติ)','text'],
+  ['rev','ISSUED / REVISION : บรรทัดละรายการ “ครั้งที่ | รายละเอียด | โดย | วันที่”','area'],['drawn','DRAWING BY : ผู้เขียนแบบ (ว่าง = ผู้ออกแบบ)','text'],['drawnDate','DATE (ผู้เขียนแบบ)','text'],
+  ['apv','APPROVED BY : ผู้อนุมัติ (ว่าง = ผู้ตรวจ)','text'],['apvDate','DATE (ผู้อนุมัติ)','text'],['job','JOB No : เลขที่งาน','text'],['prefix','DRAWING No : อักษรนำหน้าเลขแผ่น','text']];
+const TB2D={style:'pdf',logo:'',company:'',addr:'',owner:'',arch:'',str:'',elec:'',mech:'',env:'',ind:'',intr:'',cont:'',arch2:'',proj:'',loc:'',title:'',rev:'0 | ออกแบบครั้งแรก (FIRST ISSUE) | - | -',drawn:'',drawnDate:'',apv:'',apvDate:'',job:'',prefix:'S-'};
+const DEF={dv:294,mode:'calc',src:'both',lvl:'full',flow:'cont',tbpos:'bottom',tbo:9,frame:true,zoom:'fit',tb2:Object.assign({},TB2D),
   calc:{paper:'A4',off:{}},dwg:{paper:'A3',off:{},scale:{},dims:true,marks:true},
-  boq:{paper:'A4',off:{},sets:1,waste:5,labour:30,vat:true,price:true,unit:{}},edits:{},notes:''};
-function load(){ try{ const o=JSON.parse(localStorage.getItem(LK)||'null'); if(o&&typeof o==='object'){ const r=JSON.parse(JSON.stringify(DEF)); ['calc','dwg','boq'].forEach(k=>Object.assign(r[k],o[k]||{})); ['mode','src','lvl','frame','zoom','notes'].forEach(k=>{ if(k in o) r[k]=o[k]; }); r.edits=o.edits||{};
+  boq:{paper:'A4',off:{},sets:1,waste:5,labour:30,vat:true,price:true,unit:{}},edits:{},notes:'',
+  /* v2.9.8 รูปแบบตัวอักษรรายการคำนวณ: ใช้รูปแบบเดียวทั้งเล่ม · ค่าตั้งต้น สีดำ 10.5 pt */
+  rs:{font:'Sarabun',fs:10.5,fg:'#000000',hc:'#000000',ok:'#1a7f37',ng:'#c0392b'}};
+const FONTS=[['Sarabun','Sarabun'],['TH Sarabun New','TH Sarabun New'],['Leelawadee UI','Leelawadee UI'],['Tahoma','Tahoma'],['Arial','Arial'],['Times New Roman','Times New Roman'],['Angsana New','Angsana New'],['Cordia New','Cordia New']];
+const RS_KEYS=['font','fs','fg','hc','ok','ng'];
+function rsCss(){ const r=Object.assign({},DEF.rs,S.rs||{}), f=String(r.font||'Sarabun').replace(/["'<>;{}\\]/g,''), col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#000000', fs=Math.min(20,Math.max(7,+r.fs||10.5));
+  return `--dc-font:'${f}','Sarabun','TH Sarabun New','Leelawadee UI',Tahoma,sans-serif;--dc-fs:${fs}pt;--dc-fg:${col(r.fg)};--dc-hc:${col(r.hc)};--dc-ok:${col(r.ok)};--dc-ng:${col(r.ng)}`; }
+function load(){ try{ const o=JSON.parse(localStorage.getItem(LK)||'null'); if(o&&typeof o==='object'){ const r=JSON.parse(JSON.stringify(DEF)); ['calc','dwg','boq'].forEach(k=>Object.assign(r[k],o[k]||{})); ['mode','src','lvl','flow','tbpos','tbo','frame','zoom','notes'].forEach(k=>{ if(k in o) r[k]=o[k]; }); r.rs=Object.assign({},DEF.rs,o.rs||{}); r.tb2=Object.assign({},TB2D,o.tb2||{}); r.edits=o.edits||{};
     if(o.dv!==294){ r.src='both'; r.lvl='full'; r.frame=true; r.calc.paper='A4'; ['sum','note'].forEach(k=>{ delete r.calc.off[k]; }); }   // ย้ายค่าเก่า → ค่าตั้งต้นใหม่ครั้งเดียว
     return r; } }catch(e){} return JSON.parse(JSON.stringify(DEF)); }
 let S=load(); let saveT=0;
@@ -40,7 +54,7 @@ const TREE={
   {id:'parts',t:'รายการชิ้นส่วน',main:1,kids:[{id:'parts-main',t:'ชิ้นส่วนหลัก (Member)',src:'s'},{id:'parts-sub',t:'ชิ้นส่วนย่อย (แผ่นเหล็ก · Anchor · Bolt · รอยเชื่อม)'}]},
   {id:'load',t:'น้ำหนักและแรงกระทำ',main:1,kids:[{id:'load-case',t:'Load Case และน้ำหนักที่จุด',src:'s'},{id:'load-combo',t:'Load Combination',src:'s'},{id:'load-member',t:'แรงบน Member',src:'s'},{id:'load-wt',t:'น้ำหนักโครงสร้าง (Self weight)'},{id:'load-anc',t:'แรงที่ Anchor (Load Case)',src:'a'}]},
   {id:'fig',t:'รูปแบบจำลอง',main:1,kids:[{id:'fig-2d',t:'รูป 2D แบบจำลอง (รูปด้าน · ระยะ · เบอร์)'},{id:'fig-3d',t:'รูป 3D แรเงา'},{id:'fig-diag',t:'แผนภาพผลวิเคราะห์ (ตามที่แสดงบนจอ)',src:'s'}]},
-  {id:'ana',t:'ผลการวิเคราะห์โครงสร้าง',main:1,src:'s',kids:[{id:'ana-react',t:'แรงปฏิกิริยาที่จุดรองรับ'},{id:'ana-force',t:'แรงภายในสูงสุดของ Member'},{id:'ana-defl',t:'การโก่งตัว'}]},
+  {id:'ana',t:'ผลการวิเคราะห์โครงสร้าง',main:1,src:'s',kids:[{id:'ana-react',t:'แรงปฏิกิริยาที่จุดรองรับ'},{id:'ana-force',t:'แรงภายในสูงสุดของ Member'},{id:'ana-cmb',t:'ตารางสรุปแรงออกแบบ × Load Combination'},{id:'ana-plf',t:'แรงที่แผ่นยึด / Anchor ทุก Combination'},{id:'ana-diag',t:'แผนภาพ G · D · M · V · N ทุก Combination'},{id:'ana-defl',t:'การโก่งตัว'}]},
   {id:'des',t:'ผลการออกแบบ Support (AISC 360-22)',main:1,src:'s',kids:[{id:'des-mem',t:'Member (แรงดึง · อัด · ดัด · เฉือน · แรงร่วม)'},{id:'des-plate',t:'แผ่นยึด (Base / Wall plate)'},{id:'des-joint',t:'จุดต่อ (Bolt · Gusset · รอยเชื่อม)'}]},
   {id:'anc',t:'ผลการออกแบบ Anchor (ACI 318-25 บทที่ 17)',main:1,src:'a',kids:[{id:'anc-in',t:'ข้อมูลออกแบบ Anchor'},{id:'anc-fig',t:'ผังแปลน Anchor 2D'},{id:'anc-res',t:'ผลตรวจทุก Load Case · เปรียบเทียบโหมด'},{id:'anc-detail',t:'รายการคำนวณ (สมการ + แทนค่า)'}]},
   {id:'sum',t:'สรุปผลการออกแบบ',main:1},
@@ -238,6 +252,16 @@ function img3D(c,which){
   }catch(e){ console.warn('dc 3D',e); } return ''; }
 const imgOr=(u,t)=>u?`<img class="dc-img" src="${u}" alt="${esc(t)}">`:`<div class="dc-noimg">${esc(t)} — (เบราว์เซอร์นี้สร้างภาพ 3D ไม่ได้)</div>`;
 function cloneSvg(sel){ const s=document.querySelector(sel); if(!s||s.style.display==='none') return ''; const c=s.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); c.querySelectorAll('.ae-hit').forEach(x=>x.remove()); c.setAttribute('class','dc-clone'); return c.outerHTML; }
+/* v2.9.8 วาดแผนภาพ G (รูปทรง+น้ำหนัก) · D (การโก่ง) · M · V · N ทุก combo แล้วคืนสถานะจอเดิม */
+const DIAGS=[['G','รูปทรงและน้ำหนักกระทำ'],['D','การโก่งตัว (Deflection)'],['M','โมเมนต์ดัด (BMD)'],['V','แรงเฉือน (SFD)'],['N','แรงตามแนวแกน (AFD)']];
+function diagAll(cbs){ const U=window.SupportUI, st=U&&U._st, svg=document.getElementById('spSvg'); if(!st||!svg||!U._draw||!cbs.length) return '';
+  const d0=st.diag, c0=st.combo, dsp=svg.style.display; let h='';
+  try{ cbs.forEach(cb=>{ st.combo=cb.id; let g='';
+      DIAGS.forEach(([k,t])=>{ if(k==='G'&&cb!==cbs[0]) return; st.diag=k; U._draw(); svg.style.display=''; const s=cloneSvg('#spSvg'); if(s) g+=`<div class="dc-dg"><div class="dc-dgt">${esc(k==='G'?t:cb.id+' — '+t)}</div>${s}</div>`; });
+      if(g) h+=`<h4>${esc(cb.id)} — ${esc(cb.name||'')}${cb.ult||cb.type==='ult'?'':' (Service)'}</h4><div class="dc-dgrid">${g}</div>`; }); }
+  catch(e){ console.error(e); }
+  finally{ st.diag=d0; st.combo=c0; try{ U._draw(); }catch(e){} if(d0==='3D') svg.style.display=dsp||'none'; }
+  return h; }
 function clonePane(sel){ const s=document.querySelector(sel); if(!s) return ''; const c=s.cloneNode(true); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); c.querySelectorAll('button,input,select,.viewbar,.rt-bar,canvas,.no-print').forEach(x=>{ if(x.tagName==='INPUT'||x.tagName==='SELECT'){ const sp=document.createElement('span'); sp.textContent=x.value; x.replaceWith(sp); } else x.remove(); }); c.querySelectorAll('details').forEach(d=>d.setAttribute('open','')); c.classList.remove('rt-hide'); return c.innerHTML; }
 
 /* ======================= ① รายการคำนวณ ======================= */
@@ -249,7 +273,10 @@ function calcSections(c){
   // โครงการ
   const pj=c.proj;
   add('proj',tbl(['รายการ','รายละเอียด'],[['ชื่อโครงการ',ed('pj-name',esc(pj.name||'-'),'span')],['ชิ้นส่วนที่ออกแบบ',ed('pj-el',esc(pj.el||(L?cfg.tplName:'แผ่นยึด Anchor')),'span')],['เลขที่รายการคำนวณ',esc(pj.no||'-')],['ผู้ออกแบบ',esc(pj.des||'-')],['ผู้ตรวจสอบ',esc(pj.chk||'-')],['วันที่',esc(pj.date)],['ขอบเขต',ed('pj-scope',[c.hasS?'โครง Support เหล็กรูปพรรณ (วิเคราะห์ Direct Stiffness 2D)':'',c.hasA?'Anchor ยึดคอนกรีต':''].filter(Boolean).join(' + '),'span')],['โปรแกรม','Anchor · Support Design '+esc(c.ver)]],'dc-kv'));
-  add('code',ed('code',`<ul><li>ACI 318-25 บทที่ 17 — Anchoring to Concrete (กำลังต้านทาน φ, ปฏิสัมพันธ์ T–V ข้อ 17.8)</li>${c.hasS?'<li>AISC 360-22 (LRFD) — Member รับแรงดึง/อัด/ดัด/เฉือน/แรงร่วม (บท D, E, F, G, H) · จุดต่อ (บท J)</li><li>Load Combination ตามกฎกระทรวง / มาตรฐาน มยผ. และ ASCE 7 (ตามชุดที่เลือก)</li>':''}<li>หน่วย: kg, cm, ksc (kg/cm²) เว้นแต่ระบุ</li><li>สมมติฐาน: ${c.hasS?`แบบจำลองโครงข้อแข็ง/โครงถัก 2D · จุดรองรับ ${cfg.root==='fix'?'ยึดแน่น':'หมุด'} · ${cfg.sw?'รวมน้ำหนักตัวเอง':'ไม่รวมน้ำหนักตัวเอง'} · `:''}คอนกรีต${AR&&AR.inputs.cond==='cracked'?'แตกร้าว (cracked)':'ไม่แตกร้าว'}</li></ul>`));
+  add('code',ed('code',`<ul><li>ACI 318-25 บทที่ 17 — Anchoring to Concrete (กำลังต้านทาน φ, ปฏิสัมพันธ์ T–V ข้อ 17.8)</li>${c.hasS?(()=>{ const SE2=window.SupportEngine, m=SE2?SE2.methodOf(cfg.method):'LRFD', D=SE2?SE2.DESIGN_METHODS[m]:null, A=SE2?(SE2.ANCHOR_SETS[cfg.aset]||SE2.ANCHOR_SETS.TH):null;
+    return (m==='ASD89'?'<li>AISC Specification for Structural Steel Buildings — Allowable Stress Design (ASD) 1989, 9th Ed. — เหล็กรูปพรรณ (D1, E2, F1–F4, H1, H2) · แผ่นเหล็กฐาน (F2.2 + J9 + AISC DG1) · รอยเชื่อม (Table J2.5) · ใช้แรงใช้งาน (ไม่คูณ factor)</li>':m==='ASD360'?'<li>AISC 360-22 (ASD, R<sub>n</sub>/Ω) — Member (บท D, E, F, G, H) · จุดต่อ (บท J) · ใช้แรงใช้งาน ASCE 7 §2.4</li>':'<li>AISC 360-22 (LRFD) — Member รับแรงดึง/อัด/ดัด/เฉือน/แรงร่วม (บท D, E, F, G, H) · จุดต่อ (บท J)</li>')+
+      (A?`<li>Anchor / จุดต่อคอนกรีต: ACI 318-25 บทที่ 17 — สมการเต็มตามมาตรฐาน · ${(window.SupportUI&&SupportUI.phiTxt)?SupportUI.phiTxt():'φ ตาม ACI 318-25 Table 17.5.3'} · ชุดแรงกำลังประลัย: ${A.name} (${A.ref})</li>`:'')+
+      (m!=='LRFD'?'<li>ชุดแรงแยกกัน 2 ชุด: เหล็ก (ASD) ตรวจด้วยแรงใช้งาน · Anchor ตรวจด้วยแรงประลัยคูณ factor (ไม่ใช้ชุดใช้งานกับ ACI)</li>':'')+'<li>Load Combination ตามกฎกระทรวง / มาตรฐาน มยผ. และ ASCE 7 (ตามชุดที่เลือก)</li>'; })():''}<li>หน่วย: kg, cm, ksc (kg/cm²) เว้นแต่ระบุ</li><li>สมมติฐาน: ${c.hasS?`แบบจำลองโครงข้อแข็ง/โครงถัก 2D · จุดรองรับ ${cfg.root==='fix'?'ยึดแน่น':'หมุด'} · ${cfg.sw?'รวมน้ำหนักตัวเอง':'ไม่รวมน้ำหนักตัวเอง'} · `:''}คอนกรีต${AR&&AR.inputs.cond==='cracked'?'แตกร้าว (cracked)':'ไม่แตกร้าว'}</li></ul>`));
   // วัสดุ
   /* v2.9.4 แสดงเฉพาะวัสดุที่ใช้ออกแบบจริงจากการตั้งค่า (ไม่แสดงทั้งคลังวัสดุ) */
   { const r=[], an=P.anc[0], sel={steel:[],bolt:[],anc:null,fexx:0,fc:0};
@@ -289,12 +316,35 @@ function calcSections(c){
     if(c.hasS&&full) h+=sub('fig-diag','แผนภาพผลวิเคราะห์',`<div class="dc-fig">${cloneSvg('#spSvg')||'<p class="dc-muted">(แผนภาพอยู่ในโหมด 3D บนจอ — สลับเป็น 2D เพื่อพิมพ์แผนภาพ)</p>'}</div>`);
     add('fig',h); }
   // วิเคราะห์
-  if(L){ let h=''; const ult=(L.an.combos||[]).filter(x=>x.ult||x.type==='ult');
-    const rr=[]; ult.forEach(cb=>{ const R=(L.an.res[cb.id]||{}).reactions||{}; Object.entries(R).forEach(([n,v])=>rr.push([cb.id,n,fx(v.Fx!=null?v.Fx:v[0],0),fx(v.Fy!=null?v.Fy:v[1],0),fx((v.M!=null?v.M:v[2]||0)/100,1)])); });
-    h+=sub('ana-react','แรงปฏิกิริยาที่จุดรองรับ (Ultimate)',rr.length?tbl(['Combo','จุด','R<sub>x</sub> (kg)','R<sub>y</sub> (kg)','M (kg-m)'],full?rr:rr.slice(0,Math.max(4,Object.keys(L.an.model.supports).length*2))):'');
-    const mf=L.an.model.members.map(m=>{ let N=0,V=0,M=0; ult.forEach(cb=>{ const r=((L.an.res[cb.id]||{}).members||{})[m.id]; (r&&r.pts||[]).forEach(p=>{ if(Math.abs(p.N)>Math.abs(N)) N=p.N; if(Math.abs(p.V)>Math.abs(V)) V=p.V; if(Math.abs(p.M)>Math.abs(M)) M=p.M; }); }); return [m.id,esc(m.sec.name),fx(N,0),fx(V,0),fx(M/100,1)]; });
-    h+=sub('ana-force','แรงภายในสูงสุดของ Member (ทุก Ultimate combo)',tbl(['Member','หน้าตัด','N (kg)','V (kg)','M (kg-m)'],mf));
+  /* v2.9.8 รายงานละเอียด: Reaction ทุก combo · ตารางแรงออกแบบ member × combo · แรงที่แผ่นยึด/Anchor ทุก combo · แผนภาพ G/D/M/V/N ทุก combo */
+  if(L){ let h=''; const cbs=(L.an.combos||[]).filter(x=>x.on!==false&&L.an.res[x.id]), isU=x=>!!(x.ult||x.type==='ult'), ult=cbs.filter(isU);
+    const rx=v=>v.Rx!=null?v.Rx:(v.Fx!=null?v.Fx:(v[0]||0)), ry=v=>v.Ry!=null?v.Ry:(v.Fy!=null?v.Fy:(v[1]||0)), rm=v=>v.Mz!=null?v.Mz:(v.M!=null?v.M:(v[2]||0));
+    // 1) แรงปฏิกิริยา ทุก combo + ผลรวม
+    { const rr=[]; let mx=null; (full?cbs:ult).forEach(cb=>{ const R=(L.an.res[cb.id]||{}).reactions||{}; let sx=0,sy=0; Object.entries(R).forEach(([n,v])=>{ sx+=rx(v); sy+=ry(v); rr.push([cb.id+(isU(cb)?'':' <small>(S)</small>'),n,fx(rx(v),0),fx(ry(v),0),fx(rm(v)/100,1)]);
+        if(isU(cb)&&(!mx||Math.hypot(rx(v),ry(v))>mx.r)) mx={r:Math.hypot(rx(v),ry(v)),n,cb:cb.id}; });
+        if(Object.keys(R).length>1) rr.push([`<i>${cb.id}</i>`,'<b>Σ</b>',`<b>${fx(sx,0)}</b>`,`<b>${fx(sy,0)}</b>`,'']); });
+      h+=sub('ana-react',`แรงปฏิกิริยาที่จุดรองรับ (${full?'ทุก Load Combination':'Ultimate'})`,rr.length?tbl(['Combo','จุดรองรับ','R<sub>x</sub> (kg)','R<sub>y</sub> (kg)','M<sub>z</sub> (kg-m)'],full?rr:rr.slice(0,Math.max(6,Object.keys(L.an.model.supports||{}).length*3)),'dc-react')+(mx?`<p class="dc-sm">แรงปฏิกิริยาลัพธ์สูงสุด √(R<sub>x</sub>² + R<sub>y</sub>²) = <b>${fx(mx.r,0)} kg</b> ที่จุด ${esc(mx.n)} (${esc(mx.cb)}) · S = Service combo · Σ = ผลรวมตรวจสมดุลกับน้ำหนักกระทำ</p>`:''):''); }
+    // 2) แรงภายในสูงสุด (เดิม) + combo ที่ควบคุม
+    const ext=(mid,cid)=>{ const r=((L.an.res[cid]||{}).members||{})[mid]; let N=0,V=0,M=0; (r&&r.pts||[]).forEach(p=>{ if(Math.abs(p.N)>Math.abs(N)) N=p.N; if(Math.abs(p.V)>Math.abs(V)) V=p.V; if(Math.abs(p.M)>Math.abs(M)) M=p.M; }); return {N,V,M}; };
+    const mf=L.an.model.members.map(m=>{ const g={N:[0,''],V:[0,''],M:[0,'']}; ult.forEach(cb=>{ const e=ext(m.id,cb.id); ['N','V','M'].forEach(k=>{ if(Math.abs(e[k])>Math.abs(g[k][0])) g[k]=[e[k],cb.id]; }); });
+      return [m.id,esc(m.sec.name),`${fx(g.N[0],0)} <small>${g.N[1]}</small>`,`${fx(g.V[0],0)} <small>${g.V[1]}</small>`,`${fx(g.M[0]/100,1)} <small>${g.M[1]}</small>`]; });
+    h+=sub('ana-force','แรงภายในสูงสุดของ Member (ทุก Ultimate combo)',tbl(['Member','หน้าตัด','N (kg) · combo','V (kg) · combo','M (kg-m) · combo'],mf)+'<p class="dc-sm">N (+) = แรงดึง, (−) = แรงอัด · ค่าเป็นค่าสัมบูรณ์สูงสุดตลอดความยาว Member</p>');
+    // 3) ตารางสรุปแรงออกแบบ member × combo พร้อม Ratio และ combo วิกฤต
+    if(isOn('ana-cmb')){ const mcs=L.mcs||[], rows=[], U2=window.SupportUI, scb=(U2&&U2.US&&L.cfg)?U2.US(L.cfg):ult, MT=(window.SupportEngine&&L.cfg)?SupportEngine.DESIGN_METHODS[SupportEngine.methodOf(L.cfg.method)]:null;
+      L.an.model.members.forEach(m=>{ const mc=mcs.find(x=>x.m.id===m.id), gc=mc&&mc.chk&&mc.chk.combo||''; let first=1;
+        scb.forEach(cb=>{ const e=ext(m.id,cb.id), gov=gc&&String(gc).indexOf(cb.id)===0;
+          rows.push([first?`<b>${m.id}</b><br><small>${esc(m.sec.name)}</small>`:'',cb.id+(gov?' ★':''),fx(e.N,0),fx(e.V,0),fx(e.M/100,1),gov&&mc?`${fx(mc.chk.ratio,3)} ${okb(mc.chk.ok)}`:'']); first=0; }); });
+      h+=sub('ana-cmb','ตารางสรุปแรงออกแบบ Member ตาม Load Combination',rows.length?tbl(['Member','Combo','N (kg)','V (kg)','M (kg-m)','Ratio (combo วิกฤต)'],rows,'dc-cmb')+(U2&&U2.methodBlock&&L.cfg?U2.methodBlock(L.cfg):'')+'<p class="dc-sm">★ = Load Combination ที่ควบคุมการออกแบบ ('+(MT?MT.name.replace(/<[^>]+>/g,''):'AISC 360-22')+') · Ratio = แรงที่ต้องการ / กำลังที่ออกแบบได้ (≤ 1.00 ผ่าน)</p>':''); }
+    // 4) แรงที่แผ่นยึด / Anchor แต่ละ combo
+    if(isOn('ana-plf')){ let t=''; (L.pcs||[]).forEach((p,i)=>{ let r=[]; try{ r=(window.SupportUI&&SupportUI.lcRows)?SupportUI.lcRows(i):[]; }catch(e){ r=[]; } if(!r.length) return;
+        const gv=r.reduce((g,x)=>Math.hypot(x.Nua,x.Vua)>Math.hypot(g.Nua,g.Vua)?x:g,r[0]);
+        t+=`<h4>${esc(p.label||('แผ่นยึด '+(i+1)))}</h4>`+tbl(['Combo · จุด','N<sub>ua</sub> (kg)','V<sub>ua</sub> (kg)','ทิศแรงเฉือน','e<sub>N</sub> (cm)'],r.map(x=>[esc(x.name)+(x===gv?' ★':''),fx(x.Nua,0),fx(x.Vua,0),esc(x.dir||'-'),fx(x.eN,2)])); });
+      let AL=null; try{ AL=(c.hasA&&typeof calculateAll==='function')?calculateAll():null; }catch(e){ AL=null; }
+      if(AL&&AL.list&&AL.list.length) t+=`<h4>Anchor — ผลตรวจทุก Load Case (ACI 318-25)</h4>`+tbl(['Load Case','N<sub>ua</sub> (kg)','V<sub>ua</sub> (kg)','N<sub>ua</sub>/φN<sub>n</sub>','V<sub>ua</sub>/φV<sub>n</sub>','DCR','ผล'],AL.list.map((x,i)=>{ const I=x.res.inputs||{}; return [esc(I.lcName||(x.lc&&x.lc.name)||('LC'+(i+1)))+(i===AL.governIdx?' ★':''),fx(I.Nua,0),fx(I.Vua,0),fx(x.res.ratioN,3),fx(x.res.ratioV,3),fx(x.dcr,3),okb(x.ok)]; }))+'<p class="dc-sm">★ = Load Case ที่ควบคุม (DCR สูงสุด)</p>';
+      h+=sub('ana-plf','แรงที่แผ่นยึดและ Anchor ตาม Load Combination',t); }
     h+=sub('ana-defl','การโก่งตัว',(L.dfs||[]).length?tbl(['ตำแหน่ง','δ (cm)','δ<sub>allow</sub> (cm)','ผล'],L.dfs.map(x=>[esc(x.name),fx(x.val,3),fx(x.lim,3),okb(x.ok)]))+(full?L.dfs.map(x=>`<p class="dc-sm">${x.h}</p>`).join(''):''):'');
+    // 5) แผนภาพทุก combo
+    if(full&&isOn('ana-diag')) h+=sub('ana-diag','แผนภาพผลวิเคราะห์ทุก Load Combination',diagAll(cbs));
     add('ana',h); }
   // ออกแบบ Support
   if(L){ let h=''; const mkOf=id=>(P.mem.find(x=>x.ids.indexOf(id)>=0)||{}).mark||'';
@@ -330,13 +380,22 @@ function calcHtml(c){
   if(isOn('toc')) pages.push(`<h2 class="dc-h">สารบัญ</h2><ol class="dc-toc">${list.map(t=>`<li>${esc(t.t)}${(t.kids||[]).filter(k=>isOn(k.id)).length?`<ol>${t.kids.filter(k=>isOn(k.id)&&secs.find(s=>s.id===t.id&&s.html.indexOf('data-sid="'+k.id+'"')>=0)).map(k=>`<li>${esc(k.t)}</li>`).join('')}</ol>`:''}</li>`).join('')}</ol>`);
   list.forEach(t=>{ no++; const s=secs.find(x=>x.id===t.id); pages.push(`<h2 class="dc-h" data-sid="${t.id}">${no}. ${esc(t.t)}</h2>${s.html.replace(/<h3 data-sid="([^"]+)">/g,(m,id)=>{ return m; })}`); });
   // หัวข้อย่อยเป็นเลขข้อ x.y
-  let html=''; const N=pages.length;
-  pages.forEach((p,i)=>{ let k=0, sn=0; const m=/^<h2 class="dc-h" data-sid="[^"]+">(\d+)\./.exec(p); if(m) sn=+m[1];
-    const body=sn?p.replace(/<h3 data-sid="([^"]+)">/g,(x,id)=>`<h3 data-sid="${id}">${sn}.${++k} `):p;
+  let html=''; const N=pages.length, cont=S.flow!=='page'; let fl='';
+  pages.forEach((p,i)=>{ let k=0, j=0, sn=0; const m=/^<h2 class="dc-h" data-sid="[^"]+">(\d+)\./.exec(p); if(m) sn=+m[1];
+    /* v2.9.8 เลขหัวข้ออัตโนมัติ: บท 1 → หัวข้อ 1.1 → หัวข้อย่อย 1.1.1 */
+    const body=sn?p.replace(/<h3 data-sid="([^"]+)">|<h4(\s[^>]*)?>/g,(x,id,a)=>{ if(id){ j=0; return `<h3 data-sid="${id}" class="dc-hn"><span class="dc-no">${sn}.${++k}</span> `; }
+      if(!k){ k++; return `<h4${a||''} class="dc-hn"><span class="dc-no">${sn}.${k}</span> `; } return `<h4${a||''} class="dc-hn"><span class="dc-no">${sn}.${k}.${++j}</span> `; }):p;
+    if(cont&&sn){ fl+=body; return; }
     html+=sheet(`<div class="dc-head"><span>${esc(title)}</span><span>${esc(pj.name||'')}</span></div><div class="dc-body">${body}</div>`,c,i+1,N,'calc'); });
+  /* v2.9.8 ต่อเนื่อง: รวมทุกบทเป็นสายเดียว แล้วตัดหน้าอัตโนมัติด้วย paginate() หลังแสดงผล */
+  if(fl) html+=sheet(`<div class="dc-head"><span>${esc(title)}</span><span>${esc(pj.name||'')}</span></div><div class="dc-body">${fl}</div>`,c,0,N,'calc').replace('<div class="dc-sheet ','<div data-flow="1" class="dc-sheet dc-flow ');
   return html;
 }
-function sheet(inner,c,pg,n,mode){ const [w,h]=paperDim(mode); return `<div class="dc-sheet dc-${mode}${S.frame?' dc-framed':''}" style="width:${w}mm;min-height:${h}mm" data-pg="${pg}">${inner}${S.frame?`<div class="dc-foot">${titleFoot(c,pg,n)}</div>`:''}</div>`; }
+/* v2.9.8 ตำแหน่ง Title block (ตารางรายละเอียดโครงการ) แสดงทุกแผ่น: ท้ายแผ่น · บนแผ่น · แถบขวา · แถบซ้าย + ระยะจากขอบ */
+const TBPOS=[['bottom','⬇ ท้ายแผ่น'],['top','⬆ บนแผ่น'],['right','➡ แถบขวา (แบบแบบก่อสร้าง)'],['left','⬅ แถบซ้าย']];
+function tbCls(){ const p=TBPOS.some(x=>x[0]===S.tbpos)?S.tbpos:'bottom'; return S.frame?` dc-tbp-${p}`:''; }
+function tbCss(){ const o=Math.min(30,Math.max(3,parseFloat(S.tbo)||9)); return `--dc-tbo:${o}mm;`; }
+function sheet(inner,c,pg,n,mode){ const [w,h]=paperDim(mode); return `<div class="dc-sheet dc-${mode}${S.frame?' dc-framed':''}${tbCls()} dc-rs" style="width:${w}mm;min-height:${h}mm;${rsCss()}${tbCss()}" data-pg="${pg}">${inner}${S.frame?`<div class="dc-foot">${titleFoot(c,pg,n)}</div>`:''}</div>`; }
 function paperDim(mode){ const p=PAPER[S[mode].paper]||PAPER.A4; return mode==='dwg'?[p[1],p[0]]:(mode==='boq'&&S.boq.land?[p[1],p[0]]:p); }
 
 /* ======================= ② แบบก่อสร้าง ======================= */
@@ -376,7 +435,38 @@ function dwgSheet(c,pg,n,title,scaleTxt,content){
    <div class="dw-tb-c dw-tb-title"><small>ชื่อแผ่น</small>${ed('tb-t'+pg,esc(title))}</div><div class="dw-tb-c"><small>มาตราส่วน</small><b>${scaleTxt}</b></div>
    <div class="dw-tb-c"><small>ออกแบบ</small>${esc(pj.des||'-')}</div><div class="dw-tb-c"><small>ตรวจ / อนุมัติ</small>${esc(pj.chk||'-')}</div><div class="dw-tb-c"><small>วันที่</small>${esc(pj.date)}</div>
    <div class="dw-tb-c"><small>แก้ไขครั้งที่</small>${ed('tb-rev'+pg,'0')}</div><div class="dw-tb-c dw-tb-no"><small>แผ่นที่</small><b>S-${String(pg).padStart(2,'0')}</b><small> ${pg} / ${n}</small></div></div>`;
+  if(S.frame&&(S.tb2||{}).style!=='old') return `<div class="dc-sheet dc-dwg dc-framed dc-tb2" style="width:${W}mm;height:${H}mm;--k:${fx(W/420,4)}" data-pg="${pg}"><div class="dw-area">${content}</div>${tb2Html(c,pg,n,title,scaleTxt)}</div>`;
   return `<div class="dc-sheet dc-dwg${S.frame?' dc-framed':''}" style="width:${W}mm;height:${H}mm" data-pg="${pg}"><div class="dw-area">${content}</div>${S.frame?tb:''}</div>`; }
+/* v2.9.8 Title block แถบขวาแคบตามไฟล์ตัวอย่าง: หัวบริษัท · OWNER · ARCHITECTS · STRUCTURAL · ELECTRICAL · MECHANICAL · ENVIRONMENTAL · INDUSTRIAL · INTERIOR · CONTRACTOR · ARCHITECTS ·
+   PROJECT NAME · LOCATION · DRAWING TITLE · SCALE · ISSUED/REVISION · DRAWING BY/DATE · APPROVED BY/DATE · JOB No · DRAWING No/TOTAL — ทุกขนาดคูณ --k = กว้างกระดาษ/420 (A3 = 1) */
+function tb2Html(c,pg,n,title,scaleTxt){
+  const T=Object.assign({},TB2D,S.tb2||{}), pj=c.proj, L=v=>esc(v||'').replace(/\n/g,'<br>');
+  const sec=(lab,body,g,cls)=>`<div class="tb2-s${cls?' '+cls:''}" style="flex:${g}"><div class="tb2-l">${lab}</div><div class="tb2-v">${body}</div></div>`;
+  const lines=(v,nl)=>{ const a=String(v||'').split(/\n/); while(a.length<nl) a.push(''); return a.map(x=>`<div class="tb2-ln">${esc(x)||'&nbsp;'}</div>`).join(''); };
+  const rv=String(T.rev||'').split(/\n/).filter(x=>x.trim()).map(x=>x.split('|').map(y=>y.trim())); while(rv.length<8) rv.push(['','','','']);
+  const no=(T.prefix||'S-')+String(pg).padStart(2,'0');
+  return `<div class="tb2">
+   ${sec('',`${T.logo?`<img class="tb2-logo" src="${esc(T.logo)}" alt="">`:''}<div class="tb2-co">${L(T.company)||'&nbsp;'}</div><div class="tb2-ad">${L(T.addr)}</div>`,10.5,'tb2-hd')}
+   ${sec('OWNER :',`<div class="tb2-c">${L(T.owner)}</div>`,5.5)}
+   ${sec('ARCHITECTS :',lines(T.arch,6),7.4)}
+   ${sec('STRUCTURAL ENGINEERS :',lines(T.str||pj.des,8),9)}
+   ${sec('ELECTRICAL ENGINEERS :',lines(T.elec,3),4)}
+   ${sec('MECHANICAL ENGINEERS :',lines(T.mech,3),4)}
+   ${sec('ENVIRONMENTAL ENGINEERING :',lines(T.env,3),4)}
+   ${sec('INDUSTRIAL ENGINEERING :',lines(T.ind,3),4)}
+   ${sec('INTERIOR DESIGNERS :',lines(T.intr,3),4)}
+   ${sec('CONTRACTOR',`<div class="tb2-c">${L(T.cont)}</div>`,5.8)}
+   ${sec('ARCHITECTS :',lines(T.arch2,4),4.9)}
+   ${sec('PROJECT NAME :',`<div class="tb2-c tb2-b">${L(T.proj||pj.name)}</div>`,5.5)}
+   ${sec('LOCATION :',`<div class="tb2-c">${L(T.loc)}</div>`,5.4)}
+   ${sec('DRAWING TITLE :',`<div class="tb2-c tb2-b">${ed('tb2-t'+pg,esc(T.title||title))}</div>`,5.3)}
+   <div class="tb2-r"><span class="tb2-l">SCALE :</span> <b>${esc(scaleTxt)}</b></div>
+   <div class="tb2-s tb2-rev" style="flex:9.6"><div class="tb2-l">ISSUED / REVISION :</div><table><tr><th>NO.</th><th>DESCRIPTION</th><th>BY</th><th>DATE</th></tr>${rv.slice(0,10).map(r=>`<tr><td>${esc(r[0]||'')}</td><td>${esc(r[1]||'')}</td><td>${esc(r[2]||'')}</td><td>${esc(r[3]||'')}</td></tr>`).join('')}</table></div>
+   <div class="tb2-2"><div><span class="tb2-l">DRAWING BY :</span><b>${esc(T.drawn||pj.des||'')}</b></div><div><span class="tb2-l">DATE :</span><b>${esc(T.drawnDate||pj.date||'')}</b></div></div>
+   <div class="tb2-2"><div><span class="tb2-l">APPROVED BY :</span><b>${esc(T.apv||pj.chk||'')}</b></div><div><span class="tb2-l">DATE :</span><b>${esc(T.apvDate||'')}</b></div></div>
+   <div class="tb2-r"><span class="tb2-l">JOB No :</span> <b>${esc(T.job||pj.no||'')}</b></div>
+   <div class="tb2-2 tb2-no"><div><span class="tb2-l">DRAWING No.</span><b>${esc(no)}</b></div><div><span class="tb2-l">TOTAL :</span><b>${n}</b></div></div>
+  </div>`; }
 function view(title,sc,svg,note){ return `<div class="dw-view"><div class="dw-fig">${svg}</div><div class="dw-vt"><b>${title}</b> <span>มาตราส่วน ${sc}</span>${note?`<br><small>${note}</small>`:''}</div></div>`; }
 function dwgHtml(c){
   const D=S.dwg, [W,H]=paperDim('dwg'), aw=W-(S.frame?95:24), ah=H-(S.frame?30:24), sh=[], P=c.parts;
@@ -436,8 +526,21 @@ function optsHtml(){
   const m=S.mode, P=Object.keys(PAPER).map(p=>`<option${S[m].paper===p?' selected':''}>${p}</option>`).join('');
   let h=`<div class="dc-og"><b>ข้อมูลจาก</b><select data-dco="src">${[['auto','อัตโนมัติ'],['support','Support'],['anchor','Anchor'],['both','Support + Anchor']].map(([v,t])=>`<option value="${v}"${S.src===v?' selected':''}>${t}</option>`).join('')}</select></div>
    <div class="dc-og"><b>กระดาษ</b><select data-dco="paper">${P}</select> <label><input type="checkbox" data-dco="frame"${S.frame?' checked':''}> กรอบ + Title block</label></div>`;
+  if(m==='calc'||m==='boq') h+=`<div class="dc-og dc-tbg"><b>ตารางรายละเอียด (Title block) — ทุกแผ่น</b><select data-dco="tbpos" aria-label="ตำแหน่ง Title block"${S.frame?'':' disabled'}>${TBPOS.map(([v,t])=>`<option value="${v}"${(S.tbpos||'bottom')===v?' selected':''}>${t}</option>`).join('')}</select> <label>ห่างขอบ <input type="number" min="3" max="30" step="1" data-dco="tbo" value="${S.tbo||9}"${S.frame?'':' disabled'}> mm</label></div>`;
+  if(m==='calc'||m==='boq'){ const r=Object.assign({},DEF.rs,S.rs||{}), fo=FONTS.some(f=>f[0]===r.font)?FONTS:FONTS.concat([[r.font,r.font]]);
+    h+=`<div class="dc-og dc-rsg"><b>ตัวอักษร</b><select data-dcrs="font" aria-label="แบบอักษร">${fo.map(([v,t])=>`<option value="${esc(v)}"${v===r.font?' selected':''}>${esc(t)}</option>`).join('')}</select>
+      <label>ขนาด <input type="number" min="7" max="20" step="0.5" data-dcrs="fs" value="${r.fs}"> pt</label>
+      <label>ตัวหนังสือ <input type="color" data-dcrs="fg" value="${esc(r.fg)}"></label><label>หัวข้อ <input type="color" data-dcrs="hc" value="${esc(r.hc)}"></label>
+      <label>ผ่าน <input type="color" data-dcrs="ok" value="${esc(r.ok)}"></label><label>ไม่ผ่าน <input type="color" data-dcrs="ng" value="${esc(r.ng)}"></label>
+      <button type="button" class="action-btn" data-dca="rsreset" data-tip="กลับค่ามาตรฐาน|Sarabun 10.5 pt · ตัวหนังสือและหัวข้อสีดำ">↺ มาตรฐาน</button></div>`; }
   if(m==='calc') h+=`<div class="dc-og dc-lvl"><b>รูปแบบ</b><label><input type="radio" name="dcLvl" value="full"${S.lvl==='full'?' checked':''}> 📑 ละเอียด</label><label><input type="radio" name="dcLvl" value="sum"${S.lvl==='sum'?' checked':''}> 🧾 สรุป (ครบทุกหัวข้อ)</label></div>`;
+  /* v2.9.8 การจัดหน้า: ต่อเนื่อง (ไม่เสียหน้ากระดาษ) / ไม่ต่อเนื่อง (ขึ้นหน้าใหม่ทุกบท) */
+  if(m==='calc') h+=`<div class="dc-og dc-flowg"><b>จัดหน้า</b><label data-tip="ต่อเนื่อง|เนื้อหาต่อกันอัตโนมัติจนเต็มหน้า ไม่เว้นหน้าว่าง · ตารางยาวแยกข้ามหน้าพร้อมหัวตาราง · หัวข้อไม่ค้างท้ายหน้า"><input type="radio" name="dcFlow" value="cont"${S.flow!=='page'?' checked':''}> 📄 ต่อเนื่อง (ประหยัดกระดาษ)</label><label data-tip="ไม่ต่อเนื่อง|แต่ละบทหลักขึ้นหน้าใหม่"><input type="radio" name="dcFlow" value="page"${S.flow==='page'?' checked':''}> 📑 ไม่ต่อเนื่อง (ขึ้นหน้าใหม่ทุกบท)</label></div>`;
   if(m==='dwg') h+=`<div class="dc-og"><label><input type="checkbox" data-dco="dims"${S.dwg.dims?' checked':''}> เส้นบอกระยะ</label> <label><input type="checkbox" data-dco="marks"${S.dwg.marks?' checked':''}> เบอร์ Mark</label></div>`;
+  if(m==='dwg'){ const T=Object.assign({},TB2D,S.tb2||{});
+    h+=`<details class="dc-og dc-tb2f"${S.tb2open?' open':''}><summary><b>📋 Title block แบบ</b> — รูปแบบ <select data-dctb="style" aria-label="รูปแบบ Title block"><option value="pdf"${T.style!=='old'?' selected':''}>แถบขวาแคบ (ตามไฟล์ตัวอย่าง)</option><option value="old"${T.style==='old'?' selected':''}>แบบเดิม (กว้าง 68 mm)</option></select> · กรอบปรับขนาดตามกระดาษอัตโนมัติ</summary>
+      <div class="dc-tb2g"><label class="dc-tb2w"><span>โลโก้ (PNG/JPG ≤ 300 KB)</span><input type="file" accept="image/*" data-dctb="logo">${T.logo?' <button type="button" class="action-btn" data-dca="tb2nologo">ลบโลโก้</button>':''}</label>
+      ${TB2F.map(([k,lab,ty])=>`<label class="dc-tb2w"><span>${esc(lab)}</span>${ty==='area'?`<textarea rows="${k==='rev'?3:2}" data-dctb="${k}">${esc(T[k]||'')}</textarea>`:`<input type="text" data-dctb="${k}" value="${esc(T[k]||'')}">`}</label>`).join('')}</div></details>`; }
   if(m==='boq') h+=`<div class="dc-og dc-bq"><label>จำนวนชุด <input type="number" min="1" step="1" data-dco="sets" value="${S.boq.sets}"></label><label>เผื่อเศษ % <input type="number" min="0" step="1" data-dco="waste" value="${S.boq.waste}"></label><label>ค่าแรง % <input type="number" min="0" step="5" data-dco="labour" value="${S.boq.labour}"></label><label><input type="checkbox" data-dco="price"${S.boq.price?' checked':''}> แสดงราคา</label><label><input type="checkbox" data-dco="vat"${S.boq.vat?' checked':''}> VAT 7%</label></div>`;
   return h; }
 function build(){
@@ -463,18 +566,23 @@ function onClick(e){ const a=e.target.closest('[data-dca]'), m=e.target.closest(
   if(e.target===$('dcPop')){ close(); return; }
   if(m){ setMode(m.dataset.dcm); return; }
   if(!a) return; e.preventDefault(); const k=a.dataset.dca;
-  if(k==='close') close(); else if(k==='gen') render(); else if(k==='print') print(); else if(k==='save') saveFile(); else if(k==='csv') saveCsv();
+  if(k==='close') close(); else if(k==='tb2nologo'){ S.tb2=Object.assign({},TB2D,S.tb2||{}); S.tb2.logo=''; S.tb2open=1; save(); render(); } else if(k==='rsreset'){ S.rs=Object.assign({},DEF.rs); save(); render(); } else if(k==='gen') render(); else if(k==='print') print(); else if(k==='save') saveFile(); else if(k==='csv') saveCsv();
   else if(k==='reset'){ Object.keys(S.edits).filter(x=>x.indexOf(S.mode+':')===0).forEach(x=>delete S.edits[x]); if(S.mode==='calc') S.notes=''; if(S.mode==='boq') S.boq.unit={}; save(); render(); }
   else if(k==='all'||k==='none'){ S[S.mode].off={}; if(k==='none') TREE[S.mode].forEach(t=>{ S[S.mode].off[t.id]=1; (t.kids||[]).forEach(x=>S[S.mode].off[x.id]=1); }); save(); render(); } }
 function onChange(e){ const t=e.target;
+  if(t.dataset.dcrs){ const k=t.dataset.dcrs; S.rs=Object.assign({},DEF.rs,S.rs||{}); S.rs[k]=k==='fs'?Math.min(20,Math.max(7,parseFloat(t.value)||DEF.rs.fs)):t.value; save(); render(); return; }
   if(t.dataset.dct){ const id=t.dataset.dct, on=t.checked, off=S[S.mode].off; if(on) delete off[id]; else off[id]=1;
     const par=TREE[S.mode].find(x=>x.id===id); if(par&&par.kids) par.kids.forEach(k=>{ if(on) delete off[k.id]; else off[k.id]=1; });
     const pp=TREE[S.mode].find(x=>(x.kids||[]).some(k=>k.id===id)); if(pp&&on) delete off[pp.id];
     save(); render(); return; }
+  if(t.dataset.dctb){ const k=t.dataset.dctb; S.tb2=Object.assign({},TB2D,S.tb2||{}); S.tb2open=1;
+    if(k==='logo'){ const f=t.files&&t.files[0]; if(!f) return; if(f.size>300*1024){ alert('โลโก้ใหญ่เกิน 300 KB — ลดขนาดรูปก่อน'); return; } const rd=new FileReader(); rd.onload=()=>{ S.tb2.logo=String(rd.result); save(); render(); }; rd.readAsDataURL(f); return; }
+    S.tb2[k]=t.value; save(); render(); return; }
   if(t.dataset.dcsc){ S.dwg.scale[t.dataset.dcsc]=t.value; save(); render(); return; }
   if(t.name==='dcLvl'){ S.lvl=t.value; save(); render(); return; }
+  if(t.name==='dcFlow'){ S.flow=t.value==='page'?'page':'cont'; save(); render(); return; }
   const o=t.dataset.dco; if(o){ const v=t.type==='checkbox'?t.checked:t.value;
-    if(o==='src') S.src=v; else if(o==='frame') S.frame=v; else if(o==='zoom'){ S.zoom=v; save(); zoom(); return; } else if(o==='paper') S[S.mode].paper=v; else if(S.mode==='dwg'&&(o==='dims'||o==='marks')) S.dwg[o]=v; else if(S.mode==='boq') S.boq[o]=(t.type==='number')?(+v||0):v;
+    if(o==='src') S.src=v; else if(o==='frame') S.frame=v; else if(o==='tbpos') S.tbpos=v; else if(o==='tbo') S.tbo=Math.min(30,Math.max(3,parseFloat(v)||9)); else if(o==='zoom'){ S.zoom=v; save(); zoom(); return; } else if(o==='paper') S[S.mode].paper=v; else if(S.mode==='dwg'&&(o==='dims'||o==='marks')) S.dwg[o]=v; else if(S.mode==='boq') S.boq[o]=(t.type==='number')?(+v||0):v;
     save(); render(); return; }
   if(t.dataset.dcpj){ const f=$(t.dataset.dcpj); if(f){ f.value=t.value; f.dispatchEvent(new Event('input',{bubbles:true})); f.dispatchEvent(new Event('change',{bubbles:true})); } render(); } }
 let edT=0;
@@ -483,6 +591,46 @@ function onInput(e){ const t=e.target;
   const pk=t.closest&&t.closest('[data-pk]'); if(pk){ const v=parseFloat(pk.textContent.replace(/,/g,'')); if(isFinite(v)){ S.boq.unit[pk.dataset.pk]=v; save(); clearTimeout(edT); edT=setTimeout(()=>{ if(document.activeElement===pk){ pk.addEventListener('blur',()=>render(),{once:true}); } else render(); },500); } return; }
   if(t.dataset&&t.dataset.dcpj){ const f=$(t.dataset.dcpj); if(f){ f.value=t.value; f.dispatchEvent(new Event('input',{bubbles:true})); } } }
 function setMode(m){ if(!TREE[m]) m='calc'; S.mode=m; save(); render(); }
+/* ===== v2.9.8 จัดหน้าแบบต่อเนื่อง: วางเนื้อหาลงหน้ากระดาษทีละก้อนจนเต็ม =====
+   - ตารางยาว → แยกแถวไปหน้าถัดไป พร้อมหัวตารางซ้ำ
+   - กล่อง (div/ol/ul) ที่ยาวเกินหน้า → แยกลูกไปหน้าถัดไป · details → คลี่เป็นเนื้อหาปกติ
+   - หัวข้อ (h2–h4) ที่ค้างท้ายหน้า → ยกไปหน้าถัดไปพร้อมเนื้อหา
+   - วัดขนาดไม่ได้ (ซ่อนอยู่) → คงเป็นหน้าเดียวต่อเนื่อง (พิมพ์ก็ไหลต่อกัน) */
+function paginate(paper,c){
+  const src=paper&&paper.querySelector('.dc-sheet[data-flow]'); if(!src) return 0;
+  const sb=src.querySelector('.dc-body'), head=src.querySelector('.dc-head'), foot=src.querySelector('.dc-foot');
+  const relabel=()=>{ const all=[...paper.querySelectorAll('.dc-sheet')], N=all.length; all.forEach((x,i)=>{ x.dataset.pg=i+1; const f=x.querySelector('.dc-foot'); if(f&&c) f.innerHTML=titleFoot(c,i+1,N); }); return N; };
+  if(!src.offsetHeight||!sb.offsetHeight){ src.removeAttribute('data-flow'); src.classList.add('dc-flow1'); relabel(); return 1; }
+  const [,H]=paperDim('calc');
+  const mk=()=>{ const x=src.cloneNode(false); x.removeAttribute('data-flow'); x.classList.remove('dc-flow'); x.classList.add('dc-fpage'); x.style.height=H+'mm'; x.style.minHeight=H+'mm';
+    x.innerHTML=(head?head.outerHTML:'')+'<div class="dc-body dc-fbody"></div>'+(foot?'<div class="dc-foot"></div>':''); paper.insertBefore(x,src); return x; };
+  let cur=mk(), cb=cur.querySelector('.dc-fbody'); const pages=[cur];
+  const over=()=>cb.scrollHeight>cb.clientHeight+1;
+  const isH=e=>e&&e.nodeType===1&&/^H[2-5]$/.test(e.tagName);
+  const q=[...sb.childNodes].filter(n=>n.nodeType===1||n.textContent.trim()).map(n=>{ if(n.nodeType===1) return n; const p=document.createElement('p'); p.textContent=n.textContent; return p; });
+  const splitRows=t=>{ const tb=t.tBodies&&t.tBodies[0]; if(!tb||tb.rows.length<2) return null; const r=t.cloneNode(false); if(t.tHead) r.appendChild(t.tHead.cloneNode(true)); const nb=document.createElement('tbody'); r.appendChild(nb);
+    while(over()&&tb.rows.length>1) nb.insertBefore(tb.rows[tb.rows.length-1],nb.firstChild);
+    if(over()||!nb.rows.length){ while(nb.rows.length) tb.appendChild(nb.rows[0]); return null; } r.classList.add('dc-tcont'); return r; };
+  const splitKids=b=>{ if(b.children.length<2) return null; const r=b.cloneNode(false); r.removeAttribute('id');
+    while(over()&&b.children.length>1) r.insertBefore(b.lastElementChild,r.firstChild);
+    if(over()||!r.children.length){ while(r.firstChild) b.appendChild(r.firstChild); return null; } return r; };
+  const canSplit=b=>b.nodeType===1&&!b.matches('.dc-fig,.dc-fig2,.dc-dg,svg,img,figure,.dc-verdict');
+  let guard=0;
+  while(q.length&&guard++<5000){ const b=q.shift(); cb.appendChild(b); if(!over()) continue;
+    const alone=[...cb.childNodes].every(x=>x===b||isH(x));
+    if(b.tagName==='DETAILS'){ const d=document.createElement('div'); d.className='dc-more dc-open'; [...b.childNodes].forEach(k=>{ if(k.tagName==='SUMMARY'){ const p=document.createElement('p'); p.className='dc-sumt'; p.innerHTML='<b>'+k.innerHTML+'</b>'; d.appendChild(p); } else d.appendChild(k); }); cb.removeChild(b); q.unshift(d); continue; }
+    const only=[...b.childNodes].filter(n=>n.nodeType===1||n.textContent.trim());
+    if(canSplit(b)&&b.tagName!=='TABLE'&&only.length===1&&only[0].nodeType===1&&canSplit(only[0])&&(only[0].tagName==='TABLE'||only[0].children.length>1)){ cb.removeChild(b); q.unshift(only[0]); continue; } // v2.9.8 กล่องห่อชั้นเดียว → แตกเนื้อในแทน (ไม่เหลือหน้าครึ่งว่าง)
+    let rest=null; if(canSplit(b)) rest=b.tagName==='TABLE'?splitRows(b):splitKids(b);
+    if(rest){ q.unshift(rest); }
+    else if(alone){ if(canSplit(b)&&b.tagName!=='TABLE'&&b.children.length>1){ cb.removeChild(b); q.unshift(...b.children); continue; }
+      cur.style.height='auto'; cur.classList.add('dc-tall'); }   // ก้อนเดียวใหญ่เกินหน้า (รูป) — ปล่อยให้หน้ายืด
+    else { cb.removeChild(b); q.unshift(b); }
+    // หัวข้อห้ามค้างท้ายหน้า
+    if(!alone||rest){ const carry=[]; while(cb.children.length>1&&isH(cb.lastElementChild)) carry.unshift(cb.removeChild(cb.lastElementChild)); if(carry.length) q.unshift(...carry); }
+    cur=mk(); cb=cur.querySelector('.dc-fbody'); pages.push(cur); }
+  if(!cb.childNodes.length){ cur.remove(); pages.pop(); }
+  src.remove(); relabel(); return pages.length; }
 let last={html:'',c:null};
 function render(){
   build(); const p=$('dcPop'), c=ctx(); last.c=c;
@@ -494,7 +642,10 @@ function render(){
   let html=''; try{ html=S.mode==='dwg'?dwgHtml(c):(S.mode==='boq'?boqHtml(c):calcHtml(c)); }catch(err){ console.error(err); html=`<div class="dc-sheet"><p class="dc-ng">สร้างเอกสารไม่สำเร็จ: ${esc(err.message)}</p></div>`; }
   const v=$('dcView'); v.innerHTML=`<div class="dc-paper" id="dcPaper">${html}</div>`; last.html=html;
   v.querySelectorAll('[data-ek]').forEach(el=>{ el.setAttribute('contenteditable','true'); const k=S.mode+':'+el.dataset.ek; if(S.edits[k]!=null){ el.innerHTML=S.edits[k]; el.classList.add('dc-edited'); } });
+  try{ paginate($('dcPaper'),c); }catch(err){ console.error(err); }
+  if(!fontsOk&&document.fonts&&document.fonts.ready){ fontsOk=1; document.fonts.ready.then(()=>{ const p2=$('dcPop'); if(p2&&p2.classList.contains('open')&&S.mode==='calc'&&S.flow!=='page') render(); }).catch(()=>{}); }
   zoom(); info(); return c; }
+let fontsOk=0;
 function info(){ const c=last.c||{}; const n=Object.keys(S.edits).filter(x=>x.indexOf(S.mode+':')===0).length, pg=$('dcView')?$('dcView').querySelectorAll('.dc-sheet').length:0;
   const src={support:'Support',anchor:'Anchor',both:'Support + Anchor'}[c.src]||'-';
   if($('dcInfo')) $('dcInfo').textContent=`ข้อมูล: ${src} · ${pg} แผ่น · กระดาษ ${S[S.mode].paper}${S.mode==='calc'?(S.lvl==='full'?' · ละเอียด':' · สรุป'):''}${n?` · แก้เอง ${n} ส่วน`:''}`; }

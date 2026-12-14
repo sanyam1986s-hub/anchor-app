@@ -164,11 +164,11 @@ function create(canvas, opts){
       if(t==='anchorB'||t==='adhesive'||t==='cone') return 1; return 3; };
     items.forEach(it=>it.L=layer(it));
     items.sort((A,B)=>A.L-B.L||A.d-B.d);
-    drawn=items; const SEL=st.sel, PINK=[224,33,138];
+    drawn=items; let MS=[]; try{ MS=api.msel||[]; }catch(_){} const SEL=st.sel||(MS.length?MS[MS.length-1]:null), PINK=[224,33,138];
     items.forEach(({p,sp,lit})=>{
       ctx.beginPath(); sp.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
       // v2.5.1 เลือกชิ้นส่วน: ตัวที่เลือก = ชมพูทึบ · ตัวอื่นจางลง
-      if(SEL){ const on=p.key===SEL; ctx.fillStyle=on?shade(PINK,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
+      if(SEL){ const on=p.key===SEL||MS.includes(p.key); ctx.fillStyle=on?shade(PINK,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
         if(on){ ctx.strokeStyle='#8a0f52'; ctx.lineWidth=0.9; ctx.stroke(); } return; }
       ctx.fillStyle=shade(p.rgb,lit,p.alpha); ctx.fill();
       if(p.stroke){ ctx.strokeStyle=typeof p.stroke==='string'?p.stroke:'rgba(40,55,75,.55)'; ctx.lineWidth=p.tag==='concrete'?1.1:0.8; ctx.stroke(); }

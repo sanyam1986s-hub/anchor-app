@@ -21,7 +21,7 @@ function partTH(k){ if(!k) return ''; const [t,id]=k.split(':'); const l=L();
   return k; }
 
 function viewers(){ const v=[]; try{ if(window.SupportUI&&SupportUI._viewer3) v.push(SupportUI._viewer3()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
-function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=k=>select(k); v.onDbl=k=>open(k,1); v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(undefined,1); return true; }; }
+function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=(k,e)=>{ if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)&&window.PartSelect){ if(k) PartSelect.toggle(k,'sp'); return; } select(k); }; v.onDbl=k=>open(k,1); v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(undefined,1); return true; }; }
 function select(k,jt){
   sel=k||null; selJoint=jt||null; const svg=$('spSvg'); if(svg) svg.classList.toggle('sp-selon',!!sel);
   if(window.SupportUI&&SupportUI._draw) SupportUI._draw();
@@ -35,6 +35,7 @@ function svgEv(e){
   const mh=e.target.closest&&e.target.closest('[data-spm-dbl]'); if(mh&&e.type==='dblclick'&&window.SupportUI&&SupportUI.mountOpen){ e.preventDefault(); SupportUI.mountOpen(+mh.dataset.spmDbl); return; }  // v2.9.7
   const m=e.target.closest&&e.target.closest('.sp-mhit'), p=e.target.closest&&e.target.closest('.sp-phit');
   const k=m?'mem:'+m.dataset.mem:(p?'plate:'+p.dataset.plate:null);
+  if(window.PartSelect&&PartSelect.onClick(e,k||(mh?'mount:'+mh.dataset.spmDbl:null),'sp')) return;   // v2.9.8
   if(e.type==='dblclick'){ e.preventDefault(); if(k) open(k,1); else if(!(ed&&ed.classList.contains('open'))) open(undefined,1); return; }
   select(k);
 }

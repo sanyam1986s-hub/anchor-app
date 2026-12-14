@@ -7,6 +7,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
 (async()=>{
  await sleep(600); const SE=w.SupportEngine, U=w.SupportUI, T6=SE.TEMPLATES.T6;
+ /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  /* แม่แบบ */
  ok(T6.params.map(x=>x[0]).join()==='a,H,Lb,L'&&T6.params[0][3]===0,'พารามิเตอร์ a H Lb L (ไม่มี e) · a ต่ำสุด 0');
  ok(/แผ่นยึด/.test(T6.params[0][1])&&/ปลายแขน/.test(T6.params[3][1]),'ป้าย a = ตำแหน่งแผ่นยึด · L = ถึงจุดแขวน = ปลายแขน');

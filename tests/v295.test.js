@@ -7,6 +7,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
 (async()=>{
  await sleep(700); const SM=w.SupportModel, AL=w.AnchorLayout;
+ /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  /* ---------- ① หน้าแรกเปิดงาน ---------- */
  w.showAppTab('support'); await sleep(150);
  const strip=$('spTpls').parentNode, bar=$('ojBar');

@@ -470,6 +470,7 @@ const COMBO_SETS={
     C_('A1',{D:1.0},'serv','2.4.1(1)'), C_('A2',{D:1.0,L:1.0},'serv','2.4.1(2)'), C_('A3',{D:1.0,W:0.6},'serv','2.4.1(5)'),
     C_('A4',{D:1.0,L:0.75,W:0.45},'serv','2.4.1(6a) D+0.75L+0.75(0.6W)'), C_('A5',{D:0.6,W:0.6},'serv','2.4.1(7)'),
     C_('A6',{D:1.0,E:0.7},'serv','2.4.5(8)'), C_('A7',{D:1.0,L:0.75,E:0.525},'serv','2.4.5(9)'), C_('A8',{D:0.6,E:0.7},'serv','2.4.5(10)') ]},
+  'ASCE7-ASDU':{name:'ASCE 7-22 §2.3 กำลัง (Anchor) + §2.4 ใช้งาน (เหล็ก ASD)',ref:'ASCE/SEI 7-22 §2.3.1 + §2.4.1',list:null},
   'TH2566':{name:'กฎกระทรวง พ.ศ. 2566 — ข้อ 7 กำลังประลัย + ข้อ 6 ใช้งาน',ref:'กฎกระทรวงกำหนดการรับน้ำหนัก ความต้านทาน ความคงทนของอาคาร พ.ศ. 2566 ข้อ 6–7',list:[
     C_('T1',{D:1.4,L:1.7},'ult','ข้อ 7(1) 1.4D+1.7L'), C_('T2',{D:1.05,L:1.275,W:1.6},'ult','ข้อ 7(2) 0.75(1.4D+1.7L)+1.6W'),
     C_('T3',{D:0.9,W:1.6},'ult','ข้อ 7(2) 0.9D+1.6W'), C_('T4',{D:1.05,L:1.275,E:1.0},'ult','ข้อ 7(3) 0.75(1.4D+1.7L)+1.0E'),
@@ -477,6 +478,7 @@ const COMBO_SETS={
     C_('TS1',{D:1.0,L:1.0},'serv','ข้อ 6(1) D+L'), C_('TS2',{D:1.0,L:0.75,W:0.75},'serv','ข้อ 6(2) D+0.75(L+W)'), C_('TS3',{D:0.6,W:1.0},'serv','ข้อ 6(2) 0.6D+W'),
     C_('TS4',{D:1.0,E:0.7},'serv','ข้อ 6(3) D+0.7E'), C_('TS5',{D:1.0,L:0.75,E:0.525},'serv','ข้อ 6(3) D+0.525E+0.75L'), C_('TS6',{D:0.6,E:0.7},'serv','ข้อ 6(3) 0.6D+0.7E') ]},
 };
+COMBO_SETS['ASCE7-ASDU'].list=COMBO_SETS['ASCE7-LRFD'].list.filter(c=>c.type!=='serv').concat(COMBO_SETS['ASCE7-ASD'].list);
 const fmtF=v=>(+v.toFixed(3)).toString();
 /* ชื่อชุดผสมจากตัวคูณ เช่น "U2: 1.2D+1.6L" (serv เติม "(ใช้งาน)") */
 function comboName(c){ const t=Object.entries(c.f||{}).filter(([,v])=>v).map(([k,v],i)=>(v<0?'−':(i?'+':''))+(Math.abs(v)===1?'':fmtF(Math.abs(v)))+k).join('');
@@ -625,15 +627,162 @@ function memberCheck(sec, mat, F, opt){
   return out;
 }
 
+/* ---------------- v2.9.8 AISC ASD 1989 (9th ed.) — Allowable Stress Design ----------------
+   ใช้กับแรงใช้งาน (Service / ไม่คูณ factor) · หน่วย kg, cm, ksc · สูตรต้นฉบับเป็น ksi/in → แปลงด้วย 1 ksi = 70.307 ksc
+   D1 (F_t), E2 (F_a), F1/F2/F3 (F_b), F4 (F_v), H1/H2 (แรงร่วม), J2.5 (รอยเชื่อม) */
+const DESIGN_METHODS={
+  ASD89:{name:'AISC ASD 1989 (9th Ed.) — หน่วยแรงที่ยอมให้',short:'ASD 89',set:'TH2566',
+    note:'เหล็กรูปพรรณ / แผ่นเหล็ก / รอยเชื่อม ใช้ Load Combination ใช้งาน (ไม่คูณ factor) · Anchor ใช้ ACI 318-25 กำลังประลัย (คูณ factor) แยกชุด'},
+  ASD360:{name:'AISC 360-22 ASD — R<sub>n</sub>/Ω',short:'360-22 ASD',set:'ASCE7-ASDU',
+    note:'เหล็ก ใช้ ASCE 7 §2.4 (ใช้งาน) · R<sub>n</sub>/Ω (φΩ = 1.5) · Anchor ใช้ ASCE 7 §2.3 กำลังประลัย แยกชุด'},
+  LRFD:{name:'AISC 360-22 LRFD — φR<sub>n</sub>',short:'360-22 LRFD',set:'ASCE7-LRFD',
+    note:'เหล็กและ Anchor ใช้ Load Combination กำลังประลัย (คูณ factor) ชุดเดียวกัน'}};
+const methodOf=cfg=>{ const m=cfg&&(cfg.method||cfg); return DESIGN_METHODS[m]?m:'ASD89'; };
+function memberCheckASD89(sec, mat, F, opt){
+  const Fy=mat.Fy, Fu=mat.Fu, L=F.L, out={steps:[],sec:sec.name,method:'ASD89'}, fyk=Fy/KSI, sfy=Math.sqrt(fyk);
+  const K=opt.K||1, Lb=(opt.kLb||1)*L, Cb=opt.Cb||1, r=[], f0=v=>Math.round(v).toLocaleString('en-US');
+  out.steps.push({t:'วิธีออกแบบ — AISC ASD 1989 (Allowable Stress Design)',h:`ใช้แรงใช้งาน (ไม่คูณ factor) · F<sub>y</sub> = ${f0(Fy)} ksc (${fyk.toFixed(1)} ksi) · F<sub>u</sub> = ${f0(Fu)} ksc · E = ${f0(E)} ksc · ตรวจ f ≤ F (หน่วยแรงที่เกิด ≤ หน่วยแรงที่ยอมให้)`,ok:true});
+  // ---- D1 tension
+  let Ft=0.60*Fy;
+  if(F.Nt>0){
+    const fa=F.Nt/sec.A; let h=`F<sub>t</sub> = 0.60F<sub>y</sub> = 0.60×${f0(Fy)} = ${f0(0.60*Fy)} ksc (D1, หน้าตัดเต็ม A<sub>g</sub>) ; 0.50F<sub>u</sub> = ${f0(0.50*Fu)} ksc (D1, A<sub>e</sub> = A<sub>g</sub> รอยเชื่อมรอบ U = 1.0)`;
+    Ft=Math.min(0.60*Fy,0.50*Fu);
+    if(sec.type==='ROD'){ Ft=Math.min(Ft,0.33*Fu); h+=`<br>เหล็กเส้นเกลียว: F<sub>t</sub> = 0.33F<sub>u</sub> = ${f0(0.33*Fu)} ksc (Table J3.2, พื้นที่เกลียวระบุ)`; }
+    const rat=fa/Ft; r.push(['แรงดึง (D1)',rat]); out.phiPt=Ft*sec.A;
+    out.steps.push({t:'แรงดึง — AISC ASD 89 D1',h:h+`<br>f<sub>t</sub> = T/A = ${f0(F.Nt)}/${sec.A.toFixed(2)} = ${fa.toFixed(1)} ksc ; F<sub>t</sub> = ${f0(Ft)} ksc → f<sub>t</sub>/F<sub>t</sub> = <b>${rat.toFixed(3)}</b> (T<sub>allow</sub> = ${f0(Ft*sec.A)} kg)`,ok:rat<=1});
+    if(sec.type!=='ROD'){ const sl=L/sec.rmin; out.steps.push({t:'ความชะลูดแรงดึง (B7 แนะนำ ≤ 300)',h:`L/r<sub>min</sub> = ${L.toFixed(1)}/${sec.rmin.toFixed(2)} = <b>${sl.toFixed(0)}</b>`,ok:sl<=300,warnOnly:true}); }
+  }
+  // ---- E2 compression
+  let Fa=null, fa=0, Fe2=null;
+  if(F.Nc>0){
+    if(sec.type==='ROD'){ r.push(['แรงอัด (เหล็กเส้นรับอัดไม่ได้)',99]); out.steps.push({t:'แรงอัด',h:'เหล็กเส้น/Tie Rod รับแรงอัดไม่ได้ → ต้องเปลี่ยนเป็นหน้าตัดรับแรงอัด',ok:false}); }
+    else{
+      const rr=(sec.type==='H'||sec.type==='C')?sec.ry:sec.rmin, KLr=K*L/rr, Cc=Math.sqrt(2*Math.PI**2*E/Fy);
+      if(KLr<=Cc){ const q=KLr/Cc, FS=5/3+3/8*q-q**3/8; Fa=(1-q*q/2)*Fy/FS;
+        out.steps.push({t:'แรงอัด — AISC ASD 89 E2',h:`KL/r = ${K}×${L.toFixed(1)}/${rr.toFixed(2)} = ${KLr.toFixed(1)} ${KLr<=200?'≤ 200 (B7)':'<b class="fail">&gt; 200</b>'} ; C<sub>c</sub> = √(2π²E/F<sub>y</sub>) = ${Cc.toFixed(1)}<br>`+
+          `KL/r ≤ C<sub>c</sub> → F.S. = 5/3 + 3/8(KL/r)/C<sub>c</sub> − 1/8(KL/r)³/C<sub>c</sub>³ = ${FS.toFixed(3)}<br>F<sub>a</sub> = [1 − (KL/r)²/(2C<sub>c</sub>²)]F<sub>y</sub>/F.S. = [1 − ${(q*q/2).toFixed(4)}]×${f0(Fy)}/${FS.toFixed(3)} = <b>${f0(Fa)} ksc</b> (E2-1)`,ok:KLr<=200}); }
+      else { Fa=12*Math.PI**2*E/(23*KLr**2);
+        out.steps.push({t:'แรงอัด — AISC ASD 89 E2',h:`KL/r = ${KLr.toFixed(1)} &gt; C<sub>c</sub> = ${Cc.toFixed(1)} → F<sub>a</sub> = 12π²E/(23(KL/r)²) = <b>${f0(Fa)} ksc</b> (E2-2)${KLr>200?' <b class="fail">KL/r &gt; 200</b>':''}`,ok:KLr<=200}); }
+      fa=F.Nc/sec.A; const rat=fa/Fa; r.push(['แรงอัด (E2)',rat]); out.phiPc=Fa*sec.A;
+      out.steps.push({t:'หน่วยแรงอัด',h:`f<sub>a</sub> = P/A = ${f0(F.Nc)}/${sec.A.toFixed(2)} = ${fa.toFixed(1)} ksc → f<sub>a</sub>/F<sub>a</sub> = ${fa.toFixed(1)}/${Fa.toFixed(1)} = <b>${rat.toFixed(3)}</b> (P<sub>allow</sub> = ${f0(Fa*sec.A)} kg)`,ok:rat<=1});
+      if(KLr>200) r.push(['KL/r > 200',1.01]);
+      // B5 slender elements (Table B5.1)
+      let slender=false, sl='';
+      if(sec.type==='H'||sec.type==='C'){ const lf=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf, lw=sec.h/sec.tw; slender=lf>95/sfy||lw>253/sfy; sl=`b/t = ${lf.toFixed(1)} (≤ 95/√F<sub>y</sub> = ${(95/sfy).toFixed(1)}), h/t<sub>w</sub> = ${lw.toFixed(1)} (≤ 253/√F<sub>y</sub> = ${(253/sfy).toFixed(1)})`; }
+      if(sec.type==='RHS'){ const l=(sec.d-3*sec.t)/sec.t; slender=l>238/sfy; sl=`b/t = ${l.toFixed(1)} (≤ 238/√F<sub>y</sub> = ${(238/sfy).toFixed(1)})`; }
+      if(sec.type==='L'){ const l=sec.b/sec.t; slender=l>76/sfy; sl=`b/t = ${l.toFixed(1)} (≤ 76/√F<sub>y</sub> = ${(76/sfy).toFixed(1)})`; }
+      if(sl){ out.steps.push({t:'ชิ้นส่วนบาง — Table B5.1 (แรงอัด)',h:sl+(slender?' → <b class="fail">Slender element: ต้องใช้ Q (Appendix B5) — เลือกหน้าตัดอื่น</b>':' → ไม่บาง'),ok:!slender}); if(slender) r.push(['Slender element (B5)',1.01]); }
+      const rb=sec.rx||Math.sqrt(sec.Ix/sec.A), klb=K*L/rb; Fe2=12*Math.PI**2*E/(23*klb**2);
+    }
+  }
+  // ---- F flexure + F4 shear
+  if(opt.kind!=='truss' && F.M>0){
+    const S=sec.Sx||sec.Ix/(sec.d/2), fb=F.M/S; let Fb=0.60*Fy, h='';
+    if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){
+      const bt=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf;
+      if(sec.type==='C'){ Fb=0.60*Fy; h=`รางน้ำดัดรอบแกนรอง → F<sub>b</sub> = 0.60F<sub>y</sub> = ${f0(Fb)} ksc (F2.2)`; }
+      else if(bt<=65/sfy){ Fb=0.75*Fy; h=`ดัดรอบแกนรอง, b<sub>f</sub>/2t<sub>f</sub> = ${bt.toFixed(1)} ≤ 65/√F<sub>y</sub> = ${(65/sfy).toFixed(1)} (Compact) → F<sub>b</sub> = 0.75F<sub>y</sub> = ${f0(Fb)} ksc (F2-1)`; }
+      else if(bt<=95/sfy){ Fb=Fy*(1.075-0.005*bt*sfy); h=`ดัดรอบแกนรอง, Noncompact flange → F<sub>b</sub> = F<sub>y</sub>[1.075 − 0.005(b<sub>f</sub>/2t<sub>f</sub>)√F<sub>y</sub>] = ${f0(Fb)} ksc (F2-3)`; }
+      else { Fb=0.60*Fy; h=`ดัดรอบแกนรอง, b<sub>f</sub>/2t<sub>f</sub> &gt; 95/√F<sub>y</sub> → F<sub>b</sub> = 0.60F<sub>y</sub> = ${f0(Fb)} ksc`; }
+    } else if(sec.type==='H'||sec.type==='C'){
+      const bf=sec.bf, tf=sec.tf, d=sec.d, Af=bf*tf, bt=(sec.type==='H'?bf/2:bf)/tf, dAf=d/Af;
+      const Lc=Math.min(76*bf/sfy, 20000/(dAf*fyk));
+      const Aeq=Af+(d-2*tf)*sec.tw/6, rT=Math.sqrt((tf*bf**3/12)/Aeq), lr=Lb/rT;
+      let Fbmax, hc;
+      if(sec.type==='H'&&bt<=65/sfy&&Lb<=Lc){ Fbmax=0.66*Fy; hc=`b<sub>f</sub>/2t<sub>f</sub> = ${bt.toFixed(1)} ≤ 65/√F<sub>y</sub> = ${(65/sfy).toFixed(1)} (Compact) และ L<sub>b</sub> ≤ L<sub>c</sub> → F<sub>b</sub> = 0.66F<sub>y</sub> = ${f0(0.66*Fy)} ksc (F1-1)`; }
+      else if(sec.type==='H'&&bt<=95/sfy&&Lb<=Lc){ Fbmax=Fy*(0.79-0.002*bt*sfy); hc=`Noncompact flange (b<sub>f</sub>/2t<sub>f</sub> = ${bt.toFixed(1)}) และ L<sub>b</sub> ≤ L<sub>c</sub> → F<sub>b</sub> = F<sub>y</sub>[0.79 − 0.002(b<sub>f</sub>/2t<sub>f</sub>)√F<sub>y</sub>] = ${f0(Fbmax)} ksc (F1-3)`; }
+      else { Fbmax=0.60*Fy; hc=sec.type==='C'?`รางน้ำ (ไม่สมมาตรรอบแกนรอง) → F<sub>b,max</sub> = 0.60F<sub>y</sub> = ${f0(Fbmax)} ksc (F1.3)`:`L<sub>b</sub> &gt; L<sub>c</sub> หรือ Noncompact → F<sub>b,max</sub> = 0.60F<sub>y</sub> = ${f0(Fbmax)} ksc`; }
+      Fb=Fbmax;
+      h=`L<sub>b</sub> = ${Lb.toFixed(1)} cm ; L<sub>c</sub> = min(76b<sub>f</sub>/√F<sub>y</sub>, 20,000/((d/A<sub>f</sub>)F<sub>y</sub>)) = min(${(76*bf/sfy).toFixed(1)}, ${(20000/(dAf*fyk)).toFixed(1)}) = ${Lc.toFixed(1)} cm (F<sub>y</sub> ksi)<br>`+hc;
+      if(Lb>Lc){
+        const l1=Math.sqrt(102000*Cb/fyk), l2=Math.sqrt(510000*Cb/fyk); let Fa1, h1;
+        if(sec.type==='C'){ Fa1=0; h1='รางน้ำ: ใช้เฉพาะ F1-8'; }
+        else if(lr<=l1){ Fa1=0.60*Fy; h1=`l/r<sub>T</sub> = ${lr.toFixed(1)} ≤ √(102×10³C<sub>b</sub>/F<sub>y</sub>) = ${l1.toFixed(1)} → 0.60F<sub>y</sub>`; }
+        else if(lr<=l2){ Fa1=(2/3-fyk*lr*lr/(1530000*Cb))*Fy; h1=`${l1.toFixed(1)} &lt; l/r<sub>T</sub> = ${lr.toFixed(1)} ≤ ${l2.toFixed(1)} → F<sub>b</sub> = [2/3 − F<sub>y</sub>(l/r<sub>T</sub>)²/(1,530×10³C<sub>b</sub>)]F<sub>y</sub> = ${f0(Fa1)} ksc (F1-6)`; }
+        else { Fa1=170000*Cb/lr**2*KSI; h1=`l/r<sub>T</sub> = ${lr.toFixed(1)} &gt; ${l2.toFixed(1)} → F<sub>b</sub> = 170×10³C<sub>b</sub>/(l/r<sub>T</sub>)² = ${f0(Fa1)} ksc (F1-7)`; }
+        const Fb8=12000*Cb/(Lb*dAf)*KSI;
+        Fb=Math.min(Fbmax,Math.max(Fa1,Fb8));
+        h+=`<br>L<sub>b</sub> &gt; L<sub>c</sub> → ตรวจการโก่งเดาะด้านข้าง: r<sub>T</sub> = ${rT.toFixed(2)} cm (ปีกรับแรงอัด + 1/3 เอวรับอัด) ; C<sub>b</sub> = ${Cb}<br>${h1}<br>`+
+           `F<sub>b</sub> = 12×10³C<sub>b</sub>/(l·d/A<sub>f</sub>) = 12,000×${Cb}/(${Lb.toFixed(1)}×${dAf.toFixed(3)}) ksi = ${f0(Fb8)} ksc (F1-8)<br>F<sub>b</sub> = max(F1-6/7, F1-8) ≤ ${f0(Fbmax)} → <b>${f0(Fb)} ksc</b>`;
+      }
+    } else if(sec.type==='RHS'){
+      const bt=(sec.d-3*sec.t)/sec.t; Fb=bt<=190/sfy?0.66*Fy:0.60*Fy;
+      h=`ท่อเหลี่ยม b/t = ${bt.toFixed(1)} ${bt<=190/sfy?`≤ 190/√F<sub>y</sub> = ${(190/sfy).toFixed(1)} (Compact) → F<sub>b</sub> = 0.66F<sub>y</sub>`:`&gt; 190/√F<sub>y</sub> → F<sub>b</sub> = 0.60F<sub>y</sub>`} = ${f0(Fb)} ksc (F3-1) — ไม่เกิด LTB`;
+    } else { Fb=0.60*Fy; h=`หน้าตัดอื่น (ฉาก/เหล็กเส้น) → F<sub>b</sub> = 0.60F<sub>y</sub> = ${f0(Fb)} ksc (F2.2 / F3.3)`; }
+    const rat=fb/Fb; r.push(['ดัด (F1/F2/F3)',rat]); out.phiMn=Fb*S;
+    out.steps.push({t:'แรงดัด — AISC ASD 89 F1/F2/F3',h:h+`<br>f<sub>b</sub> = M/S = ${f0(F.M)}/${S.toFixed(2)} = ${fb.toFixed(1)} ksc → f<sub>b</sub>/F<sub>b</sub> = <b>${rat.toFixed(3)}</b> (M<sub>allow</sub> = ${(Fb*S/100).toFixed(0)} kg-m)`,ok:rat<=1});
+    // F4 shear
+    let Aw, ht, hv;
+    if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){ Aw=2*sec.bf*sec.tf; ht=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf; hv=`แกนรอง: A<sub>w</sub> = 2b<sub>f</sub>t<sub>f</sub> = ${Aw.toFixed(2)} cm²`; }
+    else if(sec.type==='H'||sec.type==='C'){ Aw=sec.d*sec.tw; ht=sec.h/sec.tw; hv=`A<sub>w</sub> = d·t<sub>w</sub> = ${sec.d.toFixed(1)}×${sec.tw} = ${Aw.toFixed(2)} cm²`; }
+    else if(sec.type==='RHS'){ Aw=sec.Aw; ht=sec.hw/sec.t; hv=`A<sub>w</sub> = 2ht = ${Aw.toFixed(2)} cm²`; }
+    else { Aw=sec.A/2; ht=0; hv=`A<sub>w</sub> ≈ A/2 = ${Aw.toFixed(2)} cm²`; }
+    let Fv=0.40*Fy;
+    if(ht>380/sfy){ const kv=5.34, Cv0=45000*kv/(fyk*ht*ht), Cv=Cv0<0.8?Cv0:190/ht*Math.sqrt(kv/fyk); Fv=Math.min(0.40*Fy,Fy*Cv/2.89); hv+=` ; h/t = ${ht.toFixed(1)} &gt; 380/√F<sub>y</sub> = ${(380/sfy).toFixed(1)} → C<sub>v</sub> = ${Cv.toFixed(3)}, F<sub>v</sub> = F<sub>y</sub>C<sub>v</sub>/2.89 = ${f0(Fv)} ksc (F4-2)`; }
+    else hv+=` ; h/t = ${ht.toFixed(1)} ≤ 380/√F<sub>y</sub> = ${(380/sfy).toFixed(1)} → F<sub>v</sub> = 0.40F<sub>y</sub> = ${f0(Fv)} ksc (F4-1)`;
+    const fv=F.V/Aw, rv=fv/Fv; r.push(['เฉือน (F4)',rv]); out.phiVn=Fv*Aw;
+    out.steps.push({t:'แรงเฉือน — AISC ASD 89 F4',h:hv+`<br>f<sub>v</sub> = V/A<sub>w</sub> = ${f0(F.V)}/${Aw.toFixed(2)} = ${fv.toFixed(1)} ksc → f<sub>v</sub>/F<sub>v</sub> = <b>${rv.toFixed(3)}</b>`,ok:rv<=1});
+    // H1 / H2 interaction
+    if(F.Nc>0&&Fa){ const a=fa/Fa, Cm=0.85;
+      if(a>0.15){ if(fa>=Fe2){ r.push(['แรงร่วม (H1-1)',99]); out.steps.push({t:'แรงร่วม — AISC ASD 89 H1',h:`f<sub>a</sub> ≥ F′<sub>e</sub> = ${Fe2.toFixed(0)} ksc → <b class="fail">ไม่เสถียร</b>`,ok:false}); }
+        else { const i1=a+Cm*fb/((1-fa/Fe2)*Fb), i2=fa/(0.60*Fy)+fb/Fb; r.push(['แรงร่วม (H1-1)',i1]); r.push(['แรงร่วม (H1-2)',i2]);
+          out.steps.push({t:'แรงอัดร่วมดัด — AISC ASD 89 H1-1, H1-2',h:`f<sub>a</sub>/F<sub>a</sub> = ${a.toFixed(3)} &gt; 0.15 ; F′<sub>e</sub> = 12π²E/(23(KL<sub>b</sub>/r<sub>b</sub>)²) = ${f0(Fe2)} ksc ; C<sub>m</sub> = 0.85 (โครงเซ)<br>`+
+            `(H1-1) f<sub>a</sub>/F<sub>a</sub> + C<sub>m</sub>f<sub>b</sub>/[(1 − f<sub>a</sub>/F′<sub>e</sub>)F<sub>b</sub>] = ${a.toFixed(3)} + 0.85×${fb.toFixed(1)}/[(1 − ${(fa/Fe2).toFixed(3)})×${Fb.toFixed(1)}] = <b>${i1.toFixed(3)}</b><br>`+
+            `(H1-2) f<sub>a</sub>/0.60F<sub>y</sub> + f<sub>b</sub>/F<sub>b</sub> = ${(fa/(0.60*Fy)).toFixed(3)} + ${(fb/Fb).toFixed(3)} = <b>${i2.toFixed(3)}</b>`,ok:Math.max(i1,i2)<=1}); } }
+      else { const i3=a+fb/Fb; r.push(['แรงร่วม (H1-3)',i3]); out.steps.push({t:'แรงอัดร่วมดัด — AISC ASD 89 H1-3',h:`f<sub>a</sub>/F<sub>a</sub> = ${a.toFixed(3)} ≤ 0.15 → f<sub>a</sub>/F<sub>a</sub> + f<sub>b</sub>/F<sub>b</sub> = ${a.toFixed(3)} + ${(fb/Fb).toFixed(3)} = <b>${i3.toFixed(3)}</b>`,ok:i3<=1}); } }
+    else if(F.Nt>0){ const i=F.Nt/sec.A/Ft+fb/Fb; r.push(['แรงร่วม (H2-1)',i]); out.steps.push({t:'แรงดึงร่วมดัด — AISC ASD 89 H2-1',h:`f<sub>a</sub>/F<sub>t</sub> + f<sub>b</sub>/F<sub>b</sub> = ${(F.Nt/sec.A/Ft).toFixed(3)} + ${(fb/Fb).toFixed(3)} = <b>${i.toFixed(3)}</b>`,ok:i<=1}); }
+  }
+  out.ratios=r; let g=['-',0]; r.forEach(x=>{ if(x[1]>g[1]) g=x; });
+  out.govern=g[0]; out.ratio=g[1]; out.ok=g[1]<=1; return out;
+}
+/* v2.9.8 ชุด Load Combination ตามวิธีออกแบบ (เหล็ก) + ชุดออกแบบ Anchor/จุดต่อคอนกรีต — ติดป้าย grp ('S' เหล็ก, 'A' Anchor) */
+const ANCHOR_SETS={
+  TH:{name:'กำลังประลัย วสท./กฎกระทรวง พ.ศ. 2566 (1.4D+1.7L …)',ref:'กฎกระทรวงกำหนดการรับน้ำหนัก ความต้านทาน ความคงทนของอาคาร พ.ศ. 2566 ข้อ 7 (สอดคล้อง วสท. 011008)',src:'TH2566'},
+  ACI:{name:'ACI 318-25 §5.3.1 (1.2D+1.6L … = ASCE 7-22 §2.3)',ref:'ACI 318-25 Table 5.3.1 / ASCE/SEI 7-22 §2.3.1',src:'ASCE7-LRFD'},
+  NFPA:{name:'NFPA 13 (ท่อดับเพลิง — ใช้ชุดจากการ์ดท่อดับเพลิง)',ref:'NFPA 13 §18.5 / §9.3 (ใช้ชุดแรงท่อดับเพลิง)',src:'TH2566'}};
+const STEEL_SRC={ASD89:{k:'TH2566',t:'serv'},ASD360:{k:'ASCE7-ASD',t:'serv'},LRFD:{k:'ASCE7-LRFD',t:'all'}};
+function methodCombos(method,aset){
+  const m=methodOf(method), a=ANCHOR_SETS[aset]?aset:'TH', out=[], put=(c,g)=>{ const x=out.find(o=>o.id===c.id); if(x){ if(x.grp.indexOf(g)<0) x.grp+=g; return; } out.push(Object.assign({},c,{f:Object.assign({},c.f),grp:g,on:true})); };
+  const S=STEEL_SRC[m]; COMBO_SETS[S.k].list.forEach(c=>{ if(S.t==='all'||c.type===S.t) put(c,'S'); });
+  COMBO_SETS[ANCHOR_SETS[a].src].list.forEach(c=>{ if(c.type!=='serv') put(c,'A'); });
+  return out;
+}
+const methodSetKey=(m,a)=>'M:'+methodOf(m)+':'+(ANCHOR_SETS[a]?a:'TH');
+Object.keys(DESIGN_METHODS).forEach(m=>Object.keys(ANCHOR_SETS).forEach(a=>{ if(a==='NFPA') return; COMBO_SETS[methodSetKey(m,a)]={name:`⚙ ${DESIGN_METHODS[m].short} (เหล็ก) + Anchor ${a==='TH'?'วสท./กฎกระทรวง 2566':'ACI 318-25'}`,ref:'',list:methodCombos(m,a)}; }));
+/* ดิสแพตช์ตามวิธีออกแบบ · ASD 360-22: ตรวจ 1.5·แรงใช้งาน ≤ φR_n ⇔ แรงใช้งาน ≤ R_n/Ω (φΩ = 1.5 ทุกสถานะขีดจำกัด D, E, F, G, J) */
+const ASD_HEAD=k=>({t:'วิธีออกแบบ — AISC 360-22 ASD (R<sub>n</sub>/Ω)',h:`ใช้แรงใช้งาน (ASCE 7 §2.4) · R<sub>a</sub> ≤ R<sub>n</sub>/Ω ⇔ 1.5R<sub>a</sub> ≤ φR<sub>n</sub> เพราะ φΩ = 0.90×1.67 = 1.00×1.50 = 0.75×2.00 = 1.5 → สมการถัดไปแสดง ${k} = 1.5 × แรงใช้งาน`,ok:true});
+const scaleF=(F,s)=>{ const o=Object.assign({},F); ['Nt','Nc','M','V','P'].forEach(k=>{ if(typeof o[k]==='number') o[k]*=s; }); return o; };
+function memberDesign(method,sec,mat,F,opt){
+  const m=methodOf(method);
+  if(m==='ASD89') return memberCheckASD89(sec,mat,F,opt);
+  if(m==='ASD360'){ const o=memberCheck(sec,mat,scaleF(F,1.5),opt); o.steps.unshift(ASD_HEAD('P<sub>u</sub>, M<sub>u</sub>, V<sub>u</sub>')); ['phiPt','phiPc','phiMn','phiVn'].forEach(k=>{ if(o[k]) o[k]/=1.5; }); o.method='ASD360'; return o; }
+  const o=memberCheck(sec,mat,F,opt); o.method='LRFD'; return o; }
+
 /* ---------------- Plate on concrete — AISC Design Guide 1 (3rd ed.) + J8 ----------------
    pl = {B, N, tp, Fy, fc, A2A1, ed (edge→anchor row along N), ed2 (edge→outer anchor across B), nPerRow, sec}
    f  = {P (+ = อัดเข้าคอนกรีต), M (≥0, kg-cm), V (≥0)} */
 const STD_CNUT=4;   // cm ระยะว่างน็อต/ประแจจากผิวชิ้นส่วน
+/* v2.9.8 ค่าตามวิธีออกแบบสำหรับแผ่นเหล็กฐาน (AISC DG1) :
+   LRFD  φ=0.90  → t = 1.5·l√(f_p/F_y)        ; φ_c f_p = 0.65×0.85f'c√(A2/A1)
+   ASD360 Ω=1.67 → t = l√(2·1.67·f_p/F_y)=1.83l√(f_p/F_y) ; f_p = 0.85f'c√(A2/A1)/2.31
+   ASD89 F_b=0.75F_y (F2.2) → t = l√(3f_p/F_b)=2.00l√(f_p/F_y) ; F_p = 0.35f'c√(A2/A1) ≤ 0.70f'c (J9) */
+function plateMeth(m){ m=methodOf(m);
+  if(m==='ASD89') return {m,c1:2.0,c2:2.83,fp:(fc,r)=>Math.min(0.35*fc*r,0.70*fc),
+    fpTxt:(fc,r,v)=>`F<sub>p</sub> = 0.35f'c√(A<sub>2</sub>/A<sub>1</sub>) = 0.35×${fc}×${r.toFixed(2)} = ${v.toFixed(1)} ksc (≤ 0.70f'c) — AISC ASD 89 J9`,
+    tTxt:'t = l√(3f<sub>p</sub>/F<sub>b</sub>), F<sub>b</sub> = 0.75F<sub>y</sub> (ASD 89 F2.2) = 2.00·l·√(f<sub>p</sub>/F<sub>y</sub>)',ref:'ASD 89 F2.2 + DG1',P:'P',lab:'แรงใช้งาน'};
+  if(m==='ASD360') return {m,c1:1.83,c2:2.58,fp:(fc,r)=>0.85*fc*r/2.31,
+    fpTxt:(fc,r,v)=>`f<sub>p,max</sub> = 0.85f'c√(A<sub>2</sub>/A<sub>1</sub>)/Ω<sub>c</sub> = 0.85×${fc}×${r.toFixed(2)}/2.31 = ${v.toFixed(1)} ksc — AISC 360-22 J8 (Ω<sub>c</sub> = 2.31)`,
+    tTxt:'t = l√(2Ω f<sub>p</sub>/F<sub>y</sub>), Ω = 1.67 → 1.83·l·√(f<sub>p</sub>/F<sub>y</sub>)',ref:'DG1 (ASD Ω = 1.67)',P:'P<sub>a</sub>',lab:'แรงใช้งาน'};
+  return {m,c1:1.5,c2:2.11,fp:(fc,r)=>0.65*0.85*fc*r,
+    fpTxt:(fc,r,v)=>`φ<sub>c</sub>f<sub>p,max</sub> = 0.65×0.85f'c×√(A<sub>2</sub>/A<sub>1</sub>) = 0.65×0.85×${fc}×${r.toFixed(2)} = ${v.toFixed(1)} ksc (≤ 0.65×1.7f'c) — AISC J8`,
+    tTxt:'t = l√(2f<sub>p</sub>/(φF<sub>y</sub>)), φ = 0.90 → 1.5·l·√(f<sub>p</sub>/F<sub>y</sub>)',ref:'DG1 (LRFD φ = 0.90)',P:'P<sub>u</sub>',lab:'แรงประลัย'};
+}
 function plateCheck(pl, f){
+  const PM=plateMeth(pl.method);
   const steps=[]; const B=pl.B, N=pl.N, Fy=pl.Fy;
   const sqrtA=Math.min(2, Math.sqrt(Math.max(1,pl.A2A1||1)));
-  const fpmax=0.65*0.85*pl.fc*sqrtA, qmax=fpmax*B;
-  steps.push({t:'กำลังแบกทานคอนกรีต — AISC J8',h:`φ<sub>c</sub>f<sub>p,max</sub> = 0.65×0.85f'c×√(A<sub>2</sub>/A<sub>1</sub>) = 0.65×0.85×${pl.fc}×${sqrtA.toFixed(2)} = ${fpmax.toFixed(1)} ksc (≤ 0.65×1.7f'c) ; q<sub>max</sub> = f<sub>p</sub>·B = ${fpmax.toFixed(1)}×${B} = ${qmax.toFixed(1)} kg/cm`,ok:true});
+  const fpmax=PM.fp(pl.fc,sqrtA), qmax=fpmax*B;
+  steps.push({t:'กำลังแบกทานคอนกรีต — '+(PM.m==='ASD89'?'AISC ASD 89 J9':'AISC 360-22 J8')+' ('+PM.lab+')',h:`${PM.fpTxt(pl.fc,sqrtA,fpmax)} ; q<sub>max</sub> = f<sub>p</sub>·B = ${fpmax.toFixed(1)}×${B} = ${qmax.toFixed(1)} kg/cm`,ok:true});
   const P=f.P, M=Math.abs(f.M), fr=N/2-pl.ed;   // fr = ระยะศูนย์กลางแผ่น → แถว anchor
   let Y=0, q=0, Tu=0, Tall=0, mode='', ok=true, both=false, eN=0;
   if(P>0 && M/P <= N/2-P/(2*qmax)){
@@ -657,15 +806,15 @@ function plateCheck(pl, f){
   const m=(N-0.95*dd)/2, n=(s.type==='H'||s.type==='C')&&!pl.par?(B-0.8*bb)/2:(B-0.95*bb)/2;
   const l=Math.max(m,n,0.1);
   let tb=0, ht='';
-  if(Y>0 && q>0){ const fp=q/B; tb = Y>=l ? 1.5*l*Math.sqrt(fp/Fy) : 2.11*Math.sqrt(fp*Y*(l-Y/2)/Fy);
+  if(Y>0 && q>0){ const fp=q/B; tb = Y>=l ? PM.c1*l*Math.sqrt(fp/Fy) : PM.c2*Math.sqrt(fp*Y*(l-Y/2)/Fy);
     ht=`m = (N−0.95d)/2 = (${N}−0.95×${dd.toFixed(1)})/2 = ${m.toFixed(2)} ; n = ${n.toFixed(2)} → l = ${l.toFixed(2)} cm ; f<sub>p</sub> = ${fp.toFixed(1)} ksc<br>`+
-       (Y>=l?`Y ≥ l → t<sub>p,req</sub> = 1.5·l·√(f<sub>p</sub>/F<sub>y</sub>) = 1.5×${l.toFixed(2)}×√(${fp.toFixed(1)}/${Fy}) = ${tb.toFixed(2)} cm (DG1 3.3.14a)`:`Y &lt; l → t<sub>p,req</sub> = 2.11√(f<sub>p</sub>Y(l−Y/2)/F<sub>y</sub>) = ${tb.toFixed(2)} cm (DG1 3.4.7b)`); }
+       (Y>=l?`Y ≥ l → ${PM.tTxt}<br>t<sub>p,req</sub> = ${PM.c1}×${l.toFixed(2)}×√(${fp.toFixed(1)}/${Fy}) = ${tb.toFixed(2)} cm (DG1 3.3.14a, ${PM.ref})`:`Y &lt; l → t<sub>p,req</sub> = ${PM.c2}√(f<sub>p</sub>Y(l−Y/2)/F<sub>y</sub>) = ${tb.toFixed(2)} cm (DG1 3.4.7b, ${PM.ref})`); }
   const flange=(s.type==='H'||s.type==='C')?(s.tf||0):(s.t||0);
   const x=pl.par?((pl.nPerRow>1?B/2-pl.ed2:0)-bb/2):(fr-dd/2+flange/2); let tt=0;
   const Tplate=both?Tu:Tu;
   if(pl.par&&Tplate>0){ if(x<STD_CNUT){ ok=false; ht+=`<br>ด้านแรงดึง: Anchor อยู่ห่างขอบเสาเพียง x = ${x.toFixed(2)} cm (&lt; ${STD_CNUT} cm ใส่น็อตไม่ได้/ชนเสา) → <b class="fail">ต้องใช้ Anchor ≥ 2 ดอกต่อแถว และ B ≥ b + 2(${STD_CNUT} + ระยะขอบ)</b>`; }
-    if(x>0){ const b1=Math.min(N/2,2*x), be=2*b1; tt=2.11*Math.sqrt(Tplate*x/(be*Fy)); ht+=`<br>ด้านแรงดึง (แผ่นยื่นสองข้างเสา, Anchor ข้างละแถว): x = (B/2 − ระยะขอบ) − b/2 = (${B}/2 − ${pl.ed2}) − ${bb.toFixed(1)}/2 = ${x.toFixed(2)} cm ; ความกว้างรับต่อข้าง b<sub>1</sub> = min(N/2, 2x) = ${b1.toFixed(1)} cm → b<sub>eff</sub> = 2b<sub>1</sub> = ${be.toFixed(1)} cm<br>t<sub>p,req</sub> = 2.11√(T<sub>u</sub>x/(b<sub>eff</sub>F<sub>y</sub>)) = 2.11√(${Tplate.toFixed(0)}×${x.toFixed(2)}/(${be.toFixed(1)}×${Fy})) = ${tt.toFixed(2)} cm (DG1 3.4.8)`; } }
-  else if(Tplate>0 && x>0){ tt=2.11*Math.sqrt(Tplate*x/(B*Fy)); ht+=`<br>ด้านแรงดึง: x = f − d/2 + t<sub>f</sub>/2 = ${x.toFixed(2)} cm → t<sub>p,req</sub> = 2.11√(T<sub>u</sub>x/(B·F<sub>y</sub>)) = 2.11√(${Tplate.toFixed(0)}×${x.toFixed(2)}/(${B}×${Fy})) = ${tt.toFixed(2)} cm (DG1 3.4.8)`; }
+    if(x>0){ const b1=Math.min(N/2,2*x), be=2*b1; tt=PM.c2*Math.sqrt(Tplate*x/(be*Fy)); ht+=`<br>ด้านแรงดึง (แผ่นยื่นสองข้างเสา, Anchor ข้างละแถว): x = (B/2 − ระยะขอบ) − b/2 = (${B}/2 − ${pl.ed2}) − ${bb.toFixed(1)}/2 = ${x.toFixed(2)} cm ; ความกว้างรับต่อข้าง b<sub>1</sub> = min(N/2, 2x) = ${b1.toFixed(1)} cm → b<sub>eff</sub> = 2b<sub>1</sub> = ${be.toFixed(1)} cm<br>t<sub>p,req</sub> = ${PM.c2}√(T x/(b<sub>eff</sub>F<sub>y</sub>)) = ${PM.c2}√(${Tplate.toFixed(0)}×${x.toFixed(2)}/(${be.toFixed(1)}×${Fy})) = ${tt.toFixed(2)} cm (DG1 3.4.8)`; } }
+  else if(Tplate>0 && x>0){ tt=PM.c2*Math.sqrt(Tplate*x/(B*Fy)); ht+=`<br>ด้านแรงดึง: x = f − d/2 + t<sub>f</sub>/2 = ${x.toFixed(2)} cm → t<sub>p,req</sub> = ${PM.c2}√(T x/(B·F<sub>y</sub>)) = ${PM.c2}√(${Tplate.toFixed(0)}×${x.toFixed(2)}/(${B}×${Fy})) = ${tt.toFixed(2)} cm (DG1 3.4.8)`; }
   else if(Tplate>0){ ht+='<br>ด้านแรงดึง: x ≤ 0 (Anchor อยู่ภายในหน้าตัด) → ไม่ควบคุม'; }
   const treq=Math.max(tb,tt);
   steps.push({t:'ความหนาแผ่นเหล็ก — AISC DG1',h:ht+`<br>t<sub>p,req</sub> = ${treq.toFixed(2)} cm ; t<sub>p</sub> = ${pl.tp} cm → <b>${(treq/pl.tp).toFixed(3)}</b>`,ok:pl.tp>=treq-1e-9});
@@ -715,13 +864,14 @@ function mergedPlateCheck(pl,parts){
   if(g.Y>0&&g.q>0){
     let best=null; parts.forEach(p=>{ const m=Math.max(0,(yEdge-(p.y+sgn*0.95*p.dep/2))*sgn), n=Math.max(0,isI(p.sec)?(B-0.8*p.wid)/2:(B-0.95*p.wid)/2); if(!best||m<best.m) best={p,m,n}; });
     const l=Math.max(best.m,best.n,0.1), fp=g.q/B;
-    tb=g.Y>=l?1.5*l*Math.sqrt(fp/Fy):2.11*Math.sqrt(fp*g.Y*(l-g.Y/2)/Fy);
+    const PM=plateMeth(pl.method); tb=g.Y>=l?PM.c1*l*Math.sqrt(fp/Fy):PM.c2*Math.sqrt(fp*g.Y*(l-g.Y/2)/Fy);
     h+=`ด้านแบกทาน (ขอบ${top?'ล่าง':'บน'} y = ${f2(yEdge)} cm): ชิ้นส่วนใกล้ขอบที่สุด = จุด ${best.p.id} → m = ระยะขอบ → 0.95d = ${f2(best.m)} cm ; n = ${f2(best.n)} cm → l = ${f2(l)} cm ; f<sub>p</sub> = q/B = ${fp.toFixed(1)} ksc<br>`+
-       (g.Y>=l?`Y ≥ l → t<sub>p,req</sub> = 1.5·l·√(f<sub>p</sub>/F<sub>y</sub>) = 1.5×${f2(l)}×√(${fp.toFixed(1)}/${Fy}) = ${tb.toFixed(2)} cm (DG1 3.3.14a)`:`Y &lt; l → t<sub>p,req</sub> = 2.11√(f<sub>p</sub>Y(l−Y/2)/F<sub>y</sub>) = ${tb.toFixed(2)} cm (DG1 3.4.7b)`);
+       (g.Y>=l?`Y ≥ l → t<sub>p,req</sub> = ${PM.c1}·l·√(f<sub>p</sub>/F<sub>y</sub>) = ${PM.c1}×${f2(l)}×√(${fp.toFixed(1)}/${Fy}) = ${tb.toFixed(2)} cm (DG1 3.3.14a)`:`Y &lt; l → t<sub>p,req</sub> = ${PM.c2}√(f<sub>p</sub>Y(l−Y/2)/F<sub>y</sub>) = ${tb.toFixed(2)} cm (DG1 3.4.7b)`);
   }
+  const PM2=plateMeth(pl.method);
   const rows=g.both?[[yc+rowOff,top?g.Tu:g.Tall-g.Tu],[yc-rowOff,top?g.Tall-g.Tu:g.Tu]]:(isFinite(g.Tu)&&g.Tu>0?[[top?yc+rowOff:yc-rowOff,g.Tu]]:[]);
   rows.forEach(([yr,T])=>{ if(!(T>0)) return; let b=null; parts.forEach(p=>{ const x=Math.abs(yr-p.y)-p.dep/2+tfOf(p.sec)/2; if(!b||x<b.x) b={p,x}; });
-    if(b.x>0){ const t=2.11*Math.sqrt(T*b.x/(B*Fy)); tt=Math.max(tt,t); h+=`${h?'<br>':''}แถว Anchor ดึงที่ y = ${f2(yr)} cm (T = ${f0(T)} kg): ผิวชิ้นส่วนใกล้สุด = จุด ${b.p.id} → x = |y<sub>แถว</sub> − y<sub>${b.p.id}</sub>| − d/2 + t<sub>f</sub>/2 = ${f2(b.x)} cm → t<sub>p,req</sub> = 2.11√(T·x/(B·F<sub>y</sub>)) = 2.11√(${f0(T)}×${f2(b.x)}/(${B}×${Fy})) = ${t.toFixed(2)} cm (DG1 3.4.8)`; }
+    if(b.x>0){ const t=PM2.c2*Math.sqrt(T*b.x/(B*Fy)); tt=Math.max(tt,t); h+=`${h?'<br>':''}แถว Anchor ดึงที่ y = ${f2(yr)} cm (T = ${f0(T)} kg): ผิวชิ้นส่วนใกล้สุด = จุด ${b.p.id} → x = |y<sub>แถว</sub> − y<sub>${b.p.id}</sub>| − d/2 + t<sub>f</sub>/2 = ${f2(b.x)} cm → t<sub>p,req</sub> = 2.11√(T·x/(B·F<sub>y</sub>)) = 2.11√(${f0(T)}×${f2(b.x)}/(${B}×${Fy})) = ${t.toFixed(2)} cm (DG1 3.4.8)`; }
     else h+=`${h?'<br>':''}แถว Anchor ดึงที่ y = ${f2(yr)} cm อยู่ในหน้าตัดจุด ${b.p.id} → ไม่ควบคุม`; });
   const treq=Math.max(tb,tt);
   steps.push({t:'ความหนาแผ่นรวม — AISC DG1 (Cantilever จากผิวชิ้นส่วนที่ใกล้ที่สุด)',h:(h||'ไม่มีแรงแบกทาน/แรงดึงที่ควบคุม')+`<br>t<sub>p,req</sub> = ${treq.toFixed(2)} cm ; t<sub>p</sub> = ${pl.tp} cm → <b>${(treq/pl.tp).toFixed(3)}</b>`,ok:pl.tp>=treq-1e-9});
@@ -731,8 +881,8 @@ function mergedPlateCheck(pl,parts){
 
 /* ---------------- Fillet weld member→plate — AISC J2.4 (elastic line method) ---------------- */
 const WELD_MIN = t => t<=0.6?0.3:(t<=1.3?0.5:(t<=1.9?0.6:0.8));   // Table J2.4 (cm)
-function weldCheck(sec, w, FEXX, f, tPlate, LwTruss){
-  const phiRn=0.75*0.60*FEXX*0.707*w;     // kg/cm
+function weldCheck(sec, w, FEXX, f, tPlate, LwTruss, meth){
+  const WM=methodOf(meth||'LRFD'), phiRn=(WM==='LRFD'?0.75:0.50)*0.60*FEXX*0.707*w;     // kg/cm
   let Lw, Sw, Lv, h='';
   if(sec.par){ const Lp=sec.Lp||20; Lw=2*Lp; Lv=Lw; Sw=2*Lp*Lp/6;
     h=`รอยเชื่อมเสาทาบแผ่น (2 แนวตามขอบปีกเสา ยาวเท่าแผ่น N): L<sub>w</sub> = 2×${Lp} = ${Lw.toFixed(1)} cm ; S<sub>w</sub> = 2N²/6 = ${Sw.toFixed(1)} cm² ; เส้นรับเฉือน = ${Lv.toFixed(1)} cm`; }
@@ -753,7 +903,7 @@ function weldCheck(sec, w, FEXX, f, tPlate, LwTruss){
   const tmin=Math.min(tPlate, (sec.tf||sec.t||sec.tw||1));
   const wmin=WELD_MIN(Math.min(tPlate, sec.type==='H'||sec.type==='C'?Math.max(sec.tf,sec.tw):(sec.t||1)));
   const steps=[{t:'รอยเชื่อม Fillet — AISC J2.4',h:h+`<br>f<sub>a</sub> = P/L<sub>w</sub> = ${fa.toFixed(1)}, f<sub>b</sub> = M/S<sub>w</sub> = ${fb.toFixed(1)}, f<sub>v</sub> = V/L<sub>v</sub> = ${fv.toFixed(1)} kg/cm → f<sub>r</sub> = √((f<sub>a</sub>+f<sub>b</sub>)² + f<sub>v</sub>²) = ${fr.toFixed(1)} kg/cm<br>`+
-    `φR<sub>n</sub> = 0.75×0.60F<sub>EXX</sub>×0.707w = 0.75×0.60×${FEXX}×0.707×${w} = ${phiRn.toFixed(1)} kg/cm → <b>${rat.toFixed(3)}</b>`,ok:rat<=1},
+    (WM==='ASD89'?`F<sub>v</sub> = 0.30F<sub>EXX</sub> (ASD 89 Table J2.5) → R<sub>allow</sub> = 0.30×${FEXX}×0.707×${w} = ${phiRn.toFixed(1)} kg/cm (แรงใช้งาน)`:WM==='ASD360'?`R<sub>n</sub>/Ω = 0.60F<sub>EXX</sub>×0.707w/2.00 = 0.60×${FEXX}×0.707×${w}/2.00 = ${phiRn.toFixed(1)} kg/cm (J2.4, Ω = 2.00)`:`φR<sub>n</sub> = 0.75×0.60F<sub>EXX</sub>×0.707w = 0.75×0.60×${FEXX}×0.707×${w} = ${phiRn.toFixed(1)} kg/cm`)+` → <b>${rat.toFixed(3)}</b>`,ok:rat<=1},
     {t:'ขนาดรอยเชื่อมต่ำสุด — Table J2.4',h:`w = ${(w*10).toFixed(0)} mm ≥ w<sub>min</sub> = ${(wmin*10).toFixed(0)} mm`,ok:w>=wmin-1e-9}];
   return {steps,ratio:Math.max(rat, w>=wmin-1e-9?0:1.01),ok:rat<=1&&w>=wmin-1e-9,phiRn,fr,wmin,tmin};
 }
@@ -909,7 +1059,7 @@ function pipeWeight(name,span,sch){
   return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
 const API={beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
-  analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
+  DESIGN_METHODS,ANCHOR_SETS,methodCombos,methodSetKey,methodOf,memberCheckASD89,memberDesign,plateMeth,analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;
 if(typeof module!=='undefined' && module.exports) module.exports=API;

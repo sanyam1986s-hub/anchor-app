@@ -952,3 +952,109 @@ body.theme-sci input[data-ce-num]:focus{border-color:#2fbf71;box-shadow:0 0 0 3p
 .ce-ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #e3e8ef;}
 option.ce-cus{font-weight:700;color:#0b5a43;}
 .spm-hit{cursor:pointer;} .spm-hit:hover{stroke:#0b5a43;stroke-width:2;}
+/* v2.9.8 เลือกหลายชิ้น · ลากย้าย · Grid จุด */
+.ae-hit .ps-msel{fill:#e0218a;fill-opacity:.62;stroke:#8a0f52;stroke-width:1.4;stroke-dasharray:3 2}
+.ae-hit rect.ps-msel[data-part="concrete"]{fill-opacity:.3}
+.ae-hit [data-part^="bolt:"]{cursor:grab}
+svg.ps-busy,svg.ps-busy *{cursor:grabbing!important;user-select:none}
+svg.ps-hold .ae-hit .ae-sel{stroke-width:2.6}
+.ps-grid circle{fill:#7c8fa6;fill-opacity:.55}
+.ps-band{fill:rgba(37,99,235,.10);stroke:#2563eb;stroke-width:1.2;stroke-dasharray:5 3;pointer-events:none}
+.ps-tip{font:600 12px system-ui,sans-serif;fill:#8a0f52;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+#spSvg line.sp-mhit.ps-msel{stroke:rgba(224,33,138,.45)}
+#spSvg rect.sp-phit.ps-msel{fill:#e0218a;stroke:#8a0f52}
+#spSvg .ps-msel[data-spm-dbl]{outline:2px dashed #e0218a}
+.ps-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0 2px;font-size:12px}
+.ps-bar .ps-g{display:inline-flex;gap:4px;align-items:center;padding:3px 6px;border:1px solid #d6dee8;border-radius:8px;background:#f7fafc}
+.ps-bar button{font-size:12px;padding:3px 7px;border:1px solid #c9d4e0;border-radius:6px;background:#fff;cursor:pointer}
+.ps-bar button.on{background:#e0218a;color:#fff;border-color:#8a0f52}
+.ps-bar input[type=number]{width:52px;font-size:12px;padding:2px 4px}
+.ps-bar .ps-ck{display:inline-flex;gap:3px;align-items:center}
+.ps-bar .ps-msg{color:#8a0f52;font-weight:600}
+.ps-spbar{display:flex;gap:8px;align-items:center;font-size:12px;margin:4px 0;padding:4px 8px;border:1px dashed #e0218a;border-radius:8px;background:#fff0f7}
+.ps-spbar[hidden]{display:none}
+/* v2.9.8 รายการคำนวณ: ตัวอักษรรูปแบบเดียวทั้งเล่ม (ตั้งค่า font · ขนาด · สี ได้) — ค่ามาตรฐาน สีดำ 10.5 pt */
+.dc-sheet.dc-rs{font-family:var(--dc-font);font-size:var(--dc-fs);color:var(--dc-fg);}
+.dc-rs .dc-body,.dc-rs .dc-body p,.dc-rs .dc-body li,.dc-rs .dc-body td,.dc-rs .dc-body th,.dc-rs .dc-step,.dc-rs .dc-toc,.dc-rs .dc-toc ol{font-family:var(--dc-font);color:var(--dc-fg);}
+.dc-rs .dc-t,.dc-rs .dc-step{font-size:calc(var(--dc-fs) * .92);}
+.dc-rs .dc-muted,.dc-rs .dc-sm{font-size:calc(var(--dc-fs) * .88);color:var(--dc-fg);opacity:.82;}
+.dc-rs .dc-h,.dc-rs .dc-body h3,.dc-rs .dc-body h4,.dc-rs .dc-cover h1,.dc-rs .dc-cover h2{font-family:var(--dc-font);color:var(--dc-hc);}
+.dc-rs .dc-h{font-size:calc(var(--dc-fs) * 1.3);border-bottom-color:var(--dc-hc);}
+.dc-rs .dc-body h3{font-size:calc(var(--dc-fs) * 1.1);}
+.dc-rs .dc-body h4{font-size:var(--dc-fs);}
+.dc-rs .dc-head{color:var(--dc-hc);border-bottom-color:var(--dc-hc);font-family:var(--dc-font);}
+.dc-rs .dc-ok{color:var(--dc-ok);} .dc-rs .dc-ng{color:var(--dc-ng);}
+.dc-rs .dc-verdict.ok{color:var(--dc-ok);} .dc-rs .dc-verdict.ng{color:var(--dc-ng);}
+.dc-rs .dc-tb{font-family:var(--dc-font);color:var(--dc-fg);}
+.dc-rs .dc-no{font-weight:700;margin-right:1.5mm;}
+.dc-rsg input[type=color]{width:30px;height:22px;padding:0;border:1px solid #c9d4e0;vertical-align:middle;}
+.dc-rsg input[type=number]{width:54px;}
+.dc-rs .dc-body :is(p,li,td,th,div,span,b,small,h5,summary,label){font-family:var(--dc-font);}
+.dc-rs .dc-body :is(.step,.lc-block,.lc-block-h,.area-group,.ag-h,.ag-calc,.govern,.field,.plan-tot,.lc-sumtable){color:var(--dc-fg);font-size:calc(var(--dc-fs) * .92);}
+/* ===== v2.9.8 จัดหน้าแบบต่อเนื่อง ===== */
+.dc-sheet.dc-fpage{display:flex;flex-direction:column;overflow:hidden;}
+.dc-sheet.dc-fpage.dc-tall{overflow:visible;}
+.dc-fbody{flex:1 1 auto;min-height:0;overflow:hidden;}
+.dc-tall .dc-fbody{overflow:visible;}
+.dc-fbody > h2.dc-h:not(:first-child),.dc-flow1 .dc-body > h2.dc-h:not(:first-child){margin-top:6mm;}
+.dc-fbody svg,.dc-fbody img{max-height:225mm;}
+.dc-flow1 .dc-body table tr,.dc-flow1 .dc-body .dc-fig,.dc-flow1 .dc-body .dc-dg{break-inside:avoid;}
+.dc-flow1 .dc-body h2,.dc-flow1 .dc-body h3,.dc-flow1 .dc-body h4{break-after:avoid;}
+.dc-flowg label{display:block;margin:2px 0;}
+.dc-tcont thead th{background:#eef2f7;}
+/* v2.9.8 แผนภาพทุก combo */
+.dc-dgrid{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;margin:1mm 0 3mm;}
+.dc-dg{break-inside:avoid;border:0.2mm solid #c9d3df;padding:1mm;}
+.dc-dg svg.dc-clone{width:100%;height:auto;max-height:70mm;}
+.dc-dgt{font-size:8.5pt;font-weight:700;margin-bottom:0.5mm;}
+.dc-react tr:has(td b) td{background:#f2f5f9;}
+/* ===== v2.9.8 ตำแหน่ง Title block ทุกแผ่น ===== */
+.dc-sheet.dc-tbp-bottom .dc-foot{bottom:var(--dc-tbo,9mm);}
+.dc-sheet.dc-tbp-top{padding-top:calc(var(--dc-tbo,9mm) + 22mm);padding-bottom:14mm;}
+.dc-sheet.dc-tbp-top .dc-foot{top:var(--dc-tbo,9mm);bottom:auto;}
+.dc-sheet.dc-tbp-right{padding-right:calc(var(--dc-tbo,9mm) + 44mm);padding-bottom:14mm;}
+.dc-sheet.dc-tbp-left{padding-left:calc(var(--dc-tbo,9mm) + 50mm);padding-bottom:14mm;}
+.dc-sheet.dc-tbp-right .dc-foot,.dc-sheet.dc-tbp-left .dc-foot{top:12mm;bottom:12mm;width:38mm;display:flex;flex-direction:column;justify-content:flex-end;}
+.dc-sheet.dc-tbp-right .dc-foot{right:var(--dc-tbo,9mm);left:auto;}
+.dc-sheet.dc-tbp-left .dc-foot{left:var(--dc-tbo,9mm);right:auto;}
+.dc-tbp-right .dc-tb,.dc-tbp-right .dc-tb tbody,.dc-tbp-right .dc-tb tr,.dc-tbp-right .dc-tb td,
+.dc-tbp-left .dc-tb,.dc-tbp-left .dc-tb tbody,.dc-tbp-left .dc-tb tr,.dc-tbp-left .dc-tb td{display:block;width:auto!important;}
+.dc-tbp-right .dc-tb td,.dc-tbp-left .dc-tb td{border-bottom:none;}
+.dc-tbp-right .dc-tb tr:last-child td:last-child,.dc-tbp-left .dc-tb tr:last-child td:last-child{border-bottom:0.3mm solid #111;}
+.dc-tbp-right .dc-tb-pg,.dc-tbp-left .dc-tb-pg{font-size:11pt;}
+.dc-tbg select{max-width:100%;}
+
+/* v2.9.8 Title block แบบก่อสร้าง — แถบขวาแคบตามไฟล์ตัวอย่าง (A3 = 22.5 mm), ทุกขนาดคูณ --k = กว้างกระดาษ/420 */
+.dc-dwg.dc-tb2{--k:1;}
+.dc-dwg.dc-framed.dc-tb2::before{left:calc(15mm*var(--k));top:calc(9mm*var(--k));right:calc(9mm*var(--k));bottom:calc(9mm*var(--k));border-width:calc(0.5mm*var(--k));}
+.dc-dwg.dc-framed.dc-tb2 .dw-area{left:calc(18mm*var(--k));top:calc(12mm*var(--k));bottom:calc(12mm*var(--k));right:calc(9mm*var(--k) + max(20mm,22.5mm*var(--k)) + 3mm);}
+.tb2{position:absolute;top:calc(9mm*var(--k));right:calc(9mm*var(--k));bottom:calc(9mm*var(--k));width:max(20mm,calc(22.5mm*var(--k)));border-left:calc(0.5mm*var(--k)) solid #111;display:flex;flex-direction:column;font-size:max(4.2pt,calc(4.8pt*var(--k)));line-height:1.18;color:#111;background:#fff;overflow:hidden;}
+.tb2>*{border-bottom:0.25mm solid #111;padding:0.5mm 0.7mm;min-height:0;overflow:hidden;}
+.tb2>*:last-child{border-bottom:0;}
+.tb2-s{display:flex;flex-direction:column;}
+.tb2-l{font-weight:700;font-size:0.92em;letter-spacing:0.02em;}
+.tb2-v{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;}
+.tb2-ln{border-bottom:0.15mm solid #777;min-height:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb2-c{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word;}
+.tb2-b{font-weight:700;font-size:1.1em;}
+.tb2-hd{align-items:center;text-align:center;}
+.tb2-logo{max-width:90%;max-height:55%;object-fit:contain;margin:0 auto;}
+.tb2-co{font-weight:700;font-size:1.15em;}
+.tb2-ad{font-size:0.85em;}
+.tb2-r{flex:0 0 auto;}
+.tb2-2{display:flex;flex:0 0 auto;gap:0.6mm;}
+.tb2-2>div{flex:1;display:flex;flex-direction:column;}
+.tb2-no b{font-size:1.3em;}
+.tb2-rev table{width:100%;border-collapse:collapse;font-size:0.82em;table-layout:fixed;}
+.tb2-rev th,.tb2-rev td{border:0.15mm solid #555;padding:0 0.3mm;height:1.05em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.tb2-rev th:nth-child(1),.tb2-rev td:nth-child(1){width:14%;}
+.tb2-rev th:nth-child(3),.tb2-rev td:nth-child(3),.tb2-rev th:nth-child(4),.tb2-rev td:nth-child(4){width:20%;}
+.dc-tb2f summary{cursor:pointer;}
+.dc-tb2g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 10px;margin-top:6px;}
+.dc-tb2w{display:flex;flex-direction:column;font-size:12px;gap:2px;}
+.dc-tb2w textarea,.dc-tb2w input[type=text]{width:100%;box-sizing:border-box;font:inherit;}
+
+/* v2.9.8 3D: ผลวิเคราะห์ + แรงกระทำ */
+.sp-3dsep{font-size:12px;font-weight:600;color:#0B2545;margin-top:4px;}
+.sp-3dchk{display:flex;align-items:center;gap:4px;font-size:12px;}
+.sp-d3.active{background:#0B2545;color:#fff;}

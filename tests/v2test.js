@@ -5,6 +5,7 @@ const fire=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  await sleep(300);
+ /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  ok(!!d.getElementById('anchorApp')&&!!d.getElementById('supportApp'),'containers exist');
  const VB=(d.querySelector('.ver-badge')||{textContent:''}).textContent; ok(/^v\d+\.\d+(\.\d+)?$/.test(VB)&&d.querySelector('h1').textContent.includes(VB),'version label in h1 '+VB);
  ok(d.title.includes(VB),'title version');

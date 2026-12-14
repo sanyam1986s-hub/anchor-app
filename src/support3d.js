@@ -82,8 +82,9 @@ function create(canvas){
     });
     K=null;
     s.nodes.forEach(n=>labels.push({p:[n.x,0,n.y],t:n.id,c:'#C69214',node:true}));
-    Object.entries(s.loads||{}).forEach(([k,id])=>{ const n=s.nodes.find(q=>q.id===id); if(n) labels.push({arrow:true,p:[n.x,0,n.y],t:k}); });
+    if(!s.ov) Object.entries(s.loads||{}).forEach(([k,id])=>{ const n=s.nodes.find(q=>q.id===id); if(n) labels.push({arrow:true,p:[n.x,0,n.y],t:k}); });
     bbox={x0:Math.min(s.wall?-18:E.x0-35,E.x0),x1:E.x1+(s.wall?10:35),y0:-Wy/2,y1:Wy/2,z0:s.wall?E.z0-25:-15,z1:E.z1+(s.wall?25:20)};
+    if(s.ov){ const g=(s.ov.span||span)*0.24; bbox.x0-=g*0.4; bbox.x1+=g; bbox.z0-=g; bbox.z1+=g; }
   }
   function rot(p){ const c=Math.cos(st.yaw),s=Math.sin(st.yaw); const x1=p[0]*c-p[1]*s, y1=p[0]*s+p[1]*c;
     const ce=Math.cos(st.el), se=Math.sin(st.el); return {sx:x1, sy:p[2]*ce+y1*se, d:-y1*ce+p[2]*se}; }
@@ -105,9 +106,9 @@ function create(canvas){
       let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]; const nl=Math.hypot(...n)||1;
       return {p,sp,d,lit:0.6+0.4*Math.abs((n[0]*Ld[0]+n[1]*Ld[1]+n[2]*Ld[2])/nl),L:p.tag==='conc'?0:1}; });
     items.sort((A,B)=>A.L-B.L||A.d-B.d);
-    drawn=items; const SEL=st.sel, PINK=[224,33,138];
+    drawn=items; let MS=[]; try{ MS=api.msel||[]; }catch(_){} const SEL=st.sel||(MS.length?MS[MS.length-1]:null), PINK=[224,33,138];
     items.forEach(({p,sp,lit})=>{ ctx.beginPath(); sp.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
-      if(SEL){ const on=p.key===SEL; ctx.fillStyle=on?shade(PINK,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
+      if(SEL){ const on=p.key===SEL||MS.includes(p.key); ctx.fillStyle=on?shade(PINK,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
         ctx.strokeStyle=on?'#8a0f52':'rgba(60,70,80,.15)'; ctx.lineWidth=on?0.9:0.5; ctx.stroke(); return; }
       ctx.fillStyle=shade(p.rgb,lit,p.alpha); ctx.fill(); ctx.strokeStyle=p.tag==='conc'?'rgba(60,70,80,.35)':shade(p.rgb,lit*0.7,0.7); ctx.lineWidth=p.tag==='conc'?1:0.5; ctx.stroke(); });
     labels.forEach(l=>{ const q=scr(l.p);
@@ -116,9 +117,25 @@ function create(canvas){
       else if(l.node) halo(l.t,q[0]+6,q[1]+14,l.c,'bold 13px sans-serif'); else halo(l.t,q[0]+4,q[1],l.c,'bold 11px Sarabun, sans-serif'); });
     const O=[46,h-34]; [[1,0,0,'X','#c0392b'],[0,1,0,'Y','#1a7f37'],[0,0,1,'Z','#1F6FEB']].forEach(([x,y,z,t,c])=>{ const r=rot([x,y,z]); const e=[O[0]+24*r.sx,O[1]-24*r.sy];
       ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
+    if(scene.ov) drawOv(scene.ov);
     if(scene.title) halo(scene.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
     const hint=(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม · แตะ=เลือก · แตะ 2 ครั้ง=แก้ไข':'ลากหมุน · ล้อซูม · คลิก=เลือก · ดับเบิลคลิก=แก้ไข'; ctx.font='11px Sarabun, sans-serif'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif');
   }
+  /* v2.9.8 ซ้อนผลวิเคราะห์ในระนาบดัด (y = 0): ไดอะแกรม M V N · รูปโก่ง · ลูกศรแรงตามทิศจริง + ค่า · Reaction
+     พิกัดแบบจำลอง (x, y) → โลก [x, 0, y] ; ลูกศร: หาง = จุด − d·len, หัว = จุด (แรงกระทำเข้าหาจุด) */
+  const W3=q=>[q[0],0,q[1]];
+  function arrow3(a){ const tip=W3([a.at[0]-a.d[0]*a.len*0.06,a.at[1]-a.d[1]*a.len*0.06]), tail=W3([a.at[0]-a.d[0]*a.len,a.at[1]-a.d[1]*a.len]);
+    const h=scr(tip), t=scr(tail), dx=h[0]-t[0], dy=h[1]-t[1], L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, hs=a.thin?7:10;
+    ctx.strokeStyle=a.col; ctx.fillStyle=a.col; ctx.lineWidth=a.thin?1.4:2.6; ctx.beginPath(); ctx.moveTo(t[0],t[1]); ctx.lineTo(h[0]-ux*hs*0.6,h[1]-uy*hs*0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(h[0],h[1]); ctx.lineTo(h[0]-ux*hs-uy*hs*0.45,h[1]-uy*hs+ux*hs*0.45); ctx.lineTo(h[0]-ux*hs+uy*hs*0.45,h[1]-uy*hs-ux*hs*0.45); ctx.closePath(); ctx.fill();
+    if(a.t) halo(a.t,t[0]+4,t[1]-4,a.col); return {h,t}; }
+  function drawOv(o){ drawnOv=[];
+    (o.dia||[]).forEach(d=>{ const q=d.pts.map(p=>scr(W3(p))); ctx.beginPath(); q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+      ctx.globalAlpha=0.22; ctx.fillStyle=d.col; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=d.col; ctx.lineWidth=1.6; ctx.stroke(); });
+    (o.dash||[]).forEach(seg=>{ const a=scr(W3(seg[0])), b=scr(W3(seg[1])); ctx.save(); ctx.setLineDash&&ctx.setLineDash([6,3]); ctx.strokeStyle='#c0392b'; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.restore(); });
+    (o.arrows||[]).forEach(a=>drawnOv.push(Object.assign({kind:a.kind,F:a.F,d:a.d},arrow3(a))));
+    (o.labels||[]).forEach(l=>{ const q=scr(W3(l.at)); halo(l.t,q[0]+6,q[1]-6,l.col||'#0B2545'); }); }
+  let drawnOv=[];
   let drag=null; canvas.style.touchAction='none'; canvas.style.cursor='grab';
   const P2=new Map(); let pinch=null;
   const pinchStart=()=>{ const a=[...P2.values()]; pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2,zoom:st.zoom}; drag=null; };
@@ -143,7 +160,7 @@ function create(canvas){
     setScene(s){ scene=s; build(); draw(); }, redraw(){ draw(); },
     select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     setView(v){ const V={iso:[-38,22],front:[0,0],top:[0,90],side:[-90,0],end:[90,8]}[v]||[-38,22]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
-    toDataURL(){ return canvas.toDataURL('image/png'); }, polys:()=>polys, labels:()=>labels, project:p=>scr(p).slice(0,2),
+    toDataURL(){ return canvas.toDataURL('image/png'); }, polys:()=>polys, labels:()=>labels, overlay:()=>scene&&scene.ov, ovDrawn:()=>drawnOv, project:p=>scr(p).slice(0,2),
   };
   return api;
 }

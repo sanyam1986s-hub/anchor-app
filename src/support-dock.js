@@ -13,7 +13,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
-let cur='';           // '' | 'md' | 'in' | 'as'
+let cur='', quiet=0;   // '' | 'md' | 'in' | 'as'
+function outsideOk(t){ return !!t.closest('[data-adock],[data-adock-x],[data-dock],[data-dock-x],[role="dialog"],.rb-dlg,.ce-dlg,#ceDlg,.ae-full,.se-full,.ap-pop,#ldPop,.spm-pop,.sw-pop,.oj-pop,.ss-pop,.sm-pop,.sj-pop,.ui-tip,.tip-pop,#spMountPop,#swPop,#ojPop'); }
 const PANE={in:'spInTabs'};  // v2.8.3: แท็บป้อนค่าเดียว — 0. รูปแบบ·โหมด และ 🎯 ชิ้นที่เลือก เป็นแท็บย่อยในแผงนี้
 function card(){ const s=$('spSvg'); return s&&s.closest('.card'); }
 function place(){ const c=card(), bar=$('spMdlBar'); if(!c||!bar) return;
@@ -41,7 +42,9 @@ function build(){
   bar.insertBefore(g,bar.firstChild);
   g.addEventListener('click',e=>{ const b=e.target.closest('[data-dock]'); if(b){ toggle(b.dataset.dock); return; } if(e.target.closest('[data-dock-x]')) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&cur&&!(window.SupportEditor&&SupportEditor.isOpen)&&!document.querySelector('.ss-pop.open,.sm-pop.open,.sj-pop.open')) close(); });
-  if(window.SupportEditor&&SupportEditor.onSelect) SupportEditor.onSelect(s=>{ if(s) open('as'); else paint(); });  // คลิกชิ้นส่วน → แท็บป้อนค่า · 🎯 ชิ้นที่เลือก
+  /* v2.9.8 คลิกนอกแผงป้อนค่า = ซ่อนแผงทันที (ค่าที่ป้อนยังอยู่) */
+  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('spInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; quiet=Date.now()+700; close(); },true);
+  if(window.SupportEditor&&SupportEditor.onSelect) SupportEditor.onSelect(s=>{ if(s&&Date.now()>=quiet) open('as'); else paint(); });  // คลิกชิ้นส่วน → แท็บป้อนค่า · 🎯 ชิ้นที่เลือก
   if(window.SupportLayout&&!SupportLayout.__dk){ SupportLayout.__dk=1; const st=SupportLayout.setTab;
     SupportLayout.setTab=function(k,quiet){ const r=st.apply(this,arguments); if(!quiet&&k!=='p3') open('in'); return r; }; }
   window.addEventListener('resize',place);

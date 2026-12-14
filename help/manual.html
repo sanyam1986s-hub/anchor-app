@@ -284,6 +284,7 @@
 <li>กด ⚙️ ปรับอัตโนมัติแล้วปิด → {{EX:ed_auto}} · {{EX:ed_b1a}} · หน้าแก้ไข{{EX:ed_closed}}</li></ol></div>
 <figure class="hp-fig hp-2">{{FIG:ed_failratio}}{{FIG:ed_close}}<figcaption>รูปที่ 5ช — หลังย้าย Anchor #1 ชิดขอบ: Ratio และรายการไม่ผ่าน (ซ้าย) · แถบเตือนก่อนปิด (ขวา)</figcaption></figure>
 <h3 id="hp-phi">5.8 ค่า φ ตาม ACI 318-25 Table 17.5.3 และตารางผลตรวจฝังในรูป (v2.5.3)</h3>
+<div class="hp-tip">v2.9.8: เลือก <b>แหล่งค่า φ</b> ได้ในหน้า Anchor — ACI 318-25 (ค่าเริ่มต้น ตามตารางนี้) หรือทางเลือก วสท. (ACI 318-11 §D.4.5 คู่กับ 1.4D+1.7L) ดูหัวข้อ 9ค.5</div>
 <p><b>ค่า φ</b> โปรแกรมเลือกให้อัตโนมัติจากชนิด Anchor และเกรดเหล็ก แสดงในแถว “ความเหนียวเหล็ก Anchor / Anchor Category” ใต้ช่อง f<sub>ya</sub>, f<sub>uta</sub> พร้อมป้ายสรุป φ ที่ใช้จริงทุกโหมด</p>
 <table class="hp-tbl"><tr><th>โหมดวิบัติ</th><th>Cast-in (Headed)</th><th>Post-installed (Mechanical / Adhesive)</th><th>อ้างอิง</th></tr>
 <tr><td>Steel ดึง / เฉือน</td><td colspan="2">เหล็กเหนียว 0.75 / 0.65 · เหล็กเปราะ 0.65 / 0.60 (F1554, SS400, Class 4.6 = เหนียว · 8.8 ขึ้นไป = เปราะ)</td><td>17.5.3(a)</td></tr>
@@ -419,9 +420,9 @@
 <tr><td>🗂️ Load Case</td><td>D (น้ำหนักคงที่ + น้ำหนักตัวเอง + ค่า D ในตาราง) และ L (ค่า L, H ในตาราง) คงที่ · เพิ่ม/แก้ชื่อ/ชนิด/ลบ Case อื่น (Wind, Seismic, Other) · ลบ Case แล้วตัวคูณและแรงที่ใช้ Case นั้นถูกลบด้วย (↶ คืนได้)</td></tr>
 <tr><td>➡️ แรงบน Member</td><td>ตาราง: Member · Case · ชนิด P (kg) / U (kg/m) · ทิศ · ค่า · a · b · ระยะสัมพัทธ์ 0–1 หรือ cm · ✏️ แก้ในหน้าต่าง · 🗑 ลบ · ปุ่ม <b>➕ แรงจุด (P)</b> / <b>➕ แรงแผ่สม่ำเสมอ (U)</b></td></tr></table>
 <table class="hp-tbl"><tr><th>ชุดสำเร็จรูป</th><th>กำลังประลัย (ออกแบบหน้าตัด จุดต่อ แผ่น Anchor)</th><th>ใช้งาน (ตรวจโก่งตัว)</th></tr>
-<tr><td>ASCE 7-22 LRFD §2.3.1 (ค่าเริ่มต้น)</td><td>U1 1.4D · U2 1.2D+1.6L · U3 1.2D+0.5W · U4 1.2D+W+L · U5 0.9D+W · U6 1.2D+E+L · U7 0.9D+E</td><td>S D+L</td></tr>
+<tr><td>ASCE 7-22 LRFD §2.3.1 (ค่าเริ่มต้นเมื่อเลือกวิธี 360-22 LRFD)</td><td>U1 1.4D · U2 1.2D+1.6L · U3 1.2D+0.5W · U4 1.2D+W+L · U5 0.9D+W · U6 1.2D+E+L · U7 0.9D+E</td><td>S D+L</td></tr>
 <tr><td>ASCE 7-22 ASD §2.4.1</td><td>— (ใช้คู่กับชุด LRFD โดยกด ➕ ต่อท้าย)</td><td>A1 D · A2 D+L · A3 D+0.6W · A4 D+0.75L+0.45W · A5 0.6D+0.6W · A6 D+0.7E · A7 D+0.75L+0.525E · A8 0.6D+0.7E</td></tr>
-<tr><td>กฎกระทรวง พ.ศ. 2566 ข้อ 6–7</td><td>T1 1.4D+1.7L · T2 0.75(1.4D+1.7L)+1.6W · T3 0.9D+1.6W · T4 0.75(1.4D+1.7L)+1.0E · T5 0.9D+1.0E</td><td>TS1 D+L · TS2 D+0.75(L+W) · TS3 0.6D+W · TS4 D+0.7E · TS5 D+0.525E+0.75L · TS6 0.6D+0.7E</td></tr></table>
+<tr><td>กฎกระทรวง พ.ศ. 2566 ข้อ 6–7 (ค่าเริ่มต้น v2.9.8: เหล็ก ASD 89 ใช้ TS · Anchor ใช้ T)</td><td>T1 1.4D+1.7L · T2 0.75(1.4D+1.7L)+1.6W · T3 0.9D+1.6W · T4 0.75(1.4D+1.7L)+1.0E · T5 0.9D+1.0E</td><td>TS1 D+L · TS2 D+0.75(L+W) · TS3 0.6D+W · TS4 D+0.7E · TS5 D+0.525E+0.75L · TS6 0.6D+0.7E</td></tr></table>
 <p class="hint">ชุดที่อ้าง Case W หรือ E ที่ยังไม่มีแรง จะถูกข้ามอัตโนมัติ (จึงเห็นเฉพาะ T1, TS1 จนกว่าจะใส่แรงลม) · ถ้าไม่มีชุดกำลังประลัยหรือชุดใช้งานเหลือเลย โปรแกรมเติม U2 = 1.2D+1.6L หรือ S = D+L ให้ · ชุด ± เช่น T2− คือแรงลมกลับทิศ (ตัวคูณ W ติดลบ)</p>
 <h3>ป้อนแรงโดยกดที่ Member (แบบ ETABS: Assign ▸ Frame Loads)</h3>
 <ol class="hp-ol">
@@ -1006,6 +1007,73 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 <figure class="hp-fig">{{FIG:ep_f}}<figcaption>รูปที่ 26 — ช่องพารามิเตอร์ EP และ y<sub>t</sub> (พิมพ์สูตรได้)</figcaption></figure>
 </section>
 
+<section class="hp-sec" id="hp-v298" data-title="v2.9.8: เลือกหลายชิ้น · ASD 89 · ชุดแรง Anchor · φ · รายการคำนวณ · Title block แบบ">
+<h2>9ค. เครื่องมือใหม่ v2.9.8 — เลือก/ลาก/Grid, วิธีออกแบบ ASD 89 (ค่าเริ่มต้น), ชุดแรงจุดต่อคอนกรีต, ค่า φ, รายการคำนวณ และ Title block แบบก่อสร้าง</h2>
+<h3>9ค.1 เลือกหลายชิ้นส่วน (ทุกชิ้น: Bolt, แผ่น, คอนกรีต, Member)</h3>
+<div class="hp-step"><span class="hp-n">1</span><b>คลิก</b> = เลือกชิ้นเดียว · <b>Ctrl+คลิก</b> = เพิ่ม/ถอดออกจากชุด · <b>คลิกค้าง</b> แล้วลาก = ลากกรอบ ▭ (ปุ่ม ▭ ในแถบเครื่องมือ) หรือ Lasso ➰ อิสระ (ปุ่ม ➰ หรือกด Alt ค้าง)</div>
+<div class="hp-step"><span class="hp-n">2</span>ชิ้นที่เลือกเป็นสีชมพู · แถบเครื่องมือด้านบนผังบอกจำนวนชิ้น มีปุ่ม <b>🗑 ลบ</b> · <b>➕ Bolt</b> (ที่จุด Grid ว่าง) · <b>ย้าย ΔX ΔY</b> · ใช้ได้ทั้งผัง Anchor, รูป 2D Support และภาพ 3D</div>
+<div class="hp-step"><span class="hp-n">3</span>หน้า Support: เลือกหลาย Member แล้วกด <b>🧩 ใช้หน้าตัดเดียวกัน</b></div>
+<div class="hp-tip">ตัวอย่างจริง: {{EX:ps_sel}}</div>
+<figure class="hp-fig">{{FIG:ps_bar}}<figcaption>รูปที่ 27 — แถบเครื่องมือเลือก/ลาก: โหมดกรอบ/Lasso · Grid X, Y · แสดง Grid · Snap · ลบ · เพิ่ม Bolt</figcaption></figure>
+<figure class="hp-fig">{{FIG:ps_sel}}<figcaption>รูปที่ 28 — ผัง Anchor เมื่อเลือกหลายชิ้น (ไฮไลต์ชมพู) และ Grid จุด</figcaption></figure>
+<h3>9ค.2 ลากย้ายตามแกน X/Y + Grid จุด</h3>
+<div class="hp-step"><span class="hp-n">1</span>ตั้งระยะ Grid X และ Y แยกกัน (cm) · ติ๊ก <b>แสดง</b> เพื่อเห็นจุด Grid · ติ๊ก <b>Snap</b> ให้ปลายทางลงจุด Grid</div>
+<div class="hp-step"><span class="hp-n">2</span>ลากชิ้นที่เลือกไปตำแหน่งใหม่ (Bolt / แผ่น) · ปุ่มลูกศรบนแป้นพิมพ์ย้ายทีละ 1 ช่อง Grid · ค่าพิกัดในตารางเปลี่ยนตาม แล้วคำนวณใหม่ทันที</div>
+<div class="hp-tip">Member ของ Support เป็นแบบ parametric (ระยะ a, H, L) จึงย้ายด้วยการแก้พารามิเตอร์/ดับเบิลคลิกตัวเลขในรูป · การลากใช้กับผัง Anchor และแผ่นเหล็ก</div>
+<h3>9ค.3 คลิกนอกแผงป้อนค่า → แผงซ่อนทันที</h3>
+<div class="hp-step"><span class="hp-n">1</span>แผง 📝 ป้อนค่า (Anchor และ Support) ปิดเองเมื่อคลิกที่รูปหรือพื้นที่อื่น · ค่าที่ป้อนแล้วยังอยู่ครบ กดปุ่ม 📝 เพื่อเปิดใหม่</div>
+<h3>9ค.4 วิธีออกแบบเหล็กรูปพรรณ / แผ่นเหล็ก: AISC ASD 1989 (ค่าเริ่มต้น) · 360-22 ASD · 360-22 LRFD</h3>
+<div class="hp-step"><span class="hp-n">1</span>หน้า Support → การ์ด <b>2. วิธีออกแบบ วัสดุ และหน้าตัดเหล็ก</b> → ช่อง <b>วิธีออกแบบ</b> (ค่าเริ่มต้น <b>AISC ASD 1989 — หน่วยแรงที่ยอมให้</b>)</div>
+<div class="hp-step"><span class="hp-n">2</span>เปลี่ยนวิธี → โปรแกรมโหลดชุด Load Combination และ factor ของวิธีนั้นทันที แล้วคำนวณใหม่ทุกรายการ: ASD 89 = ชุดใช้งานกฎกระทรวง (TS) · 360-22 ASD = ASCE 7 §2.4 (A) · 360-22 LRFD = ASCE 7 §2.3 (U)</div>
+<div class="hp-step"><span class="hp-n">3</span>สมการ ASD 89: แรงดึง D1 (F<sub>t</sub> = 0.60F<sub>y</sub> ≤ 0.50F<sub>u</sub>) · แรงอัด E2-1/E2-2 (C<sub>c</sub>) · ดัด F1 (0.66F<sub>y</sub> / F1-3 / F1-6,7,8 ≤ 0.60F<sub>y</sub>), F2, F3 · เฉือน F4 (0.40F<sub>y</sub>) · แรงร่วม H1-1, H1-2, H1-3, H2-1 · แผ่นฐาน F<sub>b</sub> = 0.75F<sub>y</sub>, F<sub>p</sub> = 0.35f'c√(A<sub>2</sub>/A<sub>1</sub>) ≤ 0.70f'c (J9) · รอยเชื่อม 0.30F<sub>EXX</sub></div>
+<div class="hp-step"><span class="hp-n">4</span>รายการคำนวณมีกล่อง <b>⚙ วิธีออกแบบและชุดแรงที่ใช้</b> บอกชุดแรงของเหล็กและของ Anchor แยกกันทุกครั้ง · Bolt ยึดเหล็ก/Gusset ยังตรวจด้วย AISC 360-22 J3 กับแรงประลัยชุดเดียวกับ Anchor</div>
+<figure class="hp-fig">{{FIG:meth_card}}<figcaption>รูปที่ 29 — ช่องเลือกวิธีออกแบบ และชุดแรงจุดต่อคอนกรีต (Anchor)</figcaption></figure>
+<figure class="hp-fig">{{FIG:meth_blk}}<figcaption>รูปที่ 30 — กล่องสรุปวิธีออกแบบในรายการคำนวณ (ค่าเริ่มต้น ASD 89 + Anchor กฎกระทรวง 2566)</figcaption></figure>
+<div class="hp-tip">ตัวอย่างจริง (โปรแกรมคำนวณ): {{EX:meth}}</div>
+<div class="hp-tip"><b>ตัวอย่างตรวจมือ ASD 89</b> — เสา H-200×100×5.5×8 (SS400 F<sub>y</sub> 2,400 ksc) ยาว 3.00 m, P = 3,000 kg, M = 600 kg-m, K = 1, C<sub>b</sub> = 1: {{EX:asd89}}</div>
+<h3>9ค.5 ชุดแรงออกแบบจุดต่อคอนกรีต (Anchor) และค่า φ</h3>
+<div class="hp-step"><span class="hp-n">1</span>การ์ด 2 → ช่อง <b>ชุดแรง Anchor</b>: <b>กฎกระทรวง พ.ศ. 2566 ข้อ 7 (กำลังประลัย วสท.) — ค่าเริ่มต้น</b> T1 1.4D+1.7L · T2 0.75(1.4D+1.7L)+1.6W · T3 0.9D+1.6W · T4/T5 +1.0E · หรือ ACI 318-25 Table 5.3.1 (1.2D+1.6L …) · หรือ NFPA 13 (ท่อดับเพลิง)</div>
+<div class="hp-step"><span class="hp-n">2</span>สมการกำลังของ Anchor ใช้ ACI 318-25 บทที่ 17 เต็ม 100% ทุกกรณี · หน้า Anchor ช่อง <b>แหล่งค่า φ</b>: <b>ACI 318-25 Table 17.5.3 (ค่าเริ่มต้น)</b> หรือ <b>ทางเลือก วสท.</b> = ชุด φ ของ ACI 318-11 §D.4.5 Condition B ที่ใช้คู่กับ factor 1.4D+1.7L (มาตรฐาน วสท. 1008 ไม่มีบท Anchor จึงใช้ชุด φ ของ ACI ฉบับเดียวกับ load factor นั้น)</div>
+<table class="hp-tbl"><tr><th>φ</th><th>ACI 318-25 (ค่าเริ่มต้น)</th><th>ทางเลือก วสท. (ACI 318-11 App. D)</th></tr>
+<tr><td>เหล็ก ดึง / เฉือน (เหนียว)</td><td>0.75 / 0.65</td><td>0.80 / 0.75</td></tr>
+<tr><td>เหล็ก ดึง / เฉือน (เปราะ)</td><td>0.65 / 0.60</td><td>0.70 / 0.65</td></tr>
+<tr><td>คอนกรีต Cast-in (Breakout, Pullout)</td><td>0.70</td><td>0.75</td></tr>
+<tr><td>Post-installed Category 1 / 2 / 3</td><td>0.65 / 0.55 / 0.45</td><td>0.75 / 0.65 / 0.55</td></tr>
+<tr><td>Breakout เฉือน, Pryout, Side-face blowout</td><td>0.70</td><td>0.75</td></tr></table>
+<figure class="hp-fig">{{FIG:phi_src}}<figcaption>รูปที่ 31 — ช่องเลือกแหล่งค่า φ ในหน้า Anchor</figcaption></figure>
+<div class="hp-tip">ตัวอย่างจริง (ค่าเริ่มต้นของหน้า Anchor): {{EX:phi}}</div>
+<h3>9ค.6 รายการคำนวณ: รูปแบบตัวอักษร · เลขหัวข้อ · การจัดหน้า · Title block</h3>
+<div class="hp-step"><span class="hp-n">1</span>📑 ศูนย์เอกสาร → รายการคำนวณ: ทั้งเล่มใช้ตัวอักษรแบบเดียว (ค่าเริ่มต้น Sarabun 10.5 pt สีดำ) · หัวข้อเรียงเลขอัตโนมัติ 1 / 1.1 / 1.1.1 · ตั้งแบบอักษร ขนาด และสีตัวอักษร/หัวข้อ/เส้นได้ · ปุ่ม ↺ กลับค่ามาตรฐาน</div>
+<div class="hp-step"><span class="hp-n">2</span><b>จัดหน้า</b>: ต่อเนื่อง (เนื้อหาต่อกันเต็มหน้า ไม่เสียกระดาษ) หรือ ไม่ต่อเนื่อง (ขึ้นหน้าใหม่ทุกบท)</div>
+<div class="hp-step"><span class="hp-n">3</span><b>ตารางรายละเอียด (Title block) — ทุกแผ่น</b>: เลือกตำแหน่ง ท้ายแผ่น (ค่าเริ่มต้น) · บนแผ่น · แถบขวา · แถบซ้าย และระยะจากขอบ</div>
+<div class="hp-step"><span class="hp-n">4</span>รายงานละเอียด: แผนภาพ G / D / M / V / N ทุก combo · ตาราง Reaction ทุก combo · ตารางสรุปแรงออกแบบของทุกชิ้นส่วนตาม Load Combination</div>
+<figure class="hp-fig">{{FIG:dc_rs}}<figcaption>รูปที่ 32 — ตั้งค่าตัวอักษร ขนาด และสี</figcaption></figure>
+<figure class="hp-fig">{{FIG:dc_flow}}<figcaption>รูปที่ 33 — จัดหน้า ต่อเนื่อง / ไม่ต่อเนื่อง</figcaption></figure>
+<figure class="hp-fig">{{FIG:dc_tbpos}}<figcaption>รูปที่ 34 — ตำแหน่ง Title block ของรายการคำนวณ</figcaption></figure>
+<div class="hp-tip">ตัวอย่างจริง: {{EX:dc}}</div>
+<h3>9ค.7 Title block แบบก่อสร้าง (เฉพาะแผ่นแบบ) ตามรูปแบบแถบขวาแคบ</h3>
+<div class="hp-step"><span class="hp-n">1</span>📑 ศูนย์เอกสาร → แบบ (Drawing) → เปิด <b>📋 Title block แบบ</b> · รูปแบบ <b>แถบขวาแคบ (ตามไฟล์ตัวอย่าง)</b> เป็นค่าเริ่มต้น หรือเลือกแบบเดิม (กว้าง 68 mm)</div>
+<div class="hp-step"><span class="hp-n">2</span>ป้อนค่าได้ทุกช่อง: โลโก้ (PNG/JPG ≤ 300 KB) · บริษัท/ที่อยู่ · OWNER · ARCHITECTS · STRUCTURAL / ELECTRICAL / MECHANICAL / ENVIRONMENTAL / INDUSTRIAL ENGINEERS · INTERIOR DESIGNERS · CONTRACTOR · PROJECT NAME · LOCATION · DRAWING TITLE · ISSUED / REVISION (บรรทัดละรายการ “ครั้งที่ | รายละเอียด | โดย | วันที่”) · DRAWING BY / DATE · APPROVED BY / DATE · JOB No · อักษรนำหน้าเลขแผ่น</div>
+<div class="hp-step"><span class="hp-n">3</span>ช่องที่เว้นว่างใช้ข้อมูลโครงการอัตโนมัติ (ชื่อโครงการ, ผู้ออกแบบ, ผู้ตรวจ, วันที่, เลขที่) · SCALE, DRAWING No. (S-01, S-02 …) และ TOTAL เติมเองทุกแผ่น</div>
+<div class="hp-step"><span class="hp-n">4</span>กรอบและแถบปรับขนาดตามกระดาษอัตโนมัติ: k = กว้างกระดาษ / 420 mm (A3 = 1.00, A4 = 0.71) · แถบกว้าง max(20, 22.5k) mm · ระยะกรอบ 9k mm · รายการคำนวณยังใช้ Title block ของตัวเอง</div>
+<figure class="hp-fig">{{FIG:tb2_form}}<figcaption>รูปที่ 35 — แผงป้อนค่า Title block แบบ (ทุกช่อง)</figcaption></figure>
+<figure class="hp-fig">{{FIG:tb2}}<figcaption>รูปที่ 36 — แถบ Title block ด้านขวาของแผ่นแบบ A3 (ตัวอย่างค่าจริง)</figcaption></figure>
+<div class="hp-tip">ตัวอย่างจริง: {{EX:tb2}}</div>
+<h3>9ค.8 แรงกระทำ ทิศทาง และผลวิเคราะห์ ทั้ง 2D และ 3D</h3>
+<table class="hp-tbl"><tr><th>ช่องป้อน</th><th>ค่า +</th><th>ค่า −</th><th>แสดงในรูป</th></tr>
+<tr><td>D, L (kg)</td><td>แรงดิ่งลง ↓</td><td>แรงยก ↑ (ขึ้นคำว่า "ยก")</td><td>ลูกศรแดงที่จุดรับแรง + ค่า P (คูณ Factor ของชุดที่เลือกแล้ว)</td></tr>
+<tr><td>H (kg)</td><td>แรงราบไปทาง +X (ออกจากผนัง) →</td><td>เข้าหาผนัง ←</td><td>ลูกศรราบ + ค่า H</td></tr>
+<tr><td>แรงบน Member: ทิศ G / GX / GY / L1 / L2</td><td>G = ลง, GX = +X, GY = +Y, L1 = ตามแกน, L2 = ตั้งฉาก</td><td>กลับทิศ</td><td>ลูกศรเรียงตามความยาว + "กรณี ค่า หน่วย (×Factor)"</td></tr></table>
+<div class="hp-step"><span class="hp-n">1</span>ค่าที่ลูกศรแสดง = ค่าที่ใช้วิเคราะห์จริงของชุดแรงที่เลือก (Factor × D + Factor × L) — ลูกศร 2D และ 3D ชี้ทิศเดียวกับเครื่องหมายของแรงเสมอ</div>
+<div class="hp-step"><span class="hp-n">2</span>แผนภาพ 2D: เลือก D (โก่ง) / M / V / N → แสดง Reaction สีเขียว (R<sub>x</sub>, R<sub>y</sub>, M) ที่จุดรองรับพร้อมค่า</div>
+<div class="hp-step"><span class="hp-n">3</span>3D: แถบ <b>ผลวิเคราะห์ใน 3D</b> → เลือก โมเดล / D / M / V / N · ติ๊ก <b>แรงกระทำ</b> และ <b>Reaction</b> เพื่อแสดง/ซ่อนลูกศร · ชื่อชุดแรงแสดงที่หัวภาพ</div>
+<div class="hp-step"><span class="hp-n">4</span>ตรวจผลด้วยมือ: ΣF<sub>x</sub> = ΣF<sub>y</sub> = ΣM = 0 และ M ที่จุดรองรับ = P × ระยะ + wL²/2 (โปรแกรมทดสอบอัตโนมัติทั้ง T1–T6)</div>
+<figure class="hp-fig">{{FIG:ld2d}}<figcaption>รูปที่ 37 — 2D: ลูกศรแรง P (ค่าจริงตามชุดแรง) + Reaction ที่จุดรองรับ + แผนภาพ M</figcaption></figure>
+<figure class="hp-fig">{{FIG:ld3d}}<figcaption>รูปที่ 38 — 3D: ลูกศรแรงกระทำ + Reaction + แผนภาพ M บนโมเดล</figcaption></figure>
+<div class="hp-tip">ตัวอย่างจริง (ตรวจมือ): {{EX:ld_t2}}</div>
+<div class="hp-tip">ตัวอย่างจริง (ตรวจมือ): {{EX:ld_t5}}</div>
+</section>
+
 <section class="hp-sec" id="hp-cmd" data-title="รวมคำสั่งและปุ่มลัด">
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
@@ -1064,6 +1132,17 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.9.8"><b>v2.9.8 — 15 ธ.ค. 2569</b><ul>
+<li>เลือกหลายชิ้น: คลิกค้าง · Ctrl+คลิก เพิ่ม/ถอด · ลากกรอบ ▭ หรือ Lasso ➰ อิสระ (Alt ค้าง) — ผัง Anchor, รูป 2D Support และภาพ 3D</li>
+<li>ลากย้าย Bolt / แผ่นเหล็กได้อิสระตามแกน X, Y · Grid จุดตั้งระยะ X, Y แยกกัน · เปิด/ปิดแสดง Grid · เปิด/ปิด Snap · ➕ Bolt ที่จุด Grid ว่าง · 🗑 ลบ · ย้ายตาม ΔX ΔY · ลูกศรย้ายทีละช่อง</li>
+<li>Support: เลือกหลาย Member แล้วกด 🧩 ใช้หน้าตัดเดียวกัน</li>
+<li>แผง 📝 ป้อนค่า (Anchor และ Support): คลิกนอกแผงแล้วแผงซ่อนทันที ค่าที่ป้อนยังอยู่</li>
+<li>รายการคำนวณ: ตัวอักษรแบบเดียว · เลขหัวข้ออัตโนมัติ 1/1.1/1.1.1 · ตั้งแบบอักษร ขนาด สี · จัดหน้าต่อเนื่อง/ไม่ต่อเนื่อง · Title block ทุกแผ่นเลือกตำแหน่งได้ · แผนภาพ G D M V N, Reaction และตารางแรงออกแบบครบทุก combo</li>
+<li>วิธีออกแบบเหล็กรูปพรรณ/แผ่นเหล็ก: AISC ASD 1989 เป็นค่าเริ่มต้น + 360-22 ASD / LRFD · เปลี่ยนวิธีแล้วโหลดชุดแรงและ factor ทันที (โครงการเก่าที่บันทึกไว้ยังเป็น LRFD)</li>
+<li>แรงกระทำ: ลูกศร 2D แสดงทิศจริงตามเครื่องหมาย (D ติดลบ = แรงยก ↑, H ติดลบ = ←) พร้อมค่าที่ใช้วิเคราะห์ · 3D แสดงแรง/แรงบน Member/Reaction + แผนภาพ D M V N · ตรวจสมดุลและโมเมนต์ด้วยมือ T1–T6 (หัวข้อ 9ค.8)</li>
+<li>จุดต่อคอนกรีต (Anchor): เลือกชุดแรงได้ — ค่าเริ่มต้นกำลังประลัยกฎกระทรวง 2566 (วสท.) / ACI 318-25 / NFPA 13 · สมการ ACI 318-25 เต็ม 100% · ค่า φ เลือก ACI 318-25 (ค่าเริ่มต้น) หรือทางเลือก วสท.</li>
+<li>Title block แบบก่อสร้างรูปแบบแถบขวาแคบ ช่องป้อนครบทุกช่อง (โลโก้, OWNER … JOB No, Revision) ปรับขนาดตามกระดาษอัตโนมัติ (เฉพาะแผ่นแบบ)</li>
+</ul></div>
 <div class="hp-ver" data-ver="2.9.7"><b>v2.9.7 — 14 ธ.ค. 2569</b><ul>
 <li>มุมมอง 🧊 3D เต็มแท็บทุกแบบ (T1–T6) คำสั่งไดอะแกรม/ชุดแรง/มุมมองย้ายเป็นแผงด้านซ้าย</li>
 <li>ทุกช่องตัวเลขพิมพ์สูตร + − × ÷ ^ ( ) ได้ กด Enter คำนวณ · สูตรผิดคืนค่าเดิม</li>

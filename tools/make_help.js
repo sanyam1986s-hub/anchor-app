@@ -29,11 +29,11 @@ function png3d(res,name,view){
   const v=globalThis.Anchor3D.create(c); v.setScene(sc); if(view) v.setView(view);
   const b=c.toBuffer('image/jpeg',82); return `<img class="hp-img" alt="${name}" src="data:image/jpeg;base64,${b.toString('base64')}">`;
 }
-function png3s(cfg,an,pcs,name,view){
+function png3s(cfg,an,pcs,name,view,ov){
   if(!createCanvas) return '';
   globalThis.devicePixelRatio=1; if(!globalThis.Support3D) require(path.join(ROOT,'src','support3d.js'));
   const c=createCanvas(760,480); c.clientWidth=760; c.clientHeight=480; c.style={}; c.addEventListener=()=>{};
-  const v=globalThis.Support3D.create(c); v.setScene(JSON.parse(JSON.stringify(globalThis.Support3D.buildScene(cfg,an,pcs)))); if(view) v.setView(view);
+  const v=globalThis.Support3D.create(c); const sc=JSON.parse(JSON.stringify(globalThis.Support3D.buildScene(cfg,an,pcs))); if(ov) sc.ov=ov; v.setScene(sc); if(view) v.setView(view);
   const b=c.toBuffer('image/jpeg',82); return `<img class="hp-img" alt="${name}" src="data:image/jpeg;base64,${b.toString('base64')}">`;
 }
 /* ภาพจากการ์ดจุดต่อ: เปลี่ยน id marker เป็นชุดเฉพาะของคู่มือ (ไม่ชนกับโปรแกรม) แล้วลบ id อื่น */
@@ -98,6 +98,8 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
   set('ly_dL',20); await sleep(30);
   /* ================= ตัวอย่างที่ 2: ขาแขวนรางเคเบิล T3 ยึดผนัง → ส่งตรวจ Anchor ================= */
   w.showAppTab('support'); await sleep(200);
+  /* v2.9.8: ตัวอย่าง 2–3 เขียนไว้ด้วย AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 — ดูหัวข้อ 9ค.) */
+  { const sm=$('sp_method'), sa=$('sp_aset'); if(sm&&sa){ sm.value='LRFD'; sa.value='ACI'; fire(sm,'change'); await sleep(200); } }
   FIG.sp_tpls=shot($('spTpls'));
   d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(150);
   set('sp_p_L1',45); set('sp_p_L2',25); set('sp_p_H',45);
@@ -741,6 +743,59 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
     U.mountOpen(0); await sleep(120); const mp=$('spMountPop'); FIG.mnt_pop7=mp?shot(mp.querySelector('.spm-box')):''; U.mountClose();
     U.setMounts('T6',[]); U.compute(); await sleep(150);
   }catch(e){ console.log('v2.9.7 fig error',e&&e.stack); }
+  /* v2.9.8 ตัวอย่างจริง: เลือกหลายชิ้น/ลาก/Grid · วิธีออกแบบ ASD 89 (ค่าเริ่มต้น) · ชุดแรง Anchor · φ · รายการคำนวณ · Title block แบบ */
+  try{ const PS=w.PartSelect, AE=w.AnchorEditor, U=w.SupportUI, SE=w.SupportEngine, DC=w.DocCenter, ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
+    w.showAppTab('anchor'); await sleep(250);
+    if(PS){ PS.setGrid&&PS.setGrid({gx:2.5,gy:2.5,show:true,snap:true,mode:'box'}); const bb=w.getBolts().map(b=>+b.y), ym=(Math.min(...bb)+Math.max(...bb))/2; const ks=PS.boxSelect(-200,-200,200,200); await sleep(120);
+      FIG.ps_bar=shot($('psBar')); const pl=$('dualPlan')&&$('dualPlan').querySelector('.ae-hit')?'dualPlan':'diagram'; FIG.ps_sel=svgFig(pl,560,true);
+      EX.ps_sel=`กรอบ ▭ ลากครอบทั้งแผ่น → เลือก ${ks.length} ชิ้น (${ks.join(', ')}) · Grid X = Y = 2.5 cm · Snap เปิด`; PS.clear&&PS.clear(); }
+    /* φ ของ Anchor: ACI 318-25 (ค่าเริ่มต้น) เทียบทางเลือก วสท. — ตัวอย่างค่าเริ่มต้นของโปรแกรม */
+    { const ps=$('phiSrc'); if(ps){ const A0=w.calculateAll(), P0=w.eval('phiSet')($('anchorType').value);
+        FIG.phi_src=shot(ps.closest('.field')); ps.value='EIT'; ev(ps,'change'); await sleep(300); const A1=w.calculateAll(), P1=w.eval('phiSet')($('anchorType').value);
+        const mx=A=>Math.max(...A.list.map(x=>x.dcr)).toFixed(3);
+        EX.phi=`${$('anchorType').value} ${$('anchorSize').value} h<sub>ef</sub> ${$('hef').value} cm · ACI 318-25: φ เหล็กดึง ${P0.steelT} · φ breakout ${P0.breakoutT} · φ pryout ${P0.pryout} → DCR สูงสุด <b>${mx(A0)}</b> · ทางเลือก วสท.: ${P1.steelT} · ${P1.breakoutT} · ${P1.pryout} → DCR <b>${mx(A1)}</b>`;
+        ps.value='ACI25'; ev(ps,'change'); await sleep(250); } }
+    /* วิธีออกแบบ: แบบ 1 ค่าเริ่มต้น ASD 89 เทียบ 360-22 LRFD */
+    w.showAppTab('support'); await sleep(150); const t1=d.querySelector('.sp-tpl[data-tpl="T1"]'); if(t1){ t1.click(); await sleep(300); }
+    const sm=$('sp_method'), sa=$('sp_aset'); if(sm&&sa){ sm.value='ASD89'; sa.value='TH'; ev(sm,'change'); await sleep(400); } U.compute(); await sleep(250);
+    if(sm&&sa){ FIG.meth_card=shot(sm.closest('.card')?sm.closest('.field').parentNode:sm.closest('.field'));
+      let L=U._st.last; const g=L.mcs.filter(x=>x.chk).sort((a,b)=>b.chk.ratio-a.chk.ratio)[0];
+      const asd=`${g.m.id} ${(g.m.sec&&g.m.sec.name)||g.m.sec} · ${g.chk.combo} · ${g.chk.govern||''} = <b>${g.chk.ratio.toFixed(3)}</b>`, cbA=L.an.combos.map(c=>c.id).join(', ');
+      FIG.meth_blk=`<div class="hp-shot" inert>${U.methodBlock(L.cfg)}</div>`;
+      const step=(g.chk.steps||[]).slice(0,6).map(x=>x.t+(x.v?' = '+x.v:'')).join(' · ').replace(/<[^>]+>/g,'');
+      sm.value='LRFD'; ev(sm,'change'); await sleep(400); L=U._st.last; const g2=L.mcs.filter(x=>x.chk).sort((a,b)=>b.chk.ratio-a.chk.ratio)[0];
+      EX.meth=`แบบ 1 ค่าเริ่มต้น · ASD 89 (ชุดแรงใช้งาน + Anchor กำลังประลัย ${cbA}): ${asd} · เปลี่ยนเป็น 360-22 LRFD → ชุดแรง ${L.an.combos.map(c=>c.id).join(', ')} โหลดทันที: ${g2.m.id} · ${g2.chk.combo} = <b>${g2.chk.ratio.toFixed(3)}</b>`;
+      sm.value='ASD89'; ev(sm,'change'); await sleep(400); }
+    /* ตรวจมือ ASD 89 — H-200×100×5.5×8, F_y 2,400 ksc, P = 3 t, M = 600 kg-m, L = 3 m */
+    { const sec=SE.SECTIONS['H-200x100x5.5x8'], r=SE.memberCheckASD89(sec,{Fy:2400,Fu:4000},{Nt:0,Nc:3000,M:60000,V:800,L:300},{kind:'frame',K:1,kLb:1,Cb:1});
+      const E=2040000, Cc=Math.sqrt(2*Math.PI**2*E/2400), klr=300/sec.ry, Fa=12*Math.PI**2*E/(23*klr*klr), fa=3000/sec.A, Fb=r.phiMn/sec.Sx, fb=60000/sec.Sx;
+      EX.asd89=`A = ${f1(sec.A)} cm² · r<sub>y</sub> = ${(+sec.ry).toFixed(2)} cm · KL/r = 300/${(+sec.ry).toFixed(2)} = ${f1(klr)} &gt; C<sub>c</sub> = √(2π²E/F<sub>y</sub>) = √(2π²×2,040,000/2,400) = ${f1(Cc)} → E2-2: F<sub>a</sub> = 12π²E/(23(KL/r)²) = <b>${f0(Fa)} ksc</b> · f<sub>a</sub> = 3,000/${f1(sec.A)} = ${f1(fa)} ksc · F1-8: F<sub>b</sub> = 843,700C<sub>b</sub>/(L<sub>b</sub>d/A<sub>f</sub>) ≤ 0.60F<sub>y</sub> → <b>${f0(Fb)} ksc</b> · f<sub>b</sub> = 60,000/${f1(sec.Sx)} = ${f1(fb)} ksc · f<sub>a</sub>/F<sub>a</sub> = ${(fa/Fa).toFixed(3)} &gt; 0.15 → H1-1 (C<sub>m</sub> 0.85) = <b>${r.ratio.toFixed(3)} ≤ 1.0 ✅ ผ่าน</b>`; }
+    /* รายการคำนวณ: รูปแบบตัวอักษร · การจัดหน้า · Title block รายการคำนวณ · Title block แบบ */
+    if(DC){ DC.open('calc'); await sleep(600); const og=k=>{ const e=d.querySelector(k); return e?e.closest('.dc-og'):null; };
+      FIG.dc_rs=shot(d.querySelector('.dc-rsg')); FIG.dc_tbpos=shot(og('[data-dco="tbpos"]')); FIG.dc_flow=shot(d.querySelector('.dc-flowg'));
+      const shs=[...$('dcView').querySelectorAll('.dc-sheet')]; EX.dc=`แบบ 1 ค่าเริ่มต้น → รายการคำนวณ ${shs.length} หน้า · หัวข้อ ${$('dcView').querySelectorAll('h2.dc-h').length} บท เลขอัตโนมัติ 1, 1.1, 1.1.1 · Sarabun 10.5 pt สีดำ`;
+      DC.open('dwg'); await sleep(700); const T=d.querySelector('.dc-tb2f');
+      const setF=async(k,v)=>{ const e=d.querySelector('.dc-tb2f [data-dctb="'+k+'"]'); if(e){ e.value=v; ev(e,'change'); await sleep(250); } };
+      await setF('owner','บริษัท ตัวอย่าง จำกัด'); await setF('loc','ต.บางปลาม้า อ.บางปลาม้า จ.สุพรรณบุรี'); await setF('job','J-2569-001');
+      const sh=$('dcView').querySelector('.dc-sheet.dc-tb2'), tb=sh?sh.querySelector('.tb2'):null;
+      FIG.tb2=tb?`<div class="hp-shot" inert><div class="dc-dwg dc-tb2" style="position:relative;width:34mm;height:250mm;--k:1;background:#fff">${tb.outerHTML.replace('class="tb2"','class="tb2" style="top:0;right:0;bottom:0"')}</div></div>`:'';
+      const f=d.querySelector('.dc-tb2f'); if(f){ f.open=true; FIG.tb2_form=shot(f); }
+      EX.tb2=`กระดาษ A3 → แถบขวากว้าง 22.5 mm (k = 1.00) · A4 → k = 0.71 แถบ max(20, 22.5k) = 20 mm · ${$('dcView').querySelectorAll('.dc-sheet.dc-tb2').length} แผ่นแบบ เลขแผ่น S-01 … อัตโนมัติ`;
+      await setF('owner',''); await setF('loc',''); await setF('job',''); DC.close&&DC.close(); }
+    /* 9ค.8 แรงกระทำ + ผลวิเคราะห์ใน 2D/3D + ตรวจมือ (T2 คานยื่น, T5 แขนสองข้าง) */
+    { w.showAppTab('support'); await sleep(200); const tb=k=>{ const b=d.querySelector('.sp-tpl[data-tpl="'+k+'"]'); if(b) b.click(); };
+      tb('T2'); await sleep(300); const mb=d.querySelector('.sp-dg[data-dg="M"]'); if(mb) mb.click(); await sleep(120);
+      let L=U._st.last, cid=U._st.combo, c=L.an.combos.find(x=>x.id===cid), fD=SE.comboFactor(c,'D'), fL=SE.comboFactor(c,'L'), q=L.cfg.loads.P, P=fD*q.D+fL*q.L;
+      FIG.ld2d=svgFig('spSvg',640);
+      FIG.ld3d=png3s(L.cfg,L.an,L.pcs,'3D แรงกระทำ + Reaction + M','front',U.overlay(L.cfg,L.an,cid,{dg:'M',loads:true,react:true}));
+      const md=L.an.model, nd=id=>md.nodes.find(n=>n.id===id), arm=nd('C').x-nd('A').x, w2=L.cfg.sw?fD*md.members[0].sec.w/100:0, R=L.an.res[cid].reactions.A;
+      EX.ld_t2=`T2 คานยื่น ชุด ${cid} (${fD}D + ${fL}L): P = ${fD}×${q.D} + ${fL}×${q.L} = <b>${f0(P)} kg ↓</b> ที่ปลาย C · ระยะ ${arm} cm · น้ำหนักโครง w = ${w2.toFixed(4)} kg/cm<br>`+
+        `R<sub>Ay</sub> = P + wL = ${f0(P)} + ${(w2*arm).toFixed(1)} = <b>${(P+w2*arm).toFixed(1)} kg ↑</b> (โปรแกรม ${R.Ry.toFixed(1)}) · M<sub>A</sub> = P×L + wL²/2 = ${f0(P)}×${arm} + ${(w2*arm*arm/2).toFixed(0)} = <b>${f0(P*arm+w2*arm*arm/2)} kg-cm = ${((P*arm+w2*arm*arm/2)/100).toFixed(1)} kg-m</b> (โปรแกรม ${(Math.abs(R.Mz)/100).toFixed(1)} kg-m) ✔`;
+      tb('T5'); await sleep(300); L=U._st.last; cid=U._st.combo; c=L.an.combos.find(x=>x.id===cid); fD=SE.comboFactor(c,'D'); fL=SE.comboFactor(c,'L');
+      const q1=L.cfg.loads.P, q2=L.cfg.loads.P2, P1=fD*q1.D+fL*q1.L, P2=fD*q2.D+fL*q2.L, m5=L.an.model, n5=id=>m5.nodes.find(n=>n.id===id), a1=n5('C').x-n5('B').x, a2=n5('B').x-n5('E').x, R5=L.an.res[cid].reactions.A;
+      EX.ld_t5=`T5 แขนสองข้าง: P = ${f0(P1)} kg ที่ +${a1} cm · P2 = ${f0(P2)} kg ที่ −${a2} cm → M<sub>A</sub> = ${f0(P1)}×${a1} − ${f0(P2)}×${a2} = <b>${((P1*a1-P2*a2)/100).toFixed(1)} kg-m</b> (น้ำหนักแขนสองข้างหักล้างกัน · โปรแกรม ${(Math.abs(R5.Mz)/100).toFixed(1)}) · R<sub>Ay</sub> = ${f0(P1)} + ${f0(P2)} + น้ำหนักโครง = ${R5.Ry.toFixed(1)} kg ✔`;
+      tb('T2'); await sleep(200); }
+  }catch(e){ console.log('v2.9.8 fig error',e&&e.stack); }
   EX.gen=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
   EX.ver=(d.querySelector('.ver-badge')||{textContent:''}).textContent.trim();
   const out='/* AUTO-GENERATED by tools/make_help.js — ภาพ/ค่าตัวอย่างจากการรันโปรแกรมจริง (อย่าแก้ด้วยมือ) */\nwindow.HELP_DATA='+JSON.stringify({fig:FIG,ex:EX}).replace(/<\/(script)/gi,'<\\/$1')+';\n';

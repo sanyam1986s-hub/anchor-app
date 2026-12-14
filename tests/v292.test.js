@@ -6,6 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
 const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 (async()=>{
  await sleep(600);
+ /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  const DC=w.DocCenter, RB=w.Ribbon; ok(!!DC&&typeof DC.open==='function','มีโมดูล DocCenter');
  /* Ribbon */
  w.showAppTab('support'); await sleep(120);
@@ -15,6 +16,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(300);
  d.querySelector('#rbBar [data-rb="dc-calc"]').click(); await sleep(80);
  const pop=$('dcPop'); ok(pop&&pop.classList.contains('open')&&DC.isOpen,'กด 📑 รายการคำนวณ → popup เด้ง');
+ { const _r=d.querySelector('input[name="dcFlow"][value="page"]'); if(_r&&!_r.checked){ _r.checked=true; _r.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(300); } } /* v2.9.8: jsdom ไม่มี layout → ทดสอบจำนวนแผ่นแบบไม่ต่อเนื่อง */ 
  const sh=[...pop.querySelectorAll('#dcView .dc-sheet')]; ok(sh.length>=10,'สร้างอัตโนมัติทันที: '+sh.length+' แผ่น (A4)');
  const txt=$('dcView').textContent;
  ['รายละเอียดโครงการ','คุณสมบัติวัสดุ','รายการชิ้นส่วน','ชิ้นส่วนหลัก','ชิ้นส่วนย่อย','น้ำหนักและแรงกระทำ','รูปแบบจำลอง','ผลการวิเคราะห์','ผลการออกแบบ Support','สรุปผลการออกแบบ','รายการที่เขียนเพิ่ม','สารบัญ'].forEach(h=>ok(txt.indexOf(h)>=0,'มีหัวข้อ: '+h));
@@ -46,7 +48,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  /* แบบก่อสร้าง */
  pop.querySelector('[data-dcm="dwg"]').click(); await sleep(100);
  const ds=[...$('dcView').querySelectorAll('.dc-sheet.dc-dwg')]; ok(ds.length===5,'ชุดแบบก่อสร้าง '+ds.length+' แผ่น (A3 แนวนอน)');
- ok(ds.every(s=>s.querySelector('.dw-tb'))&&/S-01/.test(ds[0].textContent)&&/S-05/.test(ds[4].textContent),'ทุกแผ่นมีกรอบ + Title block เลขแผ่น S-01…S-05');
+ ok(ds.every(s=>s.querySelector('.dw-tb, .tb2'))&&/S-01/.test(ds[0].textContent)&&/S-05/.test(ds[4].textContent),'ทุกแผ่นมีกรอบ + Title block เลขแผ่น S-01…S-05');
  ok(/หมายเหตุทั่วไป/.test(ds[0].textContent)&&/ตารางรายการวัสดุ/.test(ds[0].textContent)&&/M1/.test(ds[0].textContent)&&/PL1/.test(ds[0].textContent)&&/AB1/.test(ds[0].textContent),'แผ่นที่ 1: หมายเหตุวัสดุ + ตารางวัสดุมีเบอร์');
  ok(ds[1].querySelectorAll('.dc-mk').length>=3&&ds[1].querySelectorAll('.dc-dim').length>=3,'รูปด้าน: เบอร์ Mark + เส้นบอกระยะ');
  ok(ds[2].querySelectorAll('.dw-view').length===P.mem.length&&ds[3].querySelectorAll('.dc-hole').length>=4,'รูปตัดทุกหน้าตัด · แบบขยายมีรูเจาะ');

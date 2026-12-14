@@ -8,6 +8,7 @@ const set=(id,v)=>{ const e=$(id); e.value=v; fire(e,'input'); fire(e,'change');
 const near=(a,b,t)=>Math.abs(a-b)<=(t||1e-6)*Math.max(1,Math.abs(b));
 (async()=>{
  await sleep(400);
+ /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  const SE=w.SupportEngine, SL=w.SupportLoads, UI=w.SupportUI;
  ok(!!SL&&!!w.UITips,'modules SupportLoads + UITips loaded');
  /* ---- engine: fixed-end forces vs hand calc ---- */
