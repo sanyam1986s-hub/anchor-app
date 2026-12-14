@@ -172,6 +172,25 @@ function sectionProps(row){
   return p;
 }
 const SECTIONS = {}; SECTION_DIMS.forEach(r=>{ SECTIONS[r[0]] = sectionProps(r); });
+/* v2.2: การวางหน้าตัด — 'major' ดัดรอบแกนหลัก (x-x, ค่าเดิม) | 'minor' ดัดรอบแกนรอง (y-y)
+   คืนหน้าตัดที่หมุนแล้ว: Ix/Sx/Zx = ค่ารอบแกนที่รับดัดในระนาบวิเคราะห์ ; depth/width = มิติในระนาบ/นอกระนาบ (ใช้กับแผ่นเหล็ก DG1)
+   หน้าตัดสมมาตร (□, L ด้านเท่า, เหล็กเส้น) คืนค่าเดิม */
+function plasticZyC(sec){ // Zy ของรางน้ำ (C) — หาแกนสมดุลพลาสติกเชิงตัวเลข
+  const {bf,tf,tw,h}=sec, rects=[[0,tf*2,bf],[0,h,tw]]; // [x0, ความสูงรวมของแถบ, ความกว้าง x]
+  const A=sec.A, n=400, dx=bf/n; let acc=0, xp=0;
+  for(let i=0;i<n;i++){ const x=(i+0.5)*dx; const hh=2*tf+(x<tw?h:0); acc+=hh*dx; if(acc>=A/2){ xp=x; break; } }
+  let Z=0; for(let i=0;i<n;i++){ const x=(i+0.5)*dx; const hh=2*tf+(x<tw?h:0); Z+=hh*dx*Math.abs(x-xp); }
+  return Z;
+}
+function orientSec(sec, axis){
+  if(!sec||axis!=='minor'||!(sec.type==='H'||sec.type==='C')) return sec;
+  if(sec._minor) return sec._minor;
+  const c=sec.type==='H'?sec.bf/2:sec.bf-sec.xbar;
+  const Sy=sec.Iy/c, Zy=sec.type==='H'?sec.Zy:plasticZyC(sec);
+  const o=Object.assign({},sec,{axis:'minor',base:sec,Ix:sec.Iy,Iy:sec.Ix,Sx:Sy,Zx:Zy,Sy:sec.Sx,Zy:sec.Zx,rx:sec.ry,depth:sec.bf,width:sec.d,_minor:undefined});
+  Object.defineProperty(sec,'_minor',{value:o,enumerable:false});
+  return o;
+}
 function sectionsOfTypes(types){ return Object.values(SECTIONS).filter(s=>types.includes(s.type)).sort((a,b)=>a.w-b.w); }
 
 /* ---------------- Linear solver ---------------- */
@@ -359,7 +378,16 @@ function memberCheck(sec, mat, F, opt){
   let phiMn=null;
   if(opt.kind!=='truss' && F.M>0){
     const Mp=Fy*sec.Zx; let Mn, h='';
-    if(sec.type==='H'||sec.type==='C'){
+    if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){
+      // AISC F6 — I-shape / Channel ดัดรอบแกนรอง: ไม่มี LTB ; Mp = min(FyZy, 1.6FySy) ; FLB (F6-2)
+      const Mp6=Math.min(Fy*sec.Zx,1.6*Fy*sec.Sx), lam=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf, lp=0.38*Math.sqrt(E/Fy), lr=1.0*Math.sqrt(E/Fy);
+      let Mf=Mp6, hf=`≤ λ<sub>p</sub> = ${lp.toFixed(1)} → Compact`;
+      if(lam>lp&&lam<=lr){ Mf=Mp6-(Mp6-0.7*Fy*sec.Sx)*(lam-lp)/(lr-lp); hf=`λ<sub>p</sub> &lt; λ ≤ λ<sub>r</sub> → Noncompact (F6-2) M<sub>n</sub> = ${(Mf/100).toFixed(0)} kg-m`; }
+      else if(lam>lr){ const Fcr=0.69*E/lam**2; Mf=Fcr*sec.Sx; hf=`&gt; λ<sub>r</sub> → Slender (F6-3) F<sub>cr</sub> = 0.69E/λ² = ${Fcr.toFixed(0)} ksc`; }
+      Mn=Math.min(Mp6,Mf);
+      h=`<b>วางหน้าตัดดัดรอบแกนรอง (y-y)</b> — AISC F6 (ไม่เกิด LTB)<br>M<sub>p</sub> = min(F<sub>y</sub>Z<sub>y</sub>, 1.6F<sub>y</sub>S<sub>y</sub>) = min(${Fy}×${sec.Zx.toFixed(2)}, 1.6×${Fy}×${sec.Sx.toFixed(2)}) = ${(Mp6/100).toFixed(0)} kg-m (F6-1)<br>`+
+        `Flange b/t = ${lam.toFixed(1)} ${hf}`;
+    } else if(sec.type==='H'||sec.type==='C'){
       const lam=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf, lp=0.38*Math.sqrt(E/Fy), lr=1.0*Math.sqrt(E/Fy);
       const Lp=1.76*sec.ry*Math.sqrt(E/Fy);
       const jc=sec.J*sec.c/(sec.Sx*sec.ho);
@@ -384,7 +412,11 @@ function memberCheck(sec, mat, F, opt){
     out.steps.push({t:'แรงดัด — AISC F2/F3/F7',h:h+`<br>φM<sub>n</sub> = 0.90×${(Mn/100).toFixed(0)} = ${(phiMn/100).toFixed(0)} kg-m → M<sub>u</sub>/φM<sub>n</sub> = ${(F.M/100).toFixed(0)}/${(phiMn/100).toFixed(0)} = <b>${rat.toFixed(3)}</b>`,ok:rat<=1});
     // ---- shear
     let phiVn, hv;
-    if(sec.type==='H'||sec.type==='C'){
+    if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){
+      // AISC G6 — แรงเฉือนแกนรอง: A_w = 2·b_f·t_f, k_v = 1.2
+      const bt=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf, l2=1.10*Math.sqrt(1.2*E/Fy), Cv=bt<=l2?1:l2/bt, Aw=2*sec.bf*sec.tf;
+      phiVn=0.9*0.6*Fy*Aw*Cv; hv=`แกนรอง (G6): A<sub>w</sub> = 2b<sub>f</sub>t<sub>f</sub> = 2×${sec.bf.toFixed(1)}×${sec.tf} = ${Aw.toFixed(2)} cm², C<sub>v2</sub> = ${Cv.toFixed(3)}<br>φV<sub>n</sub> = 0.90×0.6×${Fy}×${Aw.toFixed(2)}×${Cv.toFixed(3)} = ${phiVn.toFixed(0)} kg`;
+    } else if(sec.type==='H'||sec.type==='C'){
       const htw=sec.h/sec.tw, lim=2.24*Math.sqrt(E/Fy);
       if(htw<=lim && sec.type==='H'){ phiVn=1.0*0.6*Fy*sec.Aw; hv=`h/t<sub>w</sub> = ${htw.toFixed(1)} ≤ 2.24√(E/F<sub>y</sub>) = ${lim.toFixed(1)} → φ<sub>v</sub>=1.00, C<sub>v1</sub>=1.0 (G2.1a)`; }
       else { const kv=5.34, l2=1.10*Math.sqrt(kv*E/Fy); const Cv=htw<=l2?1:l2/htw; phiVn=0.9*0.6*Fy*sec.Aw*Cv; hv=`φ<sub>v</sub>=0.90, k<sub>v</sub>=5.34, C<sub>v1</sub>=${Cv.toFixed(3)} (G2.1b)`; }
@@ -482,7 +514,11 @@ const WELD_MIN = t => t<=0.6?0.3:(t<=1.3?0.5:(t<=1.9?0.6:0.8));   // Table J2.4 
 function weldCheck(sec, w, FEXX, f, tPlate, LwTruss){
   const phiRn=0.75*0.60*FEXX*0.707*w;     // kg/cm
   let Lw, Sw, Lv, h='';
-  if(sec.type==='H'||sec.type==='C'){
+  if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){
+    const hw=sec.d-2*sec.tf; Lw=2*sec.bf+2*(sec.bf-sec.tw)+2*hw; Lv=2*sec.bf;
+    const Iw=2*sec.bf**3/12+2*(sec.bf-sec.tw)**3/12+2*hw*(sec.tw/2)**2; Sw=Iw/(sec.bf/2);
+    h=`รอยเชื่อมรอบหน้าตัด (ดัดรอบแกนรอง): L<sub>w</sub> = ${Lw.toFixed(1)} cm ; S<sub>w,y</sub> = ${Sw.toFixed(1)} cm² ; เส้นรับเฉือน (ปีก) = 2b<sub>f</sub> = ${Lv.toFixed(1)} cm`;
+  } else if(sec.type==='H'||sec.type==='C'){
     const hw=sec.d-2*sec.tf; Lw=2*sec.bf+2*(sec.bf-sec.tw)+2*hw; Lv=2*hw;
     const Iw=2*sec.bf*(sec.d/2)**2+2*(sec.bf-sec.tw)*(sec.d/2-sec.tf)**2+2*hw**3/12; Sw=Iw/(sec.d/2);
     h=`รอยเชื่อมรอบหน้าตัด: L<sub>w</sub> = 2b<sub>f</sub> + 2(b<sub>f</sub>−t<sub>w</sub>) + 2h = ${Lw.toFixed(1)} cm ; S<sub>w</sub> = ${Sw.toFixed(1)} cm² ; เส้นรับเฉือน (เอว) = ${Lv.toFixed(1)} cm`;
@@ -516,7 +552,7 @@ function gussetCheck(j, Pu){
 // extended end-plate (simplified): bolts in 2 columns, nbt in tension zone, nb total
 function endPlateCheck(j, sec, f){
   const b=boltBasic(j.db, j.grade, j.tp, j.Fu);
-  const dm=sec.d-(sec.tf||sec.t||0);
+  const dm=sec.axis==='minor'?Math.max(1,sec.bf-2*j.db):sec.d-(sec.tf||sec.t||0);   // แกนรอง: แขนโมเมนต์ ≈ ระยะแถว Bolt ข้ามปีก
   const Tb=Math.abs(f.M)/dm/j.nbt + Math.max(0,f.N)/j.nb;
   const frv=Math.abs(f.V)/j.nb/b.Ab;
   const Fntp=Math.min(b.Fnt, 1.3*b.Fnt - b.Fnt/(0.75*b.Fnv)*frv);
@@ -538,7 +574,7 @@ function aciInteraction(rN, rV){
   return {ok:rN+rV<=1.2, dcr:(rN+rV)/1.2, rule:'N/φN + V/φV ≤ 1.2'};
 }
 
-const API={E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear};
 root.SupportEngine=API;

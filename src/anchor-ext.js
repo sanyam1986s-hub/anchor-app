@@ -105,8 +105,9 @@ function injectMode(){
   card.addEventListener('click',e=>{
     const m=e.target.closest('[data-amode]'); if(m){ card.querySelectorAll('[data-amode]').forEach(b=>b.classList.toggle('active',b===m)); $('aDesignPanel').style.display=m.dataset.amode==='design'?'':'none'; return; }
     if(e.target.closest('#adRun')){ if(window.AnchorLayout) AnchorLayout.autoDesign({show3d:true}); else autoDesignAnchor(); }
-    if(e.target.closest('#etRun')) importEtabs();
   });
+  // ETABS import: delegated at document level (v2.2 moves the import box next to Load Cases)
+  document.addEventListener('click',e=>{ if(e.target.closest('#etRun')) importEtabs(); });
 }
 function hefRange(atype,da,ha){
   let lo=Math.max(atype==='Adhesive'?4*da:0, parseFloat(($('adHmin')||{}).value)||6), hi;

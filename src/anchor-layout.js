@@ -381,7 +381,10 @@ window.renderDiagram=function(res){
   }
   return r;
 };
-function copyPlan(){ const d=$('diagram'), t=$('dualPlan'); if(!d||!t) return; t.setAttribute('viewBox',d.getAttribute('viewBox')||'0 0 500 500'); t.innerHTML=d.innerHTML; }
+function copyPlan(){ const d=$('diagram'), t=$('dualPlan'); if(!d||!t) return; t.setAttribute('viewBox',d.getAttribute('viewBox')||'0 0 500 500'); let h=d.innerHTML; const ids=new Set(); h.replace(/\sid="([^"]+)"/g,(m,i)=>{ ids.add(i); return m; });
+  // id ของ marker/gradient ต้องไม่ซ้ำกับผังหลัก (ผังหลักอาจถูกซ่อนในมุมมองลำดับขั้นตอน → ลูกศรหาย)
+  if(ids.size){ h=h.replace(/\sid="([^"]+)"/g,(m,i)=>` id="dp_${i}"`).replace(/url\(#([^)]+)\)/g,(m,i)=>ids.has(i)?`url(#dp_${i})`:m).replace(/href="#([^"]+)"/g,(m,i)=>ids.has(i)?`href="#dp_${i}"`:m); }
+  t.innerHTML=h; }
 
 /* ============================ automatic design ============================ */
 const PATTERNS=[[1,1],[2,1],[1,2],[2,2],[3,2],[2,3],[3,3],[4,2],[2,4],[4,3],[3,4],[4,4]];

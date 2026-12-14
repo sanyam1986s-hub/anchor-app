@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/* สร้างภาพประกอบ + ค่าตัวอย่างจริงของคู่มือ (Help) จากโปรแกรมที่ build แล้ว
+   รันตัวอย่างงานจริงผ่านเครื่องคำนวณของโปรแกรมเอง → ตัวเลขในคู่มือตรงกับโปรแกรมทุกเวอร์ชัน
+   Usage: node tools/make_help.js [index.html]  → เขียน src/help-data.js */
+'use strict';
+const fs=require('fs'), path=require('path');
+const ROOT=path.resolve(__dirname,'..');
+const {load}=require(path.join(ROOT,'tests','harness2.js'));
+let createCanvas=null; try{ ({createCanvas}=require('@napi-rs/canvas')); }catch(e){ try{ ({createCanvas}=require('/home/user/testenv/node_modules/@napi-rs/canvas')); }catch(e2){} }
+
+const html=process.argv[2]||path.join(ROOT,'index.html');
+const {w,errors}=load(html); const d=w.document;
+const $=id=>d.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fire=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
+const set=(id,v,ev)=>{ const e=$(id); e.value=String(v); fire(e,ev||'input'); fire(e,'change'); };
+const FIG={}, EX={};
+const f0=x=>Math.round(x).toLocaleString('en-US'), f1=x=>(+x).toFixed(1), f3=x=>(+x).toFixed(3);
+const clean=s=>s.replace(/\s(id|onclick)="[^"]*"/g,'').replace(/<button/g,'<button tabindex="-1" disabled');
+function svgFig(id,w){ const el=$(id); if(!el) return ''; const c=el.cloneNode(true); c.removeAttribute('id'); c.setAttribute('class','hp-svg'); if(w) c.setAttribute('style','max-width:'+w+'px'); return c.outerHTML.replace(/\sid="(?!arrow|dim|cut|clip|panelGrad|cardShadow|softShadow|spHatch|spAr)[^"]*"/g,''); }
+function shot(el){ return el?`<div class="hp-shot" inert>${clean(el.outerHTML)}</div>`:''; }
+function gov(){ const a=w.calculateAll(); const g=a.list[a.governIdx]; return {a,g,r:g.res}; }
+function modeOf(r,t){ const L=t?r.tensionModes:r.shearModes, v=t?r.phiNn:r.phiVn; return (L.find(m=>!m.na&&Math.abs(m.val-v)<1e-6)||{label:'-'}).label; }
+function png3d(res,name,view){
+  if(!createCanvas||!w.AnchorExt) return '';
+  const sc=JSON.parse(JSON.stringify(w.AnchorExt.scene3D(res)));
+  globalThis.devicePixelRatio=1; if(!globalThis.Anchor3D) require(path.join(ROOT,'src','anchor3d.js'));
+  const c=createCanvas(760,500); c.clientWidth=760; c.clientHeight=500; c.style={}; c.addEventListener=()=>{};
+  const v=globalThis.Anchor3D.create(c); v.setScene(sc); if(view) v.setView(view);
+  const b=c.toBuffer('image/jpeg',82); return `<img class="hp-img" alt="${name}" src="data:image/jpeg;base64,${b.toString('base64')}">`;
+}
+function png3s(cfg,an,pcs,name,view){
+  if(!createCanvas) return '';
+  globalThis.devicePixelRatio=1; if(!globalThis.Support3D) require(path.join(ROOT,'src','support3d.js'));
+  const c=createCanvas(760,480); c.clientWidth=760; c.clientHeight=480; c.style={}; c.addEventListener=()=>{};
+  const v=globalThis.Support3D.create(c); v.setScene(JSON.parse(JSON.stringify(globalThis.Support3D.buildScene(cfg,an,pcs)))); if(view) v.setView(view);
+  const b=c.toBuffer('image/jpeg',82); return `<img class="hp-img" alt="${name}" src="data:image/jpeg;base64,${b.toString('base64')}">`;
+}
+/* ภาพจากการ์ดจุดต่อ: เปลี่ยน id marker เป็นชุดเฉพาะของคู่มือ (ไม่ชนกับโปรแกรม) แล้วลบ id อื่น */
+let hpN=0;
+function connFig(html){ const M={}; return html.replace(/\b(cnA|cnH)(_\d+)?\b/g,(m,a,n)=>{ const key=n||'_0'; if(!M[key]) M[key]='hp'+(++hpN)+'x'; return a+M[key]; }).replace(/\s(id)="(?!cnA|cnH)[^"]*"/g,'').replace(/\sonclick="[^"]*"/g,'').replace(/\sdata-f="[^"]*"/g,'').replace(/<button/g,'<button tabindex="-1" disabled'); }
+function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
+
+(async()=>{
+  await sleep(400);
+  const C=w.AppConsole; if(C){ C.setMode('auto'); C.setStepView('free'); }
+  /* ---------- default screen figures ---------- */
+  FIG.kpiDefault=kpis();
+  /* ================= ตัวอย่างที่ 1: แผ่นฐานเสากันสาดบนตอม่อเดิม (Chemical Anchor) ================= */
+  set('projName','อาคารโรงงาน A — ต่อเติมกันสาดหน้าโหลดสินค้า'); set('projElement','แผ่นฐานเสา C1 บนตอม่อเดิม (กริด B/3)');
+  set('anchorType','Adhesive','change'); set('adhesiveProduct','Hilti HIT-RE 500 V3','change');
+  set('anchorSize','M16','change'); if(w.applySizePreset) w.applySizePreset();
+  set('steelGrade','ISO 898-1 Class 5.6','change');
+  const fp=$('fcPreset'); if(fp){ fp.value='240'; fire(fp,'change'); } else set('fc',240);
+  set('concreteCond','cracked','change'); set('ha',60); set('hef',12);
+  // ETABS joint reactions (tonf) pasted from Display > Show Tables > Joint Reactions
+  const et='Story\tJoint Label\tUnique Name\tOutput Case\tCase Type\tFX\tFY\tFZ\tMX\tMY\tMZ\n\t\t\t\t\ttonf\ttonf\ttonf\ttonf-m\ttonf-m\ttonf-m\n'+
+    'Base\t12\t45\tU1\tCombination\t0.45\t0.20\t-1.80\t0\t0\t0\nBase\t12\t45\tU2\tCombination\t-0.30\t0.55\t-0.95\t0\t0\t0\nBase\t12\t45\tU3\tCombination\t0.80\t0.10\t-2.60\t0\t0\t0\nBase\t13\t46\tU1\tCombination\t0.20\t0.10\t-0.50\t0\t0\t0';
+  EX.e1_etabs=et.replace(/\t/g,'  ');
+  $('etText').value=et; set('etUnit','1000','change'); $('etJoint').value='12'; $('etRun').click(); await sleep(60);
+  EX.e1_etmsg=$('etMsg').textContent.trim();
+  const LCs=w.getLoadCases(); EX.e1_lcs=LCs.map(l=>`<tr><td>${l.name}</td><td>${f0(l.Nua)}</td><td>${f0(l.Vua)}</td><td>${({right:'→ +X',left:'← −X',up:'↑ +Y',down:'↓ −Y'})[l.shearDir]||l.shearDir}</td></tr>`).join('');
+  // edges: pedestal 40×40, column/plate centered → 20 cm each side
+  ['L','R','T','B'].forEach(s=>set('ly_d'+s,20)); await sleep(30);
+  w.update(); await sleep(30);
+  FIG.e1_edges=svgFig('lyMini',420);
+  let G=gov(); EX.e1_before=`${G.r.inputs.sizeKey} × ${G.r.inputs.n} ดอก, hef ${f1(G.r.inputs.hef)} cm → DCR ${f3(G.g.dcr)} (${G.a.allOk?'ผ่าน':'ไม่ผ่าน'})`;
+  FIG.e1_check0=shot($('lyCheck'));
+  // auto design (unlock layout values, keep plate offset)
+  if($('lyUnlock')) $('lyUnlock').click(); set('adNmin',4);
+  const r1=w.AnchorLayout.autoDesign({}); await sleep(30); w.update(); await sleep(30);
+  EX.e1_autoA_dcr=f3(gov().g.dcr);
+  EX.e1_auto=r1&&!r1.fail?`${r1.size} × ${r1.n} ดอก (ผัง ${r1.nx}×${r1.ny}, sx = ${f1(r1.sx)} cm, sy = ${f1(r1.sy)} cm), hef = ${f1(r1.hef)} cm, ระยะขอบแผ่น e = ${f1(r1.pe)} cm`:'ไม่พบชุดค่าที่ผ่าน — ใช้ปุ่มนำไปใช้ตามข้อเสนอ';
+  // (ข) ใช้ขนาดแผ่นฐานเสาจริง 25×25 cm: พิมพ์ sx = sy = 17 cm, e = 4 cm (พิมพ์แล้ว 🔒 อัตโนมัติ) แล้วให้โปรแกรมหาเฉพาะขนาด + hef
+  { const AL=w.AnchorLayout; AL.setLock('nx',true); AL.setLock('ny',true); set('ly_nx',2); set('ly_ny',2); set('ly_sx',17); set('ly_sy',17); set('ly_pe',4); AL.setLock('size',false); AL.setLock('hef',false);
+    const rb=AL.autoDesign({}); await sleep(30); w.update(); await sleep(30);
+    EX.e1_autoB=rb&&!rb.fail?`${rb.size} × ${rb.n} ดอก, hef = ${f1(rb.hef)} cm (sx = sy = 17 cm, แผ่น 25 × 25 cm)`:'ไม่พบชุดค่าที่ผ่าน'; }
+  G=gov(); const I=G.r.inputs;
+  EX.e1_size=I.sizeKey; EX.e1_n=I.n; EX.e1_hef=f1(I.hef); EX.e1_dcr=f3(G.g.dcr); EX.e1_ok=G.a.allOk?'✅ ผ่านทุก Load Case':'❌ ไม่ผ่าน'; EX.e1_lc=G.g.lc.name;
+  EX.e1_phiNn=f0(G.r.phiNn); EX.e1_phiVn=f0(G.r.phiVn); EX.e1_Nua=f0(I.Nua); EX.e1_Vua=f0(I.Vua); EX.e1_tmode=modeOf(G.r,1); EX.e1_vmode=modeOf(G.r,0); EX.e1_rN=f3(G.r.ratioN); EX.e1_rV=f3(G.r.ratioV); EX.e1_rS=f3(G.r.ratioSum);
+  EX.e1_panel=`${f1(I.panelW)} × ${f1(I.panelH)} × ${f1(I.ha)} cm`;
+  FIG.e1_check=shot($('lyCheck'));
+  if(w.setView){ w.setView('plan'); } FIG.e1_plan=svgFig('diagram',640);
+  if(w.setView){ w.setView('sectionX'); FIG.e1_secX=svgFig('diagram',640); w.setView('plan'); }
+  FIG.e1_3d=png3d(G.r,'ภาพ 3D ตัวอย่างที่ 1');
+  FIG.e1_inter=svgFig('interactionChart',560);
+  FIG.e1_verdict=shot($('verdictBanner'));
+  FIG.e1_kpi=kpis();
+  FIG.e1_modes=shot($('modeBars'));
+  /* ---------- ตัวอย่างเครื่องมือ: ข้อเสนอแก้ไข (ขอบใกล้) ---------- */
+  set('ly_dL',8); await sleep(30); w.update(); await sleep(30);
+  FIG.fix_near=shot($('lyCheck'));
+  const fx=w.AnchorLayout.fixes(); EX.fix_list=fx.map(f=>'<li>'+String(f.text).replace(/<(?!\/?(sub|b)>)[^>]+>/g,'')+'</li>').join('');
+  set('ly_dL',20); await sleep(30);
+  /* ================= ตัวอย่างที่ 2: ขาแขวนรางเคเบิล T3 ยึดผนัง → ส่งตรวจ Anchor ================= */
+  w.showAppTab('support'); await sleep(200);
+  FIG.sp_tpls=shot($('spTpls'));
+  d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(150);
+  set('sp_p_L1',45); set('sp_p_L2',25); set('sp_p_H',45);
+  const ld=[...d.querySelectorAll('.sp-ld')]; ld.forEach(i=>{ if(i.dataset.c==='D') i.value='180'; if(i.dataset.c==='L') i.value='120'; if(i.dataset.c==='H') i.value='0'; fire(i,'input'); });
+  const sfc=$('sp_fcp'); if(sfc){ sfc.value='240'; fire(sfc,'change'); } set('sp_ha',20); set('sp_cedge',15);
+  d.querySelector('.sp-mode[data-mode="design"]').click(); await sleep(400);
+  const L=w.SupportUI._st.last; const mx=a=>a.length?Math.max(...a):0;
+  EX.e2_secs=L.mcs.map(x=>`${x.m.id} = ${x.m.sec.name} (${f3(x.chk.ratio)})`).join(', ');
+  EX.e2_plate=L.pcs.map(p=>`${p.label}: ${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)} มม. (${f3(Math.max(p.w.pc.ratio,p.w.wc.ratio))})`).join(' ; ');
+  EX.e2_defl=f3(mx(L.dfs.map(x=>x.val/x.lim))); EX.e2_joint=L.jcs.length?f3(L.jcs[0].chk.ratio):'-';
+  EX.e2_verdict=$('spVerdict').textContent.trim();
+  EX.e2_T=f0(L.pcs[0].w.Tanc); EX.e2_V=f0(L.pcs[0].w.Vanc); EX.e2_n=2*L.pcs[0].pl.nPerRow;
+  EX.e2_react=(()=>{ const r=L.an.res.U2.reactions; return Object.entries(r).map(([k,R])=>`${k}: R<sub>x</sub> = ${f0(R.Rx)} kg, R<sub>y</sub> = ${f0(R.Ry)} kg, M = ${(R.Mz/100).toFixed(1)} kg-m`).join(' ; '); })();
+  FIG.e2_model=svgFig('spSvg',640);
+  const dg=k=>{ const b=d.querySelector(`.sp-dg[data-dg="${k}"]`); if(b){ b.click(); return svgFig('spSvg',640); } return ''; };
+  FIG.e2_V=dg('V'); FIG.e2_N=dg('N'); dg('M');
+  FIG.e2_summary=shot($('spSummary'));
+  FIG.e2_kpi=kpis();
+  /* ---------- v2.2: การ์ด 3. จุดต่อ (Auto ค่ามาตรฐาน · 🔒 · สัญลักษณ์) ---------- */
+  const v_=id=>($(id)||{}).value;
+  EX.e2_autoA=`B = ${v_('sp_pB')} · N = ${v_('sp_pN')} · t<sub>p</sub> = ${v_('sp_ptp')} cm · ed = ${v_('sp_ped')} · ed2 = ${v_('sp_ped2')} cm · Anchor ${v_('sp_pn')} ดอก/แถว`;
+  EX.e2_autoW=`w = ${v_('sp_w')} cm · Bolt ${v_('sp_bd')} × ${v_('sp_bn')} ตัว`;
+  { const fg=$('spConnFigs'); FIG.sp_conn=fg?`<div class="hp-shot" inert>${connFig(fg.outerHTML)}</div>`:''; }
+  try{ const SC=w.SupportConn; FIG.sp_plate=SC?`<div class="hp-shot" inert>${connFig(SC.plateSVG(SC.part('A'),true))}</div>`:''; FIG.sp_joint=SC&&SC.part('B')?`<div class="hp-shot" inert>${connFig(SC.jointSVG(SC.part('B'),true))}</div>`:''; }catch(e){ FIG.sp_plate=FIG.sp_plate||''; FIG.sp_joint=''; }
+  FIG.sp_3d=png3s(L.cfg,L.an,L.pcs,'ภาพ 3D Support ตัวอย่างที่ 2');
+  // send to anchor
+  w.SupportUI.sendToAnchor(0); await sleep(250);
+  ['R','T','B'].forEach(s=>set('ly_d'+s,'')); set('ly_dL',15); await sleep(30); w.update(); await sleep(30);
+  let G2=gov(); EX.e2_anc0=`${G2.r.inputs.sizeKey} × ${G2.r.inputs.n} ดอก, hef ${f1(G2.r.inputs.hef)} cm → DCR ${f3(G2.g.dcr)} ${G2.a.allOk?'✅':'❌'}`;
+  FIG.e2_check0=shot($('lyCheck'));
+  // ระยะ Anchor ถูกกำหนดโดยแผ่นเหล็กจาก Support → ล็อก nx ny sx sy และระยะขอบแผ่น ให้โปรแกรมหาเฉพาะขนาด + hef
+  const AL=w.AnchorLayout; ['nx','ny','sx','sy','pe'].forEach(k=>AL.setLock(k,true)); ['size','hef'].forEach(k=>AL.setLock(k,false));
+  EX.e2_locked=['nx','ny','sx','sy','pe'].map(k=>k+' = '+($('ly_'+k)||{}).value).join(', ');
+  const r2=AL.autoDesign({}); await sleep(30); w.update(); await sleep(30);
+  G2=gov(); EX.e2_anc=r2&&!r2.fail?`${r2.size} × ${r2.n} ดอก (${r2.nx}×${r2.ny}, sx ${f1(r2.sx)} · sy ${f1(r2.sy)} cm), hef ${f1(r2.hef)} cm → DCR ${f3(G2.g.dcr)} ${G2.a.allOk?'✅ ผ่าน':'❌'}`:'ไม่พบชุดค่าที่ผ่าน';
+  FIG.e2_plan=svgFig('diagram',600); FIG.e2_3d=png3d(G2.r,'ภาพ 3D ตัวอย่างที่ 2');
+  FIG.e2_check=shot($('lyCheck'));
+  /* ---------- v2.2: แกนหลัก/แกนรอง (ตัวอย่างที่ 2 ชิ้นแขน) ---------- */
+  try{ w.showAppTab('support'); await sleep(150);
+    const sel=[...d.querySelectorAll('.sp-ax')].find(e=>{ const wr=$('sp_axw_'+e.dataset.g); return wr&&wr.style.display!=='none'; });
+    if(sel){ d.querySelector('.sp-mode[data-mode="check"]').click(); await sleep(250);
+      const pick=id=>{ const M=w.SupportUI._st.last.mcs, m=id?M.find(x=>x.m.id===id):M.find(x=>x.m.sec.axis==='minor'); return m?{id:m.m.id,sec:m.m.sec.name,r:m.chk.ratio}:null; };
+      sel.value='minor'; fire(sel,'change'); await sleep(300); const a1=pick();
+      sel.value='major'; fire(sel,'change'); await sleep(300); const a0=a1&&pick(a1.id);
+      EX.e2_ax=a1&&a0?`ชิ้น ${a1.id} ${a0.sec}: แกนหลัก DCR ${f3(a0.r)} → แกนรอง ${f3(a1.r)}`:'-'; }
+  }catch(e){ EX.e2_ax='-'; }
+  /* ---------- figure: dual card / materials ---------- */
+  FIG.dual=svgFig('dualPlan',520);
+  const mt=$('matDetA'); EX.mat_rows=mt?mt.querySelectorAll('tr').length:0;
+  EX.gen=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
+  EX.ver=(d.querySelector('.ver-badge')||{textContent:''}).textContent.trim();
+  const out='/* AUTO-GENERATED by tools/make_help.js — ภาพ/ค่าตัวอย่างจากการรันโปรแกรมจริง (อย่าแก้ด้วยมือ) */\nwindow.HELP_DATA='+JSON.stringify({fig:FIG,ex:EX}).replace(/<\/(script)/gi,'<\\/$1')+';\n';
+  fs.writeFileSync(path.join(ROOT,'src','help-data.js'),out);
+  console.log('help-data.js',(out.length/1024).toFixed(0)+' KB','figs',Object.keys(FIG).filter(k=>FIG[k]).length,'/',Object.keys(FIG).length,'ex',Object.keys(EX).length, '3D:',!!createCanvas);
+  console.log('e1:',EX.e1_before,'→',EX.e1_auto,'DCR',EX.e1_dcr,EX.e1_ok); console.log('e2:',EX.e2_verdict,'|',EX.e2_anc0,'→',EX.e2_anc);
+  if(errors.length) console.log('errors:',errors.slice(0,5).join('\n'));
+  process.exit(0);
+})();

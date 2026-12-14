@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# ออกเวอร์ชันใหม่: build → สร้างภาพ/ตัวอย่างคู่มือจากการรันจริง → build อีกครั้ง → ทดสอบ → สำเนา versions/
+# ใช้: tools/release.sh 2.2 "14 ธ.ค. 2569"
+set -euo pipefail
+VER="$1"; DATE="${2:-}"
+cd "$(dirname "$0")/.."
+python3 tools/build.py "$VER" "$DATE"
+node tools/make_help.js
+python3 tools/build.py "$VER" "$DATE"
+for t in tests/engine.test.js tests/v2test.js tests/v21test.js tests/v22test.js tests/v22mp.test.js tests/v22ax.test.js tests/v22conn.test.js; do
+  [ -f "$t" ] && { echo "== $t"; node "$t" index.html; }
+done
+mkdir -p versions
+cp index.html "versions/Anchor_Support_Design_v${VER}.html"
+echo "released v${VER} → versions/Anchor_Support_Design_v${VER}.html"

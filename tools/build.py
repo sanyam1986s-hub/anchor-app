@@ -16,12 +16,19 @@ def put(s, begin, end, content, anchor, before=True):
     i = s.index(anchor)
     return s[:i] + blk + '\n' + s[i:] if before else s[:i+len(anchor)] + '\n' + blk + s[i+len(anchor):]
 
+# Help manual: ต้องมีประวัติเวอร์ชันของเวอร์ชันที่ build (บังคับให้อัปเดตคู่มือทุกครั้ง)
+manual = (ROOT / 'help' / 'manual.html').read_text(encoding='utf-8')
+if f'data-ver="{VER}"' not in manual:
+    sys.exit(f'ERROR: help/manual.html ยังไม่มีประวัติเวอร์ชัน data-ver="{VER}" — อัปเดตคู่มือก่อน build')
+if not (ROOT / 'src' / 'help-data.js').exists():
+    (ROOT / 'src' / 'help-data.js').write_text('window.HELP_DATA={fig:{},ex:{}};', encoding='utf-8')
 # CSS
-s = put(s, '/*V2-CSS-BEGIN*/', '/*V2-CSS-END*/', src('support.css'), '</style>')
+s = put(s, '/*V2-CSS-BEGIN*/', '/*V2-CSS-END*/', src('support.css') + '\n' + src('theme.css') + '\n' + src('help.css'), '</style>')
 # tabs after header
 tabs = ('<nav class="app-tabs">'
         '<button type="button" class="app-tab active" data-tab="anchor" onclick="showAppTab(\'anchor\')">⚓ Anchor to Concrete (ACI 318-25 บทที่ 17)</button>'
         '<button type="button" class="app-tab" data-tab="support" onclick="showAppTab(\'support\')">🏗️ Support เหล็ก + จุดต่อ (AISC 360-22)</button>'
+        '<button type="button" class="app-tab" data-tab="help" onclick="showAppTab(\'help\')">📖 คู่มือการใช้งาน</button>'
         '</nav>')
 s = put(s, '<!--V2-TABS-BEGIN-->', '<!--V2-TABS-END-->', tabs, '</header>', before=False)
 # wrap anchor app
@@ -29,8 +36,10 @@ if 'id="anchorApp"' not in s:
     s = s.replace('<div class="wrap">', '<div id="anchorApp">\n<div class="wrap">', 1)
     s = s.replace('\n<footer>', '\n</div><!-- /anchorApp -->\n<div id="supportApp" style="display:none"></div>\n<footer>', 1)
 # scripts before </body>
-js = '<script>\n' + src('support-engine.js') + '\n</script>\n<script>\n' + src('anchor3d.js') + '\n</script>\n<script>\n' + src('support-ui.js') + '\n</script>\n<script>\n' + src('anchor-ext.js') + '\n</script>\n<script>\n' + src('anchor-layout.js') + '\n</script>'
+js = '<script>\n' + src('support-engine.js') + '\n</script>\n<script>\n' + src('anchor3d.js') + '\n</script>\n<script>\n' + src('support3d.js') + '\n</script>\n<script>\n' + src('support-ui.js') + '\n</script>\n<script>\n' + src('support-conn.js') + '\n</script>\n<script>\n' + src('anchor-ext.js') + '\n</script>\n<script>\n' + src('anchor-layout.js') + '\n</script>\n<script>\n' + src('console.js') + '\n</script>\n<script>\n' + src('anchor-points.js') + '\n</script>\n<script>\n' + src('help-data.js') + '\n</script>\n<script>\n' + src('help.js') + '\n</script>'
 s = put(s, '<!--V2-JS-BEGIN-->', '<!--V2-JS-END-->', js, '</body>')
+# help template (ก่อนสคริปต์)
+s = put(s, '<!--V2-HELP-BEGIN-->', '<!--V2-HELP-END-->', '<template id="helpTpl">\n' + manual.replace('</template>', '<\\/template>') + '\n</template>', '<!--V2-JS-BEGIN-->')
 # version labels
 s = re.sub(r'<title>.*?</title>', f'<title>Anchor &amp; Support Design v{VER} — ACI 318-25 บทที่ 17 + AISC 360-22</title>', s, count=1, flags=re.S)
 s = re.sub(r'(<h1>)(.*?)(</h1>)', lambda m: m.group(1) + re.sub(r'\s*<span class="ver-badge">.*?</span>', '', m.group(2)) + f' <span class="ver-badge">v{VER}</span>' + m.group(3), s, count=1, flags=re.S)
