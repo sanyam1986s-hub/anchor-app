@@ -349,25 +349,41 @@ const origTB=window.renderTitleBlock;
 window.renderTitleBlock=function(){ const r=origTB?origTB.apply(this,arguments):undefined; if(!busy){ try{ refresh(); }catch(e){ console.error(e); } } return r; };
 
 /* ============================ 2D + 3D side by side ============================ */
-let dualViewer=null, dualOn=true;
+let dualViewer=null, dualOn=true, dualMode='both';
+/* v2.4: เลือกโหมดแสดง 2D / 3D / 2D+3D / ซ่อน — ปุ่มแบบเดียวกับหน้าวิเคราะห์ Support (viewbar) */
+const DUAL_MODES=[['2d','📐 ผังแปลน 2D'],['3d','🧊 ภาพ 3D'],['both','📐+🧊 2D + 3D'],['off','✕ ซ่อน']];
+function setDualMode(m){
+  if(!DUAL_MODES.some(x=>x[0]===m)) m='both'; dualMode=m; dualOn=m!=='off';
+  const g=$('dualGrid'); if(!g) return;
+  g.style.display=dualOn?'':'none'; g.classList.toggle('one',m==='2d'||m==='3d');
+  $('dualP2').hidden=m==='3d'; $('dualP3').hidden=m==='2d';
+  document.querySelectorAll('#dualCard .dual-mode').forEach(b=>b.classList.toggle('active',b.dataset.dm===m));
+  try{ localStorage.setItem('anchorDualMode',m); }catch(e){}
+  if(dualOn&&typeof update==='function') update();
+  if(dualOn&&m!=='2d'&&dualViewer) setTimeout(()=>dualViewer.redraw(),20);
+}
 function injectDual(){
   const mc=$('anchorModeCard'); if(!mc||$('dualCard')) return;
   const c=document.createElement('div'); c.className='card'; c.id='dualCard';
-  c.innerHTML=`<h2>🖼️ ผังแปลน 2D + ภาพ 3D (แสดงพร้อมกัน — อัปเดตทันทีเมื่อแก้ค่า)
-     <button type="button" class="small-btn" id="dualToggle" style="margin-left:auto">ซ่อน</button></h2>
+  c.innerHTML=`<h2>🖼️ ผังแปลน 2D / ภาพ 3D <span class="hint" style="margin-left:8px">แกน X-Y · ทิศแรง · ระยะขอบ ตรงกันทั้งสองภาพ</span></h2>
+   <div class="viewbar dual-bar">${DUAL_MODES.map(([k,t])=>`<button type="button" class="viewbtn dual-mode" data-dm="${k}">${t}</button>`).join('')}</div>
    <div class="dual-grid" id="dualGrid">
-     <div class="dual-pane"><div class="dual-cap">ผังแปลน (Plan View) · พิกัดและระยะขอบ</div><svg id="dualPlan" viewBox="0 0 500 500"></svg></div>
-     <div class="dual-pane"><div class="dual-cap">ภาพ 3D · ลากเพื่อหมุน · ล้อเมาส์ซูม ·
-        <button type="button" class="dimbtn" data-dv="iso">ไอโซเมตริก</button><button type="button" class="dimbtn" data-dv="top">บน</button><button type="button" class="dimbtn" data-dv="front">หน้า</button><button type="button" class="dimbtn" data-dv="side">ข้าง</button></div>
-        <canvas id="dualCanvas"></canvas></div>
+     <div class="dual-pane" id="dualP2"><div class="dual-cap">ผังแปลน (Plan View) · X → ขวา, Y ↑ ขึ้น · N ⊙ พุ่งออกจากหน้าคอนกรีต</div><svg id="dualPlan" viewBox="0 0 500 500"></svg></div>
+     <div class="dual-pane" id="dualP3"><canvas id="dualCanvas"></canvas>
+        <div class="sp-3dbar dual-3dbar"><button type="button" class="viewbtn" data-dv="plan" title="มองตั้งฉากหน้าคอนกรีต = ผัง 2D">📐 ตรงผัง 2D</button><button type="button" class="viewbtn" data-dv="iso">ไอโซเมตริก</button><button type="button" class="viewbtn" data-dv="top">ด้านบน</button><button type="button" class="viewbtn" data-dv="side">ด้านข้าง</button>
+        <span class="dual-sep">หน้าคอนกรีต:</span><button type="button" class="viewbtn" data-mount="wall">🧱 ตั้ง</button><button type="button" class="viewbtn" data-mount="floor">⬛ นอน</button>
+        <span class="hint">ลากหมุน · ล้อ/2 นิ้วซูม · ดับเบิลคลิกรีเซ็ต</span></div></div>
    </div>`;
   mc.after(c);
   dualViewer=Anchor3D.create($('dualCanvas'));
   c.addEventListener('click',e=>{
+    const m=e.target.closest('[data-dm]'); if(m){ setDualMode(m.dataset.dm); return; }
+    const mt=e.target.closest('[data-mount]'); if(mt&&window.AnchorExt&&AnchorExt.setMount){ AnchorExt.setMount(mt.dataset.mount); return; }
     const v=e.target.closest('[data-dv]'); if(v){ dualViewer.setView(v.dataset.dv); return; }
-    if(e.target.closest('#dualToggle')){ dualOn=!dualOn; $('dualGrid').style.display=dualOn?'':'none'; $('dualToggle').textContent=dualOn?'ซ่อน':'แสดง'; if(dualOn) update(); }
   });
   window.addEventListener('resize',()=>{ if(dualOn&&dualViewer) dualViewer.redraw(); });
+  let m0='both'; try{ m0=localStorage.getItem('anchorDualMode')||'both'; }catch(e){}
+  setDualMode(m0);
 }
 const prevRender=window.renderDiagram;
 window.renderDiagram=function(res){
@@ -377,6 +393,7 @@ window.renderDiagram=function(res){
       if(typeof currentView!=='undefined' && currentView!=='plan'){ const cv=currentView; currentView='plan'; prevRender(res); copyPlan(); currentView=cv; prevRender(res); }
       else copyPlan();
       if(dualViewer && window.AnchorExt && AnchorExt.scene3D) dualViewer.setScene(res?AnchorExt.scene3D(res):null);
+      document.querySelectorAll('#dualCard [data-mount]').forEach(b=>b.classList.toggle('active',b.dataset.mount===(window.ANCHOR3D_MOUNT==='floor'?'floor':'wall')));
     }catch(e){ console.error(e); }
   }
   return r;
@@ -472,7 +489,7 @@ function autoDesign(opt){
   return best?{size:best.L.size,hef:best.L.hef,nx:best.L.nx,ny:best.L.ny,sx:best.L.sx,sy:best.L.sy,pe:best.L.pe,n:best.n,dcr:best.dcr,evals}:{fail:true,evals,near:bestFail&&bestFail.dcr};
 }
 
-window.AnchorLayout={autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
+window.AnchorLayout={setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
   fixes:()=>fixes, applyFix:i=>{ const f=fixes[i]; if(f){ f.apply(); update(); return f.text; } return null; },
   lock:()=>lock, setLock:(k,v)=>{lock[k]=v;paintLocks();}, isCustom:()=>custom};
 if(typeof document!=='undefined' && document.getElementById('anchorModeCard')){ inject(); update(); }

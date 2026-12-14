@@ -6,7 +6,9 @@
      plate:{B,N,t,cx,cy}|null,                // แผ่นเหล็ก (B ตามแกน X, N ตามแกน Y)
      member:{type:'H'|'RHS'|'PIPE', d,bf,tw,tf, len, axis:'x'|'y'}|null, // ท่อนเหล็กบนแผ่น
      bolts:[{x,y,id}], hef, da, atype:'Adhesive'|'Castin'|'Mechanical', color:'#hex',
-     forces:{N,V,dir:'left'|'right'|'up'|'down'}, title
+     forces:{N,V,dir:'left'|'right'|'up'|'down', cx,cy, all:[{dir,V,name}]}, title,
+     edges:{ca1L,ca1R,ca2T,ca2B,xmin,xmax,ymin,ymax}|null,   // ระยะขอบ (เหมือนผัง 2D)
+     mount:'wall'|'floor'   // v2.4 wall = หน้าคอนกรีตตั้ง หันเข้าหาผู้ดู (X ขวา Y ขึ้น เหมือนผังแปลน 2D), floor = หน้าคอนกรีตนอน
    }
    ========================================================================== */
 (function(root){
@@ -15,11 +17,31 @@ const DEG=Math.PI/180;
 function hexRgb(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h,16); return [(n>>16)&255,(n>>8)&255,n&255]; }
 function shade(rgb,f,a){ const c=rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f)))); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
 
+/* v2.4: รูปตัดของท่อนเหล็กบนแผ่น (ใช้ร่วมกันทั้งผัง 2D และภาพ 3D → ทิศแกนเหล็กตรงกัน)
+   axis:'x' → ความลึก d ตามแกน X (เอวขนาน X) · axis:'y' → ความลึก d ตามแกน Y (เอวขนาน Y) */
+function memberFootprint(m,cx,cy){
+  cx=cx||0; cy=cy||0; if(!m) return {rects:[],circle:null,web:null};
+  const ax=m.axis==='y';
+  const R=(x0,x1,y0,y1)=> ax?[[cx+y0,cy+x0],[cx+y0,cy+x1],[cx+y1,cy+x1],[cx+y1,cy+x0]]:[[cx+x0,cy+y0],[cx+x1,cy+y0],[cx+x1,cy+y1],[cx+x0,cy+y1]];
+  const rects=[];
+  if(m.type==='H'||m.type==='C'){
+    const d=m.d,bf=m.bf,tw=m.tw||0.6,tf=m.tf||0.9;
+    rects.push(R(-d/2,-d/2+tf,-bf/2,bf/2),R(d/2-tf,d/2,-bf/2,bf/2));
+    rects.push(m.type==='H'?R(-d/2+tf,d/2-tf,-tw/2,tw/2):R(-d/2+tf,d/2-tf,-bf/2,-bf/2+tw));
+  } else if(m.type==='RHS'){ const b=m.d,t=m.t||0.45;
+    rects.push(R(-b/2,b/2,-b/2,-b/2+t),R(-b/2,b/2,b/2-t,b/2),R(-b/2,-b/2+t,-b/2+t,b/2-t),R(b/2-t,b/2,-b/2+t,b/2-t));
+  } else return {rects:[],circle:{r:(m.d||10)/2},web:null};
+  // แนวเอว (ระนาบดัดแกนหลัก) = ทิศความลึก d
+  return {rects,circle:null,web:ax?'y':'x',d:m.d};
+}
+function memberLabel(m){ if(!m) return ''; if(m.type==='PIPE'||m.type==='CHS') return `ท่อกลม Ø${m.d} cm`;
+  const w=m.axis==='y'?'Y':'X'; return `${m.type==='H'?'H':m.type==='C'?'C':'RHS'}-${(m.d*10).toFixed(0)}×${((m.bf||m.d)*10).toFixed(0)} · เอว (Web) ตามแกน ${w}`; }
+
 function create(canvas, opts){
   opts=opts||{};
   const ctx=canvas.getContext&&canvas.getContext('2d');
   if(!ctx){ const noop=()=>{}; return {setScene:noop,redraw:noop,setView:noop,toggle:()=>true,toDataURL:()=>'',get show(){return {};}}; }
-  const st={yaw:-35*DEG, el:28*DEG, zoom:1, panX:0, panY:0, show:{concrete:true, cone:true, dims:true, forces:true, labels:true, xray:true}};
+  const st={yaw:-35*DEG, el:28*DEG, zoom:1, panX:0, panY:0, show:{concrete:true, cone:true, dims:true, forces:true, labels:true, xray:true}, mount:'wall'};
   let scene=null, polys=[], bbox=null;
 
   /* ---------- geometry builders ---------- */
@@ -66,18 +88,10 @@ function create(canvas, opts){
     // member stub
     const m=s.member;
     if(m && pl){
-      const cx=pl.cx||0, cy=pl.cy||0, z0=ztop, z1=ztop+(m.len||Math.max(20,m.d*1.4)); const ax=m.axis==='y';
-      const R=(x0,x1,y0,y1)=> ax?[[cy+y0,cx+x0],[cy+y1,cx+x0],[cy+y1,cx+x1],[cy+y0,cx+x1]].map(p=>[p[1],p[0]]):[[cx+x0,cy+y0],[cx+x1,cy+y0],[cx+x1,cy+y1],[cx+x0,cy+y1]];
-      const mc=[70,88,110];
-      if(m.type==='H'||m.type==='C'){
-        const d=m.d,bf=m.bf,tw=m.tw||0.6,tf=m.tf||0.9;
-        // d along X (strong axis bending about Y), flanges parallel to Y
-        if(m.type==='H'){ extrude(R(-d/2,-d/2+tf,-bf/2,bf/2),z0,z1,mc,1,'member'); extrude(R(d/2-tf,d/2,-bf/2,bf/2),z0,z1,mc,1,'member'); extrude(R(-d/2+tf,d/2-tf,-tw/2,tw/2),z0,z1,mc,1,'member'); }
-        else { extrude(R(-d/2,-d/2+tf,-bf/2,bf/2),z0,z1,mc,1,'member'); extrude(R(d/2-tf,d/2,-bf/2,bf/2),z0,z1,mc,1,'member'); extrude(R(-d/2+tf,d/2-tf,-bf/2,-bf/2+tw),z0,z1,mc,1,'member'); }
-      } else if(m.type==='RHS'){ const b=m.d,t=m.t||0.45;
-        extrude(R(-b/2,b/2,-b/2,-b/2+t),z0,z1,mc,1,'member'); extrude(R(-b/2,b/2,b/2-t,b/2),z0,z1,mc,1,'member');
-        extrude(R(-b/2,-b/2+t,-b/2+t,b/2-t),z0,z1,mc,1,'member'); extrude(R(b/2-t,b/2,-b/2+t,b/2-t),z0,z1,mc,1,'member');
-      } else { cyl(cx,cy,z0,z1,(m.d||10)/2,mc,1,'member',20); }
+      const cx=pl.cx||0, cy=pl.cy||0, z0=ztop, z1=ztop+(m.len||Math.max(20,m.d*1.4));
+      const mc=[70,88,110], fp=memberFootprint(m,cx,cy);
+      if(fp.circle) cyl(cx,cy,z0,z1,fp.circle.r,mc,1,'member',20);
+      else fp.rects.forEach(r=>extrude(r,z0,z1,mc,1,'member'));
     }
     // anchors
     s.bolts.forEach(b=>{
@@ -96,7 +110,9 @@ function create(canvas, opts){
   }
 
   /* ---------- projection ---------- */
-  function rot(p){ const c=Math.cos(st.yaw),s=Math.sin(st.yaw); const x1=p[0]*c-p[1]*s, y1=p[0]*s+p[1]*c;
+  // v2.4 mount: wall → หมุนให้หน้าคอนกรีต (z=0) ตั้งและหันเข้าหาผู้ดู: (x,y,z) → (x,−z,y) — X ขวา, Y ขึ้น, N (+z) พุ่งออกหาผู้ดู เหมือนผัง 2D
+  const MT=p=>st.mount==='wall'?[p[0],-p[2],p[1]]:p;
+  function rot(p){ p=MT(p); const c=Math.cos(st.yaw),s=Math.sin(st.yaw); const x1=p[0]*c-p[1]*s, y1=p[0]*s+p[1]*c;
     const ce=Math.cos(st.el), se=Math.sin(st.el); return {sx:x1, sy:p[2]*ce+y1*se, d:-y1*ce+p[2]*se}; }
   let scale=1, ox=0, oy=0;
   function fit(w,h){
@@ -116,7 +132,7 @@ function create(canvas, opts){
     ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(b[0]-hl*Math.cos(ang-0.4),b[1]-hl*Math.sin(ang-0.4)); ctx.lineTo(b[0]-hl*Math.cos(ang+0.4),b[1]-hl*Math.sin(ang+0.4)); ctx.closePath(); ctx.fill();
     if(label){ ctx.font='bold 13px Sarabun, Segoe UI, sans-serif'; const tx=b[0]+8*Math.cos(ang)+4, ty=b[1]+8*Math.sin(ang)+4; halo(label,tx,ty,color); }
   }
-  function halo(text,x,y,color,font){ ctx.font=font||'bold 12px Sarabun, Segoe UI, sans-serif'; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(text,x,y); ctx.fillStyle=color||'#13315C'; ctx.fillText(text,x,y); }
+  function halo(text,x,y,color,font){ if(root.I18N&&root.I18N.tr) text=root.I18N.tr(text); ctx.font=font||'bold 12px Sarabun, Segoe UI, sans-serif'; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(text,x,y); ctx.fillStyle=color||'#13315C'; ctx.fillText(text,x,y); }
   function dimLine(p0,p1,text,off){
     const a=scr(p0),b=scr(p1); ctx.strokeStyle='#13315C'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
     ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]);
@@ -139,7 +155,8 @@ function create(canvas, opts){
       const lit=0.62+0.38*Math.abs(n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);
       return {p,sp,d,lit}; });
     // layered painter: concrete back faces → embedded parts → concrete front faces → parts above surface
-    const v=[-Math.sin(st.yaw)*Math.cos(st.el),-Math.cos(st.yaw)*Math.cos(st.el),Math.sin(st.el)];
+    let v=[-Math.sin(st.yaw)*Math.cos(st.el),-Math.cos(st.yaw)*Math.cos(st.el),Math.sin(st.el)];
+    if(st.mount==='wall') v=[v[0],v[2],-v[1]]; // กลับเป็นพิกัดโลกเดิม
     const P0=scene.panel, bc=[0,0,-P0.ha/2];
     const layer=it=>{ const t=it.p.tag;
       if(t==='concrete'){ const c=it.p.pts.reduce((a,q)=>[a[0]+q[0]/4,a[1]+q[1]/4,a[2]+q[2]/4],[0,0,0]); const o=[c[0]-bc[0],c[1]-bc[1],c[2]-bc[2]]; return (o[0]*v[0]+o[1]*v[1]+o[2]*v[2])>0?2:0; }
@@ -155,23 +172,44 @@ function create(canvas, opts){
     const s=scene, P=s.panel, pl=s.plate, ztop=pl?pl.t:0;
     // labels on anchors
     if(st.show.labels) s.bolts.forEach(b=>{ const q=scr([b.x,b.y,ztop+1.6*(s.da||1.6)]); halo(String(b.id||''),q[0]+5,q[1]-4,'#0B2545','bold 11px Sarabun, sans-serif'); });
-    // dimensions
+    // dimensions — v2.4: วางบนหน้าคอนกรีต (z=0) ตำแหน่งเดียวกับผัง 2D (ca1L/ca1R เหนือขอบบน, ca2T/ca2B ขวาของขอบขวา)
     if(st.show.dims){
-      dimLine([-P.W/2,-P.H/2,-P.ha],[P.W/2,-P.H/2,-P.ha],`กว้าง ${P.W} cm`,[0,16]);
-      dimLine([P.W/2,-P.H/2,-P.ha],[P.W/2,P.H/2,-P.ha],`ยาว ${P.H} cm`,[8,14]);
+      const o=Math.max(P.W,P.H)*0.07, E=s.edges;
+      dimLine([-P.W/2,-P.H/2-o,0],[P.W/2,-P.H/2-o,0],`กว้าง ${P.W} cm (X)`,[-30,18]);
+      dimLine([-P.W/2-o,-P.H/2,0],[-P.W/2-o,P.H/2,0],`ยาว ${P.H} cm (Y)`,[-92,0]);
       dimLine([-P.W/2,-P.H/2,0],[-P.W/2,-P.H/2,-P.ha],`ha ${P.ha} cm`,[-70,0]);
+      if(E){
+        dimLine([-P.W/2,P.H/2+o,0],[E.xmin,P.H/2+o,0],`ca1L=${(+E.ca1L).toFixed(1)}`,[-28,-8]);
+        dimLine([E.xmax,P.H/2+o,0],[P.W/2,P.H/2+o,0],`ca1R=${(+E.ca1R).toFixed(1)}`,[-28,-8]);
+        dimLine([P.W/2+o,P.H/2,0],[P.W/2+o,E.ymax,0],`ca2T=${(+E.ca2T).toFixed(1)}`,[8,4]);
+        dimLine([P.W/2+o,E.ymin,0],[P.W/2+o,-P.H/2,0],`ca2B=${(+E.ca2B).toFixed(1)}`,[8,4]);
+      }
       if(s.bolts.length){ const b=s.bolts[0]; dimLine([b.x,b.y,0],[b.x,b.y,-s.hef],`hef ${s.hef} cm`,[8,0]); }
       if(pl) halo(`แผ่นเหล็ก ${pl.B}×${pl.N}×${(pl.t*10).toFixed(0)} มม.`, ...(q=>[q[0]+6,q[1]-6])(scr([pl.cx-pl.B/2,pl.cy+pl.N/2,pl.t])),'#3b4a5e');
+      if(s.member&&pl){ const mz=pl.t+(s.member.len||Math.max(20,s.member.d*1.4)); const q=scr([pl.cx+pl.B/2,pl.cy-pl.N/2,mz]); halo(memberLabel(s.member),q[0]+6,q[1]+14,'#46586e','bold 11px Sarabun, sans-serif'); }
     }
-    // forces
+    // เส้นศูนย์กลาง X-X / Y-Y บนหน้าคอนกรีต (เหมือนผัง 2D)
+    if(st.show.dims||st.show.labels){
+      const e=Math.max(P.W,P.H)*0.04;
+      [[[-P.W/2-e,0,0.03],[P.W/2+e,0,0.03],'X'],[[0,-P.H/2-e,0.03],[0,P.H/2+e,0.03],'Y']].forEach(([p0,p1,t])=>{
+        const a=scr(p0),b=scr(p1); ctx.strokeStyle='rgba(192,57,43,.8)'; ctx.lineWidth=1.1; ctx.setLineDash([9,3,2,3]); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]);
+        [a,b].forEach(q=>halo(t,q[0]+(t==='X'?(q===a?-14:5):-4),q[1]+(t==='Y'?(q===a?14:-5):4),'#111','bold 13px sans-serif'));
+      });
+    }
+    // forces — v2.4: จุดเริ่ม = ศูนย์ถ่วงกลุ่ม Anchor, ความยาว 0.32·max(W,H) เหมือนผัง 2D
     if(st.show.forces && s.forces){
-      const cx=pl?pl.cx:0, cy=pl?pl.cy:0, zt=(bbox.z1)+2, Lr=Math.max(P.W,P.H)*0.28;
-      if(s.forces.N>0) arrow([cx,cy,zt],[cx,cy,zt+Lr],'#c0392b',`Nua = ${Math.round(s.forces.N).toLocaleString()} kg`);
-      if(s.forces.V>0){ const d={right:[1,0],left:[-1,0],up:[0,1],down:[0,-1]}[s.forces.dir]||[1,0];
-        const z=ztop+1; arrow([cx,cy,z],[cx+d[0]*Lr,cy+d[1]*Lr,z],'#1F6FEB',`Vua = ${Math.round(s.forces.V).toLocaleString()} kg`); }
+      const F=s.forces, cx=F.cx!=null?F.cx:(pl?pl.cx:0), cy=F.cy!=null?F.cy:(pl?pl.cy:0), Lr=Math.max(P.W,P.H)*0.32, DV={right:[1,0],left:[-1,0],up:[0,1],down:[0,-1]};
+      const zt=ztop+0.5;
+      if(F.N>0){ const a=scr([cx,cy,zt]), b=scr([cx,cy,zt+Lr]); const lab=`Nua = ${Math.round(F.N).toLocaleString()} kg`;
+        if(Math.hypot(b[0]-a[0],b[1]-a[1])<14){ // มองตรงหน้า → สัญลักษณ์ ⊙ (พุ่งออกหาผู้ดู) เหมือนผัง 2D
+          ctx.strokeStyle='#c0392b'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(a[0],a[1],9,0,7); ctx.stroke(); ctx.fillStyle='#c0392b'; ctx.beginPath(); ctx.arc(a[0],a[1],2.4,0,7); ctx.fill(); halo(lab+' ⊙',a[0]+13,a[1]-10,'#c0392b','bold 13px Sarabun, Segoe UI, sans-serif');
+        } else arrow([cx,cy,zt],[cx,cy,zt+Lr],'#c0392b',lab); }
+      if(F.all&&F.all.length) F.all.forEach((x,i)=>{ const d=DV[x.dir]||[1,0], L=Lr*(0.72+0.13*(i%3)); arrow([cx,cy,zt],[cx+d[0]*L,cy+d[1]*L,zt],'#1F6FEB',x.name); });
+      else if(F.V>0){ const d=DV[F.dir]||[1,0];
+        arrow([cx,cy,zt],[cx+d[0]*Lr,cy+d[1]*Lr,zt],'#1F6FEB',`Vua = ${Math.round(F.V).toLocaleString()} kg`); }
     }
     // axis triad
-    const O=[54,h-40], ax=[[1,0,0,'X','#c0392b'],[0,1,0,'Y','#1a7f37'],[0,0,1,'Z','#1F6FEB']];
+    const O=[54,h-40], ax=[[1,0,0,'X','#c0392b'],[0,1,0,'Y','#1a7f37'],[0,0,1,'Z (N)','#1F6FEB']];
     ax.forEach(([x,y,z,t,c])=>{ const r=rot([x,y,z]); const e=[O[0]+26*r.sx,O[1]-26*r.sy]; ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
     if(s.title) halo(s.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
     { const hint=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม/เลื่อน · แตะ 2 ครั้งรีเซ็ต':'ลากเมาส์เพื่อหมุน · ล้อเมาส์ซูม · Shift+ลากเลื่อน · ดับเบิลคลิกรีเซ็ต'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif'); }
@@ -194,15 +232,18 @@ function create(canvas, opts){
   canvas.addEventListener('dblclick',()=>{ api.setView('iso'); });
 
   const api={
-    setScene(sc){ scene=sc; build(); draw(); },
+    setScene(sc){ scene=sc; if(sc){ const m=sc.mount==='floor'?'floor':'wall'; if(m!==st.mount){ st.mount=m; } } build(); draw(); },
     redraw(){ draw(); },
-    setView(v){ const V={iso:[-35,28],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
+    // plan = มองตั้งฉากหน้าคอนกรีต (ตรงกับผัง 2D): wall → ด้านหน้า, floor → ด้านบน
+    setView(v){ if(v==='plan') v=st.mount==='wall'?'front':'top'; const V={iso:[-35,28],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
     toggle(k){ st.show[k]=!st.show[k]; build(); draw(); return st.show[k]; },
     get show(){ return Object.assign({},st.show); },
+    get mount(){ return st.mount; },
+    project:p=>scr(p).slice(0,2),
     toDataURL(){ return canvas.toDataURL('image/png'); },
     _state:st,
   };
   return api;
 }
-root.Anchor3D={create};
+root.Anchor3D={create,memberFootprint,memberLabel};
 })(typeof window!=='undefined'?window:globalThis);

@@ -130,6 +130,13 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
   const r2=AL.autoDesign({}); await sleep(30); w.update(); await sleep(30);
   G2=gov(); EX.e2_anc=r2&&!r2.fail?`${r2.size} × ${r2.n} ดอก (${r2.nx}×${r2.ny}, sx ${f1(r2.sx)} · sy ${f1(r2.sy)} cm), hef ${f1(r2.hef)} cm → DCR ${f3(G2.g.dcr)} ${G2.a.allOk?'✅ ผ่าน':'❌'}`:'ไม่พบชุดค่าที่ผ่าน';
   FIG.e2_plan=svgFig('diagram',600); FIG.e2_3d=png3d(G2.r,'ภาพ 3D ตัวอย่างที่ 2');
+  /* v2.4: ภาพ 3D มองตรงผัง 2D (หน้าคอนกรีตตั้ง) + ค่าที่ต้องตรงกันทั้งสองภาพ */
+  FIG.e2_3dplan=png3d(G2.r,'ภาพ 3D มุมตรงผัง 2D ตัวอย่างที่ 2','plan');
+  { const g=G2.r.geom, I2=G2.r.inputs, DV={down:'↓ ลงล่าง (−Y)',up:'↑ ขึ้นบน (+Y)',left:'← ซ้าย (−X)',right:'→ ขวา (+X)'};
+    EX.e2_edges=`ca1L = ${f1(g.ca1L)} · ca1R = ${f1(g.ca1R)} · ca2T = ${f1(g.ca2T)} · ca2B = ${f1(g.ca2B)} · ha = ${f1(I2.ha)} cm`;
+    EX.e2_force=`N<sub>ua</sub> = ${f0(I2.Nua)} kg ⊙ (ตั้งฉากหน้าคอนกรีต) · V<sub>ua</sub> = ${f0(I2.Vua)} kg ${DV[I2.shearDir]||I2.shearDir}`;
+    EX.e2_member=w.Anchor3D&&w.ANCHOR3D_MEMBER?w.Anchor3D.memberLabel(w.ANCHOR3D_MEMBER):'-';
+    EX.e2_mount=w.ANCHOR3D_MOUNT==='floor'?'⬛ นอน (พื้น/ฐาน)':'🧱 ตั้ง (ผนัง/เสา)'; }
   FIG.e2_check=shot($('lyCheck'));
   /* ---------- v2.2: แกนหลัก/แกนรอง (ตัวอย่างที่ 2 ชิ้นแขน) ---------- */
   try{ w.showAppTab('support'); await sleep(150);
@@ -142,6 +149,12 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
   }catch(e){ EX.e2_ax='-'; }
   /* ---------- figure: dual card / materials ---------- */
   FIG.dual=svgFig('dualPlan',520);
+  { const db=d.querySelector('#dualCard .dual-bar'); FIG.dual_bar=db?shot(db):''; }
+  /* v2.4: ภาษา ไทย/อังกฤษ */
+  if(w.I18N){ w.I18N.set('en'); await sleep(120);
+    EX.i18n_tabs=[...d.querySelectorAll('.app-tab')].map(b=>b.textContent.trim()).join(' · ');
+    EX.i18n_status=(($('langStatus')||{}).textContent||'').trim(); FIG.lang_bar=shot($('langBar'));
+    EX.i18n_n=w.I18N.stats.nodes; w.I18N.set('th'); await sleep(60); }
   const mt=$('matDetA'); EX.mat_rows=mt?mt.querySelectorAll('tr').length:0;
   EX.gen=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
   EX.ver=(d.querySelector('.ver-badge')||{textContent:''}).textContent.trim();

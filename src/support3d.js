@@ -90,7 +90,7 @@ function create(canvas){
     const X=cs.map(c=>c.sx),Y=cs.map(c=>c.sy), w0=Math.max(...X)-Math.min(...X)||1, h0=Math.max(...Y)-Math.min(...Y)||1;
     sc=Math.min((w-60)/w0,(h-60)/h0)*st.zoom; ox=w/2-sc*(Math.max(...X)+Math.min(...X))/2+st.panX; oy=h/2+sc*(Math.max(...Y)+Math.min(...Y))/2+st.panY; }
   const scr=p=>{ const r=rot(p); return [ox+sc*r.sx, oy-sc*r.sy, r.d]; };
-  function halo(t,x,y,c,f){ ctx.font=f||'bold 12px Sarabun, Segoe UI, sans-serif'; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(t,x,y); ctx.fillStyle=c||'#13315C'; ctx.fillText(t,x,y); }
+  function halo(t,x,y,c,f){ if(typeof window!=='undefined'&&window.I18N&&window.I18N.tr) t=window.I18N.tr(t); ctx.font=f||'bold 12px Sarabun, Segoe UI, sans-serif'; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(t,x,y); ctx.fillStyle=c||'#13315C'; ctx.fillText(t,x,y); }
   function draw(){
     const dpr=root.devicePixelRatio||1, w=canvas.clientWidth||640, h=canvas.clientHeight||430;
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){ canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr); }

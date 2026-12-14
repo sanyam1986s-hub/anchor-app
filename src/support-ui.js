@@ -553,7 +553,7 @@ function loadPlate(i){
   if(typeof renumberLC==='function') renumberLC();
   // 3D plate & member stub
   set('p3B',face==='wall'?pl.B:pl.N); set('p3N',face==='wall'?pl.N:pl.B); set('p3T',pl.tp);
-  window.ANCHOR_PLATE_C={x:0,y:0};
+  window.ANCHOR_PLATE_C={x:0,y:0}; window.ANCHOR3D_MOUNT=face==='wall'?'wall':'floor';
   const s=p.sec; window.ANCHOR3D_MEMBER = (s.type==='H'||s.type==='C'||s.type==='RHS')?{type:s.type,d:s.d,bf:s.bf,tw:s.tw,tf:s.tf,t:s.t,len:Math.max(20,s.d*1.5),axis:(face==='wall')!==(s.axis==='minor')?'y':'x'}:null;
   const note=document.getElementById('a3dNote'); if(note) note.innerHTML=`ส่งมาจาก Support: <b>${p.label}</b> — แรงต่อกลุ่ม Anchor ด้านดึง N<sub>ua</sub> = ${f0(Nua)} kg${eN?`, e'<sub>N</sub> = ${eN.toFixed(2)} cm`:''} · แผ่น ${pl.B}×${pl.N}×${(pl.tp*10).toFixed(0)} มม. · คอนกรีตรอบแผ่น ${cfg.cedge} cm`;
   return p.label;

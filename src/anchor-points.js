@@ -26,7 +26,7 @@ function snap(){
   const L=window.AnchorLayout&&AnchorLayout.lock?Object.assign({},AnchorLayout.lock()):null;
   return { v, bolts, lcs, lock:L,
     plateC:window.ANCHOR_PLATE_C?Object.assign({},window.ANCHOR_PLATE_C):null,
-    member:window.ANCHOR3D_MEMBER?Object.assign({},window.ANCHOR3D_MEMBER):null,
+    member:window.ANCHOR3D_MEMBER?Object.assign({},window.ANCHOR3D_MEMBER):null, mount:window.ANCHOR3D_MOUNT||null,
     note:($('a3dNote')||{}).innerHTML||'' };
 }
 function restore(s){
@@ -38,7 +38,7 @@ function restore(s){
   if(lb&&typeof lcRow==='function'){ lb.innerHTML=''; s.lcs.forEach(l=>lb.appendChild(lcRow(l))); if(typeof renumberLC==='function') renumberLC(); }
   if(s.lock&&window.AnchorLayout&&AnchorLayout.setLock) Object.keys(s.lock).forEach(k=>AnchorLayout.setLock(k,!!s.lock[k]));
   window.ANCHOR_PLATE_C=s.plateC?Object.assign({},s.plateC):{x:0,y:0};
-  window.ANCHOR3D_MEMBER=s.member?Object.assign({},s.member):null;
+  window.ANCHOR3D_MEMBER=s.member?Object.assign({},s.member):null; if(s.mount) window.ANCHOR3D_MOUNT=s.mount;
   const n=$('a3dNote'); if(n&&s.note) n.innerHTML=s.note;
 }
 function calcNow(){ if(typeof window.update==='function') window.update(); }

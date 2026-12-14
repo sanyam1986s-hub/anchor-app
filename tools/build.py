@@ -23,7 +23,7 @@ if f'data-ver="{VER}"' not in manual:
 if not (ROOT / 'src' / 'help-data.js').exists():
     (ROOT / 'src' / 'help-data.js').write_text('window.HELP_DATA={fig:{},ex:{}};', encoding='utf-8')
 # CSS
-s = put(s, '/*V2-CSS-BEGIN*/', '/*V2-CSS-END*/', src('support.css') + '\n' + src('theme.css') + '\n' + src('help.css') + '\n' + src('mobile.css'), '</style>')
+s = put(s, '/*V2-CSS-BEGIN*/', '/*V2-CSS-END*/', src('support.css') + '\n' + src('theme.css') + '\n' + src('help.css') + '\n' + src('mobile.css') + '\n' + src('ui24.css'), '</style>')
 # tabs after header
 tabs = ('<nav class="app-tabs">'
         '<button type="button" class="app-tab active" data-tab="anchor" onclick="showAppTab(\'anchor\')">⚓ Anchor to Concrete (ACI 318-25 บทที่ 17)</button>'
@@ -36,7 +36,7 @@ if 'id="anchorApp"' not in s:
     s = s.replace('<div class="wrap">', '<div id="anchorApp">\n<div class="wrap">', 1)
     s = s.replace('\n<footer>', '\n</div><!-- /anchorApp -->\n<div id="supportApp" style="display:none"></div>\n<footer>', 1)
 # scripts before </body>
-js = '<script>\n' + src('support-engine.js') + '\n</script>\n<script>\n' + src('anchor3d.js') + '\n</script>\n<script>\n' + src('support3d.js') + '\n</script>\n<script>\n' + src('support-ui.js') + '\n</script>\n<script>\n' + src('support-conn.js') + '\n</script>\n<script>\n' + src('anchor-ext.js') + '\n</script>\n<script>\n' + src('anchor-layout.js') + '\n</script>\n<script>\n' + src('console.js') + '\n</script>\n<script>\n' + src('anchor-points.js') + '\n</script>\n<script>\n' + src('help-data.js') + '\n</script>\n<script>\n' + src('help.js') + '\n</script>\n<script>\n' + src('mobile.js') + '\n</script>'
+js = '<script>\n' + src('support-engine.js') + '\n</script>\n<script>\n' + src('anchor3d.js') + '\n</script>\n<script>\n' + src('support3d.js') + '\n</script>\n<script>\n' + src('support-ui.js') + '\n</script>\n<script>\n' + src('support-conn.js') + '\n</script>\n<script>\n' + src('anchor-ext.js') + '\n</script>\n<script>\n' + src('anchor-layout.js') + '\n</script>\n<script>\n' + src('console.js') + '\n</script>\n<script>\n' + src('anchor-points.js') + '\n</script>\n<script>\n' + src('help-data.js') + '\n</script>\n<script>\n' + src('help.js') + '\n</script>\n<script>\n' + src('mobile.js') + '\n</script>\n<script>\n' + src('i18n.js') + '\n</script>'
 s = put(s, '<!--V2-JS-BEGIN-->', '<!--V2-JS-END-->', js, '</body>')
 # help template (ก่อนสคริปต์)
 s = put(s, '<!--V2-HELP-BEGIN-->', '<!--V2-HELP-END-->', '<template id="helpTpl">\n' + manual.replace('</template>', '<\\/template>') + '\n</template>', '<!--V2-JS-BEGIN-->')

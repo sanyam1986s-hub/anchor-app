@@ -31,9 +31,10 @@ function inject3D(){
   wrap.innerHTML=`<canvas id="a3dCanvas"></canvas>
    <div class="a3d-bar">
      <span class="a3d-g">มุมมอง:
-       <button type="button" class="dimbtn" data-v="iso">ไอโซเมตริก</button><button type="button" class="dimbtn" data-v="top">ด้านบน</button><button type="button" class="dimbtn" data-v="front">ด้านหน้า</button><button type="button" class="dimbtn" data-v="side">ด้านข้าง</button></span>
+       <button type="button" class="dimbtn" data-v="plan" title="มองตั้งฉากหน้าคอนกรีต — แกน X-Y และทิศแรงตรงกับผัง 2D">📐 ตรงผัง 2D</button><button type="button" class="dimbtn" data-v="iso">ไอโซเมตริก</button><button type="button" class="dimbtn" data-v="top">ด้านบน</button><button type="button" class="dimbtn" data-v="front">ด้านหน้า</button><button type="button" class="dimbtn" data-v="side">ด้านข้าง</button></span>
      <span class="a3d-g">
        <button type="button" class="dimbtn active" data-t="xray"><span class="dot"></span>คอนกรีตโปร่งใส</button><button type="button" class="dimbtn active" data-t="cone"><span class="dot"></span>กรวยแตกหัก 1.5h<sub>ef</sub></button><button type="button" class="dimbtn active" data-t="dims"><span class="dot"></span>ระยะ</button><button type="button" class="dimbtn active" data-t="forces"><span class="dot"></span>แรง</button><button type="button" class="dimbtn" data-png="1">💾 บันทึกภาพ PNG</button></span>
+     <span class="a3d-g">หน้าคอนกรีต: <button type="button" class="dimbtn a3d-mount" data-mount="wall">🧱 ตั้ง (ผนัง/เสา)</button><button type="button" class="dimbtn a3d-mount" data-mount="floor">⬛ นอน (พื้น/ฐาน)</button></span>
    </div>
    <div class="row3 a3d-plate">
      <div class="field"><label>แผ่นเหล็ก B ตามแกน X (cm) — ว่าง = อัตโนมัติ</label><input type="number" id="p3B" step="1" placeholder="อัตโนมัติ"></div>
@@ -43,8 +44,10 @@ function inject3D(){
    <p class="hint" id="a3dNote">แผ่นเหล็กในภาพ 3D ใช้แสดงผลเท่านั้น (ไม่มีผลต่อการคำนวณ ACI 17) — ว่างไว้ = ครอบ Anchor + ขอบ 5 cm</p>`;
   svg.after(wrap);
   viewer=Anchor3D.create($('a3dCanvas'));
+  try{ const m=localStorage.getItem('anchor3dMount'); if(m&&!window.ANCHOR3D_MOUNT) window.ANCHOR3D_MOUNT=m; }catch(e){} paintMount();
   wrap.addEventListener('click',e=>{
     const v=e.target.closest('[data-v]'); if(v){ viewer.setView(v.dataset.v); return; }
+    const mt=e.target.closest('[data-mount]'); if(mt){ setMount(mt.dataset.mount); return; }
     const t=e.target.closest('[data-t]'); if(t){ const on=viewer.toggle(t.dataset.t); t.classList.toggle('active',on); return; }
     if(e.target.closest('[data-png]')){ const a=document.createElement('a'); a.href=viewer.toDataURL(); a.download='Anchor3D.png'; a.click(); }
   });
@@ -52,21 +55,58 @@ function inject3D(){
   ['p3B','p3N'].forEach(id=>$(id).addEventListener('input',()=>{ window.ANCHOR3D_MEMBER=null; window.ANCHOR_PLATE_C=null; }));
   window.addEventListener('resize',()=>{ if(currentView==='3d') viewer.redraw(); });
 }
-function scene3D(res){
-  const I=res.inputs, G=res.geom;
-  const pB=parseFloat($('p3B').value), pN=parseFloat($('p3N').value), pT=parseFloat($('p3T').value);
+/* v2.4: หน้าคอนกรีตตั้ง (wall) / นอน (floor) — ใช้แสดงภาพ 3D เท่านั้น */
+function getMount(){ return window.ANCHOR3D_MOUNT==='floor'?'floor':'wall'; }
+function paintMount(){ document.querySelectorAll('[data-mount]').forEach(b=>b.classList.toggle('active',b.dataset.mount===getMount())); }
+function setMount(m){ window.ANCHOR3D_MOUNT=m==='floor'?'floor':'wall'; paintMount(); try{ localStorage.setItem('anchor3dMount',window.ANCHOR3D_MOUNT); }catch(e){} if(typeof update==='function') update(); }
+/* แผ่นเหล็ก (ใช้ร่วม 2D/3D) — พิกัดวัดจากศูนย์กลางคอนกรีต เหมือนพิกัด Anchor */
+function plateGeom(res){
+  const G=res.geom, pB=parseFloat(($('p3B')||{}).value), pN=parseFloat(($('p3N')||{}).value), pT=parseFloat(($('p3T')||{}).value);
   const cx=(G.xmin+G.xmax)/2, cy=(G.ymin+G.ymax)/2;
   const B=pB>0?pB:Math.max(10,G.extentX+10), N=pN>0?pN:Math.max(10,G.extentY+10);
-  return {panel:{W:I.panelW,H:I.panelH,ha:I.ha}, plate:{B,N,t:pT>0?pT:2.0,cx:pB>0?((window.ANCHOR_PLATE_C||{}).x||0):cx,cy:pN>0?((window.ANCHOR_PLATE_C||{}).y||0):cy}, member:window.ANCHOR3D_MEMBER||null,
+  return {B,N,t:pT>0?pT:2.0,cx:pB>0?((window.ANCHOR_PLATE_C||{}).x||0):cx,cy:pN>0?((window.ANCHOR_PLATE_C||{}).y||0):cy};
+}
+function forceInfo(res){
+  const I=res.inputs, b=res.geom.bolts, n=b.length||1;
+  const f={N:I.Nua,V:I.Vua,dir:I.shearDir,cx:b.reduce((s,q)=>s+q.x,0)/n,cy:b.reduce((s,q)=>s+q.y,0)/n};
+  const fm=(($('diagForceSel')||{}).value)||'govern';
+  if(fm==='all' && typeof lastAll!=='undefined' && lastAll && lastAll.list) f.all=lastAll.list.map(x=>({dir:x.lc.shearDir,V:x.lc.Vua,name:x.lc.name}));
+  return f;
+}
+function scene3D(res){
+  const I=res.inputs, G=res.geom;
+  return {panel:{W:I.panelW,H:I.panelH,ha:I.ha}, plate:plateGeom(res), member:window.ANCHOR3D_MEMBER||null, mount:getMount(),
+    edges:{ca1L:G.ca1L,ca1R:G.ca1R,ca2T:G.ca2T,ca2B:G.ca2B,xmin:G.xmin,xmax:G.xmax,ymin:G.ymin,ymax:G.ymax},
     bolts:G.bolts, hef:I.hef, da:I.da, atype:I.atype, color:anchorColor(I.atype).main,
-    forces:{N:I.Nua,V:I.Vua,dir:I.shearDir}, title:`${I.sizeKey} ${anchorColor(I.atype).label} · h_ef ${I.hef} cm · ${I.n} ดอก · ${I.lcName}`};
+    forces:forceInfo(res), title:`${I.sizeKey} ${anchorColor(I.atype).label} · h_ef ${I.hef} cm · ${I.n} ดอก · ${I.lcName}`};
+}
+/* v2.4: วาดแผ่นเหล็ก + รูปตัดท่อนเหล็ก + ทิศเอวลงบนผังแปลน 2D (แกนเดียวกับภาพ 3D) */
+function planSteel(res){
+  const svg=$('diagram'); if(!svg||!res) return;
+  const W=res.inputs.panelW, H=res.inputs.panelH, k=Math.min(380/W,380/H), X=x=>250+x*k, Y=y=>250-y*k;
+  const pl=plateGeom(res), m=window.ANCHOR3D_MEMBER||null;
+  let g=`<rect x="${X(pl.cx-pl.B/2)}" y="${Y(pl.cy+pl.N/2)}" width="${pl.B*k}" height="${pl.N*k}" fill="rgba(96,112,132,.16)" stroke="#46586e" stroke-width="1.4" stroke-dasharray="6,3"/>`;
+  g+=`<text x="${X(pl.cx-pl.B/2)+3}" y="${Y(pl.cy-pl.N/2)-4}" font-size="9.5" fill="#3b4a5e">แผ่นเหล็ก ${pl.B}×${pl.N}</text>`;
+  if(m && window.Anchor3D && Anchor3D.memberFootprint){
+    const fp=Anchor3D.memberFootprint(m,pl.cx,pl.cy);
+    if(fp.circle) g+=`<circle cx="${X(pl.cx)}" cy="${Y(pl.cy)}" r="${fp.circle.r*k}" fill="rgba(70,88,110,.45)" stroke="#2e3d50" stroke-width="1.2"/>`;
+    fp.rects.forEach(r=>{ g+=`<polygon points="${r.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="rgba(70,88,110,.55)" stroke="#2e3d50" stroke-width="1"/>`; });
+    if(fp.web){ const h=(fp.d/2+2), a=fp.web==='y'?[X(pl.cx),Y(pl.cy+h),X(pl.cx),Y(pl.cy-h)]:[X(pl.cx-h),Y(pl.cy),X(pl.cx+h),Y(pl.cy)];
+      g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#7a4a00" stroke-width="1.2" stroke-dasharray="7,2,2,2"/>`; }
+    g+=`<text x="${X(pl.cx+pl.B/2)+4}" y="${Y(pl.cy+pl.N/2)+10}" font-size="9.5" font-weight="700" fill="#46586e">${Anchor3D.memberLabel(m)}</text>`;
+  }
+  const el=document.createElementNS('http://www.w3.org/2000/svg','g'); el.setAttribute('class','plan-steel'); el.innerHTML=g;
+  const first=[...svg.children].find(c=>c.tagName.toLowerCase()==='circle'&&c.getAttribute('r')==='9');
+  if(first) svg.insertBefore(el,first); else svg.appendChild(el);
 }
 const origRender=window.renderDiagram;
 window.renderDiagram=function(res){
   const is3d=currentView==='3d', wrap=$('a3dWrap'), svg=$('diagram');
   if(wrap) wrap.style.display=is3d?'':'none'; if(svg) svg.style.display=is3d?'none':'';
-  if(is3d && viewer){ lastResult=res; viewer.setScene(res?scene3D(res):null); return; }
-  return origRender(res);
+  if(is3d && viewer){ lastResult=res; paintMount(); viewer.setScene(res?scene3D(res):null); return; }
+  const r=origRender(res);
+  if(res && currentView==='plan'){ try{ planSteel(res); }catch(e){ console.error(e); } }
+  return r;
 };
 
 /* ---------------- mode bar + automatic anchor design ---------------- */
@@ -176,7 +216,7 @@ function importEtabs(){
     msg.innerHTML=`✅ นำเข้า ${pick.length} จาก ${rows.length} แถว (หน่วย × ${f} → kg) — แรงถอนสูงสุด ${pick[0].Nua.toLocaleString()} kg`;
   }catch(e){ msg.innerHTML='❌ '+e.message; }
 }
-window.AnchorExt={parseEtabs,importEtabs,autoDesignAnchor,scene3D};
+window.AnchorExt={parseEtabs,importEtabs,autoDesignAnchor,scene3D,plateGeom,planSteel,getMount,setMount};
 
 /* ---------------- init ---------------- */
 function init(){
