@@ -259,3 +259,27 @@ td.r-ok b{color:#1f7a43;} td.r-w b{color:#a67600;} td.r-ng b{color:#c62828;}
 #detailSteps details.dt-flash>summary{animation:dtflash 1.8s ease;}
 @keyframes dtflash{0%,60%{background:#ffd6ea;box-shadow:0 0 0 3px #ff4fa3 inset;}100%{background:inherit;box-shadow:none;}}
 @media print{ .dt-menuwrap{display:none!important;} #dualPlan .dt-x{display:none;} }
+/* ===== v2.5.4 ชุดทางเลือกการออกแบบ (Auto ±2) ===== */
+.ly-opts{margin:10px 0;padding:10px;border:1px solid #c9b6ef;border-radius:12px;background:linear-gradient(180deg,#faf7ff,#fff)}
+.ly-opts .opt-head{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.ly-opts .opt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.ly-opts .opt-card{border:1.5px solid #dcd3ee;border-radius:10px;padding:8px;background:#fff;text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.ly-opts .opt-card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(111,66,193,.18);border-color:#e83e8c}
+.ly-opts .opt-card.auto{border-color:#1a7f37;background:#f3fbf5}
+.ly-opts .opt-card.sel{outline:3px solid #e83e8c;outline-offset:1px}
+.ly-opts .opt-t{font-weight:700;font-size:12.5px;color:#4a2d86;margin-bottom:2px}
+.ly-opts .opt-card.auto .opt-t{color:#1a7f37}
+.ly-opts .opt-k{font-size:12px;line-height:1.5}
+.ly-opts .opt-k .ok{color:#1a7f37}.ly-opts .opt-k .warn{color:#b26a00}
+.ly-opts .opt-use{margin-top:6px;width:100%;padding:6px 8px;font-size:12.5px;background:#6f42c1}
+.ly-opts .opt-svg{display:block;margin:2px auto}
+.ly-opts .opt-tblwrap{overflow-x:auto;margin-top:10px}
+.ly-opts .opt-tbl{border-collapse:collapse;width:100%;font-size:12px}
+.ly-opts .opt-tbl th,.ly-opts .opt-tbl td{border:1px solid #e1dbef;padding:4px 6px;text-align:center;white-space:nowrap}
+.ly-opts .opt-tbl td:first-child{text-align:left;background:#f7f4fc;font-weight:600}
+.ly-opts .opt-tbl th{background:#4a2d86;color:#fff}
+.ly-opts .opt-tbl th.sel{background:#e83e8c}
+.ly-opts .opt-tbl td.sel{background:#fff0f6}
+.ly-opts .opt-tbl td.opt-best{background:#dff5e3;color:#0f5c25;font-weight:700}
+.ly-opts .opt-dcr{display:inline-block;min-width:60px;background:linear-gradient(90deg,#ffd6e7 var(--w),transparent var(--w));border-radius:4px;padding:0 4px}
+@media print{.ly-opts .opt-use,.ly-opts [data-opt="close"]{display:none}}

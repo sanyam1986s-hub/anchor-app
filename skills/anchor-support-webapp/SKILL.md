@@ -78,3 +78,9 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - autoDesign ตัดกิ่ง "hopeless": ถ้าทุก strategy ที่ (pattern,size,h) แพ้เพราะโหมดที่ไม่ขึ้นกับ hef (steel T/V, breakout V เมื่อ h ≥ 8da) → break วง hef + ใส่เหตุผลใน `why`.
 - ทดสอบ: `tests/v253verify.test.js` (คำนวณมือ psi/in/lb 7 กรณี 63 ค่า + AISC F2/E3/G2/H1 + ตารางฝัง) · `tests/v253auto.test.js` (24 กรณีสุ่ม Anchor + Support T1–T5, limit 30 s/กรณีใน jsdom, `ONLY=` filter).
 - ถัดไป v2.5.4: UI แบบ SA2D (menubar + ribbon `.igrp` + step tabs + dialog ตั้งค่า แทน Design input ในหน้า).
+
+## v2.5.4 — ชุดทางเลือก Auto ±2 + แผ่นครอบ Bolt (src/anchor-layout.js)
+- `autoDesign({collect:true})` ปิดการตัดกิ่งข้ามผัง เก็บแบบผ่านถูกสุดของแต่ละผัง (`perKey`, คงผังเดิม → ต่อขนาด) แล้วคืนค่าเดิม
+- `designOptions()` เรียงตาม n แล้วต้นทุน → หน้าต่าง Auto ±2 (≤5 แบบ) · ประเมินแต่ละแบบ: `plateReq` (DG1 t = 2.11√(T·x/(b·Fy)) สองแกน, Member จาก `ANCHOR3D_MEMBER`), `boq` (ยาว Anchor, รูเจาะ, กาว, น้ำหนัก) · UI `#lyOpts` การ์ด + ตาราง · `useOption(i)` นำไปใช้และ 🔒 ค่า
+- `applyL` แผ่น = (n−1)s + 2pe + 2|o| (เดิมไม่รวม o → Bolt หลุดแผ่น) · `fitPlate()` ครอบ Bolt (มี Member ขยายสมมาตร, ไม่มีย้ายศูนย์แผ่น) ใช้ในปุ่มแก้และ autoDesign แบบคงผังเดิม
+- ทดสอบ: `tests/v254opts.test.js`

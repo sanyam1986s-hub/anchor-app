@@ -141,6 +141,15 @@ const D={
 'เหล็ก ดึง (Steel T)':'Steel tension (Steel T)','ยึดเหนี่ยว (Bond T)':'Bond (Bond T)','ถอนตัว (Pullout T)':'Pullout (Pullout T)','กรวยคอนกรีต ดึง (Breakout T)':'Concrete breakout tension (Breakout T)',
 'ระเบิดด้านข้าง (Blowout T)':'Side-face blowout (Blowout T)','เหล็ก เฉือน (Steel V)':'Steel shear (Steel V)','กรวยคอนกรีต เฉือน (Breakout V)':'Concrete breakout shear (Breakout V)','ง้างคอนกรีต (Pryout V)':'Pryout (Pryout V)',
 'ไม่แตกร้าว-แห้ง':'uncracked-dry','ไม่แตกร้าว-เปียก':'uncracked-wet','ดับเบิลคลิกแถว → รายการคำนวณ':'Double-click a row → calculation',
+/* ---- v2.5.4 ชุดทางเลือก ---- */
+'🔀 เปรียบเทียบทางเลือก (Auto ±2)':'🔀 Compare options (Auto ±2)','ชุดทางเลือกการออกแบบ':'Design options','✔ ใช้แบบนี้':'✔ Use this',
+'⭐ Auto (แนะนำ)':'⭐ Auto (recommended)','ดอกน้อยกว่า':'fewer anchors','ดอกมากกว่า':'more anchors','ทางเลือก':'Option',
+'ผัง (แถว X × Y)':'Layout (rows X × Y)','จำนวน Anchor (ดอก)':'Number of anchors','แผ่นเหล็ก B × N × t (cm)':'Steel plate B × N × t (cm)',
+'t ที่ต้องการ (DG1 ฝั่งดึง)':'Required t (DG1 tension side)','DCR สูงสุด (ACI 17)':'Max DCR (ACI 17)','โหมดวิกฤต ดึง / เฉือน':'Governing mode tension / shear',
+'Anchor: จำนวน × ยาว ≈ (cm)':'Anchors: qty × length ≈ (cm)','รูเจาะ Ø × ลึก (cm)':'Drill hole Ø × depth (cm)','หล่อฝัง (ไม่เจาะ)':'cast-in (no drilling)',
+'กาว Adhesive ≈ (ml, +20%)':'Adhesive ≈ (ml, +20%)','น้ำหนักเหล็ก Anchor (kg)':'Anchor steel weight (kg)','น้ำหนักแผ่นเหล็ก (kg)':'Plate weight (kg)','น้ำหนักเหล็กรวม (kg)':'Total steel weight (kg)',
+'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
+'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
 };
 const TH=/[฀-๿]/;
 let KEYS=null, RX=null;

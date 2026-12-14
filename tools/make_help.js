@@ -265,6 +265,39 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       ids.forEach(i=>{ if(keep[i]!=null) $(i).value=keep[i]; }); d.querySelectorAll('.bx').forEach((e,i)=>{ e.value=bx[i]; d.querySelectorAll('.by')[i].value=by[i]; });
       w.update(); await sleep(40); }
   }catch(e){ console.log('v2.5.3 fig error',e&&e.stack); }
+  /* ---------- v2.5.4 ชุดทางเลือก Auto ±2 + แผ่นครอบ Bolt ---------- */
+  try{ const AL=w.AnchorLayout; if(AL&&AL.designOptions){ w.showAppTab('anchor'); await sleep(60);
+      const ids=['anchorType','anchorSize','steelGrade','fc','hef','panelW','panelH','ha','concreteCond','abrgInput','p3B','p3N','p3T'], keep={}; ids.forEach(i=>{ if($(i)) keep[i]=$(i).value; });
+      const rowsB=[...d.querySelectorAll('#coordTable tbody tr')].map(tr=>[tr.querySelector('.bx').value,tr.querySelector('.by').value]);
+      const lcs=[...d.querySelectorAll('#lcTable tbody tr')].map(tr=>[tr.querySelector('.lc-Nua').value,tr.querySelector('.lc-Vua').value]);
+      const pc0=Object.assign({},w.ANCHOR_PLATE_C||{x:0,y:0}), mem0=w.ANCHOR3D_MEMBER, lk0=Object.assign({},AL.lock());
+      const setB=pts=>{ const tb=d.querySelector('#coordTable tbody'); tb.innerHTML=''; pts.forEach(([x,y])=>tb.appendChild(w.boltRow(x,y))); w.renumberBolts(); };
+      // ตัวอย่างจริง: แผ่นยึดผนัง T1 จุด A — Adhesive M12, คอนกรีต 100×95 ha 20 cm, N 3,893 / V 1,149 kg
+      $('anchorType').value='Adhesive'; $('anchorSize').value='M12'; w.applySizePreset(); $('hef').value=11; $('fc').value=240; $('panelW').value=100; $('panelH').value=95; $('ha').value=20; $('concreteCond').value='cracked';
+      [...d.querySelectorAll('#lcTable tbody tr')].forEach((tr,i)=>{ tr.querySelector('.lc-Nua').value=i?Math.round(3893*0.6):3893; tr.querySelector('.lc-Vua').value=i?Math.round(1149*1.2):1149; });
+      w.ANCHOR_PLATE_C={x:0,y:0}; w.ANCHOR3D_MEMBER=null; setB([[-16.5,-4],[16.5,-4],[-16.5,29],[16.5,29]]); $('p3B').value=38; $('p3N').value=38; $('p3T').value=2; w.update(); await sleep(40);
+      EX.p4_e0=f1(AL.plateEdgeNow()); FIG.p4_fail=shot($('lyCheck'));
+      const fb=[...d.querySelectorAll('#lyCheck .ly-fix')].find(e=>/ครอบ/.test(e.textContent)); EX.p4_fixtxt=fb?fb.textContent.replace(/✔ นำไปใช้/,'').replace(/^💡\s*/,'').trim():'-';
+      if(fb) fb.querySelector('.ly-apply').click(); await sleep(30);
+      EX.p4_e1=f1(AL.plateEdgeNow()); EX.p4_pl1=`${$('p3B').value} × ${$('p3N').value} cm ศูนย์แผ่นย้ายไป (${w.ANCHOR_PLATE_C.x}, ${w.ANCHOR_PLATE_C.y}) cm`;
+      Object.keys(lk0).forEach(k=>AL.setLock(k,false)); AL.setLock('ox',true); AL.setLock('oy',true);
+      const S=AL.designOptions(); await sleep(30);
+      if(S&&S.list.length){ const A=S.list.find(o=>o.auto)||S.list[0];
+        EX.p4_case='Adhesive M12 เดิม 4 ดอก · คอนกรีต 100×95 cm h<sub>a</sub> 20 cm f′c 240 ksc แตกร้าว · N<sub>ua</sub> 3,893 kg · V<sub>ua</sub> 1,149 kg';
+        EX.p4_n=S.list.length; EX.p4_evals=S.r.evals;
+        EX.p4_auto=`${A.pat} = ${A.n} × ${A.size} h<sub>ef</sub> ${f1(A.hef)} cm · แผ่น ${f1(A.B)}×${f1(A.N)}×${A.t} cm · DCR ${f3(A.dcr)} (${A.modeN})`;
+        EX.p4_list=S.list.map(o=>`${o.auto?'⭐ ':''}${o.pat} ${o.n}×${o.size} h<sub>ef</sub> ${f1(o.hef)} DCR ${f3(o.dcr)} เหล็กรวม ${o.boq.total.toFixed(1)} kg`).join(' · ');
+        EX.p4_t=`t ที่ต้องการ ${A.tReq.toFixed(2)} cm — ${A.tTxt.replace(/<[^>]+>/g,'')}`;
+        EX.p4_boq=`${A.n} × ${A.size} ยาว ≈ ${f1(A.boq.Lr)} cm · รูเจาะ Ø ${f1(A.boq.d0*10)} มม. ลึก ${f1(A.boq.depth)} cm · กาว ≈ ${Math.ceil(A.boq.glue)} ml · แผ่น ${A.boq.wPl.toFixed(2)} kg`;
+        $('lyOpts').querySelector('.opt-card:not(.auto)')&&$('lyOpts').querySelector('.opt-card:not(.auto)').click();
+        FIG.p4_cards=shot($('lyOpts'));
+        const alt=S.list.find(o=>!o.auto); if(alt){ EX.p4_alt=`${alt.pat} ${alt.n}×${alt.size} h<sub>ef</sub> ${f1(alt.hef)}`; } }
+      // คืนค่า
+      w.AnchorLayout.options&&($('lyOpts').querySelector('[data-opt="close"]')||{click(){}}).click();
+      ids.forEach(i=>{ if(keep[i]!=null) $(i).value=keep[i]; }); setB(rowsB.map(r=>[+r[0],+r[1]]));
+      [...d.querySelectorAll('#lcTable tbody tr')].forEach((tr,i)=>{ if(lcs[i]){ tr.querySelector('.lc-Nua').value=lcs[i][0]; tr.querySelector('.lc-Vua').value=lcs[i][1]; } });
+      w.ANCHOR_PLATE_C=pc0; w.ANCHOR3D_MEMBER=mem0; Object.keys(lk0).forEach(k=>AL.setLock(k,lk0[k])); w.update(); await sleep(40); }
+  }catch(e){ console.log('v2.5.4 fig error',e&&e.stack); }
   /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
   try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */
