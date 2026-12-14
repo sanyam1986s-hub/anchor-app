@@ -95,7 +95,7 @@ function useSec(s){ const a=s.split('|'), U=window.SupportUI; if(!U||!U.applyTyp
   dirty=false; lastChk=null; updTag(); const pr=$('seProps'); if(pr) pr.dataset.k=''; refresh(); showStep(1); return ok; }
 function optsHtml(){
   const l=L(), U=window.SupportUI; if(!l||!U) return '<p class="hint">กดคำนวณก่อน</p>';
-  const [t,id]=(sel||'').split(':'), md=l.an.model, key=sel+'|'+JSON.stringify(U.snapshot?U.snapshot().vals:'');
+  const [t,id]=(sel||'').split(':'), md=l.an.model, key=sel+'|'+JSON.stringify(U.snapshot?U.snapshot().vals:'')+'|'+((window.SupportModel&&SupportModel.cur&&SupportModel.cur.name)||'');
   if(optCache.k===key) return optCache.h;
   let h='';
   if(t==='mem'){ const m=md.members.find(x=>x.id===id); if(!m) return '';
@@ -110,7 +110,9 @@ function optsHtml(){
     h+=`<h4>⚓ จำนวน Anchor ต่อแถว (2 แถว)</h4><div class="se-opts">${op.map(o=>`<button type="button" class="se-opt${o.cur?' cur':''}${o.sOk?'':' ng'}" data-se-opt="pn|${o.id}|${o.n}"><b>${2*o.n} ดอก (${o.n}/แถว)</b><span>T<sub>u</sub> ${Math.round(o.Tanc).toLocaleString('en-US')} kg/ดอก</span><span>V<sub>u</sub> ${Math.round(o.Vanc).toLocaleString('en-US')} kg/ดอก</span><span>${o.s==null?'—':'ระยะห่าง '+o.s.toFixed(1)+' cm'+(o.sOk?'':' &lt; 6d')}</span><span class="se-r ${rc(o.ratio)}">Ratio แผ่น ${f3(o.ratio)}</span>${o.cur?'<i>ใช้อยู่</i>':''}</button>`).join('')}</div>`;
   } else {
     const T=SupportEngine.TEMPLATES;
-    h=`<h4>🏗️ รูปแบบโครงสร้าง (Model)</h4><div class="se-opts">${Object.entries(T).map(([k,x])=>`<button type="button" class="se-opt${l.cfg.tpl===k?' cur':''}" data-se-opt="tpl|${k}"><b>${esc(k)}</b><span>${esc(String(x.name).replace(/^แบบ\s*\d+\s*—\s*/,''))}</span>${l.cfg.tpl===k?'<i>ใช้อยู่</i>':''}</button>`).join('')}</div><p class="hint">หรือคลิก Member / แผ่นยึด ในรูปเพื่อเลือกรูปแบบของชิ้นนั้น</p>`;
+    /* v2.9.5: ไม่แสดงการ์ดรูปแบบ T1–T6 — เปลี่ยนงาน/ชนิดผ่าน 📂 เปิดงาน (popup 2 ขั้น) */
+    const SM=window.SupportModel, jn=SM&&SM.cur&&SM.cur.name;
+    h=`<h4>📂 งานที่เปิดอยู่</h4><p class="oj-edline">📄 <b>${esc(jn||'ยังไม่ตั้งชื่อ / ยังไม่บันทึก')}</b> · รูปแบบ <b>${esc(l.cfg.tpl)}</b> ${esc(String((T[l.cfg.tpl]||{}).name||'').replace(/^แบบ\s*\d+\s*—\s*/,''))}</p><div class="oj-edbtn"><button type="button" class="action-btn primary" data-oj="go|new">🆕 สร้างงานใหม่</button><button type="button" class="action-btn" data-oj="go|old">📂 เปิดงานเดิม</button></div><p class="hint">หรือคลิก Member / แผ่นยึด ในรูปเพื่อเลือกรูปแบบของชิ้นนั้น</p>`;
     const GR=(T[l.cfg.tpl]||{}).groups||{}; Object.keys(GR).forEach(g=>{ h+=secListHtml(g,GR[g]); });
   }
   optCache={k:key,h}; return h;
@@ -150,7 +152,7 @@ function build(){
    <div class="ae-closebar" id="seCloseBar" hidden><b>⚠️ ยังมีรายการไม่ผ่าน</b> <span id="seCloseMsg"></span>
      <button type="button" class="action-btn primary" data-se="autoclose" data-tip="ปรับอัตโนมัติแล้วปิด|ปรับค่าจนผ่าน แล้วปิดหน้าแก้ไข">⚙️ ปรับอัตโนมัติแล้วปิด</button><button type="button" class="action-btn" data-se="force" data-tip="ปิดโดยไม่ปรับ|เก็บค่าที่แก้ไว้ตามเดิม แม้ยังไม่ผ่าน">ปิดโดยไม่ปรับ</button><button type="button" class="action-btn" data-se="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
    <div class="ae-body"><div class="ae-main" id="seMain"></div>
-     <div class="ae-side"><div class="ae-3d"><canvas id="se3d"></canvas><div class="ae-3dbar">${[['iso','ไอโซ'],['front','ด้านหน้า'],['top','ด้านบน'],['end','ตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn" data-sev="${k}">${t}</button>`).join('')}</div></div>
+     <div class="ae-side"><div class="ae-3d" hidden><canvas id="se3d"></canvas><div class="ae-3dbar">${[['iso','ไอโซ'],['front','ด้านหน้า'],['top','ด้านบน'],['end','ตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn" data-sev="${k}">${t}</button>`).join('')}</div></div>
        <div class="ae-props" id="seProps"></div><div class="ae-ratio" id="seRatio"></div></div></div>`;
   ($('supportApp')||document.body).appendChild(ed);
   ed.addEventListener('dblclick',e=>{ const sr=e.target.closest('[data-se-sec]'); if(sr){ e.preventDefault(); useSec(sr.dataset.seSec); } });

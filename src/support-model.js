@@ -59,7 +59,7 @@ function build(){
   paintBar(); assign();
   return true;
 }
-function paintBar(){ const n=$('smN'), j=$('smJN'), c=$('smCur'); const M=LS.get(KM), J=LS.get(KJ);
+function paintBar(){ if(typeof paintJob==='function') try{ paintJob(); }catch(e){} const n=$('smN'), j=$('smJN'), c=$('smCur'); const M=LS.get(KM), J=LS.get(KJ);
   if(n) n.textContent=M.length?'('+M.length+')':''; if(j) j.textContent=J.length?'('+J.length+')':'';
   if(c) c.innerHTML=cur.id?`📄 <b>${esc(cur.name)}</b>`:'<span class="hint">Model ยังไม่ได้บันทึก</span>'; }
 function jointOf(l,node){ const js=(l&&l.an.model.joints)||[]; return js.find(x=>x.node===node)||null; }
@@ -156,8 +156,8 @@ function run(){ const n=$('smName'); if(n) cur.name=n.value.trim(); const u=U();
   const c=card(); if(c&&c.scrollIntoView) c.scrollIntoView({behavior:'smooth',block:'start'}); paintBar(); assign(); }
 
 /* ---------- คลัง Model ---------- */
-function saveModel(asNew){
-  const n=$('smName'); let name=((n&&n.value)||cur.name||'').trim();
+function saveModel(asNew,nm){
+  const n=$('smName'); let name=(nm||(n&&n.value)||cur.name||'').trim();
   const u=U(); u.compute(); const s=u.snapshot();
   if(!name) name=`${s.tpl} — ${thDate(Date.now())}`;
   const M=LS.get(KM); let id=(!asNew&&cur.id&&M.some(m=>m.id===cur.id))?cur.id:uid();
@@ -226,14 +226,143 @@ function renderLib(){ const p=$('smLib'); if(!p||!p.classList.contains('open')) 
     B.innerHTML=J.length?`<table class="sp-table sm-libt"><thead><tr><th>ชื่อจุดต่อ</th><th>ชนิด</th><th>รายละเอียด</th><th>บันทึกเมื่อ</th><th></th></tr></thead><tbody>${J.map(j=>`<tr><td style="text-align:left"><b>${esc(j.name)}</b></td><td>${j.type==='endplate'?'End Plate':'Gusset'}${j.type!==jt?' <span class="hint">(ต่างชนิด)</span>':''}</td><td>${esc(j.sum||'')}</td><td>${thDate(j.t)}</td>
       <td class="sm-acts"><button type="button" class="action-btn primary" data-sla="japply|${esc(j.id)}">📂 ใช้กับ Model นี้</button><button type="button" class="action-btn" data-sla="jdel|${esc(j.id)}">🗑 ลบ</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">ยังไม่มีจุดต่อที่บันทึกไว้ — คลิก 🔩 ในรูป แล้วกด 💾 บันทึกจุดต่อนี้</p>'; } }
 
+
+/* ---------- v2.9.5 หน้าแรก “📂 เปิดงาน” + popup 2 ขั้น (① สร้างใหม่ / เปิดงานเดิม → ② รายการ dropdown) ----------
+   แทนแถวการ์ดรูปแบบ T1–T6 (ซ่อนไว้ แต่ยังอยู่ใน DOM ให้คำสั่งเดิมใช้ได้) */
+let sj={step:1,mode:'new'};
+const TPL=()=>(window.SupportEngine&&SupportEngine.TEMPLATES)||{};
+const tplName=k=>String((TPL()[k]||{}).name||k).replace(/^แบบ\s*\d+\s*—\s*/,'');
+const curTpl=()=>{ const l=U()&&U()._st&&U()._st.last; return (l&&l.cfg&&l.cfg.tpl)||(document.querySelector('.sp-tpl.active,.sp-tpl.on')||{dataset:{}}).dataset.tpl||''; };
+function jobLine(){ const k=curTpl(); return `📄 งาน: <b>${cur.name?esc(cur.name):'ยังไม่ตั้งชื่อ / ยังไม่บันทึก'}</b> · รูปแบบ <b>${esc(k)}</b> ${esc(tplName(k))}`; }
+function jobBar(){ const tp=$('spTpls'); if(!tp) return false; const strip=tp.parentNode&&tp.parentNode.classList.contains('sp-tstrip')?tp.parentNode:tp;
+  strip.classList.remove('oj-pick'); strip.classList.add('oj-off'); /* v2.9.5 ซ่อนการ์ด 🏗 รูปแบบโครงสร้าง (Model) — เลือกชนิดผ่าน popup เปิดงาน */ let b=$('ojBar');
+  if(!b){ b=document.createElement('div'); b.id='ojBar'; b.className='oj-bar';
+    b.innerHTML=`<span class="oj-cur" id="ojCur"></span><button type="button" class="action-btn primary" data-oj="go|new">🆕 สร้างงานใหม่</button><button type="button" class="action-btn" data-oj="go|old">📂 เปิดงานเดิม <b id="ojN"></b></button><button type="button" class="action-btn" data-oj="wiz" id="ojWiz" title="ตั้งค่างานทีละขั้น (2 ขั้น) พร้อมรูปประกอบ">⚙️ ตั้งค่างาน 2 ขั้น</button><span class="hint oj-dbl">🖱️ ดับเบิลคลิกแถบงานนี้ หรือกด ⚙️ = ตั้งค่างาน 2 ขั้น (พร้อมรูปประกอบ) · เปลี่ยนชนิด Support ที่ 🆕 สร้างงานใหม่</span>`; }
+  if(b.nextSibling!==strip) strip.before(b); paintJob(); return true; }
+function paintJob(){ const c=$('ojCur'), n=$('ojN'); if(c) c.innerHTML=jobLine(); if(n) n.textContent=LS.get(KM).length?'('+LS.get(KM).length+')':''; }
+function sjEl(){ let p=$('ojPop'); if(p) return p; p=document.createElement('div'); p.id='ojPop'; p.className='sm-pop oj-pop';
+  p.innerHTML=`<div class="sm-box oj-box"><div class="oj-head"><b>📂 เปิดงาน Support</b><button type="button" class="small-btn" data-oj="close">✕ ปิด</button></div>
+    <div class="oj-steps"><span data-ojs="1">① สร้างใหม่ / เปิดงานเดิม</span><span data-ojs="2">② เลือกจากรายการ</span></div><div id="ojBody"></div></div>`;
+  ($('supportApp')||document.body).appendChild(p);
+  p.addEventListener('click',e=>{ if(e.target===p) closeJob(); });
+  return p; }
+function sjRender(){ const p=sjEl(), B=$('ojBody'), M=LS.get(KM);
+  p.querySelectorAll('[data-ojs]').forEach(x=>x.classList.toggle('on',+x.dataset.ojs===sj.step));
+  const tabs=`<div class="oj-tabs"><button type="button" class="oj-tab${sj.mode==='new'?' on':''}" data-oj="mode|new">🆕 สร้างงานใหม่<small>เลือกชนิด Support แล้วตั้งชื่องาน</small></button><button type="button" class="oj-tab${sj.mode==='old'?' on':''}" data-oj="mode|old">📂 เปิดงานเดิม<small>${M.length?M.length+' งานที่บันทึกไว้ในเครื่อง':'ยังไม่มีงานที่บันทึก'}</small></button></div>`;
+  if(sj.step===1){ B.innerHTML=tabs+`<div class="oj-foot"><button type="button" class="action-btn primary" data-oj="next">ถัดไป ▶</button></div>`; return; }
+  if(sj.mode==='new'){ const k=curTpl()||Object.keys(TPL())[0];
+    B.innerHTML=`<div class="oj-form"><label class="ae-f"><span>ชนิด Support (รูปแบบมาตรฐาน)</span><select id="ojTpl">${Object.keys(TPL()).map(t=>`<option value="${esc(t)}"${t===k?' selected':''}>${esc(t)} — ${esc(tplName(t))}</option>`).join('')}</select></label>
+      <label class="ae-f"><span>ชื่องาน</span><input type="text" id="ojName" placeholder="เช่น ฟาร์มบางปลาม้า — Support ท่อดับเพลิง จุด 1"></label>
+      <label class="oj-chk"><input type="checkbox" id="ojSave" checked> 💾 บันทึกเข้ารายการงานทันที</label></div>
+      <div class="oj-foot"><button type="button" class="action-btn" data-oj="back">◀ ย้อนกลับ</button><button type="button" class="action-btn primary" data-oj="create">✔ สร้างงาน</button></div>`; return; }
+  B.innerHTML=M.length?`<div class="oj-form"><label class="ae-f"><span>งานที่บันทึกไว้ (${M.length})</span><select id="ojList">${M.map(m=>`<option value="${esc(m.id)}"${m.id===cur.id?' selected':''}>${esc(m.name)} · ${esc(m.tpl)} · ${esc(thDate(m.t))}</option>`).join('')}</select></label></div>
+      <div class="oj-foot"><button type="button" class="action-btn" data-oj="back">◀ ย้อนกลับ</button><button type="button" class="action-btn primary" data-oj="open">✔ เปิดงาน</button></div>`
+    :`<p class="hint">ยังไม่มีงานที่บันทึกไว้ในเครื่อง — เลือก 🆕 สร้างงานใหม่ หรือนำเข้าไฟล์ .json ที่ 📂 Model ที่บันทึกไว้</p><div class="oj-foot"><button type="button" class="action-btn" data-oj="back">◀ ย้อนกลับ</button><button type="button" class="action-btn primary" data-oj="mode|new">🆕 สร้างงานใหม่</button></div>`; }
+function openJob(mode){ sj={step:mode?2:1,mode:mode||sj.mode||'new'}; const p=sjEl(); p.classList.add('open'); document.documentElement.classList.add('ae-lock'); sjRender(); }
+function closeJob(){ const p=$('ojPop'); if(p) p.classList.remove('open'); document.documentElement.classList.remove('ae-lock'); }
+function createJob(tpl,name,save){ const b=document.querySelector(`.sp-tpl[data-tpl="${tpl}"]`); if(!b) return null;
+  if(window.SupportEditor&&SupportEditor.select) try{ SupportEditor.select(null); }catch(e){}
+  b.click(); const nm=(name||'').trim()||`${tpl} — ${thDate(Date.now())}`; cur={id:null,name:nm}; let rec=null;
+  if(save!==false){ const u=U(); u.compute(); const sn=u.snapshot(); rec={id:uid(),name:nm,tpl:sn.tpl,t:Date.now(),snap:sn}; const M=LS.get(KM); M.unshift(rec); LS.set(KM,M); cur={id:rec.id,name:nm}; }
+  msg=`🆕 สร้างงาน “${esc(nm)}” (${esc(tpl)}) แล้ว`; paintBar(); paintJob(); assign(); return rec||cur; }
+function sjAct(a){ const [k,v]=a.split('|');
+  if(k==='close') return closeJob(); if(k==='go') return openJob(v); if(k==='wiz') return openWiz(null,1);
+  if(k==='mode'){ sj.mode=v; sj.step=2; return sjRender(); } if(k==='next'){ sj.step=2; return sjRender(); } if(k==='back'){ sj.step=1; return sjRender(); }
+  if(k==='create'){ createJob($('ojTpl').value,$('ojName').value,$('ojSave').checked); closeJob(); openWiz(null,1); return; }
+  if(k==='open'){ const id=$('ojList').value; if(loadModel(id,true)){ closeJob(); paintJob(); } } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-oj]'); if(!b) return; e.preventDefault(); sjAct(b.dataset.oj); });
+
+/* ---------- v2.9.5 ดับเบิลคลิกการ์ดชนิด Support → popup ตั้งค่างาน 2 ขั้น (ช่องเดียวกับหน้าป้อนค่า + รูปประกอบ) ----------
+   ① ข้อมูลงาน · ระยะ · วัสดุ (คอนกรีต/เหล็ก)   ② หน้าตัด · แผ่นเหล็ก/Anchor · แรง   → ✔ เสร็จ = โหมด ✍️ ป้อนค่าเองและตรวจสอบ
+   ทุกช่องเป็น mirror ของช่องเดิม (id/หน่วย/ค่าตั้งต้นเดียวกัน) แก้แล้วค่าไหลเข้าหน้าป้อนค่าทันที */
+let sw={step:1,tpl:''};
+const vis=el=>!!el&&el.style.display!=='none'&&!(el.closest('[style*="display: none"],[style*="display:none"]'));
+const nv=(id,d)=>{ const e=$(id), x=e?parseFloat(e.value):NaN; return isFinite(x)?x:d; };
+function swEl(){ let p=$('swPop'); if(p) return p; p=document.createElement('div'); p.id='swPop'; p.className='sm-pop sw-pop'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','ตั้งค่างาน Support');
+  p.innerHTML=`<div class="sm-box sw-box"><div class="oj-head"><b id="swTitle">🧭 ตั้งค่างาน Support</b><button type="button" class="small-btn" data-sw="close">✕ ปิด</button></div>
+    <div class="oj-steps sw-steps"><span data-sws="1">① ข้อมูลงาน · ระยะ · วัสดุ</span><span data-sws="2">② หน้าตัด · แผ่นเหล็ก/Anchor · แรง</span></div>
+    <div class="sw-body"><div class="sw-form" id="swForm"></div><div class="sw-fig" id="swFig"></div></div>
+    <div class="oj-foot"><span class="hint" id="swMsg"></span><button type="button" class="action-btn" data-sw="back">◀ ย้อนกลับ</button><button type="button" class="action-btn primary" data-sw="next">ถัดไป ▶</button><button type="button" class="action-btn primary" data-sw="done">✔ เสร็จ → ✍️ ป้อนค่าและตรวจสอบ</button></div></div>`;
+  ($('supportApp')||document.body).appendChild(p); p.__reg=[]; wireM(p);
+  p.addEventListener('click',e=>{ if(e.target===p) closeWiz(); });
+  p.addEventListener('input',e=>{ if(e.target.id==='swName') cur.name=e.target.value; });
+  p.addEventListener('change',e=>{ if(e.target.id==='swTpl'){ const b=document.querySelector(`.sp-tpl[data-tpl="${e.target.value}"]`); if(b){ b.click(); sw.tpl=e.target.value; swRender(); } } });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&p.classList.contains('open')&&!$('ldPop')) closeWiz(); });
+  return p; }
+const grp=(h,body,cls)=>`<div class="ae-grp sw-g${cls?' '+cls:''}"><h4>${h}</h4><div class="ae-fs">${body}</div></div>`;
+function ldTable(R){ const ld=[...document.querySelectorAll('#supportApp .sp-ld')]; if(!ld.length) return '<p class="hint">— ไม่มีจุดรับแรง —</p>';
+  const keys=[...new Set(ld.map(i=>i.dataset.k))], cases=[...new Set(ld.map(i=>i.dataset.c))], raw=o=>o?`<select data-m="${R.push(o)-1}">${o.innerHTML}</select>`:'';
+  return `<table class="sp-table sm-ld"><thead><tr><th>จุดรับแรง</th><th>ชนิดน้ำหนัก</th>${cases.map(c=>`<th>${esc(c)} (kg)</th>`).join('')}</tr></thead><tbody>${keys.map(k=>{
+    const tr=document.querySelector(`#spLoads tr.sp-ldp[data-k="${k}"]`), ft=tr?[...tr.querySelectorAll('.sp-ldf')].map(o=>mirrorEl(o,(o.closest('label')||{}).textContent,R)).join(''):'';
+    return `<tr><td>${esc(k)}</td><td>${raw(document.querySelector(`#spLoads select.sp-ldt[data-k="${k}"]`))}</td>${cases.map(c=>{ const i=ld.find(x=>x.dataset.k===k&&x.dataset.c===c); return `<td>${i?`<input type="number" data-m="${R.push(i)-1}" step="any"${i.readOnly?' readonly':''}>`:''}</td>`; }).join('')}</tr>`
+      +(tr?`<tr><td colspan="${cases.length+2}"><div class="sw-ldp"><div class="ae-fs">${ft}</div><div class="hint" data-ldw="${esc(k)}">${tr.querySelector('.sp-ldw').innerHTML}</div></div></td></tr>`:''); }).join('')}</tbody></table>`
+    +(()=>{ const cr=document.querySelector('#spLoads tr.sp-cbrow'); return cr?`<div class="sw-ldp sw-cbset"><b>💧 ชุด Load Combination (ท่อดับเพลิง — เลือกให้อัตโนมัติ)</b><div class="ae-fs">${[...cr.querySelectorAll('.sp-cbs')].map(o=>mirrorEl(o,(o.closest('label')||{}).textContent,R)).join('')}</div></div>`:''; })(); }
+function swRender(){ const p=swEl(), F=$('swForm'), u=U(), SE=window.SupportEngine; if(!u||!SE) return; p.__reg=[]; const R=p.__reg;
+  const tpl=u._st.tpl, T=SE.TEMPLATES[tpl]||{groups:{}};
+  p.querySelectorAll('[data-sws]').forEach(x=>x.classList.toggle('on',+x.dataset.sws===sw.step));
+  $('swTitle').textContent=`🧭 ตั้งค่างาน Support — ${tpl} ${tplName(tpl)}`;
+  if(sw.step===1){
+    F.innerHTML=`<div class="ae-grp sw-g"><h4>📄 ข้อมูลงาน</h4><div class="ae-fs"><label class="ae-f"><span>ชื่องาน</span><input type="text" id="swName" placeholder="เช่น ฟาร์มบางปลาม้า — Support ท่อดับเพลิง จุด 1" value="${esc(cur.name)}"></label>
+        <label class="ae-f"><span>ชนิด Support (รูปแบบมาตรฐาน)</span><select id="swTpl">${Object.keys(TPL()).map(t=>`<option value="${esc(t)}"${t===tpl?' selected':''}>${esc(t)} — ${esc(tplName(t))}</option>`).join('')}</select></label></div></div>`
+      +grp('📏 ระยะ · ฐานรองรับ (cm) — ตามรูปด้านขวา',[...document.querySelectorAll('#spParams input,#spParams select')].map(i=>mirrorEl(i,null,R)).join('')+(vis($('spRootWrap'))?mirror('sp_root','จุดยึดแขนที่ผนัง/เสา (จุด A)',R):'')+mirror('sp_sw','รวมน้ำหนักตัวเหล็กเอง (Self-weight) ใน D',R)+mirror('sp_dlim','เกณฑ์การโก่งตัวยอมให้ L/',R))
+      +grp('🧱 คอนกรีตที่ยึด (ACI 318-25)',`<div class="sw-mount"><span id="swMount"></span><button type="button" class="small-btn" data-sw="mount">🔗 เปลี่ยนชนิดโครงสร้างที่ยึด…</button></div>`+mirror('sp_fcp',"ชั้นคุณภาพคอนกรีต (ตาราง)",R)+mirror('sp_fc',"f'c คอนกรีต (ksc ทรงกระบอก)",R)+mirror('sp_ha','ความหนาผนัง/พื้น h_a (cm)',R)+mirror('sp_cedge','ระยะขอบคอนกรีตรอบแผ่น (cm)',R)+mirror('sp_a2a1','A2/A1 (1–4)',R))
+      +grp('🔩 เหล็ก (AISC 360-22)',mirror('sp_mat','ชนิดเหล็กรูปพรรณ',R)+mirror('sp_fyfu','Fy / Fu (ksc)',R)+mirror('sp_pmat','วัสดุแผ่นเหล็ก',R)+mirror('sp_pfy','Fy แผ่น (ksc)',R));
+  } else {
+    const secs=Object.entries(T.groups||{}).map(([g,lab])=>mirror('sp_t_'+g,lab+' — ชนิดหน้าตัด',R)+mirror('sp_s_'+g,lab+' — ขนาด',R)+(vis($('sp_axw_'+g))?mirror('sp_ax_'+g,lab+' — การวาง',R):'')).join('');
+    const p2=[...document.querySelectorAll('#spPlate2 input:not([type=hidden]),#spPlate2 select')].filter(vis).map(i=>mirrorEl(i,null,R)).join('');
+    F.innerHTML=grp('┃ ชิ้นส่วน · หน้าตัด (เบอร์ M ตามรูป)',secs+mirror('sp_k','K (แรงอัด)',R)+mirror('sp_lb','Lb/L ของแขน',R))
+      +grp('▭ แผ่นเหล็กหลัก (จุด A) · Anchor',mirror('sp_pB','B (cm) แนวนอน',R)+mirror('sp_pN','N (cm) ตามแนวแขน',R)+mirror('sp_ptp','ความหนา tp',R)+mirror('sp_ped','ขอบแผ่น → แถว Anchor (ตาม N) cm',R)+mirror('sp_ped2','ขอบแผ่น → Anchor ริม (ตาม B) cm',R)+mirror('sp_pn','จำนวน Anchor ต่อแถว (2 แถว)',R)+mirror('sp_w','รอยเชื่อม Fillet w',R)+mirror('sp_fexx','ลวดเชื่อม',R))
+      +(p2?grp('▭ แผ่นเหล็กที่จุด D',p2):'')
+      +`<div class="ae-grp sw-g"><h4>⬇️ น้ำหนักบรรทุกที่จุดรับแรง</h4>${ldTable(R)}<p class="hint">เลือกชนิดน้ำหนักได้ทุกจุด: น้ำหนักทั่วไป (ป้อน D/L เอง) · 💧 ท่อดับเพลิง (คำนวณจากขนาด/จำนวนท่อ + ระยะแขวน) · 💧 ท่อ + น้ำหนักทั่วไปเพิ่ม<br>D/L แรงดิ่งลง · H แรงราบ +ขวา · Load Combination และแรงบน Member ตั้งต่อได้ที่ 🧮 ในหน้าป้อนค่า</p></div>`;
+  }
+  p.querySelector('[data-sw="back"]').disabled=sw.step===1;
+  p.querySelector('[data-sw="next"]').style.display=sw.step===1?'':'none';
+  p.querySelector('[data-sw="done"]').style.display=sw.step===2?'':'none';
+  $('swMsg').textContent=sw.step===1?'ขั้น 1/2 — ค่าที่แก้ส่งเข้าหน้าป้อนค่าทันที · รูปขวาอัปเดตตาม':'ขั้น 2/2 — ตรวจหน้าตัด แผ่นเหล็ก Anchor และแรง แล้วกด ✔ เสร็จ';
+  wireM(p); sync(p); swFig(); }
+/* รูปประกอบ: รูปโครงสร้าง (มีระยะ + เบอร์ชิ้นส่วน) + รูปหน้าตัดคอนกรีต/Anchor (ขั้น 1) หรือ ผังแผ่นเหล็ก B×N + Anchor (ขั้น 2) */
+function concSvg(){ const fc=nv('sp_fc',240), ha=nv('sp_ha',20), ce=nv('sp_cedge',30), mat=(($('sp_mat')||{}).value||'').split(' ')[0];
+  return `<svg class="sw-svg" viewBox="0 0 260 150" role="img" aria-label="หน้าตัดคอนกรีตที่ยึด"><rect x="20" y="20" width="70" height="110" fill="#d9d4c8" stroke="#666"/><text x="55" y="14" text-anchor="middle" class="sw-t">ผนัง/พื้นคอนกรีต</text>
+    <line x1="20" y1="138" x2="90" y2="138" stroke="#c0392b"/><text x="55" y="148" text-anchor="middle" class="sw-t sw-r">h_a = ${ha} cm</text>
+    <rect x="90" y="50" width="8" height="50" fill="#5d7fa3"/><line x1="60" y1="62" x2="112" y2="62" stroke="#333" stroke-width="3"/><line x1="60" y1="88" x2="112" y2="88" stroke="#333" stroke-width="3"/>
+    <text x="40" y="78" class="sw-t">f'c ${fc}</text><rect x="98" y="70" width="140" height="10" fill="#8aa4c0"/><text x="168" y="66" text-anchor="middle" class="sw-t">แขน ${esc(mat)}</text>
+    <line x1="90" y1="112" x2="90" y2="130" stroke="#999" stroke-dasharray="2"/><text x="96" y="124" class="sw-t">ขอบคอนกรีต c ≥ ${ce} cm</text></svg>`; }
+function plateSvg(){ const B=nv('sp_pB',20), N=nv('sp_pN',30), pe=nv('sp_ped',5), pe2=nv('sp_ped2',5), n=Math.max(1,nv('sp_pn',2)|0), tp=$('sp_ptp'), tpt=tp&&tp.selectedIndex>=0?tp.options[tp.selectedIndex].text:'';
+  const s=Math.min(160/B,120/N), w=B*s, h=N*s, x0=(260-w)/2, y0=18, xs=[]; for(let i=0;i<n;i++) xs.push(n===1?B/2:pe2+i*(B-2*pe2)/(n-1));
+  const dots=[pe,N-pe].map(y=>xs.map(x=>`<circle cx="${x0+x*s}" cy="${y0+y*s}" r="4" fill="#c0392b"/>`).join('')).join('');
+  return `<svg class="sw-svg" viewBox="0 0 260 ${h+52}" role="img" aria-label="ผังแผ่นเหล็กหลักและ Anchor"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#cfd8e3" stroke="#333"/>
+    <rect x="${x0+w*0.35}" y="${y0+h*0.3}" width="${w*0.3}" height="${h*0.4}" fill="none" stroke="#5d7fa3" stroke-dasharray="3"/><text x="${x0+w/2}" y="${y0+h/2+4}" text-anchor="middle" class="sw-t">M (แขน)</text>${dots}
+    <line x1="${x0}" y1="${y0+h+8}" x2="${x0+w}" y2="${y0+h+8}" stroke="#c0392b"/><text x="${x0+w/2}" y="${y0+h+20}" text-anchor="middle" class="sw-t sw-r">B = ${B} cm</text>
+    <line x1="${x0+w+8}" y1="${y0}" x2="${x0+w+8}" y2="${y0+h}" stroke="#c0392b"/><text x="${x0+w+12}" y="${y0+h/2}" class="sw-t sw-r">N = ${N}</text>
+    <text x="${x0-4}" y="${y0+pe*s+4}" text-anchor="end" class="sw-t">${pe}</text><text x="${x0+xs[0]*s}" y="${y0-4}" text-anchor="middle" class="sw-t">${n>1?pe2:''}</text>
+    <text x="130" y="${h+46}" text-anchor="middle" class="sw-t">PL1 tp ${esc(tpt)} · Anchor 2×${n} = ${2*n} ดอก</text></svg>`; }
+function swFig(){ const p=$('swPop'), fg=$('swFig'), sv=$('spSvg'); if(!p||!fg||!p.classList.contains('open')) return;
+  p.querySelectorAll('[data-ldw]').forEach(x=>{ const o=document.querySelector(`#spLoads tr.sp-ldp[data-k="${x.dataset.ldw}"] .sp-ldw`); if(o) x.innerHTML=o.innerHTML; });
+  const UI=U(), SE=window.SupportEngine, mE=$('swMount'); if(mE&&UI&&SE){ let m=null, cfg=null; try{ cfg=UI._readCfg(); m=SE.mountOf(cfg,0); }catch(e){}
+    const auto=!!m&&/^rc/.test(m.type)&&m.type!=='rcWall'; mE.innerHTML=`จุดยึด A: <b>${esc(m?UI.mountTxt(m,cfg):'—')}</b>${auto?' · h_a และระยะขอบคำนวณจากขนาดคาน/เสาคอนกรีตนี้':''}`;
+    p.querySelectorAll('[data-m]').forEach(x=>{ const o=p.__reg[+x.dataset.m]; if(o&&(o.id==='sp_ha'||o.id==='sp_cedge')){ x.readOnly=auto; x.title=auto?'คำนวณจากขนาดคาน/เสาคอนกรีตที่ยึด — แก้ที่ 🔗 เปลี่ยนชนิดโครงสร้างที่ยึด':''; } }); }
+  let h=`<div class="sw-cap">${sw.step===1?'รูปโครงสร้าง — ระยะตามช่อง 📏':'รูปโครงสร้าง — เบอร์ชิ้นส่วน M ตามช่อง ┃'}</div><div class="sw-main"></div><div class="sw-cap">${sw.step===1?'หน้าตัดคอนกรีตที่ยึด · วัสดุ':'ผังแผ่นเหล็กหลัก (จุด A) + Anchor'}</div>${sw.step===1?concSvg():plateSvg()}`;
+  fg.innerHTML=h; if(sv){ const c=sv.cloneNode(true); c.removeAttribute('id'); c.setAttribute('class','sp-svg sm-svgc'); c.querySelectorAll('[data-mem]').forEach(x=>x.removeAttribute('data-mem')); fg.querySelector('.sw-main').appendChild(c); } }
+function openWiz(tpl,step){ if(tpl){ const u=U(), b=document.querySelector(`.sp-tpl[data-tpl="${tpl}"]`); if(b&&u&&u._st.tpl!==tpl) b.click(); }
+  sw={step:step||1,tpl:U()._st.tpl}; closeJob(); const p=swEl(); p.classList.add('open'); document.documentElement.classList.add('ae-lock','sw-open'); swRender(); return sw; }
+function closeWiz(){ const p=$('swPop'); if(p) p.classList.remove('open'); document.documentElement.classList.remove('ae-lock','sw-open'); }
+function finishWiz(){ const n=$('swName'); if(n) cur.name=n.value.trim();
+  const b=document.querySelector('#supportApp .sp-mode[data-mode="check"]'); if(b) b.click();
+  const rec=saveModel(false,cur.name); closeWiz(); msg=`✔ ตั้งค่างาน “${esc(rec.name)}” ครบแล้ว — อยู่ในโหมด ✍️ ป้อนค่าเองและตรวจสอบ`; paintBar(); paintJob(); assign();
+  const c=card(); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); return rec; }
+function swAct(a){ if(a==='close') return closeWiz(); if(a==='mount'){ const UI=U(); if(UI&&UI.mountOpen) UI.mountOpen(0); return; } if(a==='next'){ sw.step=2; return swRender(); } if(a==='back'){ sw.step=1; return swRender(); } if(a==='done') return finishWiz(); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-sw]'); if(!b) return; e.preventDefault(); swAct(b.dataset.sw); });
+document.addEventListener('sp-ldt-paint',()=>{ const p=$('swPop'); if(p&&p.classList.contains('open')&&sw.step===2) swRender(); });
+document.addEventListener('dblclick',e=>{ const ob=e.target.closest&&e.target.closest('#ojBar'); if(ob&&!e.target.closest('button')){ e.preventDefault(); openWiz(null,1); return; } const t=e.target.closest&&e.target.closest('.sp-tpl'); if(!t) return; e.preventDefault(); openWiz(t.dataset.tpl); });
+
 /* ---------- เชื่อมเหตุการณ์ ---------- */
 function hookCompute(){ if(!window.SupportLoads||SupportLoads.__sm) return; SupportLoads.__sm=1; const pa=SupportLoads.afterCompute;
-  SupportLoads.afterCompute=function(){ const r=pa.apply(this,arguments); setTimeout(()=>{ try{ build(); assign(); const p=$('smPop'); if(p&&p.classList.contains('open')){ if(popStep===2){ sync(p); preview(); } else render(); } }catch(e){ console.error(e); } },0); return r; }; }
+  SupportLoads.afterCompute=function(){ const r=pa.apply(this,arguments); setTimeout(()=>{ try{ build(); jobBar(); assign(); const p=$('smPop'); if(p&&p.classList.contains('open')){ if(popStep===2){ sync(p); preview(); } else render(); } const q=$('swPop'); if(q&&q.classList.contains('open')){ sync(q); swFig(); } }catch(e){ console.error(e); } },0); return r; }; }
 function init(){ hookCompute();
-  const go=()=>{ if(build()){ if(ED()&&ED().onSelect) ED().onSelect(()=>assign()); return true; } return false; };
+  const go=()=>{ if(build()){ jobBar(); if(ED()&&ED().onSelect) ED().onSelect(()=>assign()); return true; } return false; };
   if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>50) clearInterval(t); },100); }
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
-window.SupportModel={openPop,closePop,popGo,openLib,closeLib,saveModel,loadModel,dupModel,delModel,exportAll,importText,saveJoint,applyJoint,delJoint,assign,
+window.SupportModel={openWiz,closeWiz,finishWiz,get wiz(){ return sw; },openJob,closeJob,createJob,jobBar,paintJob,get job(){ return sj; },openPop,closePop,popGo,openLib,closeLib,saveModel,loadModel,dupModel,delModel,exportAll,importText,saveJoint,applyJoint,delJoint,assign,
   list:()=>LS.get(KM),joints:()=>LS.get(KJ),get cur(){ return cur; },get step(){ return popStep; }};
 })();

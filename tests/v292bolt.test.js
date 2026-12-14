@@ -49,7 +49,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  /* ขั้น ① ทางเลือก ±2 มีรูป · คลิก = เลือก/แก้ · ดับเบิลคลิก = ใช้ */
  AE.select(null); AE.showStep(1); await sleep(80);
  const p1=$('aeProps').querySelector('[data-aest-p="1"]'), sc=p1.querySelector('[data-aeopt^="size|"]');
- ok(sc&&sc.querySelector('svg.ao-pic')&&p1.querySelectorAll('[data-aeopt^="hef|"] svg.ao-pic').length>0&&p1.querySelectorAll('[data-aepat] svg.ao-pic').length>0,'ขั้น ① การ์ดขนาด / h_ef / รูปแบบ Bolt มีรูปย่อ');
+ ok(sc&&!sc.querySelector('svg.ao-pic')&&sc.closest('.ao-list')&&p1.querySelectorAll('[data-aeopt^="hef|"] svg.ao-pic').length===0&&p1.querySelectorAll('[data-aepat] svg.ao-pic').length>0,'ขั้น ① ขนาด / h_ef เป็นรายการไม่มีรูป (v2.9.5) · รูปแบบ Bolt มีรูปย่อ');
  const hc=[...p1.querySelectorAll('[data-aeopt^="hef|"]')].find(b=>!b.classList.contains('cur')), hv=hc.dataset.aeopt.split('|')[1], hef0=$('hef').value;
  hc.click(); await sleep(40); ok(hc.classList.contains('sel')&&$('aeOptEd')&&$('hef').value===hef0,'คลิกการ์ด h_ef = เลือก + กล่องแก้ค่า (ยังไม่ใช้)');
  hc.dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true})); await sleep(200);

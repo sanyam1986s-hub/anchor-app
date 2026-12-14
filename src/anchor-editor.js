@@ -139,18 +139,23 @@ function optPic(kind,val){
 const AO_DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="aoHt" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#eef1f4"/><line x1="0" y1="0" x2="0" y2="6" stroke="#dde2e8" stroke-width="1.6"/></pattern><linearGradient id="aoPl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d3de"/><stop offset="1" stop-color="#5e6f83"/></linearGradient><radialGradient id="aoBt" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#6d7f94"/><stop offset="1" stop-color="#1d2836"/></radialGradient></defs></svg>`;
 function optCard(kind,val,title,sub,A,cur,okOverride){ const d=govOf(A), ok=okOverride!=null?okOverride:(A&&A.allOk);
   return `<button type="button" class="se-opt ao-opt${cur?' cur':''}${ok?'':' ng'}" data-aeopt="${kind}|${esc(String(val))}" data-tip="${esc(String(title).replace(/<[^>]+>/g,''))}|คลิก = เลือก + แก้ค่า · ดับเบิลคลิก = ส่งไปใช้ในแบบทันที">${cur?'<i>● ใช้อยู่</i>':''}${optPic(kind,val)}<b>${title}</b><span>${sub||''}</span><span class="${ok?'r-ok':'r-ng'}">${isFinite(d)?'DCR '+f3(d):'—'} ${ok?'✅':'❌'}</span></button>`; }
+/* v2.9.5: ขนาด Anchor / h_ef แสดงเป็นรายการ (list) + ปุ่มคลิกเลือก — ไม่มีรูป */
+function optRow(kind,val,cells,A,cur){ const d=govOf(A), ok=A&&A.allOk;
+  return `<div class="se-opt ao-opt ao-row${cur?' cur':''}${ok?'':' ng'}" data-aeopt="${kind}|${esc(String(val))}" data-tip="${esc(String(cells[0]).replace(/<[^>]+>/g,''))}|คลิกแถว = แก้ค่า · ปุ่ม ✔ เลือก = ใช้ในแบบทันที">${cells.map((c,i)=>`<span class="ao-c${i?'':' ao-c0'}">${c}</span>`).join('')}<span class="ao-c ${ok?'r-ok':'r-ng'}">${isFinite(d)?'DCR '+f3(d):'—'} ${ok?'✅ ผ่าน':'❌ ไม่ผ่าน'}</span><span class="ao-c">${cur?'<i class="ao-cur">● ใช้อยู่</i>':`<button type="button" class="ao-pick" data-aeuse="${kind}|${esc(String(val))}">✔ เลือก</button>`}</span></div>`; }
+function optList(head,rows){ return `<div class="se-opts ao-list"><div class="ao-lh">${head.map(h=>`<span>${h}</span>`).join('')}<span>DCR · ผล</span><span></span></div>${rows}</div>`; }
 function optsHtml(){
   if(typeof calculateAll!=='function') return '<p class="hint">ยังคำนวณไม่ได้</p>';
   const k=sel||'', out=[];
   if(!k||/^bolt:/.test(k)){
     const sizes=Object.keys(typeof ANCHOR_SIZES!=='undefined'?ANCHOR_SIZES:{}), cs=$('anchorSize').value, ch=parseFloat($('hef').value)||0;
-    out.push(`<h4>⚓ ขนาด Anchor (คง h<sub>ef</sub> ${ch.toFixed(1)} cm) — ±2 ขนาดจากที่ใช้อยู่</h4><div class="se-opts">${around(sizes,cs,2).map(z=>{
-      const A=trial(()=>{ $('anchorSize').value=z; if(typeof applySizePreset==='function') applySizePreset(); $('hef').value=ch.toFixed(1); });
-      return optCard('size',z,esc(z),'d<sub>a</sub> = '+((ANCHOR_SIZES[z]||{}).da||'—')+' cm',A,z===cs); }).join('')}</div>`);
+    const AL0=window.AnchorLayout, std=z=>{ const r=AL0&&AL0.hefStd?AL0.hefStd($('anchorType').value,z,parseFloat($('ha').value)||0):null; return r?r.hef:ch; };
+    out.push(`<h4>⚓ ขนาด Anchor (h<sub>ef</sub> มาตรฐานตามขนาด · v2.9.5) — ±2 ขนาดจากที่ใช้อยู่</h4>${optList(['ขนาด','d<sub>a</sub> (cm)','h<sub>ef</sub> (cm)'],around(sizes,cs,2).map(z=>{
+      const hz=z===cs?ch:std(z), A=trial(()=>{ $('anchorSize').value=z; if(typeof applySizePreset==='function') applySizePreset(); $('hef').value=hz.toFixed(1); });
+      return optRow('size',z,['<b>'+esc(z)+'</b>',String((ANCHOR_SIZES[z]||{}).da||'—'),hz.toFixed(1)],A,z===cs); }).join(''))}`);
     const AL=window.AnchorLayout, da=(ANCHOR_SIZES[cs]||{}).da||1, ha=parseFloat($('ha').value)||0, lim=AL&&AL.hefLimits?AL.hefLimits($('anchorType').value,da,ha,0):[0,1e9];
     const hs=[-2,-1,0,1,2].map(i=>Math.round((ch+i*2.5)*2)/2).filter(h=>h>0&&h>=lim[0]-1e-9&&h<=lim[1]+1e-9);
-    out.push(`<h4>📏 ระยะฝัง h<sub>ef</sub> (ขนาด ${esc(cs)}) — ±2 ช่วง 2.5 cm · ช่วงที่ใช้ได้ ${lim[0].toFixed(1)}–${lim[1].toFixed(1)} cm</h4><div class="se-opts">${hs.map(h=>{
-      const A=trial(()=>{ $('hef').value=h.toFixed(1); }); return optCard('hef',h.toFixed(1),h.toFixed(1)+' cm','ha = '+ha+' cm',A,Math.abs(h-ch)<1e-6); }).join('')}</div>`);
+    out.push(`<h4>📏 ระยะฝัง h<sub>ef</sub> (ขนาด ${esc(cs)}) — ±2 ช่วง 2.5 cm · ช่วงที่ใช้ได้ ${lim[0].toFixed(1)}–${lim[1].toFixed(1)} cm</h4>${optList(['h<sub>ef</sub> (cm)','h<sub>a</sub> (cm)','h<sub>ef</sub>/d<sub>a</sub>'],hs.map(h=>{
+      const A=trial(()=>{ $('hef').value=h.toFixed(1); }); return optRow('hef',h.toFixed(1),['<b>'+h.toFixed(1)+'</b>',String(ha),(h/da).toFixed(1)],A,Math.abs(h-ch)<1e-6); }).join(''))}`);
   }
   if(k==='concrete'){
     const SE=window.SupportEngine, fl=(SE&&SE.CONCRETE_TH||[]).map(x=>x[0]), cf=$('fc').value;
@@ -197,7 +202,7 @@ function optSelect(btn){
     body=(o.nx>1?num('sx','s<sub>x</sub> (cm)',o.sx):'')+(o.ny>1?num('sy','s<sub>y</sub> (cm)',o.sy):'')+num('B','แผ่น B (cm)',o.B)+num('N','แผ่น N (cm)',o.N)+
       `<p class="hint">s<sub>min</sub> = ${D.g.smin.toFixed(1)} cm · e<sub>แผ่น</sub> ≥ ${D.pe.toFixed(1)} cm · แผ่นต้อง ≥ (n−1)s + 2e</p>`; box.dataset.pat=o.key; }
   else { const [kd,v]=btn.dataset.aeopt.split('|'); box.dataset.kind=kd;
-    if(kd==='size'){ title='⚓ ขนาด Anchor'; body=`<label><span>ขนาด</span><select data-aoe="v">${Object.keys(ANCHOR_SIZES).map(z=>`<option${z===v?' selected':''}>${z}</option>`).join('')}</select></label>`+num('hef','h<sub>ef</sub> (cm)',$('hef').value); }
+    if(kd==='size'){ title='⚓ ขนาด Anchor'; body=`<label><span>ขนาด</span><select data-aoe="v">${Object.keys(ANCHOR_SIZES).map(z=>`<option${z===v?' selected':''}>${z}</option>`).join('')}</select></label>`+num('hef','h<sub>ef</sub> (cm)',(()=>{ const r=window.AnchorLayout&&AnchorLayout.hefStd?AnchorLayout.hefStd($('anchorType').value,v,parseFloat($('ha').value)||0):null; return v===$('anchorSize').value||!r?$('hef').value:r.hef.toFixed(1); })())+'<p class="hint">h<sub>ef</sub> ตั้งค่ามาตรฐานตามขนาดให้แล้ว · แก้เองได้</p>'; }
     else if(kd==='hef'){ title='📏 ระยะฝัง h_ef'; body=num('v','h<sub>ef</sub> (cm)',v); }
     else if(kd==='fc'){ title="🧱 f'c"; body=num('v',"f'c (ksc)",v,5); }
     else if(kd==='cond'){ title='สภาพคอนกรีต'; body=`<label><span>สภาพ</span><select data-aoe="v">${$('concreteCond').innerHTML}</select></label>`; }
@@ -212,8 +217,8 @@ function optEdUse(box){ const g=f=>{ const e=box.querySelector(`[data-aoe="${f}"
   if(kd==='size'){ $('anchorSize').value=g('v'); if(typeof applySizePreset==='function') applySizePreset(); const h=parseFloat(g('hef')); if(h>0) $('hef').value=h.toFixed(1); useOpt('size|'+g('v')); if(h>0){ $('hef').value=h.toFixed(1); $('hef').dispatchEvent(new Event('input',{bubbles:true})); dirty=false; upd(()=>showStep(step)); } }
   else useOpt(kd+'|'+g('v')); }
 let fixMsg='', fixT=0;
-function applyFix(i){ const AL=window.AnchorLayout; if(!AL||!AL.applyFix) return; const t=AL.applyFix(i); if(t==null) return; fixMsg=t; clearTimeout(fixT); fixT=setTimeout(()=>{ fixMsg=''; },15000); patCache=null; dirty=false; upd(()=>showStep(step)); }
-function useOpt(v){ const [k,x]=v.split('|'); const set=(id,val)=>{ const o=$(id); if(!o) return; o.value=val; o.dispatchEvent(new Event('input',{bubbles:true})); o.dispatchEvent(new Event('change',{bubbles:true})); };
+function applyFix(i){ fixAllMsg=''; const AL=window.AnchorLayout; if(!AL||!AL.applyFix) return; const t=AL.applyFix(i); if(t==null) return; fixMsg=t; clearTimeout(fixT); fixT=setTimeout(()=>{ fixMsg=''; },15000); patCache=null; dirty=false; upd(()=>showStep(step)); }
+function useOpt(v){ fixAllMsg=''; const [k,x]=v.split('|'); const set=(id,val)=>{ const o=$(id); if(!o) return; o.value=val; o.dispatchEvent(new Event('input',{bubbles:true})); o.dispatchEvent(new Event('change',{bubbles:true})); };
   if(k==='size'){ $('anchorSize').value=x; if(typeof applySizePreset==='function') applySizePreset(); set('anchorSize',x); }
   else if(k==='hef') set('hef',x); else if(k==='fc') set('fc',x); else if(k==='pt'){ set('p3T',x); if($('ly_pt')) set('ly_pt',x); }
   dirty=false; upd(()=>showStep(step)); }
@@ -252,16 +257,17 @@ function build(){
        <div class="ae-props" id="aeProps">${stepsHtml()}</div>
        <div class="ae-ratio" id="aeRatio"></div></div></div>`;
   ($('anchorApp')||document.body).appendChild(ed);
-  ed.addEventListener('dblclick',e=>{ const ob=e.target.closest('[data-aeopt],[data-aepat]'); if(!ob) return; e.preventDefault();
+  ed.addEventListener('dblclick',e=>{ if(e.target.closest('[data-aeuse]')) return; const ob=e.target.closest('[data-aeopt],[data-aepat]'); if(!ob) return; e.preventDefault();
     if(ob.dataset.aepat) patUse(ob.dataset.aepat); else useOpt(ob.dataset.aeopt); });
   ed.addEventListener('click',e=>{
     const sb=e.target.closest('[data-aest]'); if(sb){ showStep(+sb.dataset.aest); return; }
     const fb=e.target.closest('[data-aefix]'); if(fb){ applyFix(+fb.dataset.aefix); return; }
     if(e.target.closest('[data-aoe-use]')){ optEdUse(e.target.closest('.ao-ed')); return; }
+    const pk=e.target.closest('[data-aeuse]'); if(pk){ useOpt(pk.dataset.aeuse); return; }
     const ob=e.target.closest('[data-aeopt],[data-aepat]'); if(ob){ optSelect(ob); return; }
     const bb=e.target.closest('[data-aeb]'); if(bb&&bannerCb){ const a=bannerCb[+bb.dataset.aeb]; if(a&&a.fn) a.fn(); return; }
     const b=e.target.closest('[data-ae]'); if(b){ const a=b.dataset.ae;
-      if(a==='auto') auto(); else if(a==='upd') upd(); else if(a==='updclose') upd(()=>close(false)); else if(a==='close') close(false); else if(a==='force') close(true);
+      if(a==='auto') auto(); else if(a==='fixall') fixAll(); else if(a==='upd') upd(); else if(a==='updclose') upd(()=>close(false)); else if(a==='close') close(false); else if(a==='force') close(true);
       else if(a==='autoclose'){ auto(); const st=state(); if(st.ok) close(true); else { $('aeCloseMsg').innerHTML='ปรับอัตโนมัติแล้วยังไม่ผ่าน — '+esc(st.msg)+' · แก้ค่าที่ 🔒 ล็อกไว้ หรือกดปิดโดยไม่ปรับ'; $('aeCloseBar').hidden=false; } } else if(a==='back'){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; } else if(a==='sync'&&window.AnchorSync){ if(dirty) upd(); close(true); AnchorSync.toSupport(); } else if(a==='pull'&&window.AnchorSync){ AnchorSync.pull(true); dirty=false; upd(); } return; }
     const v=e.target.closest('[data-aev]'); if(v&&viewer){ viewer.setView(v.dataset.aev); return; }
     const g=e.target.closest('.ae-grp h4'); if(g){ const k=g.parentNode.dataset.grp; select(k==='bolt'?'bolt:0':k); }
@@ -327,6 +333,45 @@ function auto(){
   if(!state().ok&&AL.isCustom&&AL.isCustom()&&AL.regrid){ AL.regrid(); if(typeof update==='function') update(); AL.autoDesign({}); if(typeof update==='function') update(); }
   dirty=false; if(ed&&ed.classList.contains('open')) upd(); }
 
+/* v2.9.5 🛠️ แก้ทุกปัญหาให้ผ่าน (ปุ่มเดียว): ปลดล็อกทุกค่า Anchor (ยกเว้นคอนกรีต: ขนาด · h_a · f'c · สภาพ คงตามที่ตั้ง) → กลับผังกริด
+   → ค้นหาเต็มช่วง M8–M24 ทุกผัง (จำนวนขั้นต่ำ 1) → ใช้ปุ่มแก้รายข้อที่ไม่เปลี่ยนคอนกรีตซ้ำจนไม่เหลือ → ใช้ในแบบทันที
+   + ถ้ารับค่ามาจาก Support ส่งแผ่น/จำนวน Anchor กลับไปให้ Support คำนวณหน้าตัดใหม่ */
+let fixAllMsg='';
+function fixAll(){
+  const AL=window.AnchorLayout; if(!AL||!AL.autoDesign) return null;
+  const val=id=>($(id)||{}).value, pick=()=>({g:val('steelGrade'),size:val('anchorSize'),hef:val('hef'),n:document.querySelectorAll('#coordTable tbody tr').length,B:val('p3B'),N:val('p3N'),t:val('p3T')});
+  const b0=pick(), A0=calculateAll(), d0=A0?Math.max(...A0.list.map(x=>x.dcr)):NaN;
+  const keep={}; ['adMin','adMax','adNmin'].forEach(id=>{ if($(id)) keep[id]=$(id).value; });
+  const sz=Object.keys(ANCHOR_SIZES); if($('adMin')) $('adMin').value=sz[0]; if($('adMax')) $('adMax').value=sz[sz.length-1];
+  const steps=[];
+  try{
+    if(AL.regrid&&AL.isCustom&&AL.isCustom()){ AL.regrid(); steps.push('กลับผังกริด'); }
+    ['size','hef','nx','ny','sx','sy','ox','oy','pe','pt'].forEach(k=>AL.setLock&&AL.setLock(k,false));
+    let r=AL.autoDesign({}); if(typeof update==='function') update();
+    if(!state().ok&&$('adNmin')&&$('adNmin').value!=='1'){ $('adNmin').value='1'; r=AL.autoDesign({}); if(typeof update==='function') update(); steps.push('ยอมให้จำนวน Anchor ต่ำกว่าขั้นต่ำเดิม'); }
+    for(let i=0;i<8&&!state().ok;i++){ const fx=(AL.fixes?AL.fixes():[])||[], j=fx.findIndex(f=>f&&!/คอนกรีต|ให้โปรแกรมปรับหาค่า/.test(f.text||'')); if(j<0) break;
+      const t=AL.applyFix(j); if(t) steps.push(String(t).replace(/<[^>]+>/g,'')); if(typeof update==='function') update(); }
+    /* ยังไม่ผ่านเพราะกำลังเหล็ก Anchor → ลองเกรดเหล็กสูงขึ้น (เหนียวก่อน) */
+    if(!state().ok&&$('steelGrade')&&typeof STEEL_GRADES!=='undefined'){ const g0=$('steelGrade').value, f0=(STEEL_GRADES[g0]||{}).futa||0;
+      const cand=Object.keys(STEEL_GRADES).filter(k=>STEEL_GRADES[k].futa>f0&&k!=='กำหนดเลือกเอง').sort((a,b)=>(STEEL_GRADES[b].duct-STEEL_GRADES[a].duct)||(STEEL_GRADES[a].futa-STEEL_GRADES[b].futa));
+      for(const gk of cand){ $('steelGrade').value=gk; $('steelGrade').dispatchEvent(new Event('change',{bubbles:true})); AL.autoDesign({}); if(typeof update==='function') update();
+        if(state().ok){ steps.push('เกรดเหล็ก Anchor '+g0+' → '+gk); break; } }
+      if(!state().ok){ $('steelGrade').value=g0; $('steelGrade').dispatchEvent(new Event('change',{bubbles:true})); AL.autoDesign({}); if(typeof update==='function') update(); } }
+    void r;
+  }catch(e){ console.error(e); }
+  Object.keys(keep).forEach(id=>{ $(id).value=keep[id]; });
+  const st=state(), b1=pick(), A1=st.A, d1=A1?Math.max(...A1.list.map(x=>x.dcr)):NaN;
+  const chg=[['เกรดเหล็ก','g',''],['ขนาด','size',''],['h<sub>ef</sub>','hef',' cm'],['จำนวน','n',' ดอก'],['แผ่น B','B',' cm'],['แผ่น N','N',' cm'],['แผ่น t','t',' cm']].filter(([,k])=>String(b0[k])!==String(b1[k])).map(([l,k,u])=>`${l} ${esc(b0[k]||'auto')} → <b>${esc(b1[k]||'auto')}</b>${u}`);
+  let sync='';
+  if(st.ok&&window.AnchorSync&&window.SupportSend&&SupportSend.state&&SupportSend.state.sent){ try{ AnchorSync.toSupport({}); sync=' · ⇄ ส่งแผ่น/จำนวน Anchor กลับ Support แล้ว — Support คำนวณหน้าตัดใหม่ตามค่าที่ใช้งาน'; }catch(e){ console.error(e); } }
+  const ly=$('lyCheck'), left=ly?[...ly.querySelectorAll('.ly-row.bad')].map(x=>{ const c=x.cloneNode(true); c.querySelectorAll('.ly-fix,.ly-sub,button').forEach(y=>y.remove()); return c.textContent.trim(); }):[];
+  const why=(($('adResult')||{}).innerHTML||'').match(/<span class="hint">([^<]*(?:<sub>[^<]*<\/sub>[^<]*)*)<\/span>/);
+  fixAllMsg=st.ok?`🛠️ <b>แก้ทุกปัญหาแล้ว — ผ่านทุก Load Case และระยะ/ผังทุกข้อ</b> · DCR สูงสุด ${f3(d0)} → <b>${f3(d1)}</b>${chg.length?'<br>เปลี่ยน: '+chg.join(' · '):''}${steps.length?'<br><span class="hint">'+esc(steps.join(' · '))+'</span>':''}<br><span class="hint">ใช้ในแบบแล้ว (ผัง 2D/3D · รายงาน · แบบ · ตารางเบอร์ชิ้นส่วน อัปเดตตามค่านี้) · 🔒 คอนกรีตคงตามที่ตั้ง${sync}</span>`
+    :`❌ <b>แก้อัตโนมัติแล้วยังไม่ผ่าน</b> · DCR สูงสุด ${f3(d0)} → ${f3(d1)}${chg.length?'<br>เปลี่ยนแล้ว: '+chg.join(' · '):''}<br>ที่ยังไม่ผ่าน: ${esc([...(A1?A1.list.filter(x=>!x.ok).map(x=>x.lc.name+' DCR '+f3(x.dcr)):[]),...left].slice(0,6).join(' · '))||'—'}`+
+      `<br>สาเหตุ: ค้นหาครบทุกขนาด M8–M24 ทุกผัง Bolt แล้ว แต่คอนกรีตที่ล็อกไว้ไม่พอ${why?' — '+why[1]:''}<br>ต้องแก้ค่าที่โปรแกรมไม่เปลี่ยนเอง: เพิ่มความหนา h<sub>a</sub> · ขยายขนาด/ขอบคอนกรีต · เพิ่ม f'c · หรือลดแรง (กด 🛠️ ท้ายข้อที่ระบุ “เปลี่ยนคอนกรีต”)`;
+  fixMsg=''; dirty=false; if(ed&&ed.classList.contains('open')) upd();
+  return {ok:st.ok,dcr0:d0,dcr1:d1,changes:chg,steps,msg:fixAllMsg};
+}
 function state(){
   // โหมด "กดคำสั่ง" ที่ยังมีค่าค้างไม่ได้คำนวณ → ใช้ผลล่าสุด ไม่คำนวณแทรก
   const C=window.AppConsole&&AppConsole.state, held=C&&C.mode==='manual'&&C.dirty&&C.dirty.size>0;
@@ -365,13 +410,14 @@ function refresh(){
     const c=x.cloneNode(true); c.querySelectorAll('.ly-fix,.ly-sub,button').forEach(y=>y.remove()); return {t:c.textContent.trim(),fx}; });
   const fixBtns=fx=>fx.length?`<div class="ae-fixes">${fx.slice().sort((a,b)=>(/คอนกรีต/.test(a.t)?1:0)-(/คอนกรีต/.test(b.t)?1:0)).map(f=>{ const cc=/คอนกรีต/.test(f.t);
     return `<button type="button" class="ae-fixbtn${cc?' conc':''}" data-aefix="${f.i}" data-tip="แก้ไขและนำไปใช้|กด = ปรับค่าตามข้อนี้ แล้วผัง 2D/3D และ Ratio อัปเดตทันที${cc?' · ข้อนี้เปลี่ยนขนาดคอนกรีต (คำสั่ง Auto ไม่ทำเอง)':''}">🛠️ ${f.t}${cc?' <small>(เปลี่ยนคอนกรีต)</small>':''}</button>`; }).join('')}</div>`:'';
-  const lcFix=`<div class="ae-fixes"><button type="button" class="ae-fixbtn" data-ae="auto" data-tip="ปรับแก้อัตโนมัติ|หาขนาด / h_ef / ผัง Bolt ที่ 🔓 ใหม่จนผ่าน · คอนกรีตคงตามที่ป้อน">⚙️ ปรับอัตโนมัติจนผ่าน (คอนกรีตคงเดิม)</button><button type="button" class="ae-fixbtn" data-ap-open="1" data-tip="จัดรูปแบบ Bolt|เลือกรูปแบบที่ผ่านจากรูป · แผ่นเหล็กปรับอัตโนมัติ">🔩 เลือกรูปแบบ Bolt ที่ผ่าน</button></div>`;
+  const lcFix=`<div class="ae-fixes"><button type="button" class="ae-fixbtn ae-fixall" data-ae="fixall" data-tip="แก้ทุกปัญหาให้ผ่าน|ปุ่มเดียว: หาขนาด · h_ef · จำนวน/ผัง Bolt · ระยะ · แผ่นเหล็ก ใหม่ทั้งหมดจนผ่านทุก Load Case และทุกข้อ แล้วใช้ในแบบทันที · คอนกรีตคงตามที่ตั้ง">🛠️ แก้ทุกปัญหาให้ผ่าน (ปุ่มเดียว)</button><button type="button" class="ae-fixbtn" data-ae="auto" data-tip="ปรับแก้อัตโนมัติ|หาขนาด / h_ef / ผัง Bolt ที่ 🔓 ใหม่จนผ่าน · คอนกรีตคงตามที่ป้อน">⚙️ ปรับอัตโนมัติจนผ่าน (คอนกรีตคงเดิม)</button><button type="button" class="ae-fixbtn" data-ap-open="1" data-tip="จัดรูปแบบ Bolt|เลือกรูปแบบที่ผ่านจากรูป · แผ่นเหล็กปรับอัตโนมัติ">🔩 เลือกรูปแบบ Bolt ที่ผ่าน</button></div>`;
   box.innerHTML=`<h4>📊 Ratio สด — กรณีวิกฤต ${esc(g.lc.name)} <span class="hint">(${esc(I.sizeKey)} × ${I.n} ดอก · hef ${(+I.hef).toFixed(1)} cm)</span></h4>
    <table class="sp-table ae-rt"><thead><tr><th></th><th>โหมด (ACI 318-25)</th><th>φN<sub>n</sub>/φV<sub>n</sub> kg</th><th>N<sub>ua</sub>/φ หรือ V<sub>ua</sub>/φ</th></tr></thead><tbody>${modeRows(r)}
    <tr class="${g.ok?'':'bad'}"><td>N+V</td><td style="text-align:left">ปฏิสัมพันธ์ ACI 17.8 (N ${f3(r.ratioN)} + V ${f3(r.ratioV)})</td><td>—</td><td class="${g.dcr>1?'r-ng':'r-ok'}"><b>${f3(g.dcr)}</b></td></tr></tbody></table>
    <div class="ae-lcs">${A.list.map((x,i)=>`<span class="ae-lc ${x.ok?'ok':'ng'}${i===A.governIdx?' gov':''}">${esc(x.lc.name)} ${f3(x.dcr)}</span>`).join('')}</div>
-   ${st.ok?'<p class="ae-okmsg">✅ ผ่านทุก Load Case และระยะ/ผังทุกข้อ</p>':`<div class="ae-bad"><b>❌ รายการที่ไม่ผ่าน</b>${fixMsg?`<p class="ae-fixmsg">✔ นำไปใช้แล้ว: ${fixMsg}</p>`:''}<ul>${A.list.filter(x=>!x.ok).map((x,i)=>`<li>${esc(x.lc.name)}: DCR ${f3(x.dcr)} &gt; 1.0${i===0?lcFix:''}</li>`).join('')}${lyBad.slice(0,8).map(o=>`<li>${esc(o.t)}${fixBtns(o.fx)}</li>`).join('')}</ul><p class="hint">กด 🛠️ ท้ายแต่ละข้อ = แก้ไขและนำไปใช้ทันที · หรือ ⚙️ ปรับแก้อัตโนมัติ ให้โปรแกรมหาค่าที่ 🔓 ใหม่จนผ่าน</p></div>`}`;
+   ${st.ok?'<p class="ae-okmsg">✅ ผ่านทุก Load Case และระยะ/ผังทุกข้อ</p>':`<div class="ae-bad"><b>❌ รายการที่ไม่ผ่าน</b>${fixAllMsg?`<p class="ae-fixmsg ng">${fixAllMsg}</p>`:''}${A.list.every(x=>x.ok)?`<div class="ae-fixes"><button type="button" class="ae-fixbtn ae-fixall" data-ae="fixall">🛠️ แก้ทุกปัญหาให้ผ่าน (ปุ่มเดียว)</button></div>`:''}${fixMsg?`<p class="ae-fixmsg">✔ นำไปใช้แล้ว: ${fixMsg}</p>`:''}<ul>${A.list.filter(x=>!x.ok).map((x,i)=>`<li>${esc(x.lc.name)}: DCR ${f3(x.dcr)} &gt; 1.0${i===0?lcFix:''}</li>`).join('')}${lyBad.slice(0,8).map(o=>`<li>${esc(o.t)}${fixBtns(o.fx)}</li>`).join('')}</ul><p class="hint">กด 🛠️ ท้ายแต่ละข้อ = แก้ไขและนำไปใช้ทันที · หรือ ⚙️ ปรับแก้อัตโนมัติ ให้โปรแกรมหาค่าที่ 🔓 ใหม่จนผ่าน</p></div>`}`;
   if(st.ok&&fixMsg) box.insertAdjacentHTML('beforeend',`<p class="ae-fixmsg">✔ นำไปใช้แล้ว: ${fixMsg}</p>`);
+  if(st.ok&&fixAllMsg) box.insertAdjacentHTML('beforeend',`<p class="ae-fixmsg">${fixAllMsg}</p>`);
   try{ if(viewer&&window.AnchorExt) viewer.setScene(AnchorExt.scene3D(lastRes()||r)); if(viewer) viewer.select(sel); }catch(e){ console.error(e); }
 }
 
@@ -390,5 +436,5 @@ function init(){ wire($('diagram')); wire($('dualPlan')); merge(); addButtons();
   paintHits(); viewers().forEach(hook);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.AnchorEditor={open,close,select,refresh,state,merge,upd,banner,showStep,useOpt,patUse,optSelect,applyFix,get step(){ return step; },get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
+window.AnchorEditor={fixAll,open,close,select,refresh,state,merge,upd,banner,showStep,useOpt,patUse,optSelect,applyFix,get step(){ return step; },get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
 })();

@@ -57,10 +57,10 @@ function mdlPane(c){
   const mb=hc.querySelector('.sp-modebar'), hint=$('spModeHint');
   p=document.createElement('div'); p.id='spMdlPane'; p.className='sm-mdlpane';
   p.innerHTML=`<div class="sm-mdhead"><b>🏗️ รูปแบบโครงสร้าง · โหมดการทำงาน — ระบบออกแบบ Support เหล็ก</b></div>
-    <div class="sm-mdsec"><h4>① เลือกรูปแบบมาตรฐาน <small>คลิก = ใช้รูปแบบนี้และคำนวณใหม่ทันที</small></h4><div class="sm-mdslot" data-slot="tpl"></div></div>
+    <div class="sm-mdsec"><h4>① เปิดงาน <small>🆕 สร้างงานใหม่ · 📂 เปิดงานเดิม · ⚙️ / ดับเบิลคลิกแถบงาน = ตั้งค่างาน 2 ขั้น</small></h4><div class="sm-mdslot" data-slot="tpl"></div></div>
     <div class="sm-mdsec"><h4>② โหมดการทำงาน · พิมพ์</h4><div class="sm-mdslot" data-slot="mode"></div></div>`;
   if(!(window.SupportLayout&&SupportLayout.adopt&&SupportLayout.adopt(p,'p0'))){ const as=$('spAssign'); (as&&as.parentNode===c?as:c.querySelector('h2')).after(p); }
-  p.querySelector('[data-slot="tpl"]').appendChild(strip);
+  { const sl=p.querySelector('[data-slot="tpl"]'), ob=$('ojBar'); if(ob) sl.appendChild(ob); sl.appendChild(strip); }  /* v2.9.5 แถบเปิดงานย้ายตามการ์ดชนิด */
   const ms=p.querySelector('[data-slot="mode"]'); if(mb){ const lb=mb.querySelector('.sp-mlabel'); if(lb) lb.remove(); ms.appendChild(mb); } if(hint) ms.appendChild(hint);
   /* การ์ดหัวว่างแล้ว → ซ่อน (ค่าทั้งหมดยังอยู่ในแผง ID เดิม) */
   if(![...hc.children].some(x=>x.tagName!=='H2')) hc.classList.add('sp-hdrgone');

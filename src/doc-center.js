@@ -47,7 +47,7 @@ const TREE={
   {id:'note',t:'รายการที่เขียนเพิ่ม (หมายเหตุ)',main:1}],
  dwg:[
   {id:'s1',t:'แผ่นที่ 1 หมายเหตุทั่วไป · รายละเอียดวัสดุ · ตารางวัสดุ',kids:[{id:'s1-note',t:'หมายเหตุทั่วไป / รายละเอียดวัสดุ'},{id:'s1-tab',t:'ตารางรายการวัสดุ (เบอร์ Mark)'}]},
-  {id:'s2',t:'แผ่นที่ 2 รูปด้าน (Elevation)',sc:1},
+  {id:'s2',t:'แผ่นที่ 2 รูปด้าน (Elevation)',sc:1,kids:[{id:'s2-mk',t:'ตารางเบอร์ชิ้นส่วน + รายละเอียด (ข้างรูปด้าน)'}]},
   {id:'s3',t:'แผ่นที่ 3 รูปตัดชิ้นส่วน (Sections)',sc:1},
   {id:'s4',t:'แผ่นที่ 4 แบบขยายจุดยึด · แผ่นเหล็ก (Details)',sc:1},
   {id:'s5',t:'แผ่นที่ 5 รูป 3D แรเงา (Isometric)'}],
@@ -275,7 +275,7 @@ function calcSections(c){
     h+=sub('parts-sub','ชิ้นส่วนย่อย',sr.length?tbl(['Mark','รายการ','ขนาด','จำนวน','น้ำหนัก','ตำแหน่ง'],sr):''); add('parts',h); }
   // น้ำหนักและแรง
   { let h='';
-    if(L){ h+=sub('load-case','Load Case และน้ำหนักที่จุด',tbl(['Case','ชื่อ','ชนิด'],(cfg.cases||[]).map(x=>[x.id,esc(x.name),x.type]))+tbl(['จุด','D (kg)','L (kg)','H (kg)'],Object.entries(cfg.loads||{}).map(([k,q])=>[k,nf(q.D),nf(q.L),nf(q.H)])));
+    if(L){ h+=sub('load-case','Load Case และน้ำหนักที่จุด',tbl(['Case','ชื่อ','ชนิด'],(cfg.cases||[]).map(x=>[x.id,esc(x.name),x.type]))+(()=>{ const LR=(window.SupportUI&&SupportUI.ldtRows)?SupportUI.ldtRows():[], ty=k=>(LR.find(x=>x.k===k)||{type:'น้ำหนักทั่วไป'}).type; return tbl(['จุด','ชนิดน้ำหนัก','D (kg)','L (kg)','H (kg)'],Object.entries(cfg.loads||{}).map(([k,q])=>[k,esc(ty(k)),nf(q.D),nf(q.L),nf(q.H)]))+LR.filter(x=>x.txt).map(x=>`<p class="dc-ldw"><b>จุด ${esc(x.k)} — ${esc(x.type)}</b><br>${x.txt}</p>`).join('')+((window.SupportUI&&SupportUI.fpInfo)?SupportUI.fpInfo(cfg):''); })());
       h+=sub('load-combo','Load Combination',tbl(['Combo','สมการ','ชนิด','อ้างอิง'],(L.an.combos||cfg.combos||[]).filter(x=>x.on!==false).map(x=>[x.id,esc(x.name),x.ult?'Ultimate':'Service',esc(x.ref||'')])));
       if((cfg.mloads||[]).length) h+=sub('load-member','แรงบน Member',tbl(['Member','Case','ชนิด','ทิศ','ค่า','ตำแหน่ง a–b'],cfg.mloads.map(x=>[x.member,x.case||'-',x.type==='P'?'จุด':'แผ่',x.dir,nf(x.v,1)+(x.type==='P'?' kg':' kg/m'),`${x.a!=null?x.a:'-'}–${x.b!=null?x.b:'-'}`]))); }
     const wt=P.mem.reduce((s,x)=>s+x.wt,0)+P.pl.reduce((s,x)=>s+x.wt,0);
@@ -359,6 +359,17 @@ function schedHtml(c){ const P=c.parts, r=[];
   P.weld.forEach(x=>r.push([`<b>${x.mark}</b>`,`Fillet ${fx(x.size*10,0)} mm`,'E70XX',1,fx(x.len,0),'-']));
   const tot=P.mem.reduce((s,x)=>s+x.wt,0)+P.pl.reduce((s,x)=>s+x.wt,0);
   return `<h4>ตารางรายการวัสดุ (Material schedule)</h4>${tbl(['Mark','ขนาด / สเปก','รายการ','จำนวน','ยาว (cm)','น้ำหนัก (kg)'],r,'dc-sch')}<p class="dc-sm">น้ำหนักเหล็กรวม ${fx(tot,1)} kg (ไม่รวมเผื่อเศษ)</p>`; }
+/* v2.9.5 ตารางเบอร์ชิ้นส่วน (Mark) + รายละเอียดจากค่าที่คำนวณได้ — วางข้างรูปด้านในแผ่นที่ 2 */
+function markHtml(c){ const P=c.parts, r=[], A=c.A, gsel=$('steelGrade'), ag=gsel&&gsel.selectedOptions&&gsel.selectedOptions[0]?gsel.selectedOptions[0].textContent.trim():'';
+  const mat=c.L&&c.L.cfg?String(c.L.cfg.matKey||''):'';
+  P.mem.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.name)}${mat?' · '+esc(mat):''}<br><small>${esc(x.grp.join(', '))} · ${x.ids.map((id,i)=>esc(id)+' '+fx(x.lens[i],1)).join(' · ')} cm</small>`,x.ids.length+' ท่อน',fx(x.wt,1)]));
+  P.pl.forEach(x=>{ const anc=x.gusset?`Bolt ${x.nb} ตัว`:x.steel?`Bolt ${esc(x.mnt.bd||'')} ${esc(x.mnt.bg||'')} ${x.nb} ตัว/แผ่น`:`Anchor ${esc((P.anc[0]||{}).size||'')} ${x.nb} ดอก/แผ่น`;
+    r.push([`<b>${x.mark}</b>`,`PL ${fx(x.B*10,0)}×${fx(x.N*10,0)}×${fx(x.tp*10,0)} mm${x.gusset?' (Gusset)':''}<br><small>${anc}${(x.labels||[]).length?' · จุด '+esc(x.labels.join(', ')):''}</small>`,x.n+' แผ่น',fx(x.wt,1)]); });
+  P.anc.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.size)} h<sub>ef</sub> ${fx(x.hef,1)} cm · L ${fx(x.len,0)} cm<br><small>${esc(x.type||'Anchor')}${ag?' · '+esc(ag):''}</small>`,x.n+' ดอก','-']));
+  P.bolt.forEach(x=>r.push([`<b>${x.mark}</b>`,`Bolt ${esc(x.d)} ${esc(x.grade)} + Nut + Washer<br><small>${esc((x.labels||[]).join(', '))}</small>`,x.n+' ชุด','-']));
+  P.weld.forEach(x=>r.push([`<b>${x.mark}</b>`,`Fillet ${fx(x.size*10,0)} mm ${esc(x.elec||'E70XX')}<br><small>${esc(x.where||'')}</small>`,fx(x.len,0)+' cm','-']));
+  const tot=P.mem.reduce((s,x)=>s+x.wt,0)+P.pl.reduce((s,x)=>s+x.wt,0);
+  return `<div class="dw-mk" data-mk="1"><h4>ตารางเบอร์ชิ้นส่วน (Mark) — ตามค่าที่คำนวณ</h4>${tbl(['เบอร์','ขนาด / รายละเอียด','จำนวน','kg'],r,'dc-sch dw-mkt')}<p class="dc-sm">น้ำหนักเหล็กรวม ${fx(tot,1)} kg · ขนาดทั้งหมดอัปเดตตามผลออกแบบล่าสุด</p></div>`; }
 function dwgSheet(c,pg,n,title,scaleTxt,content){
   const [W,H]=paperDim('dwg'), pj=c.proj;
   const tb=`<div class="dw-tb"><div class="dw-tb-c"><small>โครงการ</small>${ed('tb-proj',esc(pj.name||'-'))}</div><div class="dw-tb-c"><small>ชิ้นส่วน</small>${ed('tb-el',esc(pj.el||(c.L?c.L.cfg.tplName:'แผ่นยึด Anchor')))}</div>
@@ -371,8 +382,10 @@ function dwgHtml(c){
   const D=S.dwg, [W,H]=paperDim('dwg'), aw=W-(S.frame?95:24), ah=H-(S.frame?30:24), sh=[], P=c.parts;
   const scOf=(id,fn,w,h)=>{ const v=D.scale[id]; return v&&v!=='auto'?+v:autoScale(fn,w,h); };
   if(isOn('s1')) sh.push(['หมายเหตุทั่วไป · รายละเอียดวัสดุ · ตารางวัสดุ','-',`<div class="dw-cols">${isOn('s1-note')?`<div class="dw-col">${notesHtml(c)}</div>`:''}${isOn('s1-tab')?`<div class="dw-col">${schedHtml(c)}</div>`:''}</div>`]);
-  if(isOn('s2')){ if(c.hasS){ const f=s=>elevSvg(c,s,{dims:D.dims,marks:D.marks}), sc=scOf('s2',f,aw-6,ah-16); const v=f(sc); const over=v.w/(sc/10)>aw||v.h/(sc/10)>ah;
-      sh.push(['รูปด้าน (Elevation)','1 : '+sc,view('รูปด้าน Support','1 : '+sc,v.svg(),over?'<span class="dc-ng">⚠ รูปเกินกรอบ — ลดสเกล (เพิ่มตัวหาร)</span>':'')]); }
+  if(isOn('s2')){ if(c.hasS){ const mk=isOn('s2-mk'), tw=mk?Math.min(110,aw*0.4):0, ew=aw-tw-(mk?6:0);
+      const f=s=>elevSvg(c,s,{dims:D.dims,marks:D.marks}), sc=scOf('s2',f,ew-6,ah-16); const v=f(sc); const over=v.w/(sc/10)>ew||v.h/(sc/10)>ah;
+      const vw=view('รูปด้าน Support','1 : '+sc,v.svg(),over?'<span class="dc-ng">⚠ รูปเกินกรอบ — ลดสเกล (เพิ่มตัวหาร)</span>':'');
+      sh.push(['รูปด้าน (Elevation) · ตารางเบอร์ชิ้นส่วน','1 : '+sc,mk?`<div class="dw-elmk"><div class="dw-elv" style="width:${fx(ew,1)}mm">${vw}</div><div class="dw-elt" style="width:${fx(tw,1)}mm">${markHtml(c)}</div></div>`:vw]); }
     else if(P.pl[0]){ const x=P.pl[0], f=s=>plateSvg(c,x,s), sc=scOf('s2',f,aw-6,ah-16); sh.push(['รูปด้านแผ่นยึด','1 : '+sc,view('แผ่นยึด '+x.mark,'1 : '+sc,f(sc).svg())]); } }
   if(isOn('s3')&&P.mem.length){ const n=P.mem.length, cw=aw/Math.min(n,4)-6, chh=ah/Math.ceil(n/4)-18;
     const sc=D.scale.s3&&D.scale.s3!=='auto'?+D.scale.s3:Math.max(...P.mem.map(x=>autoScale(s=>secSvg(x.sec,s),cw,chh)));

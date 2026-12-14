@@ -125,9 +125,9 @@ function applyL(L,opt){
   if($('p3T')) $('p3T').value=L.pt;
   KEYS.forEach(k=>setLy(k,L[k]));
 }
-function snapshot(){ return {size:$('anchorSize').value,hef:$('hef').value,abrg:$('abrgInput').value,rows:getB().map(b=>[b.x,b.y]),
+function snapshot(){ return {size:$('anchorSize').value,hef:$('hef').value,abrg:$('abrgInput').value,rows:getB().map(b=>[b.x,b.y]),nr:(tbodyEl()||{querySelectorAll:()=>[]}).querySelectorAll('tr').length,
   W:$('panelW').value,H:$('panelH').value,ha:$('ha').value,pB:$('p3B').value,pN:$('p3N').value,pT:($('p3T')||{}).value,pc:Object.assign({},PC())}; }
-function restore(s){ $('anchorSize').value=s.size; $('hef').value=s.hef; $('abrgInput').value=s.abrg; setRows(s.rows);
+function restore(s){ $('anchorSize').value=s.size; $('hef').value=s.hef; $('abrgInput').value=s.abrg; setRows(s.rows); /* v2.9.5: คงแถวว่างเดิม (คืนค่าหลังลองขนาดอื่นแล้วตารางพิกัดไม่หดลง) */ { const tb=tbodyEl(); if(tb&&s.nr>s.rows.length){ for(let i=s.rows.length;i<s.nr;i++){ const r=boltRow('',''); tb.appendChild(r); } renumberBolts(); } }
   $('panelW').value=s.W; $('panelH').value=s.H; $('ha').value=s.ha; $('p3B').value=s.pB; $('p3N').value=s.pN; if($('p3T')) $('p3T').value=s.pT; window.ANCHOR_PLATE_C=s.pc; }
 
 /* ============================ UI ============================ */
@@ -182,7 +182,7 @@ function inject(){
     if(/^d[LRTB]$/.test(k)){ if(!custom) applyL(readL(),{plate:false,edges:userEdges()}); else applyEdgesKeep(); } /* ผู้ใช้พิมพ์/ลบระยะขอบเอง: ช่องว่าง = ขอบไกล */
     else {
       lock[k]=true; paintLocks(); const L=readL();
-      if(k==='size'){ $('anchorSize').value=L.size; applySizePreset(); }
+      if(k==='size'){ $('anchorSize').value=L.size; applySizePreset(); autoHef(); }
       else if(k==='hef'){ $('hef').value=L.hef; }
       else if(k==='pt'){ if($('p3T')) $('p3T').value=L.pt; }
       else { custom=false; applyL(L); }
@@ -749,10 +749,38 @@ function usePattern(o){
   lastMsg=`🔩 ใช้รูปแบบ Bolt ${o.nx}×${o.ny} = ${o.n} ดอก (s<sub>x</sub> ${f1(L.sx)} · s<sub>y</sub> ${f1(L.sy)} cm) · แผ่นเหล็ก ${f1(P.B)} × ${f1(P.N)} cm อัตโนมัติ · คอนกรีตคงตามที่ป้อน`;
   update(); return true;
 }
-window.AnchorLayout={patternOptions,usePattern,lockedEdges,designOptions,useOption,editOption,options:()=>optState,fitPlate,plateReq,boq,plateEdgeNow,dualViewer:()=>dualViewer,setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
+/* ===== v2.9.5 h_ef อัตโนมัติตามชนิด + ขนาด Anchor (แก้เองได้) =====
+   ค่ามาตรฐาน (typical) ของโปรแกรม: Adhesive 8d_a · Cast-in 12d_a · Mechanical 6d_a ปัด 0.5 cm
+   แล้วบีบให้อยู่ในช่วงที่ ACI 318-25 อนุญาต (hefLimits: Adhesive 4d_a–20d_a และ ≤ h_a/1.5 · Mechanical ≤ h_a/1.5 · Cast-in ≤ h_a − 5)
+   ที่มา: Adhesive ≈ h_ef,typ ของกาวยี่ห้อหลัก (เช่น Hilti HIT-RE 500 V3) · Cast-in = ความยาวฝังขั้นต่ำ 12d ตาม AISC Design Guide 1
+   (F1554 Gr.36 / A307) · Mechanical ≈ h_ef,nom ของ torque-controlled expansion anchor ทั่วไป (ICC-ES ESR) — ต้องตรวจกับผลิตภัณฑ์จริง */
+const HEF_RULE={Adhesive:{k:8,src:'≈ h<sub>ef,typ</sub> ของกาวยี่ห้อหลัก (เช่น Hilti HIT-RE 500 V3)'},Castin:{k:12,src:'ความยาวฝังขั้นต่ำ 12d ตาม AISC Design Guide 1 (F1554 Gr.36 / A307)'},Mechanical:{k:6,src:'≈ h<sub>ef,nom</sub> ของ expansion anchor ทั่วไป (ICC-ES ESR)'}};
+function hefStd(atype,size,ha){
+  const z=ANCHOR_SIZES[size]; if(!z) return null; const R=HEF_RULE[atype]||HEF_RULE.Adhesive, raw=R.k*z.da, base=Math.round(raw*2)/2;
+  let [lo,hi]=hefLimits(atype,z.da,ha||0,0); if(!(ha>0)) hi=1e9; lo=r05u(lo); hi=r05d(hi);
+  const h=hi>=lo?Math.min(hi,Math.max(lo,base)):base;
+  return {hef:h,raw,base,k:R.k,rule:R.k+'d<sub>a</sub>',src:R.src,lo,hi,clamped:Math.abs(h-base)>1e-9,size,atype,da:z.da};
+}
+function hefNow(){ return hefStd($('anchorType').value,$('anchorSize').value,parseFloat($('ha').value)||0); }
+function paintHef(){ const s=hefNow(); if(!s) return; const cur=parseFloat($('hef').value)||0, auto=Math.abs(cur-s.hef)<1e-6;
+  const txt=(auto?'🔄 <b>อัตโนมัติ</b>':'✏️ <b>แก้เอง</b>')+` · มาตรฐาน ${esc(s.size)} ${esc(s.atype)} = ${s.rule} = ${f1(s.k)}×${s.da} = ${f1(s.raw)} → <b>${f1(s.hef)} cm</b>`+
+    (s.clamped?` (บีบเข้าช่วงที่ใช้ได้ ${f1(s.lo)}–${f1(s.hi)} cm)`:'')+(auto?' · แก้ค่าเองได้':` · <button type="button" class="small-btn" data-hefstd="1">↺ ใช้ค่ามาตรฐาน</button>`);
+  document.querySelectorAll('.hef-std').forEach(e=>{ e.innerHTML=txt; e.dataset.mode=auto?'auto':'manual'; }); }
+function autoHef(){ const s=hefNow(); if(!s) return null; $('hef').value=s.hef.toFixed(1); const l=$('ly_hef'); if(l) l.value=s.hef.toFixed(1); paintHef(); return s.hef; }
+function esc(t){ return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function hefInit(){ const h=$('hef'); if(!h||$('hefStdHint')) return;
+  const mk=id=>{ const e=document.createElement('p'); e.className='hint hef-std'; if(id) e.id=id; return e; };
+  (h.closest('.field')||h.parentNode).appendChild(mk('hefStdHint'));
+  const lh=$('ly_hef'); if(lh) (lh.closest('.ly-f')||lh.parentNode).appendChild(mk('hefStdHintLy'));
+  const on=()=>{ autoHef(); };
+  $('anchorSize').addEventListener('change',on); $('anchorType').addEventListener('change',on);
+  ['input','change'].forEach(ev=>{ h.addEventListener(ev,paintHef); if($('ha')) $('ha').addEventListener(ev,paintHef); });
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-hefstd]'); if(!b) return; autoHef(); $('hef').dispatchEvent(new Event('input',{bubbles:true})); $('hef').dispatchEvent(new Event('change',{bubbles:true})); });
+  paintHef(); }
+window.AnchorLayout={hefStd,autoHef,paintHef,patternOptions,usePattern,lockedEdges,designOptions,useOption,editOption,options:()=>optState,fitPlate,plateReq,boq,plateEdgeNow,dualViewer:()=>dualViewer,setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
   fixes:()=>fixes, applyFix:i=>{ const f=fixes[i]; if(f){ f.apply(); update(); return f.text; } return null; },
   lock:()=>lock, setLock:(k,v)=>{lock[k]=v;paintLocks();}, isCustom:()=>custom,
   /* v2.5.1: กลับไปใช้ผังกริดสม่ำเสมอ (ยกเลิกพิกัดที่แก้เอง) — ใช้ในปุ่มปรับอัตโนมัติของหน้าแก้ไข */
   regrid:()=>{ custom=false; applyL(readL()); }};
-if(typeof document!=='undefined' && document.getElementById('anchorModeCard')){ inject(); update(); }
+if(typeof document!=='undefined' && document.getElementById('anchorModeCard')){ inject(); update(); hefInit(); }
 })();

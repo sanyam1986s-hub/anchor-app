@@ -647,6 +647,39 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
         const cb=[...$('aeOptBar').querySelectorAll('[data-aeb]')].find(b=>/ยกเลิก/.test(b.textContent)); if(cb) cb.click(); await sleep(40); if(AE.isOpen) AE.close(true);
         ($('lyOpts').querySelector('[data-opt="close"]')||{click(){}}).click(); } }
   }catch(e){ console.log('v2.6 fig error',e&&e.stack); }
+  /* ---------- v2.9.5 เปิดงาน popup 2 ขั้น · h_ef อัตโนมัติ · ขนาด/h_ef เป็นรายการ · ตารางเบอร์ชิ้นส่วน ---------- */
+  try{ const SM=w.SupportModel, AL=w.AnchorLayout, ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
+    w.showAppTab('support'); await sleep(150); const U=w.SupportUI, tpl0=U._st.last.cfg.tpl;
+    if(SM&&SM.jobBar){ SM.jobBar(); FIG.sj_bar=shot($('ojBar'));
+      SM.openJob(); await sleep(60); FIG.sj_pop1=shot($('ojPop').querySelector('.oj-box'));
+      $('ojPop').querySelector('[data-oj="mode|new"]').click(); await sleep(40); $('ojTpl').value='T6'; $('ojName').value='ฟาร์มบางปลาม้า — Support ท่อดับเพลิง จุด 1'; FIG.sj_pop2=shot($('ojPop').querySelector('.oj-box'));
+      const md0=U._st.mode; $('ojPop').querySelector('[data-oj="create"]').click(); await sleep(400);
+      /* popup ตั้งค่างาน 2 ขั้น (เปิดต่อจาก ✔ สร้างงาน / ดับเบิลคลิกการ์ด) */
+      if(SM.openWiz&&$('swPop')&&$('swPop').classList.contains('open')){ const wz=$('swPop'); FIG.sw1=shot(wz.querySelector('.sw-box'));
+        wz.querySelector('[data-sw="next"]').click(); await sleep(120); FIG.sw2=shot(wz.querySelector('.sw-box'));
+        const c=U._readCfg(); EX.sw_ex=`งาน “${SM.cur.name}” (${c.tpl}) · f'c ${c.fc} ksc · h<sub>a</sub> ${c.ha} cm · ${String(($('sp_mat')||{}).value).split(' ')[0]} · แผ่น ${c.plate?c.plate.B+'×'+c.plate.N:$('sp_pB').value+'×'+$('sp_pN').value} cm · Anchor ${2*(+$('sp_pn').value)} ดอก`;
+        wz.querySelector('[data-sw="done"]').click(); await sleep(300); EX.sw_done=`✔ เสร็จ → โหมด ${U._st.mode==='check'?'✍️ ป้อนค่าเองและตรวจสอบ':U._st.mode} · บันทึกงาน ${SM.list().length} งาน`;
+        const mb=d.querySelector(`#supportApp .sp-mode[data-mode="${md0}"]`); if(mb) mb.click(); await sleep(150); }
+      SM.openJob('old'); await sleep(60); FIG.sj_pop3=shot($('ojPop').querySelector('.oj-box')); SM.closeJob();
+      const L=U._st.last; EX.sj_ex=`สร้างงาน “${SM.cur.name}” → รูปแบบ ${L.cfg.tpl} · ${L.an.model.members.length} ชิ้นส่วน · บันทึกในรายการงาน ${SM.list().length} งาน`;
+      w.DocCenter.open('dwg'); await sleep(350); const mk=$('dcView').querySelector('[data-mk]'); FIG.dw_mark=mk?shot(mk):'';
+      EX.dw_mark=mk?[...mk.querySelectorAll('tbody tr')].map(tr=>tr.cells[0].textContent+' = '+tr.cells[1].childNodes[0].textContent.trim()).join(' · '):'-';
+      w.DocCenter.close&&w.DocCenter.close();
+      /* คืนค่ารายการงาน */
+      try{ w.localStorage.removeItem('spModels.v1'); }catch(e){}
+      const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(250); }
+    w.showAppTab('anchor'); await sleep(100);
+    if(AL&&AL.hefStd){ const keep={t:$('anchorType').value,z:$('anchorSize').value,h:$('hef').value,ha:$('ha').value};
+      const rows=['M10','M12','M16','M20'].map(z=>{ const a=AL.hefStd('Adhesive',z,30), c=AL.hefStd('Castin',z,30), m=AL.hefStd('Mechanical',z,30); return `<tr><td>${z}</td><td>${a.da}</td><td>${f1(a.raw)} → <b>${f1(a.hef)}</b></td><td>${f1(c.raw)} → <b>${f1(c.hef)}</b></td><td>${f1(m.raw)} → <b>${f1(m.hef)}</b></td></tr>`; }).join('');
+      EX.hef_tbl=`<table class="hp-tbl"><tr><th>ขนาด</th><th>d<sub>a</sub> (cm)</th><th>Adhesive 8d<sub>a</sub></th><th>Cast-in 12d<sub>a</sub></th><th>Mechanical 6d<sub>a</sub></th></tr>${rows}</table>`;
+      const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
+      set('anchorType','Adhesive'); set('ha','30'); set('anchorSize','M16'); await sleep(80); FIG.hef_auto=shot($('hefStdHint')); EX.hef_ex=`M16 Adhesive h<sub>a</sub> 30 cm → h<sub>ef</sub> = ${$('hef').value} cm`;
+      set('hef','15'); await sleep(40); FIG.hef_man=shot($('hefStdHint'));
+      const AE=w.AnchorEditor; if(AE){ set('anchorSize','M12'); await sleep(60); AE.select(null); AE.open(); await sleep(80); $('aeProps').querySelector('[data-aest="1"]').click(); await sleep(120);
+        const lst=$('aeProps').querySelector('[data-aest-p="1"] .ao-list'); FIG.ao_list=lst?shot(lst):'';
+        const r=lst?[...lst.querySelectorAll('.ao-row')].map(x=>x.dataset.aeopt.split('|')[1]+' '+x.querySelector('.r-ok,.r-ng').textContent.trim()).join(' · '):'-'; EX.ao_list=r; AE.close(true); await sleep(40); }
+      set('anchorType',keep.t); set('ha',keep.ha); set('anchorSize',keep.z); set('hef',keep.h); await sleep(80); }
+  }catch(e){ console.log('v2.9.5 fig error',e&&e.stack); }
   /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
   try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */
@@ -658,6 +691,39 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
     EX.i18n_status=(($('langStatus')||{}).textContent||'').trim(); FIG.lang_bar=shot($('langBar'));
     EX.i18n_n=w.I18N.stats.nodes; w.I18N.set('th'); await sleep(60); }
   const mt=$('matDetA'); EX.mat_rows=mt?mt.querySelectorAll('tr').length:0;
+  /* v2.9.5 ปุ่มเดียวแก้ทุกปัญหา (ทำท้ายสุด เพราะเปลี่ยนค่าหน้า Anchor) */
+  try{ const AE=w.AnchorEditor, AL=w.AnchorLayout, ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true})), set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
+    if(AE&&AE.fixAll){ w.showAppTab('anchor'); await sleep(100); set('anchorType','Adhesive'); set('ha','30'); set('anchorSize','M10'); await sleep(60); set('hef','6'); await sleep(60); AL.setLock('size',true); AL.setLock('hef',true);
+      [...d.querySelectorAll('#lcTable tbody tr')].forEach((r,i)=>{ r.querySelector('.lc-Nua').value=i?1100:1500; r.querySelector('.lc-Vua').value=i?700:600; ev(r.querySelector('.lc-Nua'),'input'); }); w.update&&w.update(); await sleep(100);
+      AE.select(null); AE.open(); await sleep(150); const bad=$('aeRatio'); FIG.fix0=bad?shot(bad):''; const A0=w.calculateAll();
+      const fb=bad&&bad.querySelector('[data-ae="fixall"]'); if(fb){ fb.click(); await sleep(400); } const A1=w.calculateAll(); FIG.fix1=shot($('aeRatio'));
+      const mx=A=>Math.max(...A.list.map(x=>x.dcr)).toFixed(3); EX.fix_ex=`M10 h<sub>ef</sub> 6 cm (ล็อกขนาด/h<sub>ef</sub>) · N<sub>ua</sub> 1500/1100 kg · V<sub>ua</sub> 600/700 kg → DCR ${mx(A0)} ❌ → กดปุ่มเดียว → ${$('anchorSize').value} h<sub>ef</sub> ${$('hef').value} cm · DCR ${mx(A1)} ${A1.allOk?'✅ ผ่านทุก Load Case':'❌'}`;
+      AE.close(true); }
+  }catch(e){ console.log('v2.9.5 fixall fig error',e&&e.stack); }
+  /* v2.9.5 ชนิดน้ำหนักต่อจุด: ท่อดับเพลิง */
+  try{ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true})); w.showAppTab('support'); await sleep(150);
+    const tb=d.querySelector('.sp-tpl[data-tpl="T1"]'); if(tb){ tb.click(); await sleep(300); }
+    const sel=d.querySelector('#spLoads select.sp-ldt[data-k="P"]');
+    if(sel){ sel.value='pipe'; ev(sel,'change'); await sleep(100); let tr=d.querySelector('#spLoads tr.sp-ldp[data-k="P"]'); const F=f=>d.querySelector(`#spLoads tr.sp-ldp[data-k="P"] .sp-ldf[data-f="${f}"]`);
+      F('pipe').value='4in'; ev(F('pipe'),'change'); F('n').value='2'; ev(F('n'),'input'); F('span').value='4'; ev(F('span'),'input'); await sleep(400); tr=d.querySelector('#spLoads tr.sp-ldp[data-k="P"]');
+      { const dt=tr.querySelector('details.sp-ptd'); if(dt){ dt.open=true; await sleep(60); FIG.ld_tbl=shot(dt); dt.open=false; await sleep(60); } }
+      FIG.ld_pipe=shot($('spLoads').closest('table')); const q=w.SupportUI._st.last.cfg.loads.P;
+      EX.ld_pipe=`T1 จุด P: ท่อ 4" Sch 40 × 2 ท่อ ระยะแขวน 4 ม. → ${tr.querySelector('.sp-ldw').textContent.replace(/\s+/g,' ').trim()} · เข้าการคำนวณ D ${q.D} / L ${q.L} kg`;
+      { const L=w.SupportUI._st.last, f=L.cfg.fp, mc=(L.mcs||[]).map(x=>x.chk&&(x.m.id+' '+x.chk.combo+' DCR '+x.chk.ratio.toFixed(3))), lr=w.SupportUI.lcRows(0);
+        EX.ld_cb=`ชุดที่เลือกอัตโนมัติ: โครงเหล็ก = ${w.SupportUI.CBSET_T.find(x=>x[0]===f.S)[1]} · แผ่นยึด/Bolt/Anchor = ${w.SupportUI.CBSET_T.find(x=>x[0]===f.B)[1]} → จุด P: NF = 5 × ${f.pts[0].W.toFixed(1)} + 113.4 = ${f.pts[0].nf.toFixed(1)} kg เทียบ 1.2D+1.6L ของท่อ = ${f.pts[0].lr.toFixed(1)} kg · Member: ${mc.slice(0,2).join(' · ')} · แรงส่งหน้า Anchor: ${lr.map(x=>x.name+' N<sub>ua</sub> '+x.Nua+' / V<sub>ua</sub> '+x.Vua+' kg').join(' · ')}`;
+        FIG.ld_cb=shot(d.querySelector('#spLoads tr.sp-cbrow')); }
+      const s2=d.querySelector('#spLoads select.sp-ldt[data-k="P"]'); s2.value='gen'; ev(s2,'change'); await sleep(200); }
+  }catch(e){ console.log('v2.9.5 load fig error',e&&e.stack); }
+  /* v2.9.5 ตัวอย่างจริง: Support แบบ 6 ค่าเริ่มต้น → 🚀 ส่งไป Anchor → 🛠️ ปุ่มเดียว → ⇄ ส่งแผ่นกลับ Support */
+  try{ const SS=w.SupportSend, AE=w.AnchorEditor, U=w.SupportUI;
+    if(SS&&AE&&AE.fixAll){ w.showAppTab('support'); await sleep(150); const t6=d.querySelector('.sp-tpl[data-tpl="T6"]'); if(t6) t6.click(); await sleep(300); U.compute(); await sleep(150);
+      const pl=()=>['sp_pB','sp_pN','sp_ptp'].map(i=>$(i).value), p0=pl();
+      SS.step=0; SS.delay=0; SS.open(0); await sleep(200); const okb=$('ssPop').querySelector('[data-ss="ok"]'); okb.click(); await sleep(700);
+      const A0=w.calculateAll(), sz0=$('anchorSize').value, mx=A=>A.list.map(x=>x.lc.name.split(/[:\s]/)[0]+' '+x.dcr.toFixed(3)).join(' · ');
+      AE.select&&AE.select(null); AE.open(); await sleep(200); const R=AE.fixAll(); await sleep(400); const A1=w.calculateAll(), sz1=$('anchorSize').value; AE.close(false); await sleep(300);
+      w.showAppTab('support'); await sleep(200); const p1=pl();
+      EX.fix6=`แบบ 6 ค่าเริ่มต้น → 🚀 ส่งไป Anchor: ${sz0} · DCR ${mx(A0)} ${A0.allOk?'✅':'❌'} → กด 🛠️ ปุ่มเดียว → ${sz1} · DCR ${mx(A1)} ${A1.allOk?'✅ ผ่านทุก Load Case':'❌'} · เปลี่ยน: ${(R.changes||[]).join(' · ')} · แผ่นในหน้า Support ${p0[0]}×${p0[1]}×${p0[2]} → <b>${p1[0]}×${p1[1]}×${p1[2]} cm</b> (⇄ ส่งกลับอัตโนมัติ)`; }
+  }catch(e){ console.log('v2.9.5 fix6 fig error',e&&e.stack); }
   EX.gen=new Date().toISOString().slice(0,16).replace('T',' ')+' UTC';
   EX.ver=(d.querySelector('.ver-badge')||{textContent:''}).textContent.trim();
   const out='/* AUTO-GENERATED by tools/make_help.js — ภาพ/ค่าตัวอย่างจากการรันโปรแกรมจริง (อย่าแก้ด้วยมือ) */\nwindow.HELP_DATA='+JSON.stringify({fig:FIG,ex:EX}).replace(/<\/(script)/gi,'<\\/$1')+';\n';

@@ -79,10 +79,10 @@ function pull(force,o){
   paint(); return n;
 }
 /* เรียกหลัง Support คำนวณใหม่ทุกครั้ง (hook ใน support-send) */
-function auto(){ if(!S.auto||!link()) return; clearTimeout(S.t); S.t=setTimeout(()=>pull(false,{quiet:true}),60); }
+function auto(){ if(!S.auto||!link()) return; clearTimeout(S.t); S.t=setTimeout(()=>{ if(S.auto) pull(false,{quiet:true}); },60); }  /* v2.9.5 ตรวจซ้ำตอนถึงเวลา — ปิดซิงก์ระหว่างรอต้องไม่ส่งแรง */
 /* เมื่อเพิ่งรับค่าจาก Support (🚀) → จำแรงชุดที่ส่งมาเป็นค่าตั้งต้น */
 function linked(){ S.pushed={}; S.edited=false; const U=window.SupportUI; plates().forEach(k=>{ S.pushed[k]=key(curRows(k)); }); void U; paint(); }
-function setAuto(on){ S.auto=!!on; LS.set('asyAuto',S.auto?'1':'0'); if(S.auto) auto(); paint(); }
+function setAuto(on){ S.auto=!!on; if(!S.auto) clearTimeout(S.t); LS.set('asyAuto',S.auto?'1':'0'); if(S.auto) auto(); paint(); }
 
 /* ---------- สถานะบนหน้าจอ ---------- */
 function flash(msg,tone){ const b=bar(); if(!b) return; const m=b.querySelector('.asy-msg'); if(m){ m.innerHTML=msg; m.className='asy-msg '+(tone||''); } }

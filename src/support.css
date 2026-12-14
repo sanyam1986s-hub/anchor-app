@@ -167,6 +167,7 @@ html.ae-lock,html.ae-lock body{overflow:hidden}
 .ae-main .plan-flex{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.4fr);gap:12px}
 .ae-main #diagram{max-height:calc(100vh - 210px)}
 .ae-3d{position:relative}
+.ae-3d[hidden]{display:none!important} /* v2.9.5 ไม่แสดง 3D เล็กบนแผงป้อนค่า — ดู 3D เต็มแท็บที่ปุ่ม 3D */
 .ae-3d canvas{width:100%;height:300px;display:block;border-radius:8px;background:#eef4f0}
 .ae-3dbar{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
 .ae-grp{border:1px solid #dfe6ee;border-radius:10px;padding:6px 10px;margin:8px 0}
@@ -844,3 +845,83 @@ body.spm-on{overflow:hidden}
 .ss-backbar.ss-inrb .ss-bl{white-space:normal}
 @media (max-width:760px){.ss-backbar.ss-inrb{bottom:auto}}
 .ae-condlock{margin:4px 0 10px;padding:8px 10px;border-radius:8px;background:#eef3fb;border:1px dashed #7f9bc8;font-size:13px}
+
+/* v2.9.5 ขนาด Anchor / h_ef แบบรายการ + ปุ่มเลือก (ไม่มีรูป) */
+.se-opts.ao-list{display:flex;flex-direction:column;gap:0;border:1px solid #d6dde6;border-radius:10px;overflow:hidden;background:#fff}
+.ao-list .ao-lh,.ao-list .ao-row{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr 1.1fr;align-items:center;gap:6px;padding:6px 10px}
+.ao-list .ao-lh{background:#f2f5f9;font-size:11.5px;font-weight:700;color:#4a5a6e}
+.ao-list .ao-row{flex-direction:row;border:0;border-top:1px solid #e6ebf1;border-radius:0;font-size:12.5px}
+.ao-list .ao-row:hover{background:#f6f9ff}
+.ao-list .ao-row.cur{background:#eefaf1;box-shadow:inset 3px 0 0 #1a7f37}
+.ao-list .ao-row.ng .r-ng{color:#c0392b;font-weight:700}
+.ao-list .ao-row .r-ok{color:#1a7f37;font-weight:700}
+.ao-pick{border:1px solid #2f6fd6;background:#fff;color:#2f6fd6;border-radius:16px;padding:3px 12px;font:inherit;font-weight:700;cursor:pointer}
+.ao-pick:hover{background:#2f6fd6;color:#fff}
+.ao-cur{font-style:normal;color:#1a7f37;font-weight:700}
+.ao-list .ao-row.sel{outline:2px solid #e0218a;outline-offset:-2px}
+
+/* v2.9.5 หน้าแรก “📂 เปิดงาน” + popup 2 ขั้น */
+.sp-tstrip.oj-off,.sp-tpls.oj-off{display:none!important}
+.oj-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:1px solid #d6dde6;border-radius:10px;background:#f7f9fc;margin:4px 0}
+.oj-bar .oj-cur{flex:1 1 260px;font-size:13px}
+.sm-pop.oj-pop{z-index:9600}
+.oj-box{width:min(620px,100%)!important}
+.oj-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:15px}
+.oj-steps{display:flex;gap:6px;margin:4px 0 10px}
+.oj-steps span{flex:1;text-align:center;padding:5px;border-radius:16px;background:#eef1f5;color:#6a7889;font-size:12px;font-weight:700}
+.oj-steps span.on{background:#2f6fd6;color:#fff}
+.oj-tabs{display:flex;flex-direction:column;gap:8px}
+.oj-tab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:1.5px solid #d6dde6;border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer;text-align:left}
+.oj-tab small{font-weight:400;color:#6a7889;font-size:12px}
+.oj-tab.on{border-color:#2f6fd6;background:#eef4ff}
+.oj-form{display:flex;flex-direction:column;gap:8px}
+.oj-form select,.oj-form input[type=text]{width:100%}
+.oj-chk{font-size:13px}
+.oj-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.oj-edline{margin:4px 0;font-size:13px}
+.oj-edbtn{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
+.hef-std{margin:3px 0 0;font-size:11.5px}
+.hef-std[data-mode="manual"]{color:#8a5a00}
+
+/* v2.9.5 แผ่นที่ 2: รูปด้าน + ตารางเบอร์ชิ้นส่วน */
+.dw-elmk{display:flex;gap:6mm;align-items:flex-start;height:100%}
+.dw-elv{flex:0 0 auto;min-width:0}
+.dw-elt{flex:0 0 auto;font-size:8pt}
+.dw-mk h4{margin:0 0 2mm;font-size:9pt}
+.dw-mkt td,.dw-mkt th{padding:1mm 1.4mm;vertical-align:top}
+.dw-mkt small{color:#4a5a6e}
+.ae-fixbtn.ae-fixall{background:linear-gradient(120deg,#1a7f37,#36c26b);color:#fff;border-color:transparent;font-weight:800}
+/* v2.9.5 popup ตั้งค่างาน 2 ขั้น (ดับเบิลคลิกการ์ดชนิด Support) */
+.sp-tstrip.oj-pick .sp-tpl{cursor:pointer}
+.oj-dbl{flex-basis:100%;font-size:.82em}
+.sm-pop.sw-pop{z-index:9650}
+.sw-box{max-width:1100px;width:96vw;max-height:92vh;display:flex;flex-direction:column}
+.sw-steps span{flex:1}
+.sw-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;overflow:auto;padding:8px 2px;flex:1}
+.sw-form .ae-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 10px}
+.sw-g{margin-bottom:8px}
+.sw-fig{position:sticky;top:0;align-self:start;background:#fafbfc;border:1px solid #e1e5ea;border-radius:8px;padding:8px}
+.sw-fig .sm-svgc{width:100%;height:auto;max-height:300px}
+.sw-svg{width:100%;height:auto;display:block;margin-top:4px}
+.sw-svg .sw-t{font-size:10px;fill:#333}.sw-svg .sw-r{fill:#c0392b;font-weight:600}
+.sw-cap{font-size:.85em;font-weight:600;color:#445;margin:4px 0}
+.sw-pop .oj-foot{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.sw-pop .oj-foot .hint{margin-right:auto}
+@media (max-width:760px){.sw-body{grid-template-columns:1fr}.sw-fig{position:static;order:-1}}
+html.sw-open .spm-pop{z-index:9700}
+.sw-mount{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.88em}
+.sw-form input[readonly]{background:#f1f3f5;color:#555}
+/* v2.9.5 ชนิดน้ำหนักต่อจุด (ทั่วไป / ท่อดับเพลิง) */
+.sp-ldtbl select.sp-ldt{min-width:170px}
+.sp-ldtbl input[readonly]{background:#eef4ff;color:#1b4f9c;font-weight:600}
+tr.sp-ldp td{background:#f5f9ff;text-align:left}
+.sp-ldfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px}
+.sp-ldf-w{display:flex;flex-direction:column;font-size:12px;gap:2px}
+.sp-ldw{margin-top:6px;line-height:1.55}
+.sp-cbset{background:#eef6ff;border:1px solid #b9d4f3;border-radius:8px;padding:8px 10px}
+.sp-cbset>b,.sw-cbset>b{display:block;margin-bottom:6px;color:#0B2545}
+.sw-cbset{margin-top:8px}
+.sp-ptd{margin-top:6px}.sp-ptd summary{cursor:pointer;color:#1d4f91;font-weight:600}
+.sp-ptbl{font-size:12px;margin-top:6px}.sp-ptbl td,.sp-ptbl th{padding:3px 6px;text-align:center}
+.sp-ptc{cursor:pointer}.sp-ptc:hover{background:#e3effd}.sp-ptc.on{background:#2f6fd6;color:#fff}.sp-ptc.on b{color:#fff}
+.sw-ldp{grid-column:1/-1;background:#f5f9ff;border-radius:6px;padding:6px 8px;font-size:12px}

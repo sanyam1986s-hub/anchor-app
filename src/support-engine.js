@@ -880,15 +880,31 @@ function aciInteraction(rN, rV){
   return {ok:rN+rV<=1.2, dcr:(rN+rV)/1.2, rule:'N/φN + V/φV ≤ 1.2'};
 }
 
-/* v2.9.3 ท่อเหล็ก Schedule 40 (ASME B36.10M) สำหรับคำนวณน้ำหนักท่อดับเพลิง+น้ำ ต่อจุดแขวน
-   [ชื่อ, OD มม., t มม., ระยะแขวนสูงสุดทั่วไปของท่อเหล็ก ม.] — น้ำหนักเหล็ก = π(OD−t)t·ρ , น้ำ = π/4·ID²·1000 */
-const PIPES=[['2"',60.3,3.91,3.7],['2½"',73.0,5.16,4.6],['3"',88.9,5.49,4.6],['4"',114.3,6.02,4.6],['5"',141.3,6.55,4.6],['6"',168.3,7.11,4.6],['8"',219.1,8.18,4.6]];
-function pipeWeight(name,span){
-  const k=x=>x[0].replace('"','in'), r=PIPES.find(x=>x[0]===name||k(x)===name)||PIPES[5], OD=r[1], t=r[2], ID=OD-2*t;
-  const ws=Math.PI*(OD-t)*t*7850e-6, ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
-  return {name:r[0],OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3]};
+/* v2.9.5 ตารางท่อเหล็กมาตรฐาน ASME B36.10M / B36.19M (หน่วย SI) — ที่มา: The Engineering ToolBox "ASME/ANSI B36.10/19 Carbon, Alloy and Stainless
+   Steel Pipes – Dimensions (Metric Units)" engineeringtoolbox.com/asme-steel-pipes-sizes-d_42.html
+   แถว: [ชื่อ, OD มม., {sch:[t มม., น้ำหนักท่อเปล่า kg/m]}, ระยะแขวนสูงสุด ม. (NFPA 13 ตารางระยะแขวนท่อเหล็ก: 1"–1¼" 12 ft, ≥1½" 15 ft)]
+   Sch 10 = 10S (ผนังบาง ASTM A135/A795 ที่ NFPA 13 ยอมให้) · Sch 40 = STD · Sch 80 = XS · น้ำ = π/4·ID²·1000 kg/m (ID = OD − 2t) */
+const PIPE_TBL=[
+  ['1"',33.401,{'10':[2.769,2.086],'40':[3.378,2.494],'80':[4.547,3.227]},3.7],
+  ['1¼"',42.164,{'10':[2.769,2.683],'40':[3.556,3.377],'80':[4.851,4.452]},3.7],
+  ['1½"',48.26,{'10':[2.769,3.098],'40':[3.683,4.038],'80':[5.08,5.395]},4.6],
+  ['2"',60.325,{'10':[2.769,3.920],'40':[3.912,5.428],'80':[5.537,7.461]},4.6],
+  ['2½"',73.025,{'10':[3.048,5.246],'40':[5.156,8.607],'80':[7.01,11.382]},4.6],
+  ['3"',88.9,{'10':[3.048,6.436],'40':[5.486,11.255],'80':[7.62,15.233]},4.6],
+  ['4"',114.3,{'10':[3.048,8.340],'40':[6.02,16.033],'80':[8.56,22.262]},4.6],
+  ['5"',141.3,{'10':[3.404,11.545],'40':[6.553,21.718],'80':[9.525,30.871]},4.6],
+  ['6"',168.275,{'10':[3.404,13.804],'40':[7.112,28.191],'80':[10.973,42.454]},4.6],
+  ['8"',219.075,{'10':[3.759,19.907],'40':[8.179,42.425],'80':[12.7,64.464]},4.6]];
+const PIPE_SRC='ASME B36.10M / B36.19M (ตาราง SI จาก The Engineering ToolBox: engineeringtoolbox.com/asme-steel-pipes-sizes-d_42.html) · ระยะแขวนสูงสุด NFPA 13';
+/* รูปแบบเดิม [ชื่อ, OD, t Sch40, ระยะแขวน] ใช้กับ dropdown เดิม */
+const PIPES=PIPE_TBL.map(r=>[r[0],r[1],r[2]['40'][0],r[3]]);
+const PIPE_SCH={'10':PIPE_TBL.map(r=>r[2]['10'][0]),'40':PIPE_TBL.map(r=>r[2]['40'][0]),'80':PIPE_TBL.map(r=>r[2]['80'][0])};
+function pipeWeight(name,span,sch){
+  const k=x=>x[0].replace('"','in'), i0=PIPE_TBL.findIndex(x=>x[0]===name||k(x)===name), r=PIPE_TBL[i0<0?PIPE_TBL.findIndex(x=>x[0]==='6"'):i0], sc=r[2][sch]?String(sch):'40', OD=r[1], t=r[2][sc][0], ID=OD-2*t;
+  const ws=r[2][sc][1], ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
+  return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
-const API={PIPES,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;

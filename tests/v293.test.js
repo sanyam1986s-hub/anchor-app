@@ -10,7 +10,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok(!!SE.TEMPLATES.T6&&SE.TEMPLATES.T6.mount==='wall'&&/ท่อดับเพลิง/.test(SE.TEMPLATES.T6.name),'คลังแบบมีแบบ 6: '+SE.TEMPLATES.T6.name);
  /* น้ำหนักท่อ 6" Sch40 */
  const pw=SE.pipeWeight('6"',4.6);
- ok(Math.abs(pw.ws-28.26)<0.05&&Math.abs(pw.ww-18.65)<0.05&&Math.abs(pw.D-215.8)<0.3,`ท่อ 6" Sch40: เหล็ก ${pw.ws.toFixed(2)} + น้ำ ${pw.ww.toFixed(2)} = ${pw.w.toFixed(2)} kg/m × 4.6 ม. = ${pw.D.toFixed(1)} kg`);
+ ok(Math.abs(pw.ws-28.19)<0.05&&Math.abs(pw.ww-18.64)<0.05&&Math.abs(pw.D-215.4)<0.3 /* v2.9.5 ใช้ kg/m จากตาราง ASME B36.10M (เดิมคำนวณจาก OD/t = 28.26) */,`ท่อ 6" Sch40: เหล็ก ${pw.ws.toFixed(2)} + น้ำ ${pw.ww.toFixed(2)} = ${pw.w.toFixed(2)} kg/m × 4.6 ม. = ${pw.D.toFixed(1)} kg`);
  /* โมเดลเรขาคณิต */
  const C=SE.SECTIONS['C-100x50x5x7.5'];
  const md=SE.buildModel({tpl:'T6',p:{a:10,H:30,Lb:36,L:70},secs:{arm:C,post:C,brace:C}});
@@ -28,7 +28,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok($('sp_pB').value==='25'&&$('sp_pN').value==='20'&&$('sp_ptp').value==='0.9'&&$('sp_pn').value==='2'&&U.isLocked('sp_pB'),'v2.9.4 แผ่นยึด 25×20 cm หนา 9 มม. · Anchor 2 ต่อแถว ข้างเสา (ล็อกตามแบบ)');
  ok($('sp_ha').value==='20'&&$('sp_cedge').value==='10','คานคอนกรีต 20×40 → h_a 20 · ระยะขอบ (40−20)/2 = 10 cm');
  const ld=k=>d.querySelector(`#supportApp .sp-ld[data-k="P"][data-c="${k}"]`);
- ok(ld('D').value==='216'&&ld('L').value==='115'&&!!$('spPipe').querySelector('#sp_pipe'),'แรงตั้งต้นที่จุด P: D 216 · L 115 kg + ตัวช่วยน้ำหนักท่อ');
+ ok(ld('D').value==='215'&&ld('L').value==='115'&&!!$('spPipe').querySelector('#sp_pipe'),'แรงตั้งต้นที่จุด P: D 215 (ตาราง ASME) · L 115 kg + ตัวช่วยน้ำหนักท่อ');
  /* โหมดตรวจสอบตามแบบ */
  d.querySelector('.sp-mode[data-mode="check"]').click(); await sleep(250);
  ['arm','post','brace'].forEach(g=>{ $('sp_s_'+g).value='C-100x50x5x7.5'; ev($('sp_s_'+g),'change'); }); await sleep(350);
