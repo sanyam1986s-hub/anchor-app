@@ -47,7 +47,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const html=DC.docHtml(); ok(/^<!DOCTYPE html>/.test(html)&&/dc-sheet/.test(html)&&!/contenteditable="true"/.test(html)&&/@page/.test(html),'💾 บันทึกเป็นไฟล์ HTML (มี CSS + @page)');
  /* แบบก่อสร้าง */
  pop.querySelector('[data-dcm="dwg"]').click(); await sleep(100);
- const ds=[...$('dcView').querySelectorAll('.dc-sheet.dc-dwg')]; ok(ds.length===5,'ชุดแบบก่อสร้าง '+ds.length+' แผ่น (A3 แนวนอน)');
+ const ds=[...$('dcView').querySelectorAll('.dc-sheet.dc-dwg')]; const nCon=(()=>{ const c=w.DocCenter.ctx(); return c.parts.pl.filter(q=>!q.gusset).length+((c.L&&c.L.jcs)||[]).length; })(); ok(ds.length===4+nCon,'ชุดแบบก่อสร้าง '+ds.length+' แผ่น (A3 แนวนอน · แบบขยายจุดต่อ 1 เบอร์/แผ่น × '+nCon+')');
  ok(ds.every(s=>s.querySelector('.dw-tb, .tb2'))&&/S-01/.test(ds[0].textContent)&&/S-05/.test(ds[4].textContent),'ทุกแผ่นมีกรอบ + Title block เลขแผ่น S-01…S-05');
  ok(/หมายเหตุทั่วไป/.test(ds[0].textContent)&&/ตารางรายการวัสดุ/.test(ds[0].textContent)&&/M1/.test(ds[0].textContent)&&/PL1/.test(ds[0].textContent)&&/AB1/.test(ds[0].textContent),'แผ่นที่ 1: หมายเหตุวัสดุ + ตารางวัสดุมีเบอร์');
  ok(ds[1].querySelectorAll('.dc-mk').length>=3&&ds[1].querySelectorAll('.dc-dim').length>=3,'รูปด้าน: เบอร์ Mark + เส้นบอกระยะ');

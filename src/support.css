@@ -1061,3 +1061,44 @@ svg.ps-hold .ae-hit .ae-sel{stroke-width:2.6}
 /* v2.9.9 แก้จุดยึดในแผง 🎯 */
 .sp-mte{border:1px solid #c9d6e2;border-radius:8px;padding:6px 8px;margin:4px 0 8px;background:#f7fafc}
 .sp-mte .sp-mti{margin:4px 0;line-height:1.5}
+/* v2.9.11 ส่งรอยต่อ Anchor → Support · คลังรอยต่อ · กล่องแบบรอยต่อใน Support */
+.asy-pop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(11,37,69,.38)}
+.asy-pop[hidden]{display:none}
+.asy-box{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:14px 16px;max-width:min(720px,94vw);max-height:86vh;overflow:auto;font-size:13px}
+.asy-box>b{display:block;font-size:15px;margin-bottom:6px;color:#0B2545}
+.asy-pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.asy-ft{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.asy-lt td,.asy-lt th{font-size:12px;vertical-align:top}
+.ae-asyst{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;font-size:12px;margin-top:3px}
+.ae-csep{display:inline-block;width:1px;align-self:stretch;background:#c8d3e0;margin:0 4px}
+.asy-amsg{color:#1d4f2e}.asy-amsg.warn{color:#9a5b00}.asy-amsg.bad{color:#b42318}
+.asy-fs{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600}
+.asy-fs.ok{background:#e7f7ee;color:#1a7f37}.asy-fs.bad{background:#fff4e0;color:#9a5b00;border:1px solid #f0c36d}
+.asy-send{font-weight:700}
+.sp-adbox{margin:6px 0;padding:6px 10px;border:1px solid #9fd9bf;border-left:4px solid #1a7f37;border-radius:8px;background:#f2fbf6;font-size:12.5px}
+.sp-adbox.ng{border-color:#f0b4ae;border-left-color:#b42318;background:#fff5f4}
+.sp-adbox.old{border-color:#f0c36d;border-left-color:#c27c00;background:#fffaf0}
+.sp-adw{margin:4px 0;padding:4px 8px;border-radius:6px;background:#fff4e0;color:#8a5300;font-size:12px}
+.sp-adstep .sp-st{color:#1a5f3a}
+/* v2.9.11 ทิศแรงบน Anchor */
+.sp-dirt td,.sp-dirt th{font-size:12px;text-align:center}
+.sp-dT{color:#b42318}.sp-dC{color:#1F6FEB}
+.sp-dirstep .sp-st{color:#5a189a}
+.sp-rcleg{font-size:11px}
+/* v2.9.11 จุดต่อทีละเบอร์ (ศูนย์เอกสาร) */
+.dc-cong{flex-direction:column;align-items:stretch;border-top:1px dashed #ccd;padding-top:6px;}
+.dc-cong>label,.dc-conlv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.dc-cong select{max-width:100%;}
+.dc-conl{max-height:180px;overflow:auto;border:1px solid #dde;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:2px;}
+.dc-coni{display:flex;gap:6px;align-items:baseline;font-size:12px;}
+.dc-coni span{color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dc-conlib{background:#eef5ff;border-radius:4px;padding:1px 4px;}
+.dc-pane{border:1px solid #ddd;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:.95em;}
+.dw-con{display:flex;gap:4mm;align-items:flex-start;margin-bottom:4mm;}
+.dw-conv{flex:0 0 60%;}.dw-cont{flex:1;font-size:8pt;}
+.dw-csum{width:100%;}
+.dw-avg{display:grid;gap:3mm;}.dw-av4{grid-template-columns:1fr 1fr;}.dw-av2{grid-template-columns:1fr 1fr;}
+.dw-av svg,.dw-av img{width:100%;height:auto;max-height:110mm;}
+.dw-csum .dw-av svg{max-height:70mm;}
+.dc-avc{margin:4px 0;}.dc-avc .dw-av svg{max-height:80mm;}
+table.dw-ct{font-size:7.5pt;width:100%;}table.dw-ct td{padding:1px 3px;}

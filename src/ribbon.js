@@ -25,6 +25,7 @@ function html(){
    ${G('all','file','แอป','','rbAppOut')}
    ${G('anchor','input','แท็บป้อนค่า',B('an-a1','⚓','1. ชนิด · วัสดุ')+B('an-a2','🧱','2. ผัง · ขอบคอนกรีต')+B('an-a3','➡️','3. แรงกระทำ')+B('an-as','🎯','ชิ้นที่เลือก'))}
    ${G('anchor','input','แก้ไข',B('an-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Anchor เต็มจอ|แก้พิกัด Bolt ขนาดคอนกรีต ha ระยะขอบ แผ่นเหล็ก พร้อม Ratio สด')+B('an-bolt','📍','พิกัด Bolt','ตารางพิกัด Bolt|เปิดหน้าแก้ไขเต็มจอที่ Anchor ดอกที่ 1')+B('an-pat','🔩','รูปแบบ Bolt','จัดรูปแบบ Bolt|รูปแบบการจัด Bolt เป็นรูปแรเงา + รายละเอียด คลิกเลือก · แผ่นเหล็กปรับอัตโนมัติ · คอนกรีตคงตามที่ป้อน (หรือดับเบิลคลิกที่แผ่นเหล็ก)'))}
+   ${G('anchor','input','ออกแบบ · ส่ง Support',B('an-save','💾','บันทึกรอยต่อ','บันทึกแบบรอยต่อคอนกรีต|เก็บแบบรอยต่อที่ออกแบบเสร็จ (แผ่น · พิกัด Anchor · h<sub>ef</sub> · คอนกรีต · ผล ACI) ไว้ในเครื่องนี้')+B('an-lib','📂','รอยต่อที่บันทึก','เปิด / ลบแบบรอยต่อที่บันทึกไว้')+B('an-send','📤','ส่งรอยต่อไป Support','ส่งแบบรอยต่อทั้งชุดไปจุดยึดใน Support|แผ่น · พิกัด Anchor ทุกดอก · ขนาด · ชนิด · h<sub>ef</sub> · คอนกรีต W × H · h<sub>a</sub> · f\'c · ผล ACI → Support คำนวณใหม่ แล้วพากลับไปหน้า Support')+B('an-pull','🔄','ดึงแรงจาก Support','ดึงแรงล่าสุดจาก Model Support|ใช้หลังแก้ค่าใน Mode Support'),'rbAnDes')}
    ${G('support','input','แท็บป้อนค่า',B('sp-p0','🏗️','0. รูปแบบ · โหมด')+B('sp-p1','📏','1. ระยะ · น้ำหนัก')+B('sp-p1a','🧮','1ก. Load Case')+B('sp-p2','🔩','2. วัสดุ · หน้าตัด')+B('sp-as','🎯','ชิ้นที่เลือก'))}
    ${G('support','input','แก้ไข',B('sp-jt','🧷','3. จุดต่อ','จุดต่อ แผ่นยึด รอยเชื่อม Bolt|เปิดหน้าแก้ไขที่แผ่นยึดจุดแรก (หรือดับเบิลคลิกในรูป)')+B('sp-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Support เต็มจอ'))}
    ${G('anchor','view','ผลตรวจ · รายงาน',B('an-r1','✅','สรุปผลตรวจ')+B('an-r2','📊','เปรียบเทียบโหมด')+B('an-r3','🔀','ปฏิสัมพันธ์ T–V')+B('an-r4','📑','รายการคำนวณ'))}
@@ -79,6 +80,10 @@ function act(id){
   else if((m=/^sm-(\w+)$/.exec(id))) sm(m[1]);
   else if((m=/^an-(a\d|as)$/.exec(id))&&AD){ AD.open(m[1]); scrollTo($('dualCard')); }
   else if(id==='an-full'&&AE) AE.open(AE.sel);
+  else if(id==='an-save'&&window.AnchorSync) AnchorSync.save();
+  else if(id==='an-lib'&&window.AnchorSync) AnchorSync.libPop();
+  else if(id==='an-send'&&window.AnchorSync) AnchorSync.toSupport();
+  else if(id==='an-pull'&&window.AnchorSync) AnchorSync.pull(true);
   else if(id==='an-pat'&&window.AnchorPattern) AnchorPattern.open();
   else if(id==='an-bolt'&&AE) AE.open('bolt:0');
   else if((m=/^an-(r\d)$/.exec(id))&&AR){ AR.setTab(m[1]); scrollTo($('anResCard')); }

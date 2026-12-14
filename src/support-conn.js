@@ -87,7 +87,8 @@ function plateSVG(pt,big){
   if(!MG) g+=`<rect x="${X(-ww)}" y="${Y(dw)}" width="${2*ww*sc}" height="${2*dw*sc}" class="cn-weld"/>`;
   // anchors
   const rows=[P.N/2-ed,-(P.N/2-ed)], nC=Math.max(1,P.nPerRow|0), sp=P.B/2-ed2, cols=nC===1?[0]:Array.from({length:nC},(_,k)=>-sp+2*sp*k/(nC-1));
-  rows.forEach(r=>cols.forEach(cx=>{ g+=`<circle cx="${X(cx)}" cy="${Y(r)}" r="${Math.max(3.5,0.8*sc)}" class="cn-anc"/>`; }));
+  if(P.bn&&P.bn.length) P.bn.forEach(([b,n])=>{ g+=`<circle cx="${X(b)}" cy="${Y(n)}" r="${Math.max(3.5,0.8*sc)}" class="cn-anc"/>`; });   /* v2.9.11 ผังจริงตามแบบรอยต่อจากหน้า Anchor */
+  else rows.forEach(r=>cols.forEach(cx=>{ g+=`<circle cx="${X(cx)}" cy="${Y(r)}" r="${Math.max(3.5,0.8*sc)}" class="cn-anc"/>`; }));
   // มิติ
   const top=Y(P.N/2)-(big?40:26), right=X(P.B/2)+(big?40:24), left=X(-P.B/2)-(big?14:10);
   g+=dimH(X(-P.B/2),X(P.B/2),top,'sp_'+c+'B',`${symTxt('sp_'+c+'B').replace(/<[^>]+>/g,'')} = ${P.B}`);
@@ -230,7 +231,7 @@ function scene3(pt){
   const B=wall?P.B:P.N, N=wall?P.N:P.B, s=pt.sec||{};
   const mem=(s.type==='H'||s.type==='C'||s.type==='RHS')?{type:s.type,d:s.d,bf:s.bf,tw:s.tw,tf:s.tf,t:s.t,len:Math.max(20,s.d*1.5),axis:wall!==(s.axis==='minor')?'y':'x'}:null;
   const mc=(SE().mountConcrete&&pt.mnt)?SE().mountConcrete(pt.mnt,pt.face,P,{ha:cfg.ha,cedge:cfg.cedge}):{W:B+2*cfg.cedge,H:N+2*cfg.cedge,ha:cfg.ha};  /* v2.9.9 คอนกรีตตามชนิดจุดยึดจริง */
-  return {panel:{W:mc.W,H:mc.H,ha:mc.ha},plate:{B,N,t:P.tp,cx:0,cy:0},member:mem,bolts:lay.map((b,i)=>({x:b.x,y:b.y,id:i+1})),hef:Math.min(12,mc.ha*0.6),da:1.6,atype:'Adhesive',
+  return {panel:{W:mc.W,H:mc.H,ha:mc.ha},plate:{B,N,t:P.tp,cx:0,cy:0},member:mem,bolts:lay.map((b,i)=>({x:b.x,y:b.y,id:i+1})),hef:P.ad?P.ad.hef:Math.min(12,mc.ha*0.6),da:P.ad?((/(\d+(\.\d+)?)/.exec(P.ad.size)||[0,16])[1]/10):1.6,atype:P.ad?(P.ad.tk||'Adhesive'):'Adhesive',
     forces:{N:pt.pc.w.Tanc*Math.max(1,P.nPerRow),V:pt.pc.w.Vanc*2*Math.max(1,P.nPerRow),dir:((pt.pc.w.ancT||pt.pc.w).pf||{}).shearDir||'down'},title:`${pt.label} — 3D`};
 }
 

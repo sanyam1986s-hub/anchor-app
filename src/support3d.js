@@ -33,10 +33,14 @@ function buildScene(cfg,an,pcs){
   const xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y);
   const ext={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...ys),z1:Math.max(...ys)};
   const members=md.members.map(m=>({id:m.id,a:nd(m.i),b:nd(m.j),sec:m.sec,group:m.group,axis:(m.sec&&m.sec.axis)||'major'}));
-  const plates=(pcs||[]).map(p=>({node:p.at||nd(p.node),face:p.face,B:p.pl.B,N:p.pl.N,tp:p.pl.tp,ed:p.pl.ed,ed2:p.pl.ed2,nPerRow:p.pl.nPerRow,label:p.node}));
+  const plates=(pcs||[]).map(p=>({node:p.at||nd(p.node),face:p.face,B:p.pl.B,N:p.pl.N,tp:p.pl.tp,ed:p.pl.ed,ed2:p.pl.ed2,nPerRow:p.pl.nPerRow,bn:p.pl.bn||null,hef:p.pl.ad?p.pl.ad.hef:12,label:p.node}));
   return {wall,ext,members,plates,loads:md.loadNodes,nodes:md.nodes,title:'ภาพ 3D โครง Support — '+(cfg.tplName||cfg.tpl)};
 }
 
+/* v2.9.11 จุด Anchor บนแผ่น [b ตามแนว B, n ตามแนว N] — ผังจริงจากแบบรอยต่อหน้า Anchor หรือผัง 2 แถวมาตรฐาน */
+function pts(p){ if(p.bn&&p.bn.length) return p.bn.map(q=>[+q[0],+q[1]]);
+  const rows=[-(p.N/2-p.ed),p.N/2-p.ed], nC=Math.max(1,p.nPerRow|0), sp=p.B/2-p.ed2, o=[];
+  rows.forEach(n=>Array.from({length:nC},(_,k)=>nC===1?0:-sp+2*sp*k/(nC-1)).forEach(b=>o.push([b,n]))); return o; }
 function create(canvas){
   const ctx=canvas.getContext&&canvas.getContext('2d');
   if(!ctx){ const noop=()=>{}; return {setScene:noop,redraw:noop,setView:noop,toDataURL:()=>'',polys:()=>[]}; }
@@ -56,16 +60,14 @@ function create(canvas){
       const n=p.node, O=[n.x,0,n.y]; K='plate:'+p.label;
       if(p.face==='wall'){ // แผ่นในระนาบ Y–Z ที่ x=0..tp, B ตาม Y, N ตาม Z
         obox(polys,O,[1,0,0],[0,1,0],[0,0,1],0,p.tp,-p.B/2,p.B/2,-p.N/2,p.N/2,[120,132,148],1,'plate');
-        const rows=[-(p.N/2-p.ed),p.N/2-p.ed], nC=Math.max(1,p.nPerRow|0), sp=p.B/2-p.ed2;
-        rows.forEach(z=>Array.from({length:nC},(_,k)=>nC===1?0:-sp+2*sp*k/(nC-1)).forEach(y=>{
-          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],-12,p.tp+1.6,-0.6,0.6,-0.6,0.6,[31,111,235],1,'anc');
-          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],p.tp,p.tp+0.9,-1.4,1.4,-1.4,1.4,[110,118,130],1,'nut'); }));
+        pts(p).forEach(([y,z])=>{
+          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],-(p.hef||12),p.tp+1.6,-0.6,0.6,-0.6,0.6,[31,111,235],1,'anc');
+          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],p.tp,p.tp+0.9,-1.4,1.4,-1.4,1.4,[110,118,130],1,'nut'); });
       } else { // แผ่นฐานบนพื้น z=0..tp, N ตาม X, B ตาม Y
         obox(polys,O,[1,0,0],[0,1,0],[0,0,1],-p.N/2,p.N/2,-p.B/2,p.B/2,0,p.tp,[120,132,148],1,'plate');
-        const rows=[-(p.N/2-p.ed),p.N/2-p.ed], nC=Math.max(1,p.nPerRow|0), sp=p.B/2-p.ed2;
-        rows.forEach(x=>Array.from({length:nC},(_,k)=>nC===1?0:-sp+2*sp*k/(nC-1)).forEach(y=>{
-          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-0.6,0.6,-0.6,0.6,-12,p.tp+1.6,[31,111,235],1,'anc');
-          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-1.4,1.4,-1.4,1.4,p.tp,p.tp+0.9,[110,118,130],1,'nut'); }));
+        pts(p).forEach(([y,x])=>{
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-0.6,0.6,-0.6,0.6,-(p.hef||12),p.tp+1.6,[31,111,235],1,'anc');
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-1.4,1.4,-1.4,1.4,p.tp,p.tp+0.9,[110,118,130],1,'nut'); });
       }
     });
     // ชิ้นส่วนเหล็ก — หน้าตัดจริง หมุนตามแกนหลัก/แกนรอง

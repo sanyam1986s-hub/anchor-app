@@ -436,11 +436,17 @@ function mountLabel(label,m,face,node){
 /* v2.9.7 ระยะกลางแผ่น → หลังคาน (คานคอนกรีต ยึดข้าง) : ว่าง = h/2 · จำกัดให้แผ่นอยู่ในความลึกคาน N/2 ≤ y_t ≤ h − N/2 */
 function beamYt(m,N){ const h=+m.h||40, n=Math.min(+N||0,h), v=+m.yt; return Math.min(Math.max(isFinite(v)&&m.yt!==''&&m.yt!=null?v:h/2,n/2),h-n/2); }
 /* v2.9.9 ระยะขอบจริงของ Anchor (ศูนย์ดอก → ผิวคอนกรีต) ที่หน้า Anchor ใช้ตรวจ ACI 318-25 บทที่ 17 (c_a,min) — ไม่ใช่ระยะขอบแผ่น */
-function mountCa(mc,face,pl){ let an=[]; try{ an=anchorLayout(face,pl); }catch(e){} if(!an.length) return null; const cy=isFinite(mc.cy)?mc.cy:0, r=v=>+(+v).toFixed(1);
-  const xm=Math.max(...an.map(a=>Math.abs(a.x))), yT=Math.max(...an.map(a=>a.y+cy)), yB=Math.min(...an.map(a=>a.y+cy));
+function mountCa(mc,face,pl){ let an=[]; try{ an=anchorLayout(face,pl); }catch(e){} if(!an.length) return null; const cy=isFinite(mc.cy)?mc.cy:0, cx0=isFinite(mc.cx)?mc.cx:0, r=v=>+(+v).toFixed(1);
+  const xm=Math.max(...an.map(a=>Math.max(a.x+cx0,-(a.x+cx0)))), yT=Math.max(...an.map(a=>a.y+cy)), yB=Math.min(...an.map(a=>a.y+cy));
   const cx=mc.W/2-xm, ct=mc.H/2-yT, cb=mc.H/2+yB, min=Math.min(cx,ct,cb);
   return {cx,ct,cb,min,n:an.length,h:`ระยะศูนย์ Anchor → ผิวคอนกรีต (ใช้ตรวจ ACI 17): c<sub>a,x</sub> = W/2 − x<sub>max</sub> = ${r(mc.W/2)} − ${r(xm)} = <b>${r(cx)} cm</b> · c<sub>a,บน</sub> = ${r(mc.H/2)} − ${r(yT)} = <b>${r(ct)} cm</b> · c<sub>a,ล่าง</sub> = ${r(mc.H/2)} − ${r(-yB)} = <b>${r(cb)} cm</b> → c<sub>a,min</sub> = <b>${r(min)} cm</b> (${an.length} ดอก)`}; }
+/* v2.9.11 คอนกรีตตามแบบรอยต่อจากหน้า Anchor (m.ax = {W,H,ha,cy}) → ใช้ขนาดเดียวกับที่ตรวจ ACI 17 ในหน้า Anchor ทุกค่า */
 function mountConcrete(m,face,pl,base){
+  const r=mountConcrete0(m,face,pl,base), ax=m&&m.ax; if(!ax||!(ax.W>0&&ax.H>0&&ax.ha>0)) return r;
+  const f=v=>+(+v).toFixed(1);
+  return Object.assign({},r,{W:+ax.W,H:+ax.H,ha:+ax.ha,cy:isFinite(ax.cy)?+ax.cy:r.cy,cx:isFinite(ax.cx)?+ax.cx:0,ax:true,h:r.h+` · <b>ขนาดคอนกรีตตามแบบรอยต่อจากหน้า Anchor: W ${f(ax.W)} × H ${f(ax.H)} cm · h<sub>a</sub> ${f(ax.ha)} cm</b>`});
+}
+function mountConcrete0(m,face,pl,base){
   const X=face==='wall'?pl.B:pl.N, Y=face==='wall'?pl.N:pl.B, ce=base.cedge, r=v=>+(+v).toFixed(1);
   if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${face==='floor'?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
   const b=+m.b||20, h=+m.h||40;
@@ -837,6 +843,8 @@ function plateForces(face, R){
 
 /* anchor layout in ACI-17 module coordinates (plate centred at 0,0) */
 function anchorLayout(face, pl){
+  /* v2.9.11 ผัง Anchor ตามแบบรอยต่อที่ส่งมาจากหน้า Anchor: pl.bn = [[b,n],…] พิกัดบนแผ่น (b ตามแนว B, n ตามแนว N, ศูนย์กลางแผ่น = 0,0) */
+  if(Array.isArray(pl.bn)&&pl.bn.length) return pl.bn.map(([b,n])=>face==='wall'?{x:+b,y:+n}:{x:+n,y:+b});
   const rowOff=pl.N/2-pl.ed, nC=Math.max(1,pl.nPerRow|0), span=pl.B/2-pl.ed2;
   const cols=nC===1?[0]:Array.from({length:nC},(_,k)=>-span+2*span*k/(nC-1));
   const pts=[]; [-rowOff,rowOff].forEach(r=>cols.forEach(c=> pts.push(face==='wall'?{x:c,y:r}:{x:r,y:c})));

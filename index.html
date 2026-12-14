@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.9.10 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.9.11 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1316,6 +1316,47 @@ svg.ps-hold .ae-hit .ae-sel{stroke-width:2.6}
 /* v2.9.9 แก้จุดยึดในแผง 🎯 */
 .sp-mte{border:1px solid #c9d6e2;border-radius:8px;padding:6px 8px;margin:4px 0 8px;background:#f7fafc}
 .sp-mte .sp-mti{margin:4px 0;line-height:1.5}
+/* v2.9.11 ส่งรอยต่อ Anchor → Support · คลังรอยต่อ · กล่องแบบรอยต่อใน Support */
+.asy-pop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;background:rgba(11,37,69,.38)}
+.asy-pop[hidden]{display:none}
+.asy-box{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.28);padding:14px 16px;max-width:min(720px,94vw);max-height:86vh;overflow:auto;font-size:13px}
+.asy-box>b{display:block;font-size:15px;margin-bottom:6px;color:#0B2545}
+.asy-pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.asy-ft{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.asy-lt td,.asy-lt th{font-size:12px;vertical-align:top}
+.ae-asyst{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;font-size:12px;margin-top:3px}
+.ae-csep{display:inline-block;width:1px;align-self:stretch;background:#c8d3e0;margin:0 4px}
+.asy-amsg{color:#1d4f2e}.asy-amsg.warn{color:#9a5b00}.asy-amsg.bad{color:#b42318}
+.asy-fs{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600}
+.asy-fs.ok{background:#e7f7ee;color:#1a7f37}.asy-fs.bad{background:#fff4e0;color:#9a5b00;border:1px solid #f0c36d}
+.asy-send{font-weight:700}
+.sp-adbox{margin:6px 0;padding:6px 10px;border:1px solid #9fd9bf;border-left:4px solid #1a7f37;border-radius:8px;background:#f2fbf6;font-size:12.5px}
+.sp-adbox.ng{border-color:#f0b4ae;border-left-color:#b42318;background:#fff5f4}
+.sp-adbox.old{border-color:#f0c36d;border-left-color:#c27c00;background:#fffaf0}
+.sp-adw{margin:4px 0;padding:4px 8px;border-radius:6px;background:#fff4e0;color:#8a5300;font-size:12px}
+.sp-adstep .sp-st{color:#1a5f3a}
+/* v2.9.11 ทิศแรงบน Anchor */
+.sp-dirt td,.sp-dirt th{font-size:12px;text-align:center}
+.sp-dT{color:#b42318}.sp-dC{color:#1F6FEB}
+.sp-dirstep .sp-st{color:#5a189a}
+.sp-rcleg{font-size:11px}
+/* v2.9.11 จุดต่อทีละเบอร์ (ศูนย์เอกสาร) */
+.dc-cong{flex-direction:column;align-items:stretch;border-top:1px dashed #ccd;padding-top:6px;}
+.dc-cong>label,.dc-conlv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.dc-cong select{max-width:100%;}
+.dc-conl{max-height:180px;overflow:auto;border:1px solid #dde;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:2px;}
+.dc-coni{display:flex;gap:6px;align-items:baseline;font-size:12px;}
+.dc-coni span{color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dc-conlib{background:#eef5ff;border-radius:4px;padding:1px 4px;}
+.dc-pane{border:1px solid #ddd;border-radius:4px;padding:4px 6px;margin:4px 0;font-size:.95em;}
+.dw-con{display:flex;gap:4mm;align-items:flex-start;margin-bottom:4mm;}
+.dw-conv{flex:0 0 60%;}.dw-cont{flex:1;font-size:8pt;}
+.dw-csum{width:100%;}
+.dw-avg{display:grid;gap:3mm;}.dw-av4{grid-template-columns:1fr 1fr;}.dw-av2{grid-template-columns:1fr 1fr;}
+.dw-av svg,.dw-av img{width:100%;height:auto;max-height:110mm;}
+.dw-csum .dw-av svg{max-height:70mm;}
+.dc-avc{margin:4px 0;}.dc-avc .dw-av svg{max-height:80mm;}
+table.dw-ct{font-size:7.5pt;width:100%;}table.dw-ct td{padding:1px 3px;}
 
 /* ===== v2.2: ธีม Sci-tech สีเขียวอ่อน + ปุ่มนูนทอง + แถบคำสั่ง/สถานะ ===== */
 body.theme-sci{
@@ -1726,7 +1767,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.9.10</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.9.11</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -1968,7 +2009,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.9.10 (15 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.9.11 (15 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4578,6 +4619,44 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 <div class="hp-tip">ตัวอย่างจริง T1 (LRFD, ชุด Anchor วสท.): {{EX:tr_t1}}</div>
 </section>
 
+<section class="hp-sec" id="hp-v2911" data-title="v2.9.11 ส่งรอยต่อ Anchor → Support · ทิศแรง · จุดต่อทีละเบอร์">
+<h2>9ง. เครื่องมือใหม่ v2.9.11 — ส่งรอยต่อคอนกรีต Anchor → Support, ตรวจทิศแรงบน Anchor, รายการคำนวณ/แบบขยายจุดต่อทีละเบอร์</h2>
+<h3>9ง.1 ส่งรอยต่อที่ออกแบบเสร็จจากหน้า Anchor ไป Support</h3>
+<div class="hp-step"><span class="hp-n">1</span>หน้า Support → เลือกรูปแบบ (เช่น T2) ป้อนแรง → กด <b>🚀 ส่งไปตรวจ/ออกแบบ Anchor</b> ที่จุดยึด</div>
+<div class="hp-step"><span class="hp-n">2</span>หน้า Anchor → ออกแบบรอยต่อให้ผ่าน (ผัง Bolt · ขนาด · h<sub>ef</sub> · แผ่น · ขนาดคอนกรีต) · ปุ่มทั้งหมดอยู่ในกลุ่ม <b>ออกแบบ · ตรวจสอบ · ส่ง Support</b> ของหน้าแก้ไขเต็มจอ และ Ribbon แท็บป้อนค่า</div>
+<div class="hp-step"><span class="hp-n">3</span><b>💾 บันทึกรอยต่อ</b> = เก็บแบบรอยต่อทุกจุดไว้ในเครื่อง (สูงสุด 30 ชุด) · <b>📂 รอยต่อที่บันทึก</b> = เปิดกลับมาแก้หรือลบ</div>
+<div class="hp-step"><span class="hp-n">4</span><b>📤 ส่งรอยต่อไป Support</b> → ส่งครบ: แผ่น B×N×t · พิกัด Anchor ทุกดอก · ขนาด · ชนิด · h<sub>ef</sub> · f'c · ขนาดคอนกรีต W×H×h<sub>a</sub> · ผลตรวจ ACI 17 และข้อมูลออกแบบทั้งชุด แล้วพากลับหน้า Support และคำนวณใหม่ทันที (ค่าที่รับมาถูก 🔒 ล็อก)</div>
+<div class="hp-step"><span class="hp-n">5</span>ถ้ายังไม่เคยรับค่าจาก Support และมีหลายจุดยึด โปรแกรมให้เลือกจุดปลายทางก่อน</div>
+<div class="hp-step"><span class="hp-n">6</span>ป้าย <b>✓ แรงตรงกับ Support</b> / <b>⚠ แรงใน Support เปลี่ยน</b> บอกสถานะแรง · กด <b>🔄 ดึงแรงจาก Support</b> (หรือเปิดซิงก์อัตโนมัติ) เพื่อรับแรงชุดใหม่ทุก Load Combination</div>
+<div class="hp-tip">ตัวอย่างจริง (T2 · D = 300 kg): ออกแบบใหม่ในหน้า Anchor = แผ่น 260×300×16 mm · 4-M16 h<sub>ef</sub> 11 cm · ed 6 · ed2 5 cm · คอนกรีต 70×80 h<sub>a</sub> 25 cm · f'c 280 ksc → กด 📤 → Support: ช่อง B 26 · N 30 · t 1.6 · 2 ดอก/แถว · f'c 280 · รูป 2D/3D แสดง 4 ดอกตามพิกัดเดียวกัน · แบบ/Mark ได้ PL1 + AB1 (M16 h<sub>ef</sub> 11) · รายการคำนวณมีตาราง “แบบรอยต่อคอนกรีตจากหน้า Anchor” พร้อม DCR</div>
+<h3>9ง.2 ทิศแรง: Reaction (R) → แรงที่กระทำต่อ Anchor (−R)</h3>
+<div class="hp-step"><span class="hp-n">1</span>ลูกศร <b style="color:#1a7f37">สีเขียว R</b> = แรงที่จุดยึดกระทำต่อโครงสร้าง (ผลวิเคราะห์) · ลูกศร <b style="color:#7b2cbf">สีม่วง −R</b> = แรงที่กระทำต่อแผ่น/Anchor (ใช้ออกแบบ) ทิศตรงข้ามเสมอ</div>
+<div class="hp-step"><span class="hp-n">2</span>แผ่นติดผนัง (ผนังอยู่ซ้าย): R<sub>x</sub> &gt; 0 = <b>อัด</b>เข้าคอนกรีต · R<sub>x</sub> &lt; 0 = <b>ดึงถอน</b> · แรงเฉือน = |R<sub>y</sub>| · M<sub>z</sub> ≥ 0 → แถวบนรับแรงดึง</div>
+<div class="hp-step"><span class="hp-n">3</span>แผ่นวางพื้น: R<sub>y</sub> &gt; 0 = อัด · R<sub>y</sub> &lt; 0 = ดึงถอน · แรงเฉือน = |R<sub>x</sub>| · M<sub>z</sub> ≥ 0 → แถวซ้ายรับแรงดึง</div>
+<div class="hp-step"><span class="hp-n">4</span>ผลละเอียดของแผ่น และรายการคำนวณ มีตาราง <b>↔ ทิศแรง</b> ทุก Combo: R<sub>x</sub> · R<sub>y</sub> · M → แรงตั้งฉากบน Anchor (ดึงถอน T / อัด C) · V พร้อมลูกศร · แถวที่รับแรงดึง · N<sub>ua</sub> ที่ส่งหน้า Anchor</div>
+<figure class="hp-fig"><svg viewBox="0 0 360 170" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg" font-size="11"><defs><marker id="hpA" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#1a7f37"/></marker><marker id="hpB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#7b2cbf"/></marker></defs>
+<rect x="10" y="10" width="24" height="150" fill="#ddd" stroke="#888"/><text x="12" y="167">ผนัง</text>
+<line x1="34" y1="40" x2="250" y2="140" stroke="#333" stroke-width="3"/><line x1="34" y1="140" x2="250" y2="140" stroke="#333" stroke-width="3"/><text x="120" y="78">Tie</text><text x="120" y="155">AB (อัด)</text>
+<circle cx="34" cy="40" r="4"/><text x="40" y="30">D</text><circle cx="34" cy="140" r="4"/><text x="40" y="132">A</text><text x="255" y="140">P 1000</text>
+<line x1="34" y1="40" x2="74" y2="40" stroke="#7b2cbf" stroke-width="2" marker-end="url(#hpB)"/><text x="78" y="44" fill="#7b2cbf">−R: ดึงถอน 1800</text>
+<line x1="80" y1="56" x2="40" y2="56" stroke="#1a7f37" stroke-width="2" marker-end="url(#hpA)"/><text x="84" y="60" fill="#1a7f37">R<tspan baseline-shift="sub">x</tspan> −1800</text>
+<line x1="74" y1="128" x2="38" y2="128" stroke="#7b2cbf" stroke-width="2" marker-end="url(#hpB)"/><text x="78" y="120" fill="#7b2cbf">−R: อัด 1800</text></svg><figcaption>รูปที่ 41 — T1 (P 1000 kg, L1 60, L2 30, H 50 cm): จุด D แรงดึงถอน · จุด A แรงอัด (เขียว R บนโครงสร้าง · ม่วง −R บน Anchor)</figcaption></figure>
+<div class="hp-tip">ตัวอย่างคำนวณมือ T1: P = 1000 kg ที่ปลายแขน C (L1 + L2 = 90 cm) · ΣM<sub>A</sub> = 0 → แรง Tie แนวนอน = P·(L1+L2)/H = 1000×90/50 = 1,800 kg · แรง Tie แนวตั้ง = 1,800×50/60 = 1,500 kg (Tie ยึดที่ B, L1 = 60) · จุด D: R = (−1800, +1500) → แรงบน Anchor = <b>ดึงถอน 1,800 kg (900 kg/แถว)</b>, เฉือน 1,500 kg ลง · จุด A: R = (+1800, −500) → <b>อัด 1,800 kg</b>, เฉือน 500 kg ขึ้น · ΣF<sub>x</sub> = 0 จึงได้ |R<sub>x,A</sub>| = |R<sub>x,D</sub>| เสมอ (แรงอัดใน AB = ส่วนแนวนอนของ Tie)</div>
+<div class="hp-step"><span class="hp-n">5</span>ทดสอบแรงล้วน: ดึงล้วน (T2 H = +1000) → T = 1000 (500/แถว) · ดันล้วน (H = −1000) → อัด 1000, ไม่มีแรงดึง · ผลโปรแกรม = คำนวณมือทุกกรณี T1–T6 (55 ข้อผ่าน)</div>
+<div class="hp-tip">ค่าแผ่นกับค่า Anchor ไม่เท่ากันได้ เพราะใช้ชุดแรงต่างกัน: แผ่น/รอยเชื่อม = Combo ออกแบบเหล็ก (PD) · Anchor = ชุดแรงประลัยของ Anchor (UB, ค่าเริ่มต้น วสท.) เช่น −1,268 (แผ่น) กับ −2,046 (Anchor) ที่จุด D คือจุดเดียวกันคนละชุดแรง</div>
+<h3>9ง.3 รายการคำนวณจุดต่อทีละเบอร์ (📑 จัดทำเอกสาร → รายการคำนวณ)</h3>
+<div class="hp-step"><span class="hp-n">1</span>บทใหม่ <b>แบบขยายจุดต่อ — รายการคำนวณทีละเบอร์</b>: ทุกจุดต่อเรียงตามเบอร์ PL1 · AB1 → PL2 … → J1 …</div>
+<div class="hp-step"><span class="hp-n">2</span>แถบ ⚙️ ตัวเลือก → <b>🔩 จุดต่อ (ทีละเบอร์)</b>: ◉ แสดงทั้งหมด (เรียงตามเบอร์) / ◉ เลือกเบอร์ แล้วติ๊กเบอร์ที่ต้องการ · <b>📂 เลือกเบอร์มาแสดง…</b> = เลือก 1 เบอร์จากแบบนี้ หรือจากข้อมูลบันทึก (💾 รอยต่อที่บันทึก → เบอร์ S1, S2 …) · ✕ เอาเบอร์ที่บันทึกออก</div>
+<div class="hp-step"><span class="hp-n">3</span><b>📑 ละเอียด</b>: ข้อมูลจุดต่อ (แผ่น · Anchor · ระยะขอบ · คอนกรีต · พิกัดทุกดอก) · รูปขยายจากหน้า Anchor (Plan · X-X · Y-Y · 3D) · ทิศแรงบน Anchor · ตรวจแผ่นยึด/รอยเชื่อม/Bolt (AISC) · Anchor ACI 318-25 บทที่ 17 ทุก Load Case + สมการ + แทนค่าเต็ม · สรุปผลเบอร์</div>
+<div class="hp-step"><span class="hp-n">4</span><b>🧾 สรุป</b>: ตารางเดียว เบอร์ · ขนาด · กรณีวิกฤต · Ratio/DCR · ผล</div>
+<div class="hp-tip">สมการ ACI 17 ของแต่ละจุดสร้างจากข้อมูลออกแบบหน้า Anchor ที่ส่งมากับแบบรอยต่อ (ครบทุกจุด ไม่ใช่เฉพาะจุดที่เปิดอยู่) · หน้า Anchor กลับเป็นค่าเดิมหลังสร้างรายการ · แบบรอยต่อที่ส่งจากรุ่นเก่ามีเฉพาะผลสรุป — กด 📤 ส่งอีกครั้งเพื่อให้มีสมการครบ</div>
+<h3>9ง.4 แบบก่อสร้าง — แผ่นที่ 4 แบบขยายจุดต่อทีละเบอร์</h3>
+<div class="hp-step"><span class="hp-n">1</span>📐 แบบก่อสร้าง → ใช้ตัวเลือก 🔩 จุดต่อ ชุดเดียวกัน (ทั้งหมด / เลือกเบอร์ / จากข้อมูลบันทึก) และเลือก <b>แบบ: 📐 ละเอียด / 🧾 สรุป</b></div>
+<div class="hp-step"><span class="hp-n">2</span>ละเอียด = 1 เบอร์ต่อแผ่น: รูปจากหน้า Anchor (ผังแปลน · รูปตัด X-X · Y-Y บอกระยะ c<sub>a</sub> · h<sub>ef</sub> · ขนาดแผ่น · รูป 3D) + ตารางรายละเอียดเบอร์ + รูปด้านโครงเหล็กจากหน้า Support (ตำแหน่งเบอร์)</div>
+<div class="hp-step"><span class="hp-n">3</span>สรุป = 2 เบอร์ต่อแผ่น: ผังแปลน + รูปตัด X-X + ตารางย่อ (ขนาด · Anchor · ผล)</div>
+<div class="hp-tip">ค่าทุกตัวในแบบมาจากแบบรอยต่อเดียวกับรายการคำนวณ → รูป แบบ และรายการตรงกัน 1 ต่อ 1 · จุดต่อ Member (J1 …) แสดงแผ่นประกับ + Bolt</div>
+</section>
+
 <section class="hp-sec" id="hp-cmd" data-title="รวมคำสั่งและปุ่มลัด">
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
@@ -4636,6 +4715,15 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.9.11"><b>v2.9.11 — 15 ธ.ค. 2569</b><ul>
+<li>ใหม่: 📤 ส่งรอยต่อคอนกรีตจากหน้า Anchor ไป Support ทั้งชุด — แผ่น B · N · t · พิกัด Anchor ทุกดอก · ขนาด · ชนิด · h<sub>ef</sub> · ขนาดคอนกรีต W × H · h<sub>a</sub> · f'c · ผล ACI 318-25 → Support คำนวณใหม่ แล้วพากลับไปหน้า Support ทันที</li>
+<li>ใหม่: 💾 บันทึกรอยต่อ / 📂 รอยต่อที่บันทึก (เก็บในเครื่อง สูงสุด 30 ชุด) · ปุ่มทั้งหมดอยู่กลุ่ม “ออกแบบ · ตรวจสอบ · ส่ง Support” คู่ปุ่ม 🔄 อัปเดต/ตรวจสอบ และใน Ribbon แท็บป้อนค่า</li>
+<li>Support แสดงผังรอยต่อจริงตามที่ออกแบบ: รูป 2D/3D (พิกัด · h<sub>ef</sub>) · แบบก่อสร้าง/Mark (Anchor แยก Mark ตามแบบรอยต่อ) · BOQ · รายการคำนวณ (ตารางแบบรอยต่อ + DCR ในสรุปผล)</li>
+<li>ชิปเตือน “แรงใน Support เปลี่ยน” เมื่อแก้ค่าใน Mode Support หลังดึงแรง · เปิดซิงก์อัตโนมัติ = ดึงแรงใหม่ให้ทันที</li>
+<li>ตรวจทิศแรง Reaction → Anchor ทุกแบบ T1–T6 (คำนวณมือเทียบโปรแกรม 55 ข้อผ่าน): สูตรถูกต้อง — เพิ่มลูกศรสีม่วง “แรงที่กระทำต่อแผ่น/Anchor = −R” (ดึงถอน T / อัด C / เฉือน V) ในรูป 2D/3D และตารางทิศแรงทุก Combo ในผลละเอียดและรายการคำนวณ เพื่อไม่สับสนกับลูกศร Reaction สีเขียว</li>
+<li>ใหม่: รายการคำนวณ “แบบขยายจุดต่อ — ทีละเบอร์” ครบทุกจุด (ข้อมูลจุดต่อ · รูปจากหน้า Anchor · ทิศแรง · ตรวจแผ่น/รอยเชื่อม/Bolt · ACI 17 สมการ + แทนค่าเต็ม) · ติ๊กเลือกเบอร์ · 📂 เลือกเบอร์จากข้อมูลบันทึก · แสดงทั้งหมดเรียงเบอร์ · แบบละเอียด/สรุป</li>
+<li>ใหม่: แบบก่อสร้างแผ่นที่ 4 แบบขยายจุดต่อทีละเบอร์ — รูปจากหน้า Anchor (Plan · X-X · Y-Y · 3D) + โครงเหล็กจากหน้า Support · แบบละเอียด/สรุป · เลือกเบอร์เหมือนรายการคำนวณ</li>
+</ul></div>
 <div class="hp-ver" data-ver="2.9.10"><b>v2.9.10 — 15 ธ.ค. 2569</b><ul>
 <li>แก้: คลิกแผ่นยึด/คอนกรีต/Member ในรูป 2D บน Chrome ไม่เลือกชิ้นส่วน (เบราว์เซอร์ส่งคลิกไปที่พื้นรูปแทน) — จับ pointer เฉพาะตอนเริ่มลากเลือกแล้ว</li>
 <li>คลิกชิ้นส่วนในรูปขณะแผงป้อนค่าเปิด → สลับไปแท็บ 🎯 แก้ค่าชิ้นส่วนนั้นทันที (เดิมแผงปิด) · คลิกที่ว่าง → แผงซ่อนทันทีเหมือนเดิม</li>
@@ -5275,11 +5363,17 @@ function mountLabel(label,m,face,node){
 /* v2.9.7 ระยะกลางแผ่น → หลังคาน (คานคอนกรีต ยึดข้าง) : ว่าง = h/2 · จำกัดให้แผ่นอยู่ในความลึกคาน N/2 ≤ y_t ≤ h − N/2 */
 function beamYt(m,N){ const h=+m.h||40, n=Math.min(+N||0,h), v=+m.yt; return Math.min(Math.max(isFinite(v)&&m.yt!==''&&m.yt!=null?v:h/2,n/2),h-n/2); }
 /* v2.9.9 ระยะขอบจริงของ Anchor (ศูนย์ดอก → ผิวคอนกรีต) ที่หน้า Anchor ใช้ตรวจ ACI 318-25 บทที่ 17 (c_a,min) — ไม่ใช่ระยะขอบแผ่น */
-function mountCa(mc,face,pl){ let an=[]; try{ an=anchorLayout(face,pl); }catch(e){} if(!an.length) return null; const cy=isFinite(mc.cy)?mc.cy:0, r=v=>+(+v).toFixed(1);
-  const xm=Math.max(...an.map(a=>Math.abs(a.x))), yT=Math.max(...an.map(a=>a.y+cy)), yB=Math.min(...an.map(a=>a.y+cy));
+function mountCa(mc,face,pl){ let an=[]; try{ an=anchorLayout(face,pl); }catch(e){} if(!an.length) return null; const cy=isFinite(mc.cy)?mc.cy:0, cx0=isFinite(mc.cx)?mc.cx:0, r=v=>+(+v).toFixed(1);
+  const xm=Math.max(...an.map(a=>Math.max(a.x+cx0,-(a.x+cx0)))), yT=Math.max(...an.map(a=>a.y+cy)), yB=Math.min(...an.map(a=>a.y+cy));
   const cx=mc.W/2-xm, ct=mc.H/2-yT, cb=mc.H/2+yB, min=Math.min(cx,ct,cb);
   return {cx,ct,cb,min,n:an.length,h:`ระยะศูนย์ Anchor → ผิวคอนกรีต (ใช้ตรวจ ACI 17): c<sub>a,x</sub> = W/2 − x<sub>max</sub> = ${r(mc.W/2)} − ${r(xm)} = <b>${r(cx)} cm</b> · c<sub>a,บน</sub> = ${r(mc.H/2)} − ${r(yT)} = <b>${r(ct)} cm</b> · c<sub>a,ล่าง</sub> = ${r(mc.H/2)} − ${r(-yB)} = <b>${r(cb)} cm</b> → c<sub>a,min</sub> = <b>${r(min)} cm</b> (${an.length} ดอก)`}; }
+/* v2.9.11 คอนกรีตตามแบบรอยต่อจากหน้า Anchor (m.ax = {W,H,ha,cy}) → ใช้ขนาดเดียวกับที่ตรวจ ACI 17 ในหน้า Anchor ทุกค่า */
 function mountConcrete(m,face,pl,base){
+  const r=mountConcrete0(m,face,pl,base), ax=m&&m.ax; if(!ax||!(ax.W>0&&ax.H>0&&ax.ha>0)) return r;
+  const f=v=>+(+v).toFixed(1);
+  return Object.assign({},r,{W:+ax.W,H:+ax.H,ha:+ax.ha,cy:isFinite(ax.cy)?+ax.cy:r.cy,cx:isFinite(ax.cx)?+ax.cx:0,ax:true,h:r.h+` · <b>ขนาดคอนกรีตตามแบบรอยต่อจากหน้า Anchor: W ${f(ax.W)} × H ${f(ax.H)} cm · h<sub>a</sub> ${f(ax.ha)} cm</b>`});
+}
+function mountConcrete0(m,face,pl,base){
   const X=face==='wall'?pl.B:pl.N, Y=face==='wall'?pl.N:pl.B, ce=base.cedge, r=v=>+(+v).toFixed(1);
   if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${face==='floor'?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
   const b=+m.b||20, h=+m.h||40;
@@ -5676,6 +5770,8 @@ function plateForces(face, R){
 
 /* anchor layout in ACI-17 module coordinates (plate centred at 0,0) */
 function anchorLayout(face, pl){
+  /* v2.9.11 ผัง Anchor ตามแบบรอยต่อที่ส่งมาจากหน้า Anchor: pl.bn = [[b,n],…] พิกัดบนแผ่น (b ตามแนว B, n ตามแนว N, ศูนย์กลางแผ่น = 0,0) */
+  if(Array.isArray(pl.bn)&&pl.bn.length) return pl.bn.map(([b,n])=>face==='wall'?{x:+b,y:+n}:{x:+n,y:+b});
   const rowOff=pl.N/2-pl.ed, nC=Math.max(1,pl.nPerRow|0), span=pl.B/2-pl.ed2;
   const cols=nC===1?[0]:Array.from({length:nC},(_,k)=>-span+2*span*k/(nC-1));
   const pts=[]; [-rowOff,rowOff].forEach(r=>cols.forEach(c=> pts.push(face==='wall'?{x:c,y:r}:{x:r,y:c})));
@@ -6399,10 +6495,14 @@ function buildScene(cfg,an,pcs){
   const xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y);
   const ext={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...ys),z1:Math.max(...ys)};
   const members=md.members.map(m=>({id:m.id,a:nd(m.i),b:nd(m.j),sec:m.sec,group:m.group,axis:(m.sec&&m.sec.axis)||'major'}));
-  const plates=(pcs||[]).map(p=>({node:p.at||nd(p.node),face:p.face,B:p.pl.B,N:p.pl.N,tp:p.pl.tp,ed:p.pl.ed,ed2:p.pl.ed2,nPerRow:p.pl.nPerRow,label:p.node}));
+  const plates=(pcs||[]).map(p=>({node:p.at||nd(p.node),face:p.face,B:p.pl.B,N:p.pl.N,tp:p.pl.tp,ed:p.pl.ed,ed2:p.pl.ed2,nPerRow:p.pl.nPerRow,bn:p.pl.bn||null,hef:p.pl.ad?p.pl.ad.hef:12,label:p.node}));
   return {wall,ext,members,plates,loads:md.loadNodes,nodes:md.nodes,title:'ภาพ 3D โครง Support — '+(cfg.tplName||cfg.tpl)};
 }
 
+/* v2.9.11 จุด Anchor บนแผ่น [b ตามแนว B, n ตามแนว N] — ผังจริงจากแบบรอยต่อหน้า Anchor หรือผัง 2 แถวมาตรฐาน */
+function pts(p){ if(p.bn&&p.bn.length) return p.bn.map(q=>[+q[0],+q[1]]);
+  const rows=[-(p.N/2-p.ed),p.N/2-p.ed], nC=Math.max(1,p.nPerRow|0), sp=p.B/2-p.ed2, o=[];
+  rows.forEach(n=>Array.from({length:nC},(_,k)=>nC===1?0:-sp+2*sp*k/(nC-1)).forEach(b=>o.push([b,n]))); return o; }
 function create(canvas){
   const ctx=canvas.getContext&&canvas.getContext('2d');
   if(!ctx){ const noop=()=>{}; return {setScene:noop,redraw:noop,setView:noop,toDataURL:()=>'',polys:()=>[]}; }
@@ -6422,16 +6522,14 @@ function create(canvas){
       const n=p.node, O=[n.x,0,n.y]; K='plate:'+p.label;
       if(p.face==='wall'){ // แผ่นในระนาบ Y–Z ที่ x=0..tp, B ตาม Y, N ตาม Z
         obox(polys,O,[1,0,0],[0,1,0],[0,0,1],0,p.tp,-p.B/2,p.B/2,-p.N/2,p.N/2,[120,132,148],1,'plate');
-        const rows=[-(p.N/2-p.ed),p.N/2-p.ed], nC=Math.max(1,p.nPerRow|0), sp=p.B/2-p.ed2;
-        rows.forEach(z=>Array.from({length:nC},(_,k)=>nC===1?0:-sp+2*sp*k/(nC-1)).forEach(y=>{
-          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],-12,p.tp+1.6,-0.6,0.6,-0.6,0.6,[31,111,235],1,'anc');
-          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],p.tp,p.tp+0.9,-1.4,1.4,-1.4,1.4,[110,118,130],1,'nut'); }));
+        pts(p).forEach(([y,z])=>{
+          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],-(p.hef||12),p.tp+1.6,-0.6,0.6,-0.6,0.6,[31,111,235],1,'anc');
+          obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],p.tp,p.tp+0.9,-1.4,1.4,-1.4,1.4,[110,118,130],1,'nut'); });
       } else { // แผ่นฐานบนพื้น z=0..tp, N ตาม X, B ตาม Y
         obox(polys,O,[1,0,0],[0,1,0],[0,0,1],-p.N/2,p.N/2,-p.B/2,p.B/2,0,p.tp,[120,132,148],1,'plate');
-        const rows=[-(p.N/2-p.ed),p.N/2-p.ed], nC=Math.max(1,p.nPerRow|0), sp=p.B/2-p.ed2;
-        rows.forEach(x=>Array.from({length:nC},(_,k)=>nC===1?0:-sp+2*sp*k/(nC-1)).forEach(y=>{
-          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-0.6,0.6,-0.6,0.6,-12,p.tp+1.6,[31,111,235],1,'anc');
-          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-1.4,1.4,-1.4,1.4,p.tp,p.tp+0.9,[110,118,130],1,'nut'); }));
+        pts(p).forEach(([y,x])=>{
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-0.6,0.6,-0.6,0.6,-(p.hef||12),p.tp+1.6,[31,111,235],1,'anc');
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-1.4,1.4,-1.4,1.4,p.tp,p.tp+0.9,[110,118,130],1,'nut'); });
       }
     });
     // ชิ้นส่วนเหล็ก — หน้าตัดจริง หมุนตามแกนหลัก/แกนรอง
@@ -6640,7 +6738,7 @@ function shell(){
      </div>
    </div>
    <div class="card"><h2>3. จุดต่อ: แผ่นเหล็กยึดคอนกรีต รอยเชื่อม และ Bolt</h2>
-     <input type="hidden" id="sp_mounts" value=""><div id="spMountBar" class="spm-bar"></div>
+     <input type="hidden" id="sp_mounts" value=""><input type="hidden" id="sp_anc" value=""><div id="spMountBar" class="spm-bar"></div>
      <h3>แผ่นเหล็กหลัก (จุด A) — B ตามแนวนอน, N ตามแนวแขนดัด</h3>
      <div class="row3">
        <div class="field"><label>B (cm)</label><input type="number" id="sp_pB" value="20" step="1"></div>
@@ -6884,6 +6982,16 @@ function ldtRows(){ return [...document.querySelectorAll('#spLoads select.sp-ldt
 function mountsAll(){ try{ return JSON.parse(($('sp_mounts')||{}).value||'{}')||{}; }catch(e){ return {}; } }
 function mountsOf(t){ const a=mountsAll()[t||st.tpl]; return Array.isArray(a)?a:[]; }
 function setMounts(t,arr){ const all=mountsAll(); all[t]=arr; const e=$('sp_mounts'); if(e) e.value=JSON.stringify(all); }
+/* v2.9.11 แบบรอยต่อคอนกรีตที่ส่งกลับจากหน้า Anchor ต่อแผ่นยึด: <input id="sp_anc"> JSON {T1:{'0':rec,'1':rec,'M':rec}} → บันทึก/เรียก Model ได้ด้วย snapshot เดิม */
+function ancAll(){ try{ return JSON.parse(($('sp_anc')||{}).value||'{}')||{}; }catch(e){ return {}; } }
+function ancRec(key,t){ const a=ancAll()[t||st.tpl]; return a&&a[key]||null; }
+function setAncRec(key,rec,t){ const all=ancAll(), k=t||st.tpl; all[k]=Object.assign({},all[k]||{}); if(rec) all[k][key]=rec; else delete all[k][key]; const e=$('sp_anc'); if(e) e.value=JSON.stringify(all); }
+/* ใช้แบบรอยต่อกับแผ่นยึด ถ้าแผ่นใน Support ยังตรงกับที่ออกแบบ (B · N · t · Anchor/แถว) → ผังจริงทุกดอก + ed/ed2 ของแผ่นนั้น ; ไม่ตรง = แจ้งเตือน (ไม่ใช้ผัง) */
+function adFit(r,pl){ return !!r&&Math.abs(r.B-pl.B)<0.01&&Math.abs(r.N-pl.N)<0.01&&Math.abs(r.tp-pl.tp)<0.001&&(r.nRow|0)===(pl.nPerRow|0); }
+function adApply(pl,key){ const r=ancRec(key); if(!r) return pl;
+  if(adFit(r,pl)){ pl.bn=r.bn.map(q=>q.slice()); pl.ad=r; if(r.grid){ pl.ed=r.ed; pl.ed2=r.ed2; } }
+  else pl.adOld=r;
+  return pl; }
 const isRC=m=>!!(SE.MOUNT_TYPES[(m||{}).type]||SE.MOUNT_TYPES.rcWall).rc;
 function mountTxt(m,cfg){ if(!m) return '—'; const nm=SE.mountName(m), at=m.pos==='top'?'บน':'ข้าง';
   if(m.type==='rcWall') return nm+' หนา '+(m.t!=null?m.t:(cfg?cfg.ha:num('sp_ha',20)))+' cm';
@@ -7192,7 +7300,7 @@ function plateDefs(cfg,an){
   return an.model.plates.map((pd,i)=>{
     const g=an.model.members.find(m=>m.id===pd.member);
     const P=i===0?cfg.plate:Object.assign({},cfg.plate,cfg.plate2,{ed:Math.min(cfg.plate.ed,cfg.plate2.N/4),ed2:Math.min(cfg.plate.ed2,cfg.plate2.B/4)});
-    return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:{B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec,par:!!pd.par,method:METH(cfg)},idx:i});
+    return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:adApply({B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec,par:!!pd.par,method:METH(cfg)},String(i)),idx:i});
   });
 }
 /* ---------------- v2.6 แผ่นรวม A + D (แผ่นยึดผนัง 2 จุดซ้อน/ชิดกัน → แผ่นเดียว) ---------------- */
@@ -7209,7 +7317,7 @@ function mergeInfo(cfg,md){
 function mergedDef(cfg,an,mi){
   const md=an.model, P=cfg.merge, mem=id=>md.members.find(m=>m.id===id), p0=md.plates[0];
   const parts=mi.parts0.map(p=>Object.assign({},p,{sec:mem(p.member).sec}));
-  const pl={B:P.B,N:P.N,tp:P.tp,ed:cfg.plate.ed,ed2:cfg.plate.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,yc:mi.yc,sec:parts[0].sec,method:METH(cfg)};
+  const pl=adApply({B:P.B,N:P.N,tp:P.tp,ed:cfg.plate.ed,ed2:cfg.plate.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,yc:mi.yc,sec:parts[0].sec,method:METH(cfg)},'M');
   return {node:p0.node,nodes:parts.map(p=>p.id),merged:true,member:p0.member,face:'wall',label:'แผ่นรวม A + D (แผ่นเดียว)',sec:parts[0].sec,kind:mem(p0.member).kind,pl,idx:0,parts,at:{x:0,y:mi.yc},mi};
 }
 function mergedAt(an,d,cid,pl){ return SE.mergedPlateCheck(pl||d.pl,d.parts.map(p=>Object.assign({},p,{R:an.res[cid].reactions[p.id]}))); }
@@ -7488,7 +7596,11 @@ function overlay(cfg,an,cid,o){
   if(o.react!==false) Object.entries(r.reactions||{}).forEach(([id,R])=>{ const n=nd(id); if(!n) return;
     if(Math.abs(R.Rx)>0.5) out.arrows.push({at:[n.x,n.y],d:[Math.sign(R.Rx),0],len:L0*0.7,t:`R${id}x = ${fmtKg(Math.abs(R.Rx))} kg`,col:'#1a7f37',kind:'react',F:[R.Rx,0]});
     if(Math.abs(R.Ry)>0.5) out.arrows.push({at:[n.x,n.y],d:[0,Math.sign(R.Ry)],len:L0*0.7,t:`R${id}y = ${fmtKg(Math.abs(R.Ry))} kg`,col:'#1a7f37',kind:'react',F:[0,R.Ry]});
-    if(Math.abs(R.Mz||0)>50) out.labels.push({at:[n.x,n.y],t:`M${id} = ${(Math.abs(R.Mz)/100).toFixed(1)} kg-m ${R.Mz>0?'↺':'↻'}`,col:'#1a7f37'}); });
+    if(Math.abs(R.Mz||0)>50) out.labels.push({at:[n.x,n.y],t:`M${id} = ${(Math.abs(R.Mz)/100).toFixed(1)} kg-m ${R.Mz>0?'↺':'↻'}`,col:'#1a7f37'});
+    /* v2.9.11 แรงที่โครงสร้างกระทำต่อแผ่น/Anchor (= −R) สีม่วง พร้อมบอก ดึงถอน/อัด/เฉือน */
+    const pd=(md.plates||[]).find(q=>q.node===id); if(pd&&o.anc!==false){ const wall=pd.face==='wall', Nn=wall?-R.Rx:-R.Ry, Vt=wall?-R.Ry:-R.Rx;
+      if(Math.abs(Nn)>0.5) out.arrows.push({at:[n.x,n.y],d:wall?[Math.sign(Nn),0]:[0,Math.sign(Nn)],len:L0*0.55,t:`บน Anchor ${id}: ${Nn>0?'ดึงถอน T':'อัด C'} ${fmtKg(Math.abs(Nn))} kg`,col:'#7b2cbf',kind:'anc',F:wall?[Nn,0]:[0,Nn]});
+      if(Math.abs(Vt)>0.5) out.arrows.push({at:[n.x,n.y],d:wall?[0,Math.sign(Vt)]:[Math.sign(Vt),0],len:L0*0.55,t:`เฉือนบน Anchor ${id}: V ${fmtKg(Math.abs(Vt))} kg`,col:'#7b2cbf',kind:'anc',F:wall?[0,Vt]:[Vt,0]}); } });
   const dk=o.dg;
   if(dk==='M'||dk==='V'||dk==='N'){ let mx=1e-9; md.members.forEach(m=>r.members[m.id].pts.forEach(p=>mx=Math.max(mx,Math.abs(p[dk])))); const amp=span*0.16/mx, sign=dk==='M'?-1:1;
     const col=dk==='M'?'#1F6FEB':(dk==='V'?'#1a7f37':'#C69214');
@@ -7580,7 +7692,14 @@ function drawModel(cfg,an){
     Object.entries(r.reactions||{}).forEach(([id,R])=>{ const n=nd(id); if(!n) return; const x=X(n.x), y=Y(n.y);
       if(Math.abs(R.Ry)>0.5){ const up=R.Ry>0; g+=`<line class="sp-rcarr" data-n="${id}" data-ry="${R.Ry.toFixed(2)}" x1="${x+14}" y1="${up?y+52:y-52}" x2="${x+14}" y2="${up?y+8:y-8}" stroke="#1a7f37" stroke-width="2.2" marker-end="url(#spArR)"/><text x="${x+18}" y="${up?y+48:y-40}" class="sp-lbl" fill="#1a7f37">R${id}y = ${fmtKg(Math.abs(R.Ry))} kg</text>`; }
       if(Math.abs(R.Rx)>0.5){ const rt=R.Rx>0; g+=`<line class="sp-rcarr" data-n="${id}" data-rx="${R.Rx.toFixed(2)}" x1="${rt?x-56:x+56}" y1="${y-14}" x2="${rt?x-8:x+8}" y2="${y-14}" stroke="#1a7f37" stroke-width="2.2" marker-end="url(#spArR)"/><text x="${rt?x-56:x+12}" y="${y-20}" class="sp-lbl" fill="#1a7f37">R${id}x = ${fmtKg(Math.abs(R.Rx))} kg</text>`; }
-      if(Math.abs(R.Mz||0)>50) g+=`<text x="${x+18}" y="${y+18}" class="sp-lbl" fill="#1a7f37">M${id} = ${(Math.abs(R.Mz)/100).toFixed(1)} kg-m ${R.Mz>0?'↺':'↻'}</text>`; }); }
+      if(Math.abs(R.Mz||0)>50) g+=`<text x="${x+18}" y="${y+18}" class="sp-lbl" fill="#1a7f37">M${id} = ${(Math.abs(R.Mz)/100).toFixed(1)} kg-m ${R.Mz>0?'↺':'↻'}</text>`;
+      /* v2.9.11 แรงที่โครงสร้างกระทำต่อแผ่น/Anchor = −R (สีม่วง) — ชี้ออกจากผิวคอนกรีต = ดึงถอน · ชี้เข้าผิว = อัด */
+      const pd=(md.plates||[]).find(q=>q.node===id); if(pd){ const wall=pd.face==='wall', Nn=wall?-R.Rx:-R.Ry, Vt=wall?-R.Ry:-R.Rx, tx=Nn>0?'ดึงถอน T':'อัด C';
+        if(Math.abs(Nn)>0.5){ if(wall){ const o2=Nn>0; g+=`<line class="sp-ancarr" data-n="${id}" data-nn="${Nn.toFixed(2)}" x1="${o2?x-44:x+52}" y1="${y+30}" x2="${o2?x+4:x+4}" y2="${y+30}" stroke="#7b2cbf" stroke-width="2.4" marker-end="url(#spArA)"/><text x="${x+8}" y="${y+44}" class="sp-lbl sp-anclbl" fill="#7b2cbf">บน Anchor ${id}: ${tx} ${fmtKg(Math.abs(Nn))} kg</text>`; }
+          else { const o2=Nn>0; g+=`<line class="sp-ancarr" data-n="${id}" data-nn="${Nn.toFixed(2)}" x1="${x-16}" y1="${o2?y+44:y-52}" x2="${x-16}" y2="${o2?y-4:y-4}" stroke="#7b2cbf" stroke-width="2.4" marker-end="url(#spArA)"/><text x="${x-20}" y="${y+58}" text-anchor="end" class="sp-lbl sp-anclbl" fill="#7b2cbf">บน Anchor ${id}: ${tx} ${fmtKg(Math.abs(Nn))} kg</text>`; } }
+        if(Math.abs(Vt)>0.5){ if(wall){ const dn=Vt<0; g+=`<line class="sp-ancarr" data-n="${id}" data-vt="${Vt.toFixed(2)}" x1="${x-8}" y1="${dn?y-46:y+46}" x2="${x-8}" y2="${dn?y-4:y+4}" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#spArA)"/><text x="${x-12}" y="${dn?y-50:y+60}" text-anchor="end" class="sp-lbl sp-anclbl" fill="#7b2cbf">เฉือนบน Anchor V ${fmtKg(Math.abs(Vt))} kg ${dn?'↓':'↑'}</text>`; }
+          else { const lt=Vt<0; g+=`<line class="sp-ancarr" data-n="${id}" data-vt="${Vt.toFixed(2)}" x1="${lt?x+46:x-46}" y1="${y+10}" x2="${lt?x+4:x-4}" y2="${y+10}" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#spArA)"/><text x="${x+8}" y="${y+24}" class="sp-lbl sp-anclbl" fill="#7b2cbf">เฉือนบน Anchor V ${fmtKg(Math.abs(Vt))} kg ${lt?'←':'→'}</text>`; } } } });
+    g+=`<defs><marker id="spArA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7b2cbf"/></marker></defs><text x="8" y="14" class="sp-lbl sp-rcleg"><tspan fill="#1a7f37">━ R = แรงที่จุดยึดกระทำต่อโครงสร้าง</tspan><tspan fill="#7b2cbf"> · ━ −R = แรงที่กระทำต่อแผ่น/Anchor (ใช้ออกแบบ): ออกจากผิว = ดึงถอน, เข้าผิว = อัด</tspan></text>`; }
   // dimensions (geometry view)
   if(st.diag==='G'){
     const p=cfg.p, dim=(xa,ya,xb,yb,t,o)=>`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="#5a6472" stroke-width="1" marker-start="url(#spAr)"/><text x="${(xa+xb)/2+(o?o[0]:0)}" y="${(ya+yb)/2+(o?o[1]:-5)}" class="sp-dim${/^(L1|L2|Lb|L|H|a|e|EP|yt)\s*=/.test(t)?' cn-sym':''}" data-f="${((k)=>k==='yt'?'sp_myt':'sp_p_'+k)((/^(L1|L2|Lb|L|H|a|e|EP|yt)(?=\s*=)/.exec(t)||[''])[0])}" text-anchor="middle">${t}</text>`;
@@ -7634,6 +7753,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   dfs.forEach(d=>rows.push([d.name,`${d.val.toFixed(3)} / ${d.lim.toFixed(3)} cm`,'L/'+cfg.dlim+' (ใช้งาน)',d.val/d.lim]));
   pcs.forEach(p=>{ if(p.sb) rows.push(['Bolt ยึด'+SE.mountName(p.mnt)+' จุด '+(p.node||'A'),`${2*p.pl.nPerRow}-${p.mnt.bd} · ${esc6(p.mnt.sec)}`,'AISC J3 · '+p.sb.combo.name,p.sb.ratio]); });
   pcs.forEach(p=>{ rows.push([p.label,`${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)} มม.`,'DG1 · '+p.w.combo.name,p.w.pc.ratio]); rows.push(['รอยเชื่อม '+p.label.replace('แผ่นยึดผนัง ','').replace('แผ่นฐานเสา (Base Plate) ',''),`Fillet ${(cfg.w*10).toFixed(0)} มม.`,'AISC J2.4',p.w.wc.ratio]); });
+  pcs.forEach(p=>{ const r=p.pl.ad; if(r&&r.res&&isFinite(r.res.dcr)) rows.push([`Anchor ${p.label.replace('แผ่นยึดผนัง ','').replace('แผ่นฐานเสา (Base Plate) ','')} (แบบรอยต่อจากหน้า Anchor)`,`${r.n}-${esc6(r.size)} · h<sub>ef</sub> ${r.hef} cm`,'ACI 318-25 Ch.17 · '+esc6(r.res.lc||''),r.res.dcr]); });   // v2.9.11
   jcs.forEach(j=>rows.push([j.label,`${cfg.bolt.n}-${cfg.bolt.d}`+(j.type==='endplate'?` / t ${(cfg.bolt.tp*10).toFixed(0)} มม.`:''),'AISC J3 · '+j.chk.combo,j.chk.ratio]));
   const allOk=rows.every(r=>r[3]<=1+1e-9);
   const worst=rows.reduce((a,b)=>b[3]>a[3]?b:a,rows[0]);
@@ -7655,9 +7775,9 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
     หน้าตัด: ${(x.m.sec.type==='H'||x.m.sec.type==='C')?(x.m.sec.axis==='minor'?'<b>วางรับดัดแกนรอง (y-y)</b> — ค่า I, Z, S ด้านล่างเป็นค่ารอบแกนรอง · ':'<b>วางรับดัดแกนหลัก (x-x)</b> · '):''}A = ${f2(x.m.sec.A)} cm², I<sub>x</sub> = ${f2(x.m.sec.Ix)} cm⁴${x.m.sec.Zx?`, Z<sub>x</sub> = ${f2(x.m.sec.Zx)} cm³, S<sub>x</sub> = ${f2(x.m.sec.Sx)} cm³`:''}, r<sub>min</sub> = ${f2(x.m.sec.rmin)} cm, w = ${x.m.sec.w.toFixed(2)} kg/m</div>${stepsHtml(x.chk.steps)}</details>`; });
   d+=`<details><summary>ค. ตรวจการโก่งตัว (ใช้งาน D+L) : ${okTag(dfs.every(x=>x.ok))}</summary>${dfs.map(x=>`<div class="sp-step ${x.ok?'':'bad'}"><div class="sp-st">${x.ok?'✔':'✘'} ${x.name}</div><div class="sp-sb">${x.h} → <b>${(x.val/x.lim).toFixed(3)}</b></div></div>`).join('')}</details>`;
   pcs.forEach(p=>{ const pf=p.w.pf; d+=`<details><summary>ง. ${p.label} — ${okTag(p.w.pc.ok&&p.w.wc.ok)} (${f3(Math.max(p.w.pc.ratio,p.w.wc.ratio))})</summary>
-    <div class="sp-sb">แรงที่แผ่น (${p.w.combo.name}): P<sub>u</sub> = ${f0(pf.P)} kg ${pf.P>=0?'(อัดเข้าคอนกรีต)':'(ถอนออก)'}, M<sub>u</sub> = ${(pf.M/100).toFixed(1)} kg-m, V<sub>u</sub> = ${f0(pf.V)} kg · ${p.face==='wall'?'แผ่นติดผนัง: แรงตั้งฉากผนัง = R<sub>x</sub>, แรงเฉือน = R<sub>y</sub>':'แผ่นฐานบนพื้น: แรงอัด = R<sub>y</sub>, แรงเฉือน = R<sub>x</sub>'}</div>
+    <div class="sp-sb">แรงที่แผ่น (${p.w.combo.name} · Combo ออกแบบแผ่น/รอยเชื่อม): P<sub>u</sub> = ${f0(pf.P)} kg ${pf.P>=0?'(อัดเข้าคอนกรีต)':'(ดึงถอนออกจากคอนกรีต)'}, M<sub>u</sub> = ${(pf.M/100).toFixed(1)} kg-m, V<sub>u</sub> = ${f0(pf.V)} kg · ${p.face==='wall'?'แผ่นติดผนัง: แรงตั้งฉากผนัง = R<sub>x</sub>, แรงเฉือน = R<sub>y</sub>':'แผ่นฐานบนพื้น: แรงอัด = R<sub>y</sub>, แรงเฉือน = R<sub>x</sub>'}</div>
     <div class="sp-sb">จุดยึด: <b>${mountTxt(p.mnt,cfg)}</b>${p.sb?'':(()=>{ const mc=SE.mountConcrete(p.mnt,p.face,p.pl,{ha:cfg.ha,cedge:cfg.cedge}), ca=SE.mountCa(mc,p.face,p.pl); return ' · '+mc.h+(ca?' · c<sub>a,min</sub> = '+ca.min.toFixed(1)+' cm':''); })()}</div>
-    ${stepsHtml(p.w.pc.steps)}${stepsHtml(p.w.wc.steps)}
+    ${dirHtml(p,cfg)}${adHtml(p,cfg,true)}${stepsHtml(p.w.pc.steps)}${stepsHtml(p.w.wc.steps)}
     ${p.sb?`<div class="sp-step"><div class="sp-st">➜ Bolt ยึดแผ่นเข้ากับ${SE.mountName(p.mnt)} ${esc6(p.mnt.sec)} — ${2*p.pl.nPerRow}-${p.mnt.bd} ${esc6(p.mnt.bg)} (${p.sb.combo.name})</div><div class="sp-sb">T<sub>u</sub> = ${f0(p.sb.Tb)} kg/ดอก · V<sub>u</sub> = ${f0(p.sb.Vb)} kg/ดอก · F<sub>u</sub> ชิ้นส่วนรองรับ = ${cfg.mat.Fu} ksc</div></div>${stepsHtml(p.sb.steps)}`:''}
     <div class="sp-step"${p.sb?' hidden':''}><div class="sp-st">➜ แรงต่อ Anchor (ส่งไปตรวจ ACI 318-25 บทที่ 17)</div><div class="sp-sb">${p.w.pc.both?`แรงถอนทั้ง 2 แถว: แถวดึงมาก T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`:`แถวด้านดึง T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`} = <b>${f0(p.w.Tanc)} kg/ดอก</b> ; เฉือน V<sub>u</sub> = ${f0(pf.V)} ÷ ${2*p.pl.nPerRow} = <b>${f0(p.w.Vanc)} kg/ดอก</b></div></div></details>`; });
   jcs.forEach(j=>{ d+=`<details><summary>จ. ${j.label} — ${okTag(j.chk.ok)} (${f3(j.chk.ratio)})</summary>${j.chk.Pu!==undefined?`<div class="sp-sb">แรงตามแกน Tie/ค้ำยัน P<sub>u</sub> = ${f0(j.chk.Pu)} kg (${j.chk.combo})</div>`:''}${stepsHtml(j.chk.steps)}</details>`; });
@@ -7665,11 +7785,48 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   $('spDetail').innerHTML=d;
 }
 const ancCb=w=>{ const t=w.cT&&w.cT.name, v=w.cV&&w.cV.name; return !t?(w.combo&&w.combo.name)||'':(t===v?t:'T: '+t+' · V: '+v); };
+/* v2.9.11 กล่องแบบรอยต่อคอนกรีตที่รับจากหน้า Anchor (ใช้ทั้งผลย่อ · รายการคำนวณ) — ค่าเดียวกับที่ตรวจ ACI 17 ในหน้า Anchor */
+/* v2.9.11 ทิศแรง: Reaction (จุดยึด → โครงสร้าง) → แรงที่โครงสร้างกระทำต่อแผ่น/Anchor/คอนกรีต (= −R) ทุก Combo ที่ใช้ออกแบบ Anchor
+   ผนังอยู่ด้าน −x ของจุดยึด (โครงสร้างยื่นไป +x) · พื้น/ผิวบนคานอยู่ด้าน −y : แรงบน Anchor ตั้งฉากผิว = −R ตามแนวตั้งฉาก
+   → −R ชี้ออกจากผิว = ดึงถอน (T) · ชี้เข้าผิว = อัด (C) ; โมเมนต์ M ที่แผ่น = −M_R → แถวดึง = ด้านที่ถูกงัดออก */
+function dirRows(p,cfg){ if(!st.last||!st.last.an) return []; const an=st.last.an, pl=isASD(cfg)?ancPl(p.pl):p.pl, wall=p.face==='wall';
+  return UB(cfg).map(c=>{ let R=null, f, pc;
+    if(p.merged){ const parts=p.parts.map(q=>Object.assign({},q,{R:an.res[c.id].reactions[q.id]})); R=SE.mergeForces(parts,pl.yc||0); pc=SE.mergedPlateCheck(pl,parts); f=pc.pf||SE.plateForces('wall',R); }
+    else { R=an.res[c.id].reactions[p.node]; f=SE.plateForces(p.face,R); pc=SE.plateCheck(pl,f); }
+    const Nn=wall?-R.Rx:-R.Ry, Vt=wall?-R.Ry:-R.Rx, T=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
+    return {c,R,f,pc,Nn,Vt,T,row:pc.both?'ทั้ง 2 แถว':(T>0?(wall?(f.tensionSide==='top'?'แถวบน':'แถวล่าง'):(f.tensionSide==='left'?'แถวซ้าย (−x)':'แถวขวา (+x)')):'—')}; }); }
+function dirHtml(p,cfg){ const rs=dirRows(p,cfg); if(!rs.length) return ''; const wall=p.face==='wall', arr=v=>wall?(v<0?'↓':'↑'):(v<0?'←':'→');
+  const tc=r=>Math.abs(r.Nn)<0.5?'0':(r.Nn>0?`<b class="sp-dT">ดึงถอน T ${f0(r.Nn)}</b>`:`<b class="sp-dC">อัด C ${f0(-r.Nn)}</b>`);
+  return `<div class="sp-step sp-dirstep"><div class="sp-st">↔ ทิศแรง: Reaction → แรงที่กระทำต่อ Anchor / คอนกรีต (ใช้ออกแบบ Anchor)</div><div class="sp-sb">
+    R = แรงที่จุดยึดกระทำต่อโครงสร้าง (ผลวิเคราะห์ ลูกศรสีเขียว) · แรงที่โครงสร้างกระทำต่อแผ่นและ Anchor = <b>−R</b> (ลูกศรสีม่วง) ·
+    ${wall?'แผ่นติดผนัง/ข้างคาน (ผิวคอนกรีตอยู่ด้าน −x): แรงตั้งฉาก = −R<sub>x</sub> (+ = ดึงออกจากผิว = ดึงถอน) · เฉือน = −R<sub>y</sub> · M<sub>R</sub> ↺ (+) → แถวบนดึง':'แผ่นบนพื้น/บนคาน (ผิวคอนกรีตอยู่ด้าน −y): แรงตั้งฉาก = −R<sub>y</sub> (+ = ยกขึ้น = ดึงถอน) · เฉือน = −R<sub>x</sub> · M<sub>R</sub> ↺ (+) → แถวซ้ายดึง'}
+    <table class="sp-table sp-dirt"><thead><tr><th>Combo</th><th>R<sub>x</sub> · R<sub>y</sub> (kg) · M<sub>R</sub> (kg-m)</th><th>แรงตั้งฉากบน Anchor (kg)</th><th>เฉือนบน Anchor V (kg)</th><th>M → แถวดึง</th><th>N<sub>ua</sub> ส่งหน้า Anchor (kg)</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${String(r.c.id).replace(/[<>&]/g,"")}</td><td>${f0(r.R.Rx)} · ${f0(r.R.Ry)} · ${((r.R.Mz||0)/100).toFixed(1)}</td><td>${tc(r)}</td><td>${f0(Math.abs(r.Vt))} ${Math.abs(r.Vt)>=0.5?arr(r.Vt):''}</td><td>${(r.f.M/100).toFixed(1)} kg-m → ${r.row}</td><td>${f0(r.T)}${r.pc.both?' (ดึงทั้งแผ่น)':''}</td></tr>`).join('')}</tbody></table>
+    <small>ดันเข้าผิวคอนกรีตล้วน → Anchor ไม่รับแรงดึง (แบกทานคอนกรีต) · ดึงออกล้วน → Anchor ทุกแถวรับแรงดึงเท่ากัน · มีโมเมนต์ → แถวด้านที่ถูกงัดออกรับแรงดึง ด้านตรงข้ามกดแบกทานคอนกรีต (AISC DG1)</small></div></div>`; }
+function adForceOk(p){ const r=p.pl.ad, AS=window.AnchorSync; if(!r||!r.fk||!AS||!AS.fkey||!st.last) return true; const i=st.last.pcs.indexOf(p); if(i<0) return true;
+  try{ return AS.fkey(lcRows(i))===r.fk; }catch(e){ return true; } }
+function adHtml(p,cfg,full){
+  const r=p.pl.ad, o=p.pl.adOld, tmm=v=>(v*10).toFixed(0);
+  if(!r&&!o) return '';
+  if(!r) return `<div class="sp-adbox old">⚠ <b>แบบรอยต่อจากหน้า Anchor ไม่ตรงกับแผ่นใน Support แล้ว</b> — รับมา: แผ่น ${o.B}×${o.N}×${tmm(o.tp)} มม. · ${o.n}-${esc6(o.size)} ; ตอนนี้: ${p.pl.B}×${p.pl.N}×${tmm(p.pl.tp)} มม. · ${2*p.pl.nPerRow} ดอก (แผ่นถูกแก้ใน Support หลังรับค่า) → แสดงผังมาตรฐานของ Support · ส่งรอยต่อจากหน้า Anchor ใหม่ (📤) เพื่อใช้แบบล่าสุด</div>`;
+  const R=r.res||{}, fOk=adForceOk(p), mc=SE.mountConcrete(p.mnt,p.face,p.pl,{ha:cfg.ha,cedge:cfg.cedge}), ca=p.sb?null:SE.mountCa(mc,p.face,p.pl);
+  const lay=r.grid?`2 แถว × ${r.nRow} ดอก · ระยะห่าง s = ${f2(r.sb)} cm · ระยะแถว g = ${f2(r.sn)} cm · ระยะขอบแผ่น ed = ${f2(r.ed)} cm · ed2 = ${f2(r.ed2)} cm`:`กำหนดพิกัดเอง ${r.n} ดอก (Support ใช้ ${r.nRow} ดอก/แถว แบ่งแรงต่อดอก)`;
+  const pts=r.bn.map((q,k)=>`#${k+1} (${f2(q[0])}, ${f2(q[1])})`).join(' · ');
+  const res=R.dcr!=null?`DCR = <b class="${ratioCls(R.dcr)}">${f3(R.dcr)}</b> ${okTag(!!R.ok)} · ${esc6(R.lc||'')} · ดึง ${esc6(R.tm||'-')} (N<sub>ua</sub>/φN<sub>n</sub> ${f3(R.rN)}) · เฉือน ${esc6(R.vm||'-')} (V<sub>ua</sub>/φV<sub>n</sub> ${f3(R.rV)}) · ตรวจ ${R.nLC||1} Load Case`:'— (ยังไม่มีผลตรวจ)';
+  const head=`<b>⚓ แบบรอยต่อคอนกรีตจากหน้า Anchor</b> <span class="hint">(ACI 318-25 บทที่ 17 · รับเมื่อ ${new Date(r.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})})</span>`;
+  const warn=fOk?'':`<div class="sp-adw">⚠ แรงใน Support เปลี่ยนหลังออกแบบรอยต่อ — ผลตรวจนี้ใช้แรงชุดเดิม · ไปหน้า Anchor กด 🔄 ดึงแรงจาก Support แล้วตรวจ + 📤 ส่งรอยต่อใหม่</div>`;
+  if(!full) return `<div class="sp-adbox${R.ok&&fOk?'':' ng'}" data-ad="${p.merged?'M':p.idx|0}">${head}<br>Anchor <b>${r.n}-${esc6(r.size)}</b> ${esc6(r.type)} · h<sub>ef</sub> <b>${r.hef} cm</b> · แผ่น ${r.B}×${r.N}×${tmm(r.tp)} มม. · คอนกรีต ${f2(mc.W)}×${f2(mc.H)} cm h<sub>a</sub> ${mc.ha} cm f'c ${cfg.fc} ksc${ca?` · c<sub>a,min</sub> ${ca.min.toFixed(1)} cm`:''}<br>${res}${warn}</div>`;
+  return `<div class="sp-step sp-adstep"><div class="sp-st">➜ ${head}</div><div class="sp-sb">
+    Anchor: <b>${r.n}-${esc6(r.size)}</b> ${esc6(r.type)} · ความลึกฝังประสิทธิผล h<sub>ef</sub> = <b>${r.hef} cm</b><br>
+    แผ่นเหล็ก B × N × t = ${r.B} × ${r.N} cm × ${tmm(r.tp)} มม. · ผัง: ${lay}<br>
+    พิกัด Anchor บนแผ่น (b ตามแนว B, n ตามแนว N จากศูนย์แผ่น, cm): ${pts}<br>
+    คอนกรีต (ตามแบบรอยต่อ): W ${f2(mc.W)} × H ${f2(mc.H)} cm · h<sub>a</sub> = ${mc.ha} cm · f'c = ${cfg.fc} ksc · ศูนย์แผ่นในคอนกรีต (${f2(r.cx)}, ${f2(r.cy)}) cm${ca?'<br>'+ca.h:''}<br>
+    ผลตรวจ ACI 318-25 บทที่ 17 (หน้า Anchor): ${res}${R.phiNn!=null?` · φN<sub>n</sub> = ${f0(R.phiNn)} kg · φV<sub>n</sub> = ${f0(R.phiVn)} kg · N<sub>ua</sub> = ${f0(R.Nua)} kg · V<sub>ua</sub> = ${f0(R.Vua)} kg`:''}</div>${warn}</div>`;
+}
 function anchorBox(cfg,p){
   const mb=`<button type="button" class="action-btn spm-open" data-spm-open="${p.idx|0}" data-tip="จุดยึด|เลือกชนิดโครงสร้างที่ยึดแผ่นนี้ (คาน/เสา/ผนังคอนกรีต · คาน/เสาเหล็ก) + ตำแหน่ง + หน้าตัด">🧱 จุดยึด: ${mountTxt(p.mnt,cfg)}</button>`;
   if(p.sb) return `<div class="sp-anc sp-anc-st"><div><b>${p.label}</b> — Bolt ${2*p.pl.nPerRow}-${p.mnt.bd}: T<sub>u</sub> = <b>${f0(p.sb.Tb)}</b> kg/ดอก, V<sub>u</sub> = <b>${f0(p.sb.Vb)}</b> kg/ดอก · Ratio <b class="${ratioCls(p.sb.ratio)}">${f3(p.sb.ratio)}</b> ${okTag(p.sb.ok)} (AISC J3 · ${p.sb.combo.name})</div>${mb}</div>`;
   return `<div class="sp-anc">${mb}<div><b>${p.label}</b> — Anchor ${2*p.pl.nPerRow} ดอก: T<sub>u</sub> = <b>${f0(p.w.Tanc)}</b> kg/ดอก, V<sub>u</sub> = <b>${f0(p.w.Vanc)}</b> kg/ดอก (${ancCb(p.w)})</div>
-    <button type="button" class="action-btn" onclick="window.SupportSend?SupportSend.open(${p.idx}):SupportUI.sendToAnchor(${p.idx})">🚀 ส่งไปตรวจ/ออกแบบ Anchor (ACI 17) + ดู 3D</button></div>`;
+    <button type="button" class="action-btn" onclick="window.SupportSend?SupportSend.open(${p.idx}):SupportUI.sendToAnchor(${p.idx})">🚀 ส่งไปตรวจ/ออกแบบ Anchor (ACI 17) + ดู 3D</button></div>`+adHtml(p,cfg);
 }
 
 /* ---------------- main compute ---------------- */
@@ -7793,15 +7950,17 @@ function loadPlate(i){
   // bolts
   const tb=document.querySelector('#coordTable tbody'); tb.innerHTML='';
   /* v2.9.7 แผ่นเยื้องจากกึ่งกลางความลึกคาน (y_t ≠ h/2) → ศูนย์แผ่นอยู่ที่ y = cy ในแผงคอนกรีต · ระยะขอบบน/ล่างของ Anchor จึงต่างกันตามจริง */
-  const cyP=(face==='wall'&&isFinite(mc.cy))?mc.cy:0;
-  anchors.forEach(a=>tb.appendChild(boltRow(+a.x.toFixed(2),+(a.y+cyP).toFixed(2)))); if(typeof renumberBolts==='function') renumberBolts();
+  const cyP=((face==='wall'||mc.ax)&&isFinite(mc.cy))?mc.cy:0, cxP=(mc.ax&&isFinite(mc.cx))?mc.cx:0;   /* v2.9.11 + ตำแหน่งแผ่นตามแบบรอยต่อจาก Anchor */
+  anchors.forEach(a=>tb.appendChild(boltRow(+(a.x+cxP).toFixed(2),+(a.y+cyP).toFixed(2)))); if(typeof renumberBolts==='function') renumberBolts();
   // load cases: governing + all ultimate combos at this plate
   const lb=document.querySelector('#lcTable tbody'); lb.innerHTML='';
   lcRows(i).forEach(r=>lb.appendChild(lcRow(r)));
   if(typeof renumberLC==='function') renumberLC();
   // 3D plate & member stub
+  const ad=pl.ad; if(ad){ const ty=document.getElementById('anchorType'); if(ty&&ad.tk&&ty.value!==ad.tk){ ty.value=ad.tk; ty.dispatchEvent(new Event('change',{bubbles:true})); }
+    const sz=document.getElementById('anchorSize'); if(sz&&ad.size){ sz.value=ad.size; sz.dispatchEvent(new Event('change',{bubbles:true})); } if(ad.hef>0) set('hef',ad.hef); }   /* v2.9.11 แบบรอยต่อเดิมจากหน้า Anchor */
   set('p3B',face==='wall'?pl.B:pl.N); set('p3N',face==='wall'?pl.N:pl.B); set('p3T',pl.tp);
-  window.ANCHOR_PLATE_C={x:0,y:cyP}; window.ANCHOR3D_MOUNT=face==='wall'?'wall':'floor';
+  window.ANCHOR_PLATE_C={x:cxP,y:cyP}; window.ANCHOR3D_MOUNT=face==='wall'?'wall':'floor';
   const s=p.sec; window.ANCHOR3D_MEMBER = (s.type==='H'||s.type==='C'||s.type==='RHS')?{type:s.type,d:s.d,bf:s.bf,tw:s.tw,tf:s.tf,t:s.t,len:Math.max(20,s.d*1.5),axis:(face==='wall')!==(s.axis==='minor')?'y':'x'}:null;
   const note=document.getElementById('a3dNote'); if(note) note.innerHTML=`ส่งมาจาก Support: <b>${p.label}</b> — แรงต่อกลุ่ม Anchor ด้านดึง N<sub>ua</sub> = ${f0(Nua)} kg${eN?`, e'<sub>N</sub> = ${eN.toFixed(2)} cm`:''} · แผ่น ${pl.B}×${pl.N}×${(pl.tp*10).toFixed(0)} มม. · จุดยึด ${mountTxt(p.mnt,cfg)} — ${mc.h}`;
   return p.label;
@@ -7859,7 +8018,7 @@ function init(){
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,loadPlate:i=>loadPlate(i),mountEdit,mountForm,mountInfo,mountClose:mpClose,mountsOf,setMounts,mountTxt,init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={dirRows,dirHtml,overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,loadPlate:i=>loadPlate(i),mountEdit,mountForm,mountInfo,mountClose:mpClose,mountsOf,setMounts,mountTxt,ancRec,setAncRec,ancAll,adHtml:(p,cfg)=>adHtml(p,cfg),init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();
 
 </script>
@@ -8225,7 +8384,8 @@ function plateSVG(pt,big){
   if(!MG) g+=`<rect x="${X(-ww)}" y="${Y(dw)}" width="${2*ww*sc}" height="${2*dw*sc}" class="cn-weld"/>`;
   // anchors
   const rows=[P.N/2-ed,-(P.N/2-ed)], nC=Math.max(1,P.nPerRow|0), sp=P.B/2-ed2, cols=nC===1?[0]:Array.from({length:nC},(_,k)=>-sp+2*sp*k/(nC-1));
-  rows.forEach(r=>cols.forEach(cx=>{ g+=`<circle cx="${X(cx)}" cy="${Y(r)}" r="${Math.max(3.5,0.8*sc)}" class="cn-anc"/>`; }));
+  if(P.bn&&P.bn.length) P.bn.forEach(([b,n])=>{ g+=`<circle cx="${X(b)}" cy="${Y(n)}" r="${Math.max(3.5,0.8*sc)}" class="cn-anc"/>`; });   /* v2.9.11 ผังจริงตามแบบรอยต่อจากหน้า Anchor */
+  else rows.forEach(r=>cols.forEach(cx=>{ g+=`<circle cx="${X(cx)}" cy="${Y(r)}" r="${Math.max(3.5,0.8*sc)}" class="cn-anc"/>`; }));
   // มิติ
   const top=Y(P.N/2)-(big?40:26), right=X(P.B/2)+(big?40:24), left=X(-P.B/2)-(big?14:10);
   g+=dimH(X(-P.B/2),X(P.B/2),top,'sp_'+c+'B',`${symTxt('sp_'+c+'B').replace(/<[^>]+>/g,'')} = ${P.B}`);
@@ -8368,7 +8528,7 @@ function scene3(pt){
   const B=wall?P.B:P.N, N=wall?P.N:P.B, s=pt.sec||{};
   const mem=(s.type==='H'||s.type==='C'||s.type==='RHS')?{type:s.type,d:s.d,bf:s.bf,tw:s.tw,tf:s.tf,t:s.t,len:Math.max(20,s.d*1.5),axis:wall!==(s.axis==='minor')?'y':'x'}:null;
   const mc=(SE().mountConcrete&&pt.mnt)?SE().mountConcrete(pt.mnt,pt.face,P,{ha:cfg.ha,cedge:cfg.cedge}):{W:B+2*cfg.cedge,H:N+2*cfg.cedge,ha:cfg.ha};  /* v2.9.9 คอนกรีตตามชนิดจุดยึดจริง */
-  return {panel:{W:mc.W,H:mc.H,ha:mc.ha},plate:{B,N,t:P.tp,cx:0,cy:0},member:mem,bolts:lay.map((b,i)=>({x:b.x,y:b.y,id:i+1})),hef:Math.min(12,mc.ha*0.6),da:1.6,atype:'Adhesive',
+  return {panel:{W:mc.W,H:mc.H,ha:mc.ha},plate:{B,N,t:P.tp,cx:0,cy:0},member:mem,bolts:lay.map((b,i)=>({x:b.x,y:b.y,id:i+1})),hef:P.ad?P.ad.hef:Math.min(12,mc.ha*0.6),da:P.ad?((/(\d+(\.\d+)?)/.exec(P.ad.size)||[0,16])[1]/10):1.6,atype:P.ad?(P.ad.tk||'Adhesive'):'Adhesive',
     forces:{N:pt.pc.w.Tanc*Math.max(1,P.nPerRow),V:pt.pc.w.Vanc*2*Math.max(1,P.nPerRow),dir:((pt.pc.w.ancT||pt.pc.w).pf||{}).shearDir||'down'},title:`${pt.label} — 3D`};
 }
 
@@ -9939,7 +10099,8 @@ function init(){
       P.busy=true; try{ P.list.forEach(pt=>{ restore(pt.s); calcNow(); pt.sum=summary(lastAll(),pt.s); }); }finally{ P.busy=false; }
       restore(P.list[P.active].s); calcNow(); render(); } }catch(e){ P.list=[]; }
 }
-window.AnchorPoints={load,select,setViewMode,autoAll,autoOne,clear,computeAll,render,snap,restore,state:P};
+window.AnchorPoints={load,select,setViewMode,autoAll,autoOne,clear,computeAll,render,snap,restore,state:P,
+  /* v2.9.11 สรุปผลตรวจของจุดที่แสดงอยู่ (ใช้ส่งรอยต่อกลับ Support) */ curSum:()=>{ try{ return summary(lastAll(),snap()); }catch(e){ return null; } }};
 init();
 })();
 
@@ -10191,9 +10352,8 @@ function build(){
   ed.innerHTML=`<div class="ae-head"><b>🔍 หน้าแก้ไข Anchor เต็มจอ</b><span class="ae-chip" id="aeChip"></span><span class="ae-dcr" id="aeDcr">—</span>
      <span class="ae-sp"></span><span class="ae-upd" id="aeUpd">—</span></div>
    <div class="ae-cmds" id="aeCmds" role="toolbar" aria-label="ชุดคำสั่งหน้าแก้ไข Anchor">
-     <div class="ae-cg"><div class="ae-ci"><button type="button" class="action-btn ae-updbtn" data-ae="upd" data-tip="อัปเดต / ตรวจสอบ|คำนวณใหม่ด้วยค่าที่แก้ แล้วอัปเดตผัง 2D/3D และตาราง Ratio ทันที — หน้าต่างยังเปิดอยู่ แก้ต่อได้ (Ctrl+Enter)">🔄 อัปเดต / ตรวจสอบ</button><button type="button" class="action-btn" data-ae="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button></div><small>ตรวจสอบ</small></div>
+     <div class="ae-cg"><div class="ae-ci"><button type="button" class="action-btn ae-updbtn" data-ae="upd" data-tip="อัปเดต / ตรวจสอบ|คำนวณใหม่ด้วยค่าที่แก้ แล้วอัปเดตผัง 2D/3D และตาราง Ratio ทันที — หน้าต่างยังเปิดอยู่ แก้ต่อได้ (Ctrl+Enter)">🔄 อัปเดต / ตรวจสอบ</button><button type="button" class="action-btn" data-ae="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button><span class="ae-csep"></span><button type="button" class="action-btn" data-ae="save" data-tip="💾 บันทึกแบบรอยต่อ|เก็บแบบรอยต่อคอนกรีตที่ออกแบบเสร็จ (แผ่น · พิกัด Anchor · ขนาด · h<sub>ef</sub> · คอนกรีต · ผล ACI) ไว้ในคลังของเครื่องนี้ — เปิดกลับมาใช้ได้ที่ 📂">💾 บันทึกรอยต่อ</button><button type="button" class="action-btn" data-ae="lib" data-tip="📂 รอยต่อที่บันทึก|เปิด/ลบแบบรอยต่อที่บันทึกไว้">📂 รอยต่อที่บันทึก</button><button type="button" class="action-btn primary asy-send" data-ae="sync" data-tip="📤 ส่งรอยต่อไป Support|ส่งแบบรอยต่อทั้งชุด: แผ่น B · N · t · พิกัด Anchor ทุกดอก · ขนาด · ชนิด · h<sub>ef</sub> · คอนกรีต W × H · h<sub>a</sub> · f'c · ผล ACI ไปจุดยึดใน Support แล้วคำนวณ Model ใหม่ และพากลับไปหน้า Support ทันที">📤 ส่งรอยต่อไป Support</button><button type="button" class="action-btn" data-ae="pull" data-tip="🔄 ดึงแรงจาก Support|แทนตาราง Load Case ด้วยแรงล่าสุดจาก Model Support (หลังแก้ค่าใน Mode Support)">🔄 ดึงแรงจาก Support</button></div><small>ออกแบบ · ตรวจสอบ · ส่ง Support</small><div class="ae-asyst"><span class="asy-fsw"></span><span class="asy-amsg"></span></div></div>
      <div class="ae-cg"><div class="ae-ci">${[['plan','📐 ตรงผัง 2D'],['iso','🧊 ไอโซ'],['top','⬇️ ด้านบน'],['side','➡️ ด้านข้าง']].map(([k,t])=>`<button type="button" class="viewbtn" data-aev="${k}" data-tip="มุมมองภาพ 3D|หมุนภาพ 3D ด้านขวาเป็นมุม ${t.replace(/^\S+\s/,'')}">${t}</button>`).join('')}</div><small>มุมมอง 3D</small></div>
-     <div class="ae-cg ae-cg-link"><div class="ae-ci"><button type="button" class="action-btn" data-ae="sync" data-tip="ส่งค่ากลับไป Support|ส่งแผ่นเหล็ก B · N · t · จำนวน Anchor · f'c · h<sub>a</sub> กลับไปที่ Support แล้วคำนวณ Model ใหม่ รูปอัปเดตทันที">⇄ ส่งค่ากลับ Support</button><button type="button" class="action-btn" data-ae="pull" data-tip="ดึงแรงล่าสุดจาก Support|แทนตาราง Load Case ด้วยแรงล่าสุดจาก Model Support">🔄 ดึงแรงจาก Support</button></div><small>เชื่อม Support</small></div>
      <div class="ae-cg"><div class="ae-ci"><button type="button" class="action-btn primary" data-ae="close" data-tip="ใช้ในแบบ · ปิด|ปิดหน้าแก้ไข — ถ้าแก้ค่าแล้วยังไม่กดอัปเดต/ตรวจสอบ หรือยังมีรายการไม่ผ่าน จะถามก่อน (Esc)">✔ ใช้ในแบบ · ปิด</button></div><small>ปิด</small></div>
    </div>
    <div class="ae-closebar ae-updbar" id="aeUpdBar" hidden><b>✎ แก้ค่าแล้วยังไม่ได้กดอัปเดต / ตรวจสอบ</b>
@@ -10218,7 +10378,7 @@ function build(){
     const bb=e.target.closest('[data-aeb]'); if(bb&&bannerCb){ const a=bannerCb[+bb.dataset.aeb]; if(a&&a.fn) a.fn(); return; }
     const b=e.target.closest('[data-ae]'); if(b){ const a=b.dataset.ae;
       if(a==='auto') auto(); else if(a==='fixall') fixAll(); else if(a==='upd') upd(); else if(a==='updclose') upd(()=>close(false)); else if(a==='close') close(false); else if(a==='force') close(true);
-      else if(a==='autoclose'){ auto(); const st=state(); if(st.ok) close(true); else { $('aeCloseMsg').innerHTML='ปรับอัตโนมัติแล้วยังไม่ผ่าน — '+esc(st.msg)+' · แก้ค่าที่ 🔒 ล็อกไว้ หรือกดปิดโดยไม่ปรับ'; $('aeCloseBar').hidden=false; } } else if(a==='back'){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; } else if(a==='sync'&&window.AnchorSync){ if(dirty) upd(); close(true); AnchorSync.toSupport(); } else if(a==='pull'&&window.AnchorSync){ AnchorSync.pull(true); dirty=false; upd(); } return; }
+      else if(a==='autoclose'){ auto(); const st=state(); if(st.ok) close(true); else { $('aeCloseMsg').innerHTML='ปรับอัตโนมัติแล้วยังไม่ผ่าน — '+esc(st.msg)+' · แก้ค่าที่ 🔒 ล็อกไว้ หรือกดปิดโดยไม่ปรับ'; $('aeCloseBar').hidden=false; } } else if(a==='back'){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; } else if(a==='sync'&&window.AnchorSync){ if(dirty) upd(); close(true); AnchorSync.toSupport(); } else if(a==='save'&&window.AnchorSync){ if(dirty) upd(); AnchorSync.save(); } else if(a==='lib'&&window.AnchorSync){ AnchorSync.libPop(); } else if(a==='pull'&&window.AnchorSync){ AnchorSync.pull(true); dirty=false; upd(); } return; }
     const v=e.target.closest('[data-aev]'); if(v&&viewer){ viewer.setView(v.dataset.aev); return; }
     const g=e.target.closest('.ae-grp h4'); if(g){ const k=g.parentNode.dataset.grp; select(k==='bolt'?'bolt:0':k); }
   });
@@ -11731,7 +11891,7 @@ function dock(b){ const g=$('rbAnSync'), it=g&&g.querySelector('.rb-items'); if(
 function backEl(){
   let b=$('ssBack'); if(b) return dock(b);
   b=document.createElement('div'); b.id='ssBack'; b.className='ss-backbar';
-  b.innerHTML=`<button type="button" class="ss-bk" data-ssb="back" data-tip="ย้อนกลับไป Support|กลับไปหน้า Support เหล็ก + จุดต่อ (Model เดิม) เพื่อแก้ค่าแล้วส่งใหม่">↩ ย้อนกลับไป Support</button><button type="button" class="ss-bk ss-sync" data-ssb="sync" data-tip="ส่งค่ากลับไป Support|ส่งแผ่นเหล็ก B · N · t · จำนวน Anchor · f'c · h<sub>a</sub> ที่แก้ในหน้า Anchor กลับไปที่ Support แล้วคำนวณ Model ใหม่ รูปอัปเดตทันที">⇄ ส่งค่ากลับ Support</button><button type="button" class="ss-bk ss-pull" data-ssb="pull" data-tip="ดึงแรงล่าสุดจาก Support|แทนตาราง Load Case ในหน้า Anchor ด้วยแรงล่าสุดจาก Model Support (ทุกจุดยึดที่รับมา)">🔄 ดึงแรง</button><span class="ss-bl" id="ssBackL"></span><button type="button" class="ss-bx" data-ssb="x" aria-label="ซ่อน">✕</button>`;
+  b.innerHTML=`<button type="button" class="ss-bk" data-ssb="back" data-tip="ย้อนกลับไป Support|กลับไปหน้า Support เหล็ก + จุดต่อ (Model เดิม) เพื่อแก้ค่าแล้วส่งใหม่">↩ ย้อนกลับไป Support</button><button type="button" class="ss-bk ss-sync" data-ssb="sync" data-tip="ส่งค่ากลับไป Support|ส่งแผ่นเหล็ก B · N · t · จำนวน Anchor · f'c · h<sub>a</sub> ที่แก้ในหน้า Anchor กลับไปที่ Support แล้วคำนวณ Model ใหม่ รูปอัปเดตทันที">📤 ส่งรอยต่อไป Support</button><button type="button" class="ss-bk ss-pull" data-ssb="pull" data-tip="ดึงแรงล่าสุดจาก Support|แทนตาราง Load Case ในหน้า Anchor ด้วยแรงล่าสุดจาก Model Support (ทุกจุดยึดที่รับมา)">🔄 ดึงแรง</button><span class="ss-bl" id="ssBackL"></span><button type="button" class="ss-bx" data-ssb="x" aria-label="ซ่อน">✕</button>`;
   document.body.appendChild(b); dock(b);
   b.addEventListener('click',e=>{ const t=e.target.closest('[data-ssb]'); if(!t) return;
     if(t.dataset.ssb==='back') back(); else if(t.dataset.ssb==='sync'){ if(window.AnchorSync) AnchorSync.toSupport(); } else if(t.dataset.ssb==='pull'){ if(window.AnchorSync) AnchorSync.pull(true); } else { S.sent=null; paintBack(); if(window.AnchorSync) AnchorSync.paint(); } });
@@ -12069,6 +12229,7 @@ function html(){
    ${G('all','file','แอป','','rbAppOut')}
    ${G('anchor','input','แท็บป้อนค่า',B('an-a1','⚓','1. ชนิด · วัสดุ')+B('an-a2','🧱','2. ผัง · ขอบคอนกรีต')+B('an-a3','➡️','3. แรงกระทำ')+B('an-as','🎯','ชิ้นที่เลือก'))}
    ${G('anchor','input','แก้ไข',B('an-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Anchor เต็มจอ|แก้พิกัด Bolt ขนาดคอนกรีต ha ระยะขอบ แผ่นเหล็ก พร้อม Ratio สด')+B('an-bolt','📍','พิกัด Bolt','ตารางพิกัด Bolt|เปิดหน้าแก้ไขเต็มจอที่ Anchor ดอกที่ 1')+B('an-pat','🔩','รูปแบบ Bolt','จัดรูปแบบ Bolt|รูปแบบการจัด Bolt เป็นรูปแรเงา + รายละเอียด คลิกเลือก · แผ่นเหล็กปรับอัตโนมัติ · คอนกรีตคงตามที่ป้อน (หรือดับเบิลคลิกที่แผ่นเหล็ก)'))}
+   ${G('anchor','input','ออกแบบ · ส่ง Support',B('an-save','💾','บันทึกรอยต่อ','บันทึกแบบรอยต่อคอนกรีต|เก็บแบบรอยต่อที่ออกแบบเสร็จ (แผ่น · พิกัด Anchor · h<sub>ef</sub> · คอนกรีต · ผล ACI) ไว้ในเครื่องนี้')+B('an-lib','📂','รอยต่อที่บันทึก','เปิด / ลบแบบรอยต่อที่บันทึกไว้')+B('an-send','📤','ส่งรอยต่อไป Support','ส่งแบบรอยต่อทั้งชุดไปจุดยึดใน Support|แผ่น · พิกัด Anchor ทุกดอก · ขนาด · ชนิด · h<sub>ef</sub> · คอนกรีต W × H · h<sub>a</sub> · f\'c · ผล ACI → Support คำนวณใหม่ แล้วพากลับไปหน้า Support')+B('an-pull','🔄','ดึงแรงจาก Support','ดึงแรงล่าสุดจาก Model Support|ใช้หลังแก้ค่าใน Mode Support'),'rbAnDes')}
    ${G('support','input','แท็บป้อนค่า',B('sp-p0','🏗️','0. รูปแบบ · โหมด')+B('sp-p1','📏','1. ระยะ · น้ำหนัก')+B('sp-p1a','🧮','1ก. Load Case')+B('sp-p2','🔩','2. วัสดุ · หน้าตัด')+B('sp-as','🎯','ชิ้นที่เลือก'))}
    ${G('support','input','แก้ไข',B('sp-jt','🧷','3. จุดต่อ','จุดต่อ แผ่นยึด รอยเชื่อม Bolt|เปิดหน้าแก้ไขที่แผ่นยึดจุดแรก (หรือดับเบิลคลิกในรูป)')+B('sp-full','🔍','แก้ไขเต็มจอ','หน้าแก้ไข Support เต็มจอ'))}
    ${G('anchor','view','ผลตรวจ · รายงาน',B('an-r1','✅','สรุปผลตรวจ')+B('an-r2','📊','เปรียบเทียบโหมด')+B('an-r3','🔀','ปฏิสัมพันธ์ T–V')+B('an-r4','📑','รายการคำนวณ'))}
@@ -12123,6 +12284,10 @@ function act(id){
   else if((m=/^sm-(\w+)$/.exec(id))) sm(m[1]);
   else if((m=/^an-(a\d|as)$/.exec(id))&&AD){ AD.open(m[1]); scrollTo($('dualCard')); }
   else if(id==='an-full'&&AE) AE.open(AE.sel);
+  else if(id==='an-save'&&window.AnchorSync) AnchorSync.save();
+  else if(id==='an-lib'&&window.AnchorSync) AnchorSync.libPop();
+  else if(id==='an-send'&&window.AnchorSync) AnchorSync.toSupport();
+  else if(id==='an-pull'&&window.AnchorSync) AnchorSync.pull(true);
   else if(id==='an-pat'&&window.AnchorPattern) AnchorPattern.open();
   else if(id==='an-bolt'&&AE) AE.open('bolt:0');
   else if((m=/^an-(r\d)$/.exec(id))&&AR){ AR.setTab(m[1]); scrollTo($('anResCard')); }
@@ -12187,19 +12352,75 @@ function anVals(k){ const s=snapOf(k); const v=id=>s&&s.v&&id in s.v?s.v[id]:(($
   return {B:+v('p3B'),N:+v('p3N'),tp:+v('p3T'),nb,fc:+v('fc'),ha:+v('ha'),size:v('anchorSize'),hef:+v('hef'),type:opt?opt.textContent.trim():(tv||'')}; }
 
 /* ---------- ⇄ Anchor → Support ---------- */
+/* v2.9.11 รอยต่อคอนกรีตที่ออกแบบเสร็จในหน้า Anchor → ส่งครบทุกค่าไป Support
+   แผ่น B·N·t · จำนวน + พิกัด Anchor ทุกดอก (ผัง ระยะขอบแผ่น ed/ed2 ระยะห่าง) · ขนาด · ชนิด · h_ef · f'c
+   · ขนาดคอนกรีต W × H × h_a + ตำแหน่งแผ่นในคอนกรีต (→ จุดยึดของ Support) · ผลตรวจ ACI 17 (DCR · โหมดวิบัติ · Load Case วิกฤต)
+   Support เก็บเป็น “แบบรอยต่อ” ต่อจุด (ช่อง sp_anc → บันทึก Model ได้) แล้วใช้ค่าเดียวกันในรูป 2D/3D · แบบก่อสร้าง/Mark · รายการคำนวณ */
+const r2=v=>Math.round(v*100)/100;
+/* แผ่นเหล็กของจุด k ในพิกัดหน้า Anchor (สูตรเดียวกับ plateGeom ของ anchor-ext) */
+function geomOf(k){ const s=snapOf(k)||{v:{},bolts:[]}, v=s.v||{}, bs=(s.bolts||[]).map(b=>[+b[0]||0,+b[1]||0]);
+  const xs=bs.map(b=>b[0]), ys=bs.map(b=>b[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const pB=parseFloat(v.p3B), pN=parseFloat(v.p3N), pT=parseFloat(v.p3T), pc=s.plateC||{};
+  return {bs,B:pB>0?pB:Math.max(10,(x1-x0)+10),N:pN>0?pN:Math.max(10,(y1-y0)+10),tp:pT>0?pT:2.0,
+    cx:pB>0?(+pc.x||0):(x0+x1)/2,cy:pN>0?(+pc.y||0):(y0+y1)/2,W:parseFloat(v.panelW),H:parseFloat(v.panelH),ha:parseFloat(v.ha),s}; }
+function sumOf(k){ const AP=multi(), A=window.AnchorPoints;
+  if(AP&&k!==AP.state.active) return AP.state.list[k].sum||null;
+  return A&&A.curSum?A.curSum():null; }
+/* แบบรอยต่อ 1 จุด → ค่าในพิกัดแผ่นของ Support (b ตามแนว B, n ตามแนว N) */
+function record(k,p){
+  const g=geomOf(k), a=anVals(k), wall=(p?p.face:'wall')==='wall';
+  const B=wall?g.B:g.N, N=wall?g.N:g.B;
+  const bn=g.bs.map(([x,y])=>wall?[r2(x-g.cx),r2(y-g.cy)]:[r2(y-g.cy),r2(x-g.cx)]);
+  const ns=[...new Set(bn.map(q=>q[1]))].sort((x,y)=>x-y), bb=[...new Set(bn.map(q=>q[0]))].sort((x,y)=>x-y);
+  const even=bb.length<3||bb.slice(1).every((x,i)=>Math.abs((x-bb[i])-(bb[1]-bb[0]))<0.05);
+  const grid=ns.length===2&&Math.abs(ns[0]+ns[1])<0.05&&bb.length*2===bn.length&&Math.abs(bb[0]+bb[bb.length-1])<0.05&&even;
+  const mn=Math.max(...bn.map(q=>Math.abs(q[1]))), mb=Math.max(...bn.map(q=>Math.abs(q[0])));
+  const S=sumOf(k);
+  return {v:1,at:Date.now(),label:p?p.label:'',face:wall?'wall':'floor',B:r2(B),N:r2(N),tp:r2(g.tp),n:bn.length,nRow:grid?bb.length:Math.max(1,Math.ceil(bn.length/2)),grid,
+    ed:r2(N/2-mn),ed2:r2(B/2-mb),sb:bb.length>1?r2(bb[1]-bb[0]):0,sn:ns.length>1?r2(ns[ns.length-1]-ns[0]):0,bn,
+    size:a.size,type:a.type,tk:(g.s.v||{}).anchorType||'',hef:a.hef,fc:a.fc,ha:g.ha,W:g.W,H:g.H,cx:r2(g.cx),cy:r2(g.cy),
+    res:S?{ok:!!S.ok,dcr:S.dcr,lc:S.lc,rN:S.rN,rV:S.rV,rS:S.rS,tm:S.tm,vm:S.vm,phiNn:S.phiNn,phiVn:S.phiVn,Nua:S.Nua,Vua:S.Vua,nLC:S.nLC}:null,
+    fk:key(curRows(k))}; }
+/* ขนาดคอนกรีตของหน้า Anchor → ค่าจุดยึด (Mount) ของ Support ตามชนิดเดิม + ax = ขนาดจริงที่ใช้ตรวจ ACI 17 */
+function mountFrom(m,rc,face){ const o=Object.assign({},m), wall=face==='wall', X=wall?rc.B:rc.N, Y=wall?rc.N:rc.B, f=v=>+(+v).toFixed(1);
+  if(!(rc.W>0&&rc.H>0&&rc.ha>0)) return o; const t=o.type||'rcWall', top=o.pos==='top';
+  if(t==='stBeam'||t==='stCol') return o;                          // จุดยึดเหล็ก: ไม่มีคอนกรีต
+  if(t==='rcWall'){ o.t=f(rc.ha); o.c=f(Math.max(0,Math.min((rc.W-X)/2,(rc.H-Y)/2))); }
+  else if(t==='rcBeam'&&!top){ o.b=f(rc.ha); o.h=f(rc.H); o.yt=f(rc.H/2-(wall?rc.cy:0)); }
+  else if(t==='rcCol'&&!top){ o.h=f(rc.ha); o.b=f(rc.W); }
+  else if(t==='rcBeam'){ o.h=f(rc.ha); o.b=f(rc.W); }
+  else { o.b=f(rc.W); o.h=f(rc.H); }
+  o.ax={W:f(rc.W),H:f(rc.H),ha:f(rc.ha),cx:rc.cx,cy:rc.cy};   // ตำแหน่งศูนย์แผ่นในคอนกรีต (พิกัดหน้า Anchor)
+  return o; }
+const recKey=p=>p.merged?'M':String(p.idx|0);
 function toSupport(opt){
-  opt=opt||{}; const L=sup(), ks=plates(), U=window.SupportUI;
-  if(!U||!L||!ks.length){ flash('ยังไม่ได้รับค่าจาก Support — กด 🚀 ส่งค่าไปออกแบบ Anchor ที่หน้า Support ก่อน แล้วจึงส่งกลับได้','warn'); return null; }
+  opt=opt||{}; const L=sup(), U=window.SupportUI;
+  if(!U||!L||!L.pcs||!L.pcs.length){ flash('ยังไม่มี Model ใน Support — ไปหน้า Support เลือกรูปแบบแล้วคำนวณ (หรือกด 🚀 ส่งค่าไปออกแบบ Anchor) ก่อน','warn'); pick(null,'ยังไม่มี Model ใน Support — เปิดหน้า Support เลือกรูปแบบและคำนวณก่อน จึงส่งรอยต่อกลับได้'); return null; }
+  /* ยังไม่เคยรับค่าจาก Support → เลือกจุดยึดปลายทาง (1 จุด = ส่งเลย) */
+  if(!link()){ const SS=window.SupportSend; let k=opt.k;
+    if(k==null&&L.pcs.length===1) k=0;
+    if(k==null){ pick(L.pcs); return null; }
+    k=Math.min(Math.max(0,k|0),L.pcs.length-1);
+    if(SS&&SS.state) SS.state.sent={i:k,view:'one',label:L.pcs[k].label,tpl:L.cfg.tpl,at:Date.now()}; }
+  const ks=plates(); if(!ks.length){ flash('ยังไม่ได้รับค่าจาก Support','warn'); return null; }
   const AP=multi(); if(AP&&window.AppConsole&&AppConsole.state&&AppConsole.state.dirty&&AppConsole.state.dirty.size&&AppConsole.run) AppConsole.run();
-  const st=U._st, ch=[], AF=U.AUTO_F||[];
+  const st=U._st, ch=[], AF=U.AUTO_F||[], tpl=L.cfg.tpl;
   const set=(id,val,lab)=>{ const e=$(id); if(!e||!(val>0)||!isFinite(val)) return; const old=parseFloat(e.value);
     if(!(Math.abs(old-val)<1e-9)) ch.push({id,lab,old:isFinite(old)?old:'–',val}); e.value=String(+val.toFixed(3)); if(AF.includes(id)) st.lock[id]=true; };
-  const done=[];
-  ks.forEach(k=>{ const p=L.pcs[k], a=anVals(k), pre=prefix(p), wall=p.face==='wall', lb=p.label;
-    set(pre+'B',wall?a.B:a.N,lb+' B'); set(pre+'N',wall?a.N:a.B,lb+' N'); set(pre+'tp',a.tp,lb+' t');
-    if(a.nb>=2&&a.nb%2===0) set(pre+'n',a.nb/2,lb+' Anchor/แถว');
-    done.push({label:lb,B:a.B,N:a.N,tp:a.tp,nb:a.nb,size:a.size,hef:a.hef,type:a.type}); });
-  const a0=anVals(AP?AP.state.active:ks[0]); set('sp_fc',a0.fc,"f'c"); set('sp_ha',a0.ha,'h_a');
+  const done=[], recs={}, ms=(U.mountsOf?U.mountsOf(tpl):[]).slice();
+  ks.forEach(k=>{ const p=L.pcs[k], a=anVals(k), pre=prefix(p), rc=record(k,p), lb=p.label;
+    set(pre+'B',rc.B,lb+' B'); set(pre+'N',rc.N,lb+' N'); set(pre+'tp',rc.tp,lb+' t');
+    set(pre+'n',rc.nRow,lb+' Anchor/แถว');
+    if(pre!=='sp_q'&&rc.grid){ set('sp_ped',rc.ed,'ed'); if(rc.nRow>1) set('sp_ped2',rc.ed2,'ed2'); }
+    if(!p.sb){ const i=p.merged?0:(p.idx|0), m0=Object.assign({},p.mnt||{},ms[i]||{}); delete m0.ax; const m1=mountFrom(m0,rc,p.face);
+      if(m1.ax){ ms[i]=Object.assign({},m1); if(i===0&&m1.type==='rcWall'){ set('sp_ha',m1.t,'h_a'); set('sp_cedge',m1.c,'ขอบคอนกรีต'); } } }
+    /* v2.9.11 เก็บข้อมูลออกแบบหน้า Anchor ทั้งชุด (snapshot) ไว้กับแบบรอยต่อ → รายการคำนวณ/แบบขยายทีละเบอร์สร้างสมการ ACI 17 เต็มได้ทุกจุด */
+    try{ rc.s=JSON.parse(JSON.stringify(snapOf(k)||null)); }catch(e){ rc.s=null; }
+    recs[recKey(p)]=rc;
+    done.push({label:lb,B:a.B,N:a.N,tp:a.tp,nb:a.nb,size:a.size,hef:a.hef,type:a.type,dcr:rc.res?rc.res.dcr:NaN,ok:rc.res?rc.res.ok:null,grid:rc.grid}); });
+  if(U.setMounts) U.setMounts(tpl,ms.map((m,i)=>m||Object.assign({},(L.an.model.plates[i]||{}).mnt||{})));
+  const a0=anVals(AP?AP.state.active:ks[0]); set('sp_fc',a0.fc,"f'c");
+  if(U.setAncRec) Object.keys(recs).forEach(k=>U.setAncRec(k,recs[k],tpl));
   S.last={at:Date.now(),ch,done,anc:a0};
   if(window.SupportConn&&SupportConn.paintLocks) try{ SupportConn.paintLocks(); }catch(e){}
   S.pushed={}; S.edited=false;               // แรงชุดใหม่จาก Model ใหม่ → ดึงเข้าหน้า Anchor ได้เลย
@@ -12210,6 +12431,49 @@ function toSupport(opt){
       if(card.scrollIntoView) try{ card.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} } }
   paint(); return S.last;
 }
+/* ---------- 💾 บันทึกแบบรอยต่อ (คลังในเครื่อง) ---------- */
+const LIB='anchorConnLib';
+function lib(){ try{ const a=JSON.parse(localStorage.getItem(LIB)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function libSet(a){ try{ localStorage.setItem(LIB,JSON.stringify(a.slice(0,30))); return true; }catch(e){ return false; } }
+function save(){
+  const AP=multi(), A=window.AnchorPoints, L=sup(), ks=AP?AP.state.list.map((_,k)=>k):[AP?AP.state.active:0];
+  if(AP&&A&&A.state.list[A.state.active]) try{ A.state.list[A.state.active].s=A.snap(); }catch(e){}
+  const pcs=(L&&L.pcs)||[], ln=link();
+  const items=ks.map(k=>{ const p=pcs[AP?k:(ln?Math.min(ln.i|0,pcs.length-1):0)]||{label:(AP&&AP.state.list[k].name)||'จุดยึด',face:window.ANCHOR3D_MOUNT==='floor'?'floor':'wall'};
+    const rc=record(k,p); return {name:(AP&&AP.state.list[k].name)||rc.label||'จุดยึด',rec:rc,s:snapOf(k)}; });
+  const nm=((($('projName')||{}).value||'').trim()||'รอยต่อคอนกรีต')+' · '+new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
+  const e={id:'c'+Date.now(),name:nm,at:Date.now(),items};
+  const ok=libSet([e].concat(lib()));
+  S.saved={at:e.at,n:items.length,ok};
+  msg(ok?`💾 บันทึกแบบรอยต่อแล้ว ${items.length} จุด — ${items.map(x=>`${esc(x.name)}: ${x.rec.n}-${esc(x.rec.size)} h<sub>ef</sub> ${x.rec.hef} cm · DCR ${x.rec.res?x.rec.res.dcr.toFixed(3):'–'}`).join(' · ')} (เปิดดูได้ที่ 📂 รอยต่อที่บันทึก)`:'⚠ บันทึกไม่ได้ (พื้นที่เก็บในเบราว์เซอร์เต็ม/ถูกปิด)',ok?'ok':'warn');
+  paint(); return e;
+}
+function libOpen(id){ const e=lib().find(x=>x.id===id); if(!e||!e.items[0]) return false; const A=window.AnchorPoints;
+  if(A&&A.state.list.length>1) A.clear();
+  if(A&&A.restore){ A.restore(e.items[0].s); if(typeof update==='function') try{ update(); }catch(x){} }
+  const AE=window.AnchorEditor; if(AE&&document.querySelector('#aeFull.open')&&AE.refresh) try{ AE.refresh(); }catch(x){}
+  msg(`📂 เปิดแบบรอยต่อ “${esc(e.items[0].name)}” จาก ${esc(e.name)} แล้ว`,'ok'); closePop(); return true; }
+function libDel(id){ libSet(lib().filter(x=>x.id!==id)); libPop(); }
+/* ---------- popup: เลือกจุดปลายทาง / คลังรอยต่อ ---------- */
+function popEl(){ let p=$('asyPop'); if(p) return p; p=document.createElement('div'); p.id='asyPop'; p.className='asy-pop'; p.setAttribute('role','dialog'); p.setAttribute('aria-modal','true'); p.hidden=true;
+  document.body.appendChild(p);
+  p.addEventListener('click',e=>{ if(e.target===p){ closePop(); return; } const t=e.target.closest('[data-asp]'); if(!t) return; const v=t.dataset.asp;
+    if(v==='x') closePop(); else if(v==='to'){ closePop(); toSupport({k:+t.dataset.k}); } else if(v==='open') libOpen(t.dataset.id); else if(v==='del') libDel(t.dataset.id); else if(v==='sup'){ closePop(); if(typeof window.showAppTab==='function') window.showAppTab('support'); } });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!p.hidden) closePop(); });
+  return p; }
+function closePop(){ const p=$('asyPop'); if(p) p.hidden=true; }
+function pick(pcs,why){ const p=popEl();
+  p.innerHTML=`<div class="asy-box"><b>📤 ส่งรอยต่อคอนกรีตไป Support</b>`+(pcs?`<p class="hint">หน้า Anchor ยังไม่ได้รับค่าจาก Support — เลือกจุดยึดใน Support ที่จะรับแบบรอยต่อนี้ (แผ่น · Anchor · h<sub>ef</sub> · คอนกรีต · ผลตรวจ)</p><div class="asy-pick">${pcs.map((q,k)=>`<button type="button" class="action-btn" data-asp="to" data-k="${k}">📍 ${esc(q.label)}</button>`).join('')}</div>`
+    :`<p class="hint">${why||''}</p><div class="asy-pick"><button type="button" class="action-btn primary" data-asp="sup">🏗️ ไปหน้า Support</button></div>`)+`<div class="asy-ft"><button type="button" class="action-btn" data-asp="x">ปิด</button></div></div>`;
+  p.hidden=false; }
+function libPop(){ const p=popEl(), a=lib();
+  p.innerHTML=`<div class="asy-box"><b>📂 แบบรอยต่อคอนกรีตที่บันทึก (${a.length})</b>`+(a.length?`<table class="sp-table asy-lt"><thead><tr><th>บันทึกเมื่อ</th><th>จุด · Anchor · h<sub>ef</sub> · คอนกรีต</th><th>DCR</th><th></th></tr></thead><tbody>${a.map(e=>`<tr><td>${esc(e.name)}</td><td>${e.items.map(x=>`${esc(x.name)}: ${x.rec.n}-${esc(x.rec.size)} · ${x.rec.hef} cm · ${x.rec.W}×${x.rec.H}×${x.rec.ha}`).join('<br>')}</td><td>${e.items.map(x=>x.rec.res?(x.rec.res.ok?'✔ ':'✘ ')+x.rec.res.dcr.toFixed(3):'–').join('<br>')}</td><td><button type="button" class="small-btn" data-asp="open" data-id="${e.id}">เปิด</button> <button type="button" class="small-btn" data-asp="del" data-id="${e.id}">ลบ</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">ยังไม่มีแบบที่บันทึก — กด 💾 บันทึกรอยต่อ หลังออกแบบเสร็จ</p>')+`<div class="asy-ft"><button type="button" class="action-btn" data-asp="x">ปิด</button></div></div>`;
+  p.hidden=false; }
+/* ข้อความสถานะในหน้า Anchor (ข้างปุ่ม) */
+function msg(h,tone){ S.msg={h,tone,at:Date.now()}; document.querySelectorAll('.asy-amsg').forEach(m=>{ m.innerHTML=h; m.className='asy-amsg '+(tone||''); }); }
+/* สถานะแรง: แรงในตาราง Load Case หน้า Anchor ตรงกับ Model Support ล่าสุดหรือไม่ */
+function forceState(){ const U=window.SupportUI, ks=plates(); if(!U||!U.lcRows||!ks.length) return null; let diff=0;
+  ks.forEach(k=>{ try{ if(key(U.lcRows(k))!==key(curRows(k))) diff++; }catch(e){} }); return {n:ks.length,diff}; }
 
 /* ---------- 🔄 Support → Anchor (แรง) ---------- */
 const key=r=>JSON.stringify((r||[]).map(x=>[String(x.name),+x.Nua,+x.Vua,String(x.dir||''),+(+x.eN||0).toFixed(2)]));
@@ -12228,12 +12492,12 @@ function pull(force,o){
     if(AP) AP.computeAll((pt,k)=>{ if(want[k]) writeRows(want[k]); });
     else { writeRows(want[ks[0]]); if(typeof update==='function') try{ update(); }catch(e){} }
     Object.keys(want).forEach(k=>{ S.pushed[k]=key(want[k]); }); S.pulls++;
-    const AE=window.AnchorEditor; if(AE&&AE.isOpen&&AE.refresh) try{ AE.refresh(); }catch(e){} }
+    const AE=window.AnchorEditor; if(AE&&document.querySelector('#aeFull.open')&&AE.refresh) try{ AE.refresh(); }catch(e){} }
   if(!o.quiet&&(n||force)) flash(n?`🔄 แรงล่าสุดจาก Support → ตาราง Load Case หน้า Anchor (${n} จุด)`:'แรงในหน้า Anchor ตรงกับ Support แล้ว','ok');
   paint(); return n;
 }
 /* เรียกหลัง Support คำนวณใหม่ทุกครั้ง (hook ใน support-send) */
-function auto(){ if(!S.auto||!link()) return; clearTimeout(S.t); S.t=setTimeout(()=>{ if(S.auto) pull(false,{quiet:true}); },60); }  /* v2.9.5 ตรวจซ้ำตอนถึงเวลา — ปิดซิงก์ระหว่างรอต้องไม่ส่งแรง */
+function auto(){ if(!S.auto||!link()){ try{ paint(); }catch(e){} return; }   /* v2.9.11 ปิดซิงก์ → อัปเดตชิปเตือน 'แรงใน Support เปลี่ยน' */ clearTimeout(S.t); S.t=setTimeout(()=>{ if(S.auto) pull(false,{quiet:true}); },60); }  /* v2.9.5 ตรวจซ้ำตอนถึงเวลา — ปิดซิงก์ระหว่างรอต้องไม่ส่งแรง */
 /* เมื่อเพิ่งรับค่าจาก Support (🚀) → จำแรงชุดที่ส่งมาเป็นค่าตั้งต้น */
 function linked(){ S.pushed={}; S.edited=false; const U=window.SupportUI; plates().forEach(k=>{ S.pushed[k]=key(curRows(k)); }); void U; paint(); }
 function setAuto(on){ S.auto=!!on; if(!S.auto) clearTimeout(S.t); LS.set('asyAuto',S.auto?'1':'0'); if(S.auto) auto(); paint(); }
@@ -12256,14 +12520,22 @@ function paint(){
       m.innerHTML=L?`รับค่าจาก Anchor ${new Date(L.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}: ${L.done.map(d=>`${esc(d.label)} แผ่น ${d.B}×${d.N}×${f0(d.tp*10)} มม. · ${d.nb} ดอก ${esc(d.size)} h<sub>ef</sub> ${d.hef} cm`).join(' · ')}${L.ch.length?` · เปลี่ยน ${L.ch.length} ค่า (${L.ch.map(c=>esc(c.lab)+' '+c.old+'→'+c.val).join(', ')})`:' · ค่าเท่าเดิม'}`
         :`ส่งไปหน้า Anchor แล้ว: ${esc(ln.label)}${S.edited?' · ⚠ แรงในหน้า Anchor ถูกแก้เอง (ไม่ทับอัตโนมัติ)':''}`; } }
   const on=!!ln;
-  document.querySelectorAll('#aeCmds [data-ae="sync"],#aeCmds [data-ae="pull"],#ssBack [data-ssb="sync"],#ssBack [data-ssb="pull"],#rbBar [data-rb="an-sync"],#rbBar [data-rb="an-pull"]').forEach(x=>{ x.disabled=!on; x.classList.toggle('asy-off',!on); });
+  /* v2.9.11 ปุ่ม 📤 ส่งรอยต่อใช้ได้ตลอด (ยังไม่เชื่อม → เปิดหน้าต่างเลือกจุด Support) · ปุ่ม 🔄 ดึงแรงต้องเชื่อมก่อน */
+  document.querySelectorAll('#aeCmds [data-ae="pull"],#ssBack [data-ssb="pull"],#rbBar [data-rb="an-pull"]').forEach(x=>{ x.disabled=!on; x.classList.toggle('asy-off',!on); });
+  const hasSup=!!(window.SupportUI&&window.SupportUI.compute);
+  document.querySelectorAll('#aeCmds [data-ae="sync"],#ssBack [data-ssb="sync"],#rbBar [data-rb="an-send"]').forEach(x=>{ x.disabled=!hasSup; x.classList.toggle('asy-off',!hasSup); });
+  /* ชิปสถานะแรง: แรงในหน้า Anchor ตรงกับ Model Support ล่าสุดหรือไม่ */
+  const fs=on?forceState():null, chip=!fs?'':fs.diff?`<span class="asy-fs bad" data-tip="แรงใน Support เปลี่ยน|มีการแก้ใน Mode Support หลังดึงแรงครั้งล่าสุด ${fs.diff}/${fs.n} จุด — กด 🔄 ดึงแรงจาก Support หรือเปิดซิงก์อัตโนมัติ">⚠ แรงใน Support เปลี่ยน ${fs.diff}/${fs.n} จุด — กด 🔄 ดึงแรง</span>`
+    :`<span class="asy-fs ok">✓ แรงตรงกับ Support (${fs.n} จุด)</span>`;
+  document.querySelectorAll('.asy-fsw').forEach(w=>{ w.innerHTML=chip; });
+  document.querySelectorAll('.asy-amsg').forEach(m=>{ if(S.msg&&!m.innerHTML){ m.innerHTML=S.msg.h; m.className='asy-amsg '+(S.msg.tone||''); } });
   const bl=$('ssBackL'); if(bl&&ln&&S.edited&&!/⚠/.test(bl.innerHTML)) bl.innerHTML+=' · ⚠ แรงถูกแก้เอง กด 🔄 ดึงแรง';
 }
 function init(){ bar(); paint();
   const sat=window.showAppTab; if(typeof sat==='function'&&!sat._asy){ const fn=function(){ const r=sat.apply(this,arguments); try{ paint(); }catch(e){} return r; }; Object.keys(sat).forEach(k=>{ fn[k]=sat[k]; }); fn._asy=1; window.showAppTab=fn; }
   const AE=window.AnchorEditor; if(AE&&AE.open&&!AE.open._asy){ const o=AE.open; AE.open=function(){ const r=o.apply(this,arguments); try{ paint(); }catch(e){} return r; }; AE.open._asy=1; }
 }
-window.AnchorSync={toSupport,pull,auto,linked,setAuto,paint,plates,anVals,get state(){ return S; }};
+window.AnchorSync={snapOf,toSupport,pull,auto,linked,setAuto,paint,plates,anVals,record,save,lib,libPop,libOpen,libDel,closePop,msg,forceState,fkey:r=>key(r),get state(){ return S; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else setTimeout(init,0);
 })();
 
@@ -12297,7 +12569,7 @@ const TB2F=[['company','บริษัท / ผู้จัดทำ (หัว
   ['apv','APPROVED BY : ผู้อนุมัติ (ว่าง = ผู้ตรวจ)','text'],['apvDate','DATE (ผู้อนุมัติ)','text'],['job','JOB No : เลขที่งาน','text'],['prefix','DRAWING No : อักษรนำหน้าเลขแผ่น','text']];
 const TB2D={style:'pdf',logo:'',company:'',addr:'',owner:'',arch:'',str:'',elec:'',mech:'',env:'',ind:'',intr:'',cont:'',arch2:'',proj:'',loc:'',title:'',rev:'0 | ออกแบบครั้งแรก (FIRST ISSUE) | - | -',drawn:'',drawnDate:'',apv:'',apvDate:'',job:'',prefix:'S-'};
 const DEF={dv:294,mode:'calc',src:'both',lvl:'full',flow:'cont',tbpos:'bottom',tbo:9,frame:true,zoom:'fit',tb2:Object.assign({},TB2D),
-  calc:{paper:'A4',off:{}},dwg:{paper:'A3',off:{},scale:{},dims:true,marks:true},
+  calc:{paper:'A4',off:{}},dwg:{paper:'A3',off:{},scale:{},dims:true,marks:true,lvl:'full'},
   boq:{paper:'A4',off:{},sets:1,waste:5,labour:30,vat:true,price:true,unit:{}},edits:{},notes:'',
   /* v2.9.8 รูปแบบตัวอักษรรายการคำนวณ: ใช้รูปแบบเดียวทั้งเล่ม · ค่าตั้งต้น สีดำ 10.5 pt */
   rs:{font:'Sarabun',fs:10.5,fg:'#000000',hc:'#000000',ok:'#1a7f37',ng:'#c0392b'}};
@@ -12328,13 +12600,14 @@ const TREE={
   {id:'ana',t:'ผลการวิเคราะห์โครงสร้าง',main:1,src:'s',kids:[{id:'ana-react',t:'แรงปฏิกิริยาที่จุดรองรับ'},{id:'ana-force',t:'แรงภายในสูงสุดของ Member'},{id:'ana-cmb',t:'ตารางสรุปแรงออกแบบ × Load Combination'},{id:'ana-plf',t:'แรงที่แผ่นยึด / Anchor ทุก Combination'},{id:'ana-diag',t:'แผนภาพ G · D · M · V · N ทุก Combination'},{id:'ana-defl',t:'การโก่งตัว'}]},
   {id:'des',t:'ผลการออกแบบ Support (AISC 360-22)',main:1,src:'s',kids:[{id:'des-mem',t:'Member (แรงดึง · อัด · ดัด · เฉือน · แรงร่วม)'},{id:'des-plate',t:'แผ่นยึด (Base / Wall plate)'},{id:'des-joint',t:'จุดต่อ (Bolt · Gusset · รอยเชื่อม)'}]},
   {id:'anc',t:'ผลการออกแบบ Anchor (ACI 318-25 บทที่ 17)',main:1,src:'a',kids:[{id:'anc-in',t:'ข้อมูลออกแบบ Anchor'},{id:'anc-fig',t:'ผังแปลน Anchor 2D'},{id:'anc-res',t:'ผลตรวจทุก Load Case · เปรียบเทียบโหมด'},{id:'anc-detail',t:'รายการคำนวณ (สมการ + แทนค่า)'}]},
+  {id:'con',t:'แบบขยายจุดต่อ — รายการคำนวณทีละเบอร์',main:1,kids:[{id:'con-geo',t:'ข้อมูลจุดต่อ (ขนาด · Anchor · คอนกรีต · พิกัด)'},{id:'con-fig',t:'รูปขยายจุดต่อ'},{id:'con-dir',t:'ทิศแรง Reaction → แรงบน Anchor',src:'s'},{id:'con-pl',t:'ตรวจแผ่นยึด · รอยเชื่อม · Bolt (AISC)'},{id:'con-anc',t:'Anchor ACI 318-25 บทที่ 17 (สมการ + แทนค่าเต็ม)'}]},
   {id:'sum',t:'สรุปผลการออกแบบ',main:1},
   {id:'note',t:'รายการที่เขียนเพิ่ม (หมายเหตุ)',main:1}],
  dwg:[
   {id:'s1',t:'แผ่นที่ 1 หมายเหตุทั่วไป · รายละเอียดวัสดุ · ตารางวัสดุ',kids:[{id:'s1-note',t:'หมายเหตุทั่วไป / รายละเอียดวัสดุ'},{id:'s1-tab',t:'ตารางรายการวัสดุ (เบอร์ Mark)'}]},
   {id:'s2',t:'แผ่นที่ 2 รูปด้าน (Elevation)',sc:1,kids:[{id:'s2-mk',t:'ตารางเบอร์ชิ้นส่วน + รายละเอียด (ข้างรูปด้าน)'}]},
   {id:'s3',t:'แผ่นที่ 3 รูปตัดชิ้นส่วน (Sections)',sc:1},
-  {id:'s4',t:'แผ่นที่ 4 แบบขยายจุดยึด · แผ่นเหล็ก (Details)',sc:1},
+  {id:'s4',t:'แผ่นที่ 4 แบบขยายจุดต่อทีละเบอร์ (ตามที่เลือก · ละเอียด/สรุป)',sc:1},
   {id:'s5',t:'แผ่นที่ 5 รูป 3D แรเงา (Isometric)'}],
  boq:[
   {id:'b-mem',t:'1. งานเหล็กรูปพรรณ (Member)'},{id:'b-pl',t:'2. งานแผ่นเหล็ก'},{id:'b-anc',t:'3. Anchor / พุก'},
@@ -12371,12 +12644,16 @@ function parts(c){
       const L1=memLen(md,m); map[k].ids.push(m.id); map[k].lens.push(L1); map[k].len+=L1; if(map[k].grp.indexOf(GRP[m.group]||m.group)<0) map[k].grp.push(GRP[m.group]||m.group); });
     P.mem.forEach(x=>{ x.w=x.sec.w||0; x.wt=x.w*x.len/100; x.paint=secPerim(x.sec)*x.len/1e4; });
     const pmap={};
-    (L.pcs||[]).forEach(p=>{ const pl=p.pl, stl=!!p.sb, mn=p.mnt||{}, k=`${pl.B}x${pl.N}x${pl.tp}`+(stl?'|'+mn.type+mn.sec+mn.bd:''); const nb=(SE_anchorLayout(c,p.face,pl)||[]).length;
-      if(!pmap[k]){ pmap[k]={mark:'PL'+(P.pl.length+1),B:pl.B,N:pl.N,tp:pl.tp,ed:pl.ed,ed2:pl.ed2,nPerRow:pl.nPerRow,face:p.face,n:0,nodes:[],labels:[],nb,sec:p.sec,pcs:[],steel:stl,mnt:mn,par:!!p.par}; P.pl.push(pmap[k]); }
+    (L.pcs||[]).forEach(p=>{ const pl=p.pl, stl=!!p.sb, mn=p.mnt||{}, k=`${pl.B}x${pl.N}x${pl.tp}`+(stl?'|'+mn.type+mn.sec+mn.bd:'')+(!stl&&pl.ad?`|ad:${pl.ad.size}/${pl.ad.hef}/${pl.ad.tk}/`+JSON.stringify(pl.bn||[]):''); const nb=(SE_anchorLayout(c,p.face,pl)||[]).length;
+      if(!pmap[k]){ pmap[k]={mark:'PL'+(P.pl.length+1),B:pl.B,N:pl.N,tp:pl.tp,ed:pl.ed,ed2:pl.ed2,nPerRow:pl.nPerRow,bn:!stl&&pl.bn?pl.bn:null,ad:!stl&&pl.ad?pl.ad:null,face:p.face,n:0,nodes:[],labels:[],nb,sec:p.sec,pcs:[],steel:stl,mnt:mn,par:!!p.par}; P.pl.push(pmap[k]); }
       pmap[k].n++; pmap[k].nodes.push(p.node); pmap[k].labels.push(p.label); pmap[k].pcs.push(p); });
     P.pl.forEach(x=>{ x.wt1=x.B*x.N*x.tp*STEEL_RHO; x.wt=x.wt1*x.n; });
     const nAnc=P.pl.filter(x=>!x.steel).reduce((s,x)=>s+x.nb*x.n,0), sz=A&&A.size||(($('anchorSize')||{}).value)||'M12', hef=A&&A.hef||+(($('hef')||{}).value)||10;
-    if(nAnc) P.anc.push({mark:'AB1',size:sz,hef,n:nAnc,len:hef+Math.max(...P.pl.map(x=>x.tp))+3*dia(sz),type:A&&A.type||(((($('anchorType')||{}).selectedOptions||[])[0]||{}).textContent||'').trim()});
+    /* v2.9.11 Anchor แยก Mark ตามแบบรอยต่อที่รับจากหน้า Anchor (ขนาด · h_ef · ชนิด ของแต่ละแผ่น) */
+    const ty0=A&&A.type||(((($('anchorType')||{}).selectedOptions||[])[0]||{}).textContent||'').trim(), amap={};
+    if(nAnc) P.pl.filter(x=>!x.steel&&!x.gusset).forEach(x=>{ const ad=x.ad, z=ad?ad.size:sz, h=ad?+ad.hef:+hef, ty=ad?(ad.type||ty0):ty0, kk=z+'|'+h+'|'+ty;
+      if(!amap[kk]){ amap[kk]={mark:'AB'+(P.anc.length+1),size:z,hef:h,n:0,len:0,type:ty,fromA:!!ad}; P.anc.push(amap[kk]); }
+      const q=amap[kk]; q.n+=x.nb*x.n; q.len=Math.max(q.len,h+x.tp+3*dia(z)); x.am=q.mark; });
     const cfg=L.cfg; if(cfg.bolt&&(L.jcs||[]).length){ const nj=(L.jcs||[]).length; P.bolt.push({mark:'B1',d:cfg.bolt.d,grade:cfg.bolt.grade||'',n:(cfg.bolt.n||2)*nj,tp:cfg.bolt.tp,joints:nj,labels:L.jcs.map(j=>j.label)});
       L.jcs.forEach((j,i)=>{ if(j.type==='gusset'){ const g=cfg.bolt.geo&&cfg.bolt.geo.H?cfg.bolt.geo:null; const Bg=g&&g.B||15, Hg=g&&g.H||15; P.pl.push({mark:'GP'+(i+1),B:Bg,N:Hg,tp:cfg.bolt.tp,n:1,nb:cfg.bolt.n||2,gusset:true,est:!(g),labels:[j.label+(g?'':' (ขนาดประมาณ — ตรวจตามแบบขยายจุดต่อ)')],wt1:Bg*Hg*cfg.bolt.tp*STEEL_RHO,wt:Bg*Hg*cfg.bolt.tp*STEEL_RHO}); } }); }
     /* v2.9.3 Bolt ยึดแผ่นเข้ากับคาน/เสาเหล็ก (จุดยึดเหล็ก) */
@@ -12389,6 +12666,9 @@ function parts(c){
   }
   return P;
 }
+/* v2.9.11 Anchor ของแผ่น (Mark ตามแบบรอยต่อ) และแถว Anchor ตามแนว N (ผังจริงจากหน้า Anchor ถ้ามี) */
+function ancOf(P,p){ const x=P.pl.find(q=>q.pcs&&q.pcs.indexOf(p)>=0)||{}; return P.anc.find(a=>a.mark===x.am)||P.anc[0]||{hef:10,size:'M12'}; }
+function rowsOf(pl){ if(Array.isArray(pl.bn)&&pl.bn.length) return [...new Set(pl.bn.map(q=>+(+q[1]).toFixed(2)))]; return [-(pl.N/2-pl.ed),pl.N/2-pl.ed]; }
 function SE_anchorLayout(c,face,pl){ try{ return c.SE.anchorLayout(face,pl); }catch(e){ return []; } }
 
 /* ---------------- ตัวช่วยตาราง / หัวข้อ ---------------- */
@@ -12438,10 +12718,10 @@ function elevSvg(c,scale,opt){
       else { g+=`<rect x="${n.x-pl.N/2}" y="${Y(pl.tp)}" width="${pl.N}" height="${pl.tp}" class="dc-pl"/>`; [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ g+=`<line x1="${n.x+z}" y1="${Y(-ts-1.5*db)}" x2="${n.x+z}" y2="${Y(pl.tp+1.5*db)}" class="dc-anc" stroke-width="${db}"/><rect x="${n.x+z-db}" y="${Y(pl.tp+0.8*db)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/><rect x="${n.x+z-db}" y="${Y(-ts)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/>`; }); }
       if(opt.marks&&pm) g+=bubble((p.face==='wall'?pl.tp+11*k:n.x+pl.N/2+6*k),(p.face==='wall'?Y(n.y-pl.N/2)+11*k:Y(-6*k)),pm,k); return; }
     if(p.face==='wall'){ g+=`<rect x="0" y="${Y(n.y+pl.N/2)}" width="${pl.tp}" height="${pl.N}" class="dc-pl"/>`;
-      [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ const a=P.anc[0]||{hef:10,size:'M12'}; g+=`<line x1="${-a.hef}" y1="${Y(n.y+z)}" x2="${pl.tp+2*dia(a.size)}" y2="${Y(n.y+z)}" class="dc-anc" stroke-width="${dia(a.size)}"/>`; });
+      rowsOf(pl).forEach(z=>{ const a=ancOf(P,p); g+=`<line x1="${-a.hef}" y1="${Y(n.y+z)}" x2="${pl.tp+2*dia(a.size)}" y2="${Y(n.y+z)}" class="dc-anc" stroke-width="${dia(a.size)}"/>`; });
       if(opt.marks&&pm) g+=`<line x1="${pl.tp}" y1="${Y(n.y-pl.N/2)}" x2="${pl.tp+8*k}" y2="${Y(n.y-pl.N/2)+8*k}" class="dc-ld"/>`+bubble(pl.tp+11*k,Y(n.y-pl.N/2)+11*k,pm,k);
     } else { g+=`<rect x="${n.x-pl.N/2}" y="${Y(pl.tp)}" width="${pl.N}" height="${pl.tp}" class="dc-pl"/>`;
-      [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ const a=P.anc[0]||{hef:10,size:'M12'}; g+=`<line x1="${n.x+z}" y1="${Y(-a.hef)}" x2="${n.x+z}" y2="${Y(pl.tp+2*dia(a.size))}" class="dc-anc" stroke-width="${dia(a.size)}"/>`; });
+      rowsOf(pl).forEach(z=>{ const a=ancOf(P,p); g+=`<line x1="${n.x+z}" y1="${Y(-a.hef)}" x2="${n.x+z}" y2="${Y(pl.tp+2*dia(a.size))}" class="dc-anc" stroke-width="${dia(a.size)}"/>`; });
       if(opt.marks&&pm) g+=bubble(n.x+pl.N/2+6*k,Y(-6*k),pm,k); } });
   // Member (ความลึกหน้าตัดจริง)
   const seenMk={}; /* ป้าย Mark ชิ้นเดียวกันแสดงครั้งเดียว (ไม่ทับป้ายแรง) */
@@ -12489,7 +12769,7 @@ function secSvg(s,scale){
 }
 /* แบบขยายแผ่นยึด: มุมมองหน้าแผ่น (B×N + รูเจาะ + หน้าตัด Member) และรูปตัดด้านข้าง (แผ่น + Anchor ฝัง h_ef + รอยเชื่อม) */
 function plateSvg(c,x,scale){
-  const k=scale/10, a=c.parts.anc[0]||{size:'M12',hef:10}, da=dia(a.size), hole=da+0.2, B=x.B, N=x.N;
+  const k=scale/10, a=x.ad&&!x.steel?{size:x.ad.size,hef:+x.ad.hef}:(c.parts.anc.find(q=>q.mark===x.am)||c.parts.anc[0]||{size:'M12',hef:10}), da=dia(a.size), hole=da+0.2, B=x.B, N=x.N;
   let pts=x.bolts&&x.bolts.length?x.bolts:SE_anchorLayout(c,'wall',x); if(!pts.length) pts=[];
   let g=`<rect x="${-B/2}" y="${-N/2}" width="${B}" height="${N}" class="dc-pl"/>`;
   if(x.sec&&x.par){ const s=x.sec, b=s.bf||s.b||s.d||5; g+=`<rect x="${-b/2}" y="${-N/2-6*k}" width="${b}" height="${N+12*k}" class="dc-foot"/>`; }   // v2.9.4 เสาทาบแผ่นตลอด N
@@ -12521,6 +12801,8 @@ function img3D(c,which){
     if(which==='s'&&c.L&&window.Support3D){ const v=Support3D.create(cv); v.setScene(Support3D.buildScene(c.L.cfg,c.L.an,c.L.pcs||[])); if(v.setView) v.setView('iso'); v.redraw(); return v.toDataURL()||''; }
     if(which==='a'&&window.Anchor3D&&window.AnchorExt&&AnchorExt.scene3D&&c.AR){ const v=Anchor3D.create(cv); v.setScene(AnchorExt.scene3D(c.AR)); if(v.setView) v.setView('iso'); v.redraw&&v.redraw(); return v.toDataURL()||''; }
   }catch(e){ console.warn('dc 3D',e); } return ''; }
+function img3DScene(sc){ if(!sc||!window.Anchor3D) return ''; try{ let host=$('dcOff'); if(!host){ host=document.createElement('div'); host.id='dcOff'; host.style.cssText='position:fixed;left:-10000px;top:0;width:960px;height:680px;overflow:hidden;'; document.body.appendChild(host); }
+  host.innerHTML='<canvas style="width:960px;height:680px;display:block"></canvas>'; const v=Anchor3D.create(host.firstChild); v.setScene(sc); if(v.setView) v.setView('iso'); v.redraw&&v.redraw(); return v.toDataURL()||''; }catch(e){ return ''; } }
 const imgOr=(u,t)=>u?`<img class="dc-img" src="${u}" alt="${esc(t)}">`:`<div class="dc-noimg">${esc(t)} — (เบราว์เซอร์นี้สร้างภาพ 3D ไม่ได้)</div>`;
 function cloneSvg(sel){ const s=document.querySelector(sel); if(!s||s.style.display==='none') return ''; const c=s.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); c.querySelectorAll('.ae-hit').forEach(x=>x.remove()); c.setAttribute('class','dc-clone'); return c.outerHTML; }
 /* v2.9.8 วาดแผนภาพ G (รูปทรง+น้ำหนัก) · D (การโก่ง) · M · V · N ทุก combo แล้วคืนสถานะจอเดิม */
@@ -12623,7 +12905,13 @@ function calcSections(c){
     const pr=(L.pcs||[]).map(p=>{ const k=p.chk||(p.w&&p.w.pc)||{}; const r=k.ratio!=null?k.ratio:(p.w&&p.w.score); return [(P.pl.find(x=>x.pcs&&x.pcs.indexOf(p)>=0)||{}).mark||'',esc(p.label),`${fx(p.pl.B*10,0)}×${fx(p.pl.N*10,0)}×${fx(p.pl.tp*10,0)}`,fx(r,3),okb(p.wOk!==false&&(k.ok!==false))]; });
     (L.pcs||[]).forEach(p=>{ if(p.sb) pr.push([(P.bolt.find(b=>b.mount&&b.labels[0].indexOf(((P.pl.find(x=>x.pcs&&x.pcs.indexOf(p)>=0)||{}).mark||'#')+' ')===0)||{}).mark||'',esc('Bolt ยึด'+(c.SE.mountName?c.SE.mountName(p.mnt):'')+' — '+p.label),`${esc(p.mnt.bd)} · ${esc(p.mnt.sec)}`,fx(p.sb.ratio,3),okb(p.sb.ok)]); });
     const mtx=p=>window.SupportUI&&SupportUI.mountTxt?`<p class="dc-sm">จุดยึด: ${SupportUI.mountTxt(p.mnt,L.cfg)}</p>`:'';
-    h+=sub('des-plate','แผ่นยึด',tbl(['Mark','ตำแหน่ง','B×N×t (mm)','Ratio','ผล'],pr)+(full?(L.pcs||[]).map(p=>{ const st=(p.chk&&p.chk.steps)||(p.w&&p.w.pc&&p.w.pc.steps); return (st?`<div class="dc-blk"><h4>${esc(p.label)}</h4>${p.mnt?mtx(p):''}${stepsHtml(st)}</div>`:'')+(p.sb&&p.sb.steps?`<div class="dc-blk"><h4>Bolt ยึดแผ่นกับ${esc(c.SE.mountName?c.SE.mountName(p.mnt):'เหล็ก')} ${esc(p.mnt.sec)} (AISC 360-22 J3)</h4>${stepsHtml(p.sb.steps)}</div>`:''); }).join(''):''));
+    /* v2.9.11 แบบรอยต่อคอนกรีตที่รับจากหน้า Anchor — ค่าเดียวกับรูปและแบบ */
+    const adp=(L.pcs||[]).filter(p=>p.pl&&p.pl.ad&&!p.sb), adt=adp.length?`<h4>แบบรอยต่อคอนกรีตจากหน้า Anchor (ACI 318-25 บทที่ 17)</h4>`+tbl(['Mark','จุดยึด','Anchor','h<sub>ef</sub> (cm)','แผ่น B×N×t (mm)','คอนกรีต W×H · h<sub>a</sub> (cm)',"f'c (ksc)",'DCR','ผล'],adp.map(p=>{ const r=p.pl.ad, x=P.pl.find(q=>q.pcs&&q.pcs.indexOf(p)>=0)||{};
+      return [(x.am||'')+(x.mark?' / '+x.mark:''),esc(p.label),`${r.n}-${esc(r.size)}<br><small>${esc(r.type||'')}</small>`,fx(r.hef,1),`${fx(r.B*10,0)}×${fx(r.N*10,0)}×${fx(r.tp*10,0)}`,`${fx(r.W,1)}×${fx(r.H,1)} · ${fx(r.ha,1)}`,fx(r.fc,0),r.res?fx(r.res.dcr,3):'-',r.res?okb(r.res.ok):'-']; }))
+      +(full&&window.SupportUI&&SupportUI.adHtml?adp.map(p=>`<div class="dc-blk"><h4>${esc(p.label)} — พิกัด Anchor ตามแบบรอยต่อ</h4>${SupportUI.adHtml(p,L.cfg,true)}</div>`).join(''):''):'';
+    /* v2.9.11 ทิศแรง Reaction → แรงบน Anchor (ดึงถอน/อัด/เฉือน) ทุก Combo ออกแบบ Anchor */
+    const dirt=window.SupportUI&&SupportUI.dirHtml?(L.pcs||[]).filter(p=>!p.sb).map(p=>`<div class="dc-blk"><h4>${esc(p.label)} — ทิศแรงบน Anchor</h4>${SupportUI.dirHtml(p,L.cfg)}</div>`).join(''):'';
+    h+=sub('des-plate','แผ่นยึด',tbl(['Mark','ตำแหน่ง','B×N×t (mm)','Ratio','ผล'],pr)+adt+dirt+(full?(L.pcs||[]).map(p=>{ const st=(p.chk&&p.chk.steps)||(p.w&&p.w.pc&&p.w.pc.steps); return (st?`<div class="dc-blk"><h4>${esc(p.label)}</h4>${p.mnt?mtx(p):''}${stepsHtml(st)}</div>`:'')+(p.sb&&p.sb.steps?`<div class="dc-blk"><h4>Bolt ยึดแผ่นกับ${esc(c.SE.mountName?c.SE.mountName(p.mnt):'เหล็ก')} ${esc(p.mnt.sec)} (AISC 360-22 J3)</h4>${stepsHtml(p.sb.steps)}</div>`:''); }).join(''):''));
     if((L.jcs||[]).length) h+=sub('des-joint','จุดต่อ',tbl(['จุดต่อ','ชนิด','P<sub>u</sub> (kg)','Combo','Ratio','ผล'],L.jcs.map(j=>[esc(j.label),j.type,fx(j.chk.Pu,0),esc(j.chk.combo||''),fx(j.chk.ratio,3),okb(j.chk.ok)]))+(full?L.jcs.map(j=>`<div class="dc-blk"><h4>${esc(j.label)}</h4>${stepsHtml(j.chk.steps)}</div>`).join(''):''));
     add('des',h); }
   // Anchor
@@ -12634,14 +12922,128 @@ function calcSections(c){
       `<p>φN<sub>n</sub> = <b>${fx(AR.phiNn,0)}</b> kg · φV<sub>n</sub> = <b>${fx(AR.phiVn,0)}</b> kg · N<sub>ua</sub>/φN<sub>n</sub> = ${fx(AR.ratioN,3)} · V<sub>ua</sub>/φV<sub>n</sub> = ${fx(AR.ratioV,3)} · DCR = <b>${fx(AR.dcr,3)}</b> → ${okb(AR.ok)} (${esc(I.lcName||'')})</p>`+(full?clonePane('#anResBody > [data-rtpane="r1"]'):''));
     h+=sub('anc-detail','รายการคำนวณ Anchor (สมการ + แทนค่า)',full?(clonePane('#anResBody > [data-rtpane="r4"]')||'<p class="dc-muted">-</p>'):`<p class="dc-sm">แบบสรุป: แสดงค่ากำลังต้านทานในตารางข้างบน — เลือก “แบบละเอียด” เพื่อพิมพ์สมการและการแทนค่าทุกโหมด</p>`);
     add('anc',h); }
+  /* v2.9.11 แบบขยายจุดต่อทีละเบอร์ */
+  add('con',conCalc(c));
   // สรุป
-  { const r=[]; if(L){ (L.mcs||[]).forEach(x=>r.push(['Member '+x.m.id+' ('+esc(x.chk.sec)+')',fx(x.chk.ratio,3),okb(x.chk.ok)])); (L.pcs||[]).forEach(p=>r.push([esc(p.label),'-',okb(p.wOk!==false)])); (L.jcs||[]).forEach(j=>r.push([esc(j.label),fx(j.chk.ratio,3),okb(j.chk.ok)])); (L.dfs||[]).forEach(x=>r.push([esc(x.name),fx(x.val/x.lim,3),okb(x.ok)])); }
+  { const r=[]; if(L){ (L.mcs||[]).forEach(x=>r.push(['Member '+x.m.id+' ('+esc(x.chk.sec)+')',fx(x.chk.ratio,3),okb(x.chk.ok)])); (L.pcs||[]).forEach(p=>{ r.push([esc(p.label),'-',okb(p.wOk!==false)]); const ad=p.pl&&p.pl.ad; if(ad&&ad.res&&!p.sb) r.push(['Anchor '+ad.n+'-'+esc(ad.size)+' h<sub>ef</sub> '+fx(ad.hef,1)+' cm — '+esc(p.label)+' (แบบรอยต่อจากหน้า Anchor)',fx(ad.res.dcr,3),okb(ad.res.ok)]); }); (L.jcs||[]).forEach(j=>r.push([esc(j.label),fx(j.chk.ratio,3),okb(j.chk.ok)])); (L.dfs||[]).forEach(x=>r.push([esc(x.name),fx(x.val/x.lim,3),okb(x.ok)])); }
     if(AR) r.push(['Anchor '+esc(A.size)+' × '+A.nb+' (ACI 318-25)',fx(AR.dcr,3),okb(AR.ok)]);
     const all=r.every(x=>/dc-ok/.test(x[2]));
     add('sum',tbl(['รายการ','Ratio / DCR','ผล'],r)+`<p class="dc-verdict ${all?'ok':'ng'}">${all?'✔ ผลการออกแบบผ่านทุกรายการ':'✘ มีรายการไม่ผ่าน — ต้องปรับแก้ก่อนใช้งาน'}</p>`+ed('sum-note','<p>สรุป: ใช้ขนาดชิ้นส่วนตามตารางรายการชิ้นส่วนและแบบก่อสร้างแนบท้าย</p>')); }
   add('note',ed('note',S.notes||'<p>(พิมพ์หมายเหตุ / รายการที่เขียนเพิ่มได้ที่นี่ — เช่น ข้อกำหนดการติดตั้ง การทดสอบ Pull-out test เงื่อนไขพิเศษของหน้างาน)</p>'));
   return out;
 }
+/* ======================= v2.9.11 แบบขยายจุดต่อทีละเบอร์ (รายการคำนวณ + แบบก่อสร้าง) =======================
+   - ทุกจุดต่อเรียงตามเบอร์ (PL1 · AB1 → PL2 … → J1 …) · ติ๊กเลือกเบอร์ · เลือกเบอร์จากข้อมูลบันทึก (💾 รอยต่อที่บันทึก)
+   - แบบละเอียด: ข้อมูลจุดต่อ + รูปขยาย + ทิศแรงบน Anchor + ตรวจแผ่น/รอยเชื่อม/Bolt (AISC) + Anchor ACI 318-25 บทที่ 17 สมการ + แทนค่าเต็ม
+     (คำนวณจากข้อมูลออกแบบหน้า Anchor ของจุดนั้นที่ส่งมากับแบบรอยต่อ — ครบทุกจุด ไม่ใช่เฉพาะจุดที่เปิดอยู่)
+   - แบบสรุป: ตารางสรุปขนาด · ผลตรวจ · DCR ต่อเบอร์ */
+const ADC={};
+function ancDetail(s){ if(!s||!s.v) return null; let kk; try{ kk=JSON.stringify(s); }catch(e){ return null; } if(ADC[kk]) return ADC[kk];
+  const AP=window.AnchorPoints; if(!AP||!AP.snap||!AP.restore||typeof window.update!=='function'||!$('anResBody')) return null;
+  const P=AP.state||{}, busy=P.busy, cur=AP.snap(); let out=null, pv='plan'; try{ pv=(typeof currentView!=='undefined')?currentView:'plan'; }catch(e){}
+  P.busy=true;
+  try{ if(pv!=='plan'&&window.setView) window.setView('plan');
+    AP.restore(s); window.update();
+    let all=null; try{ all=typeof calculateAll==='function'?calculateAll():null; }catch(e){ all=null; }
+    const g=all&&all.list&&all.list[all.governIdx];
+    /* รูปจากหน้า Anchor ของจุดนี้: ผังแปลน · รูปตัด X-X · รูปตัด Y-Y (บอกระยะ ca · h_ef · ขนาดแผ่น) + 3D */
+    const vw={}; let sd; try{ sd=showDims; showDims=true; }catch(e){ sd=null; }
+    if(window.setView) [['plan','plan'],['sx','sectionX'],['sy','sectionY']].forEach(([k,v])=>{ try{ window.setView(v); vw[k]=cloneSvg('#diagram'); }catch(e){ vw[k]=''; } });
+    try{ if(sd!=null) showDims=sd; }catch(e){}
+    try{ if(g&&window.AnchorExt&&AnchorExt.scene3D) vw.d3=img3DScene(AnchorExt.scene3D(g.res)); }catch(e){ vw.d3=''; }
+    out={vw,r1:clonePane('#anResBody > [data-rtpane="r1"]'),r4:clonePane('#anResBody > [data-rtpane="r4"]'),
+      list:all&&all.list?all.list.map((x,i)=>{ const I=x.res.inputs||{}; return {lc:I.lcName||(x.lc&&x.lc.name)||('LC'+(i+1)),gov:i===all.governIdx,Nua:I.Nua,Vua:I.Vua,rN:x.res.ratioN,rV:x.res.ratioV,dcr:x.dcr,ok:x.ok}; }):[],
+      gov:g?{lc:g.lc&&g.lc.name||'',dcr:g.dcr,phiNn:g.res.phiNn,phiVn:g.res.phiVn,rN:g.res.ratioN,rV:g.res.ratioV,ok:!!all.allOk}:null};
+  }catch(e){ console.error(e); out=null; }
+  finally{ try{ AP.restore(cur); if(window.setView) window.setView(pv||'plan'); window.update(); }catch(e){} P.busy=busy; }
+  if(out) ADC[kk]=out; return out; }
+const conOrd=m=>{ const r=/^([A-Z]+)(\d+)/.exec(m||''); return r?({PL:1,J:2,S:3}[r[1]]||4)*1e4+(+r[2]):9e4; };
+function savedCons(){ const AS=window.AnchorSync, out=[]; let n=0; ((AS&&AS.lib&&AS.lib())||[]).forEach(e=>(e.items||[]).forEach((it,i)=>{ if(!it||!it.rec) return; n++;
+  out.push({id:'L:'+e.id+':'+i,mark:'S'+n,ord:conOrd('S'+n),kind:'lib',t:'ข้อมูลบันทึก — '+(it.name||it.rec.label||'จุดยึด')+' ('+(e.name||'')+')',rec:it.rec,s:it.s||it.rec.s||null}); })); return out; }
+function conList(c){ const P=c.parts, L=c.L, out=[];
+  if(L){ P.pl.filter(x=>!x.gusset).forEach(x=>out.push({id:'p:'+x.mark,mark:x.mark+(x.am?' · '+x.am:''),ord:conOrd(x.mark),kind:'pl',t:(x.steel?'จุดยึดเหล็ก':'จุดยึดคอนกรีต')+' — '+(x.labels||[]).join(', '),x}));
+    (L.jcs||[]).forEach((j,i)=>out.push({id:'j:'+i,mark:'J'+(i+1),ord:conOrd('J'+(i+1)),kind:'jt',t:'จุดต่อ Member — '+j.label,j,gp:P.pl.find(x=>x.gusset&&x.mark==='GP'+(i+1))||null})); }
+  else if(c.hasA&&P.pl[0]){ const x=P.pl[0]; let s=null; try{ s=window.AnchorPoints&&AnchorPoints.snap?AnchorPoints.snap():null; }catch(e){} out.push({id:'p:'+x.mark,mark:x.mark+' · AB1',ord:conOrd(x.mark),kind:'pl',t:'แผ่นยึด (หน้า Anchor)',x,s,cur:true}); }
+  return out.sort((a,b)=>a.ord-b.ord); }
+function conSt(m){ const o=S[m||S.mode]; if(!o.con||typeof o.con!=='object') o.con={pick:'all',sel:{},lib:[]}; o.con.sel=o.con.sel||{}; o.con.lib=Array.isArray(o.con.lib)?o.con.lib:[]; return o.con; }
+function conSel(c,m){ const st=conSt(m), all=conList(c), sv=savedCons(), lib=st.lib.map(id=>sv.find(x=>x.id===id)).filter(Boolean);
+  const md=st.pick==='sel'?all.filter(x=>st.sel[x.id]):all; return md.concat(lib).sort((a,b)=>a.ord-b.ord); }
+/* แผ่นเสมือนจากแบบรอยต่อที่บันทึก (ใช้วาดรูป/ตาราง) */
+function recPlate(r,mark){ return {mark:mark||'PL',B:+r.B,N:+r.N,tp:+r.tp,ed:r.ed,ed2:r.ed2,nPerRow:r.nRow,bn:r.bn||null,ad:r,face:r.face||'wall',n:1,nb:r.n,labels:[r.label||''],pcs:[],sec:null}; }
+function conRows(c,it){ const x=it.x||(it.rec?recPlate(it.rec,it.mark):null); if(!x) return [];
+  const ad=x.ad||null, a=ad?{size:ad.size,hef:ad.hef,type:ad.type}:(c.parts.anc.find(q=>q.mark===x.am)||c.parts.anc[0]||{}), r=[];
+  r.push(['แผ่นเหล็ก B × N × t',`${fx(x.B*10,0)} × ${fx(x.N*10,0)} × ${fx(x.tp*10,0)} mm`]);
+  if(x.steel&&x.mnt) r.push(['ยึดกับเหล็ก',`${esc(c.SE.mountName?c.SE.mountName(x.mnt):'')} ${esc(x.mnt.sec||'')} · Bolt ${esc(x.mnt.bd||'')} ${esc(x.mnt.bg||'')} × ${x.nb} ดอก/แผ่น`]);
+  else r.push(['Anchor',`${x.nb||(ad?ad.n:'-')}-${esc(a.size||'-')} · h<sub>ef</sub> ${fx(a.hef,1)} cm · ${esc(a.type||'')}`]);
+  if(ad) r.push(['ระยะขอบแผ่น ed / ed2 · ระยะห่าง',`${fx(ad.ed,1)} / ${fx(ad.ed2,1)} cm · s<sub>B</sub> ${fx(ad.sb,1)} · s<sub>N</sub> ${fx(ad.sn,1)} cm`]);
+  else if(!x.steel) r.push(['ระยะขอบแผ่น ed / ed2',`${fx(x.ed,1)} / ${fx(x.ed2,1)} cm · ${x.nPerRow||'-'} ดอก/แถว`]);
+  if(ad) r.push(['คอนกรีต W × H · h<sub>a</sub> · f\'c',`${fx(ad.W,1)} × ${fx(ad.H,1)} · ${fx(ad.ha,1)} cm · ${nf(ad.fc)} ksc`]);
+  else if(!x.steel&&c.L) r.push(['คอนกรีต f\'c',`${nf(c.L.cfg.fc)} ksc`]);
+  if(ad&&Array.isArray(ad.bn)&&ad.bn.length) r.push(['พิกัด Anchor (b, n) จากศูนย์แผ่น',ad.bn.map((q,i)=>`${i+1}: (${fx(q[0],1)}, ${fx(q[1],1)})`).join(' · ')+' cm']);
+  if(x.sec) r.push(['หน้าตัดที่ยึด · รอยเชื่อม',`${esc(x.sec.name||'')} · ขา ${fx(((c.parts.weld[0]||{}).size||0.3)*10,0)} mm E70XX ทุกด้าน`]);
+  if(x.n>1||(x.labels||[]).length) r.push(['จำนวน · ตำแหน่ง',`${x.n} แผ่น · ${esc((x.labels||[]).join(', '))}`]);
+  return r; }
+function conRes(c,it){ /* ผลตรวจรวมของเบอร์ */ const r=[];
+  (it.x&&it.x.pcs||[]).forEach(p=>{ const k=p.chk||(p.w&&p.w.pc)||{}; const ra=k.ratio!=null?k.ratio:(p.w&&p.w.score); if(ra!=null) r.push(['แผ่นยึด + รอยเชื่อม '+esc(p.label)+' (AISC)',fx(ra,3),okb(p.wOk!==false&&k.ok!==false)]);
+    if(p.sb) r.push(['Bolt ยึดแผ่นกับเหล็ก '+esc(p.label),fx(p.sb.ratio,3),okb(p.sb.ok)]); });
+  const ad=it.x?it.x.ad:it.rec; if(ad&&ad.res) r.push(['Anchor ACI 318-25 — '+esc(ad.res.lc||''),fx(ad.res.dcr,3),okb(ad.res.ok)]);
+  if(it.j) r.push(['จุดต่อ '+esc(it.j.label)+' — '+esc(it.j.chk.combo||''),fx(it.j.chk.ratio,3),okb(it.j.chk.ok)]);
+  return r; }
+function conCalc(c){ const its=conSel(c,'calc'), full=S.lvl==='full', L=c.L, U=window.SupportUI;
+  if(!its.length) return '<p class="dc-muted">(ไม่ได้เลือกจุดต่อ — ติ๊กเลือกเบอร์ที่แถบ ⚙️ ตัวเลือก → 🔩 จุดต่อ)</p>';
+  let h=`<p class="dc-sm">${full?'แบบละเอียด':'แบบสรุป'} · ${its.length} เบอร์ เรียงตามเบอร์ · ค่าในรายการนี้เป็นชุดเดียวกับรูป 2D/3D แบบก่อสร้าง และหน้า Anchor</p>`;
+  if(!full){ h+=tbl(['เบอร์','จุดต่อ','ขนาด / Anchor','กรณีวิกฤต','Ratio / DCR','ผล'],its.map(it=>{ const rr=conRes(c,it), g=rr.reduce((m,x)=>(parseFloat(x[1])||0)>(parseFloat(m[1])||-1)?x:m,rr[0]||['-','-','-']), x=it.x||(it.rec?recPlate(it.rec,it.mark):null);
+      return [`<b>${esc(it.mark)}</b>`,esc(it.t),x?`${fx(x.B*10,0)}×${fx(x.N*10,0)}×${fx(x.tp*10,0)} mm<br><small>${x.ad?`${x.ad.n}-${esc(x.ad.size)} h<sub>ef</sub> ${fx(x.ad.hef,1)}`:(x.steel?'Bolt '+esc((x.mnt||{}).bd||''):`${x.nb}-${esc((c.parts.anc.find(q=>q.mark===x.am)||{}).size||'')}`)}</small>`:esc(it.j?(it.j.type||''):'-'),g[0],g[1],rr.length?(rr.every(q=>/dc-ok/.test(q[2]))?okb(true):okb(false)):'-']; }));
+    return h; }
+  its.forEach(it=>{ h+=`<h3 data-sid="con-${esc(it.id)}">เบอร์ ${esc(it.mark)} — ${esc(it.t)}</h3>`;
+    const x=conX(it), D0=conD(it);
+    if(x&&isOn('con-geo')) h+=`<h4>ข้อมูลจุดต่อ</h4>`+tbl(['รายการ','ค่า'],conRows(c,it));
+    if(D0&&(D0.vw.plan||D0.vw.sx)&&isOn('con-fig')) h+=`<h4>รูปขยายจุดต่อ (รูปจากหน้า Anchor)</h4><div class="dw-avg dw-av4 dc-avc">${avHtml(D0,true)}</div>`;
+    else if(x&&isOn('con-fig')){ const sc=autoScale(s=>plateSvg(c,x,s),160,120); h+=`<h4>รูปขยายจุดต่อ (มาตราส่วน 1 : ${sc})</h4><div class="dc-fig">${plateSvg(c,x,sc).svg()}</div>`; }
+    if(it.gp&&isOn('con-fig')){ const sc=autoScale(s=>plateSvg(c,it.gp,s),160,110); h+=`<h4>แผ่นประกับ ${esc(it.gp.mark)} (มาตราส่วน 1 : ${sc})</h4><div class="dc-fig">${plateSvg(c,it.gp,sc).svg()}</div>`; }
+    const pcs=(it.x&&it.x.pcs)||[];
+    if(isOn('con-dir')&&U&&U.dirHtml&&L) pcs.filter(p=>!p.sb).forEach(p=>{ h+=`<h4>${esc(p.label)} — ทิศแรง Reaction → แรงบน Anchor</h4>${U.dirHtml(p,L.cfg)}`; });
+    if(isOn('con-pl')){ pcs.forEach(p=>{ const st=(p.chk&&p.chk.steps)||(p.w&&p.w.pc&&p.w.pc.steps), ws=p.w&&p.w.wc&&p.w.wc.steps;
+        if(st) h+=`<h4>${esc(p.label)} — ตรวจแผ่นยึด (AISC DG1 / F2.2)</h4>${p.mnt&&U&&U.mountTxt?`<p class="dc-sm">จุดยึด: ${U.mountTxt(p.mnt,L.cfg)}</p>`:''}${stepsHtml(st)}`;
+        if(ws) h+=`<h4>${esc(p.label)} — รอยเชื่อม Member ↔ แผ่น (AISC J2)</h4>${stepsHtml(ws)}`;
+        if(p.sb&&p.sb.steps) h+=`<h4>${esc(p.label)} — Bolt ยึดแผ่นกับเหล็ก (AISC J3)</h4>${stepsHtml(p.sb.steps)}`; });
+      if(it.j) h+=`<h4>จุดต่อ ${esc(it.j.label)} (AISC J3 · J4)</h4>`+tbl(['ชนิด','P<sub>u</sub> (kg)','Combo','Ratio','ผล'],[[esc(it.j.type),fx(it.j.chk.Pu,0),esc(it.j.chk.combo||''),fx(it.j.chk.ratio,3),okb(it.j.chk.ok)]])+stepsHtml(it.j.chk.steps); }
+    if(isOn('con-anc')&&x&&!x.steel&&!it.j){ const D=D0;
+      if(pcs.length&&U&&U.adHtml&&L) pcs.filter(p=>p.pl&&p.pl.ad&&!p.sb).forEach(p=>{ h+=`<h4>${esc(p.label)} — แบบรอยต่อจากหน้า Anchor</h4>${U.adHtml(p,L.cfg,true)}`; });
+      if(D){ h+=`<h4>Anchor ACI 318-25 บทที่ 17 — ผลตรวจทุก Load Case</h4>`+tbl(['Load Case','N<sub>ua</sub> (kg)','V<sub>ua</sub> (kg)','N<sub>ua</sub>/φN<sub>n</sub>','V<sub>ua</sub>/φV<sub>n</sub>','DCR','ผล'],D.list.map(q=>[esc(q.lc)+(q.gov?' ★':''),fx(q.Nua,0),fx(q.Vua,0),fx(q.rN,3),fx(q.rV,3),fx(q.dcr,3),okb(q.ok)]))
+          +`<h4>Anchor ACI 318-25 บทที่ 17 — สรุปกำลังต้านทาน</h4><div class="dc-pane">${D.r1||''}</div><h4>Anchor ACI 318-25 บทที่ 17 — รายการคำนวณ (สมการ + แทนค่า)</h4><div class="dc-pane">${D.r4||'<p class="dc-muted">-</p>'}</div>`; }
+      else if(x.ad&&x.ad.res){ const r=x.ad.res; h+=`<h4>Anchor ACI 318-25 บทที่ 17 — ผลจากหน้า Anchor</h4>`+tbl(['รายการ','ค่า'],[['Load Case วิกฤต',esc(r.lc||'-')],['φN<sub>n</sub> · โหมด',`${fx(r.phiNn,0)} kg · ${esc(r.tm||'-')}`],['φV<sub>n</sub> · โหมด',`${fx(r.phiVn,0)} kg · ${esc(r.vm||'-')}`],['N<sub>ua</sub>/φN<sub>n</sub> · V<sub>ua</sub>/φV<sub>n</sub>',`${fx(r.rN,3)} · ${fx(r.rV,3)}`],['DCR',`${fx(r.dcr,3)} ${okb(r.ok)}`]])+'<p class="dc-sm">แบบรอยต่อนี้ส่งมาจากรุ่นก่อน v2.9.11 (ไม่มีข้อมูลสมการ) — กด 📤 ส่งรอยต่อไป Support จากหน้า Anchor อีกครั้งเพื่อให้รายการคำนวณสมการครบ</p>'; }
+      else h+='<p class="dc-sm">จุดนี้ยังไม่ได้ออกแบบในหน้า Anchor — ใช้ผลตรวจแผ่นยึดของ Support ข้างบน · กด 🚀 ส่งไปออกแบบ Anchor แล้ว 📤 ส่งรอยต่อกลับ เพื่อให้มีรายการ ACI 17 เต็ม</p>'; }
+    const rr=conRes(c,it); if(rr.length) h+=`<h4>สรุปผลเบอร์ ${esc(it.mark)}</h4>`+tbl(['รายการ','Ratio / DCR','ผล'],rr);
+  });
+  return h; }
+function avHtml(D,full){ const V=D&&D.vw||{}, f=(t,h)=>h?`<div class="dw-view dw-av"><div class="dw-fig">${h}</div><div class="dw-vt"><b>${t}</b> <span>รูปจากหน้า Anchor · บอกระยะ c<sub>a</sub> · h<sub>ef</sub> · แผ่น (cm)</span></div></div>`:'';
+  return f('ผังแปลน Anchor (Plan)',V.plan)+f('รูปตัด X-X',V.sx)+(full?f('รูปตัด Y-Y',V.sy)+(V.d3!=null?f('รูป 3D Anchor',imgOr(V.d3,'ภาพ 3D Anchor')):''):''); }
+const conX=it=>it.x||(it.rec?recPlate(it.rec,it.mark):null);
+const conD=it=>{ const x=conX(it); if(it.j||(x&&x.steel)) return null; const s=it.s||(x&&x.ad&&x.ad.s)||null; return s?ancDetail(s):null; };
+function conDwg(c,aw,ah){ const its=conSel(c,'dwg'), full=(S.dwg.lvl||'full')==='full', sh=[]; if(!its.length) return sh;
+  /* โครงเหล็ก: รูปด้านจากหน้า Support (ตำแหน่งเบอร์) */
+  let key=null; if(c.hasS&&full){ const f=q=>elevSvg(c,q,{dims:false,marks:true}), sc=autoScale(f,aw*0.36,ah*0.42); key={sc,svg:f(sc).svg()}; }
+  const one=it=>{ const x=conX(it), D=conD(it); let fig='';
+    if(D&&(D.vw.plan||D.vw.sx)) fig=`<div class="dw-avg ${full?'dw-av4':'dw-av2'}">${avHtml(D,full)}</div>`;
+    else { const xx=x||it.gp; if(xx){ const sc=S.dwg.scale.s4&&S.dwg.scale.s4!=='auto'?+S.dwg.scale.s4:autoScale(q=>plateSvg(c,xx,q),aw*0.56,ah*(full?0.62:0.36)); fig=view(`แบบขยาย ${esc(it.mark)}`,'1 : '+sc,plateSvg(c,xx,sc).svg()); } }
+    const rows=conRows(c,it).concat(conRes(c,it).map(q=>[q[0],q[1]+' '+q[2]]));
+    if(it.j){ const b=c.L.cfg.bolt||{}; rows.unshift(['ชนิดจุดต่อ',esc(it.j.type||'')],['Bolt',`${esc(b.d||'-')} ${esc(b.grade||'')} × ${b.n||2} ดอก · แผ่น t ${fx((b.tp||0)*10,0)} mm`]); }
+    const kp=key?view('ตำแหน่งในโครงเหล็ก (รูปจากหน้า Support)','1 : '+key.sc,key.svg,`เบอร์ ${esc(it.mark)}: ${esc(((x&&x.labels)||[it.j?it.j.label:'']).join(', '))}`):'';
+    return `<div class="dw-con ${full?'dw-cfull':'dw-csum'}"><div class="dw-conv">${fig}</div><div class="dw-cont"><b>เบอร์ ${esc(it.mark)} — ${esc(it.t)}</b>${tbl(['รายการ','ค่า'],full?rows:rows.filter((r,k)=>k<3||/ผ่าน/.test(r[1])),'dw-ct')}${kp}</div></div>`; };
+  const per=full?1:2;
+  for(let i=0;i<its.length;i+=per){ const grp=its.slice(i,i+per);
+    sh.push([`แบบขยายจุดต่อ (${full?'ละเอียด':'สรุป'}) — เบอร์ ${grp.map(x=>x.mark).join(', ')}`,'ตามรูป',grp.map(one).join('')]); }
+  return sh; }
+function conOpts(c){ const m=S.mode; if(m!=='calc'&&m!=='dwg') return ''; const st=conSt(m), all=conList(c), sv=savedCons(), lib=st.lib.map(id=>sv.find(x=>x.id===id)).filter(Boolean);
+  const opt=x=>`<option value="${esc(x.id)}">${esc(x.mark)} — ${esc(x.t).slice(0,70)}</option>`;
+  return `<div class="dc-og dc-cong"><b>🔩 จุดต่อ (ทีละเบอร์)</b>
+   <label><input type="radio" name="dcConPick" value="all"${st.pick!=='sel'?' checked':''}> แสดงทั้งหมด (เรียงตามเบอร์)</label><label><input type="radio" name="dcConPick" value="sel"${st.pick==='sel'?' checked':''}> เลือกเบอร์</label>
+   ${m==='dwg'?`<span class="dc-conlv"><b>แบบ</b><label><input type="radio" name="dcDwgLvl" value="full"${(S.dwg.lvl||'full')==='full'?' checked':''}> 📐 ละเอียด</label><label><input type="radio" name="dcDwgLvl" value="sum"${S.dwg.lvl==='sum'?' checked':''}> 🧾 สรุป</label></span>`:''}
+   <select data-dco="conpick" aria-label="เลือกเบอร์มาแสดง"><option value="">📂 เลือกเบอร์มาแสดง…</option>${all.length?`<optgroup label="จุดต่อในแบบนี้">${all.map(opt).join('')}</optgroup>`:''}${sv.length?`<optgroup label="ข้อมูลที่บันทึก (💾 รอยต่อที่บันทึก)">${sv.map(opt).join('')}</optgroup>`:''}</select>
+   <div class="dc-conl">${all.map(x=>`<label class="dc-coni"><input type="checkbox" data-dccon="${esc(x.id)}"${st.pick!=='sel'||st.sel[x.id]?' checked':''}${st.pick!=='sel'?' disabled':''}> <b>${esc(x.mark)}</b> <span>${esc(x.t)}</span></label>`).join('')||'<small class="dc-muted">ยังไม่มีจุดต่อในแบบ</small>'}
+   ${lib.map(x=>`<span class="dc-coni dc-conlib"><b>${esc(x.mark)}</b> <span>${esc(x.t)}</span> <button type="button" class="sm-dx" data-dca="condel" data-id="${esc(x.id)}" aria-label="เอาออก">✕</button></span>`).join('')}</div>
+   <small><a href="#" data-dca="conall">ทั้งหมด</a> · <a href="#" data-dca="connone">ไม่เลือก</a></small></div>`; }
 function titleFoot(c,pg,n,tag){ const pj=c.proj; return `<table class="dc-tb"><tr><td rowspan="2" class="dc-tb-l">${esc(pj.name||'โครงการ')}<br><small>${esc(pj.el||'')}</small></td><td><small>ผู้ออกแบบ</small><br>${esc(pj.des||'-')}</td><td><small>ผู้ตรวจ</small><br>${esc(pj.chk||'-')}</td><td><small>วันที่</small><br>${esc(pj.date)}</td><td rowspan="2" class="dc-tb-pg"><small>${tag||'แผ่นที่'}</small><br><b>${pg}</b> / ${n}</td></tr><tr><td colspan="3"><small>เลขที่ ${esc(pj.no||'-')} · Anchor · Support Design ${esc(c.ver)}</small></td></tr></table>`; }
 function calcHtml(c){
   const secs=calcSections(c), flat=TREE.calc, title=S.lvl==='full'?'รายการคำนวณโดยละเอียด':'รายการคำนวณแบบสรุป';
@@ -12693,7 +13095,7 @@ function schedHtml(c){ const P=c.parts, r=[];
 function markHtml(c){ const P=c.parts, r=[], A=c.A, gsel=$('steelGrade'), ag=gsel&&gsel.selectedOptions&&gsel.selectedOptions[0]?gsel.selectedOptions[0].textContent.trim():'';
   const mat=c.L&&c.L.cfg?String(c.L.cfg.matKey||''):'';
   P.mem.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.name)}${mat?' · '+esc(mat):''}<br><small>${esc(x.grp.join(', '))} · ${x.ids.map((id,i)=>esc(id)+' '+fx(x.lens[i],1)).join(' · ')} cm</small>`,x.ids.length+' ท่อน',fx(x.wt,1)]));
-  P.pl.forEach(x=>{ const anc=x.gusset?`Bolt ${x.nb} ตัว`:x.steel?`Bolt ${esc(x.mnt.bd||'')} ${esc(x.mnt.bg||'')} ${x.nb} ตัว/แผ่น`:`Anchor ${esc((P.anc[0]||{}).size||'')} ${x.nb} ดอก/แผ่น`;
+  P.pl.forEach(x=>{ const anc=x.gusset?`Bolt ${x.nb} ตัว`:x.steel?`Bolt ${esc(x.mnt.bd||'')} ${esc(x.mnt.bg||'')} ${x.nb} ตัว/แผ่น`:`Anchor ${x.am?x.am+' ':''}${esc((P.anc.find(q=>q.mark===x.am)||P.anc[0]||{}).size||'')} ${x.nb} ดอก/แผ่น${x.ad?' (แบบรอยต่อจากหน้า Anchor)':''}`;
     r.push([`<b>${x.mark}</b>`,`PL ${fx(x.B*10,0)}×${fx(x.N*10,0)}×${fx(x.tp*10,0)} mm${x.gusset?' (Gusset)':''}<br><small>${anc}${(x.labels||[]).length?' · จุด '+esc(x.labels.join(', ')):''}</small>`,x.n+' แผ่น',fx(x.wt,1)]); });
   P.anc.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.size)} h<sub>ef</sub> ${fx(x.hef,1)} cm · L ${fx(x.len,0)} cm<br><small>${esc(x.type||'Anchor')}${ag?' · '+esc(ag):''}</small>`,x.n+' ดอก','-']));
   P.bolt.forEach(x=>r.push([`<b>${x.mark}</b>`,`Bolt ${esc(x.d)} ${esc(x.grade)} + Nut + Washer<br><small>${esc((x.labels||[]).join(', '))}</small>`,x.n+' ชุด','-']));
@@ -12751,7 +13153,8 @@ function dwgHtml(c){
   if(isOn('s3')&&P.mem.length){ const n=P.mem.length, cw=aw/Math.min(n,4)-6, chh=ah/Math.ceil(n/4)-18;
     const sc=D.scale.s3&&D.scale.s3!=='auto'?+D.scale.s3:Math.max(...P.mem.map(x=>autoScale(s=>secSvg(x.sec,s),cw,chh)));
     sh.push(['รูปตัดชิ้นส่วน (Sections)','1 : '+sc,`<div class="dw-grid">${P.mem.map(x=>view(`${x.mark} — ${esc(x.name)}`,'1 : '+sc,secSvg(x.sec,sc).svg(),`${esc(x.grp.join(', '))} · ${fx(x.w,2)} kg/m`)).join('')}</div>`]); }
-  if(isOn('s4')&&P.pl.length){ const pl=P.pl.filter(x=>!x.gusset), n=Math.max(1,pl.length), cw=aw/Math.min(n,2)-6, chh=ah/Math.ceil(n/2)-18;
+  if(isOn('s4')&&conList(c).length){ conDwg(c,aw,ah).forEach(x=>sh.push(x)); }
+  else if(isOn('s4')&&P.pl.length){ const pl=P.pl.filter(x=>!x.gusset), n=Math.max(1,pl.length), cw=aw/Math.min(n,2)-6, chh=ah/Math.ceil(n/2)-18;
     const sc=D.scale.s4&&D.scale.s4!=='auto'?+D.scale.s4:Math.max(...pl.map(x=>autoScale(s=>plateSvg(c,x,s),cw,chh)));
     sh.push(['แบบขยายจุดยึด · แผ่นเหล็ก (Details)','1 : '+sc,`<div class="dw-grid dw-g2">${pl.map(x=>view(`แบบขยาย ${x.mark} — ${esc((x.labels||[]).join(', '))}`,'1 : '+sc,plateSvg(c,x,sc).svg(),`แผ่น ${fx(x.B*10,0)}×${fx(x.N*10,0)}×${fx(x.tp*10,0)} mm · จำนวน ${x.n} แผ่น · Anchor ${esc((P.anc[0]||{}).size||'')} ${x.nb} ดอก/แผ่น`)).join('')}</div>`]); }
   if(isOn('s5')){ const u=c.hasS?img3D(c,'s'):'', v=c.hasA?img3D(c,'a'):''; sh.push(['รูป 3D แรเงา (Isometric)','ไม่มีมาตราส่วน',`<div class="dw-grid dw-g2">${c.hasS?view('ภาพ 3D โครง Support','NTS',imgOr(u,'ภาพ 3D Support')):''}${c.hasA?view('ภาพ 3D Anchor','NTS',imgOr(v,'ภาพ 3D Anchor')):''}</div>`]); }
@@ -12793,7 +13196,7 @@ function treeHtml(c){
   const item=(t,kid)=>{ const av=avail(t), on=!off[t.id]&&av; const sc=m==='dwg'&&t.sc?`<select class="dc-sc" data-dcsc="${t.id}"><option value="auto">อัตโนมัติ</option>${SCALES.map(s=>`<option value="${s}"${String(S.dwg.scale[t.id])===String(s)?' selected':''}>1 : ${s}</option>`).join('')}</select>`:'';
     return `<label class="dc-ti${kid?' dc-kid':''}${av?'':' dc-na'}"><input type="checkbox" data-dct="${t.id}"${on?' checked':''}${av?'':' disabled'}> <span>${esc(t.t)}</span>${av?'':' <small>(ไม่มีข้อมูล)</small>'}</label>${sc}`; };
   return TREE[m].map(t=>`<div class="dc-tg">${item(t)}${(t.kids||[]).map(k=>item(k,1)).join('')}</div>`).join(''); }
-function optsHtml(){
+function optsHtml(c){
   const m=S.mode, P=Object.keys(PAPER).map(p=>`<option${S[m].paper===p?' selected':''}>${p}</option>`).join('');
   let h=`<div class="dc-og"><b>ข้อมูลจาก</b><select data-dco="src">${[['auto','อัตโนมัติ'],['support','Support'],['anchor','Anchor'],['both','Support + Anchor']].map(([v,t])=>`<option value="${v}"${S.src===v?' selected':''}>${t}</option>`).join('')}</select></div>
    <div class="dc-og"><b>กระดาษ</b><select data-dco="paper">${P}</select> <label><input type="checkbox" data-dco="frame"${S.frame?' checked':''}> กรอบ + Title block</label></div>`;
@@ -12839,6 +13242,9 @@ function onClick(e){ const a=e.target.closest('[data-dca]'), m=e.target.closest(
   if(!a) return; e.preventDefault(); const k=a.dataset.dca;
   if(k==='close') close(); else if(k==='tb2nologo'){ S.tb2=Object.assign({},TB2D,S.tb2||{}); S.tb2.logo=''; S.tb2open=1; save(); render(); } else if(k==='rsreset'){ S.rs=Object.assign({},DEF.rs); save(); render(); } else if(k==='gen') render(); else if(k==='print') print(); else if(k==='save') saveFile(); else if(k==='csv') saveCsv();
   else if(k==='reset'){ Object.keys(S.edits).filter(x=>x.indexOf(S.mode+':')===0).forEach(x=>delete S.edits[x]); if(S.mode==='calc') S.notes=''; if(S.mode==='boq') S.boq.unit={}; save(); render(); }
+  else if(k==='conall'){ const st=conSt(); st.pick='all'; save(); render(); }
+  else if(k==='connone'){ const st=conSt(); st.pick='sel'; st.sel={}; st.lib=[]; save(); render(); }
+  else if(k==='condel'){ const st=conSt(); st.lib=st.lib.filter(x=>x!==a.dataset.id); save(); render(); }
   else if(k==='all'||k==='none'){ S[S.mode].off={}; if(k==='none') TREE[S.mode].forEach(t=>{ S[S.mode].off[t.id]=1; (t.kids||[]).forEach(x=>S[S.mode].off[x.id]=1); }); save(); render(); } }
 function onChange(e){ const t=e.target;
   if(t.dataset.dcrs){ const k=t.dataset.dcrs; S.rs=Object.assign({},DEF.rs,S.rs||{}); S.rs[k]=k==='fs'?Math.min(20,Math.max(7,parseFloat(t.value)||DEF.rs.fs)):t.value; save(); render(); return; }
@@ -12851,6 +13257,11 @@ function onChange(e){ const t=e.target;
     S.tb2[k]=t.value; save(); render(); return; }
   if(t.dataset.dcsc){ S.dwg.scale[t.dataset.dcsc]=t.value; save(); render(); return; }
   if(t.name==='dcLvl'){ S.lvl=t.value; save(); render(); return; }
+  /* v2.9.11 เลือกจุดต่อทีละเบอร์ */
+  if(t.name==='dcConPick'){ const st=conSt(); st.pick=t.value==='sel'?'sel':'all'; if(st.pick==='sel'&&!Object.keys(st.sel).length&&last.c) conList(last.c).forEach(x=>st.sel[x.id]=true); save(); render(); return; }
+  if(t.name==='dcDwgLvl'){ S.dwg.lvl=t.value==='sum'?'sum':'full'; save(); render(); return; }
+  if(t.dataset.dccon){ const st=conSt(); if(t.checked) st.sel[t.dataset.dccon]=true; else delete st.sel[t.dataset.dccon]; save(); render(); return; }
+  if(t.dataset.dco==='conpick'){ const id=t.value; if(!id) return; const st=conSt(); if(id.indexOf('L:')===0){ if(st.lib.indexOf(id)<0) st.lib.push(id); if(st.pick!=='sel'){ st.pick='sel'; st.sel={}; } } else { st.pick='sel'; st.sel={}; st.sel[id]=true; } save(); render(); return; }
   if(t.name==='dcFlow'){ S.flow=t.value==='page'?'page':'cont'; save(); render(); return; }
   const o=t.dataset.dco; if(o){ const v=t.type==='checkbox'?t.checked:t.value;
     if(o==='src') S.src=v; else if(o==='frame') S.frame=v; else if(o==='tbpos') S.tbpos=v; else if(o==='tbo') S.tbo=Math.min(30,Math.max(3,parseFloat(v)||9)); else if(o==='zoom'){ S.zoom=v; save(); zoom(); return; } else if(o==='paper') S[S.mode].paper=v; else if(S.mode==='dwg'&&(o==='dims'||o==='marks')) S.dwg[o]=v; else if(S.mode==='boq') S.boq[o]=(t.type==='number')?(+v||0):v;
@@ -12869,8 +13280,8 @@ function setMode(m){ if(!TREE[m]) m='calc'; S.mode=m; save(); render(); }
    - วัดขนาดไม่ได้ (ซ่อนอยู่) → คงเป็นหน้าเดียวต่อเนื่อง (พิมพ์ก็ไหลต่อกัน) */
 function paginate(paper,c){
   const src=paper&&paper.querySelector('.dc-sheet[data-flow]'); if(!src) return 0;
-  const sb=src.querySelector('.dc-body'), head=src.querySelector('.dc-head'), foot=src.querySelector('.dc-foot');
-  const relabel=()=>{ const all=[...paper.querySelectorAll('.dc-sheet')], N=all.length; all.forEach((x,i)=>{ x.dataset.pg=i+1; const f=x.querySelector('.dc-foot'); if(f&&c) f.innerHTML=titleFoot(c,i+1,N); }); return N; };
+  const sb=src.querySelector(':scope>.dc-body'), head=src.querySelector(':scope>.dc-head'), foot=src.querySelector(':scope>.dc-foot'); // v2.9.11 :scope> — กันไปจับ .dc-foot ที่ซ้อนในเนื้อหา (แบบขยายจุดต่อ)
+  const relabel=()=>{ const all=[...paper.children].filter(x=>x.classList.contains('dc-sheet')), N=all.length; all.forEach((x,i)=>{ x.dataset.pg=i+1; const f=x.querySelector(':scope>.dc-foot'); if(f&&c) f.innerHTML=titleFoot(c,i+1,N); }); return N; };
   if(!src.offsetHeight||!sb.offsetHeight){ src.removeAttribute('data-flow'); src.classList.add('dc-flow1'); relabel(); return 1; }
   const [,H]=paperDim('calc');
   const mk=()=>{ const x=src.cloneNode(false); x.removeAttribute('data-flow'); x.classList.remove('dc-flow'); x.classList.add('dc-fpage'); x.style.height=H+'mm'; x.style.minHeight=H+'mm';
@@ -12901,13 +13312,19 @@ function paginate(paper,c){
     if(!alone||rest){ const carry=[]; while(cb.children.length>1&&isH(cb.lastElementChild)) carry.unshift(cb.removeChild(cb.lastElementChild)); if(carry.length) q.unshift(...carry); }
     cur=mk(); cb=cur.querySelector('.dc-fbody'); pages.push(cur); }
   if(!cb.childNodes.length){ cur.remove(); pages.pop(); }
-  src.remove(); relabel(); return pages.length; }
+  /* v2.9.11 ตรวจซ้ำทุกหน้า: ถ้ายังล้น (เช่น เนื้อหายาวทีละเบอร์) → ย้ายท้ายหน้าไปต้นหน้าถัดไป (หัวข้อไม่ค้างท้ายหน้า) */
+  for(let i=0;i<pages.length&&i<400;i++){ const pg=pages[i]; if(pg.classList.contains('dc-tall')) continue; const b=pg.querySelector('.dc-fbody'), ov=()=>b.scrollHeight>b.clientHeight+1, mv=[];
+    while(ov()&&b.children.length>1) mv.unshift(b.removeChild(b.lastElementChild));
+    if(mv.length) while(b.children.length>1&&isH(b.lastElementChild)) mv.unshift(b.removeChild(b.lastElementChild));
+    if(!mv.length) continue; let nx=pages[i+1]; if(!nx){ nx=mk(); pages.push(nx); } const nb=nx.querySelector('.dc-fbody'); for(let k=mv.length-1;k>=0;k--) nb.insertBefore(mv[k],nb.firstChild); }
+  src.remove(); relabel();
+  return pages.length; }
 let last={html:'',c:null};
 function render(){
   build(); const p=$('dcPop'), c=ctx(); last.c=c;
   p.querySelectorAll('[data-dcm]').forEach(b=>{ const on=b.dataset.dcm===S.mode; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
   p.querySelector('[data-dca="csv"]').hidden=S.mode!=='boq';
-  $('dcTree').innerHTML=treeHtml(c); $('dcOpts').innerHTML=optsHtml();
+  $('dcTree').innerHTML=treeHtml(c); $('dcOpts').innerHTML=optsHtml(c)+(c?conOpts(c):'');
   p.querySelectorAll('[data-dcpj]').forEach(i=>{ if(document.activeElement!==i) i.value=(($(i.dataset.dcpj)||{}).value)||''; });
   const z=p.querySelector('[data-dco="zoom"]'); if(z) z.value=S.zoom;
   let html=''; try{ html=S.mode==='dwg'?dwgHtml(c):(S.mode==='boq'?boqHtml(c):calcHtml(c)); }catch(err){ console.error(err); html=`<div class="dc-sheet"><p class="dc-ng">สร้างเอกสารไม่สำเร็จ: ${esc(err.message)}</p></div>`; }
@@ -12939,7 +13356,7 @@ function print(){ const pa=$('dcPaper'); if(!pa) return; let st=$('dcPageCss'); 
   document.body.classList.add('dc-printing'); const z=pa.style.zoom; pa.style.zoom=1;
   setTimeout(()=>{ try{ window.print(); }catch(e){} setTimeout(()=>{ document.body.classList.remove('dc-printing'); pa.style.zoom=z; st.textContent=''; },600); },60); }
 
-window.DocCenter={open,close,render,setMode,ctx,parts:()=>ctx().parts,state:S,TREE,boqRows:()=>boqRows(ctx()),boqCsv,docHtml,saveFile,print,_elev:(s,o)=>elevSvg(ctx(),s,o||{}),autoScale,
+window.DocCenter={open,close,render,setMode,ctx,parts:()=>ctx().parts,state:S,TREE,boqRows:()=>boqRows(ctx()),boqCsv,docHtml,saveFile,print,_elev:(s,o)=>elevSvg(ctx(),s,o||{}),plateSvg,autoScale,
   get isOpen(){ const p=$('dcPop'); return !!(p&&p.classList.contains('open')); }};
 })();
 

@@ -35,14 +35,14 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(d.querySelector('.app-tab.active').dataset.tab==='support','หลังส่งกลับ → เปิดหน้า Support (รูปคำนวณใหม่)');
  const ab=$('asyBar'); ok(ab&&!ab.hidden&&/รับค่าจาก Anchor/.test(ab.textContent)&&/→/.test(ab.textContent),'แถบ ⇄ เชื่อมกับ Anchor แสดงค่าที่เปลี่ยน: '+ab.querySelector('.asy-msg').textContent.slice(0,90));
  /* แรงไปมา: แก้แรงใน Support → ตาราง Anchor อัปเดตเอง */
- const ld=d.querySelector('.sp-ld'); const v0=+ld.value; ld.value=String(v0*2+50); ev(ld,'input'); U.compute(); await sleep(200);
+ const ld=d.querySelector('.sp-ld'); const v0=+ld.value; ld.value=String(v0*2+50); ev(ld,'input'); U.compute(); await sleep(450);
  const rows1=U.lcRows(0), lc1=[...d.querySelectorAll('#lcTable tbody tr')];
  ok(JSON.stringify(rows1.map(x=>x.Nua))!==JSON.stringify(rows0.map(x=>x.Nua))||JSON.stringify(rows1.map(x=>x.Vua))!==JSON.stringify(rows0.map(x=>x.Vua)),'แก้แรงใน Support → แรงที่จุดยึดเปลี่ยน');
  ok(lc1.length===rows1.length&&lc1.every((tr,i)=>+tr.querySelector('.lc-Nua').value===rows1[i].Nua&&+tr.querySelector('.lc-Vua').value===rows1[i].Vua),'ซิงก์อัตโนมัติ: ตาราง Load Case หน้า Anchor = แรงใหม่ทันที');
  ok($('anchorSize').value===r.anc.size,'ซิงก์แรงไม่แตะขนาด Anchor ที่เลือกในหน้า Anchor ('+$('anchorSize').value+')');
  /* แก้แรงเองในหน้า Anchor → ไม่ทับ */
  const n1=lc1[0].querySelector('.lc-Nua'); n1.value='1234'; ev(n1,'input');
- ld.value=String(v0); ev(ld,'input'); U.compute(); await sleep(200);
+ ld.value=String(v0); ev(ld,'input'); U.compute(); await sleep(500);
  ok(d.querySelector('#lcTable tbody tr .lc-Nua').value==='1234'&&AS.state.edited,'แรงที่แก้เองในหน้า Anchor ไม่ถูกทับ + แจ้งเตือน');
  AS.pull(true); await sleep(60); ok(+d.querySelector('#lcTable tbody tr .lc-Nua').value===U.lcRows(0)[0].Nua&&!AS.state.edited,'🔄 ดึงแรง → ใช้แรงล่าสุดจาก Support');
  AS.setAuto(false); ld.value=String(v0*3); ev(ld,'input'); U.compute(); await sleep(150);
@@ -60,7 +60,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  /* ---------- ชุดคำสั่งหน้าแก้ไข Anchor ---------- */
  const AE=w.AnchorEditor; AE.open(); await sleep(60);
  const C=$('aeCmds'), gl=[...C.querySelectorAll('.ae-cg>small')].map(x=>x.textContent);
- ok(gl.join('|')==='ตรวจสอบ|มุมมอง 3D|เชื่อม Support|ปิด','ชุดคำสั่งกลุ่มเดียว: '+gl.join(' · '));
+ ok(gl.join('|')==='ออกแบบ · ตรวจสอบ · ส่ง Support|มุมมอง 3D|ปิด','ชุดคำสั่งกลุ่มเดียว: '+gl.join(' · '));
  const ae=$('aeFull'); const cnt=k=>ae.querySelectorAll(`[data-ae="${k}"]`).length;
  ok(cnt('upd')===1&&cnt('auto')===1&&cnt('close')===1&&C.contains(ae.querySelector('[data-ae="close"]')),'ไม่มีปุ่มซ้ำ: 🔄 อัปเดต · ⚙️ ปรับอัตโนมัติ · ✔ ปิด อย่างละ 1 ปุ่ม');
  ok(ae.querySelectorAll('[data-aev]').length===4&&!ae.querySelector('.ae-3dbar')&&[...ae.querySelectorAll('[data-aev]')].every(b=>C.contains(b)),'มุมมอง 3D ย้ายเข้าชุดคำสั่ง (ไม่ซ้ำด้านข้าง)');
@@ -70,7 +70,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(!AE.isOpen&&d.querySelector('.app-tab.active').dataset.tab==='support'&&U._st.last.pcs.some(p=>Math.abs(p.pl.tp-3.2)<1e-9),'กด ⇄ ในหน้าแก้ไข → ปิด + ส่งค่ากลับ Support (t = 32 มม.)');
  /* ยกเลิกการเชื่อม */
  w.showAppTab('anchor'); await sleep(40); $('ssBack').querySelector('[data-ssb="x"]').click(); await sleep(20);
- ok(!SS.state.sent&&$('aeCmds').querySelector('[data-ae="sync"]').disabled,'✕ ยกเลิกการเชื่อม → ปุ่มส่งกลับปิด');
+ ok(!SS.state.sent&&$('aeCmds').querySelector('[data-ae="pull"]').disabled&&!$('aeCmds').querySelector('[data-ae="sync"]').disabled,'✕ ยกเลิกการเชื่อม → ปุ่มดึงแรงปิด · ปุ่มส่งยังใช้ได้ (เลือกจุดใหม่)');
  const real=errors.filter(e=>!/getContext|not implemented/i.test(e)); ok(!real.length,'ไม่มี error ('+real.slice(0,2).join(' | ')+')');
  console.log(fails?`${fails} FAILED`:'ALL PASS'); process.exit(fails?1:0);
 })();

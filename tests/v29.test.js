@@ -25,7 +25,7 @@ const vis=g=>!g.hidden;
  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true})); ok(!P.classList.contains('open'),'Esc ปิดหน้าต่าง');
  w.calculateAll(); if(w.update) w.update(); await sleep(60);
  ok(/โรงงาน JL5/.test($('reportTitleBlock').textContent)&&/Base plate C1/.test($('reportTitleBlock').textContent),'ค่าข้อมูลโครงการยังใช้ในหัวรายงาน');
- w.Ribbon.tab='input'; ok(grp().join('|')==='แท็บป้อนค่า|แก้ไข','Anchor · ป้อนค่า: '+grp().join('|'));
+ w.Ribbon.tab='input'; ok(grp().join('|')==='แท็บป้อนค่า|แก้ไข|ออกแบบ · ส่ง Support','Anchor · ป้อนค่า: '+grp().join('|'));
  w.Ribbon.tab='view'; ok(grp().join('|')==='ผลตรวจ · รายงาน|รูป','Anchor · แสดงผล: '+grp().join('|'));
  w.Ribbon.tab='help'; ok(grp().join('|')==='คู่มือ'&&R.querySelector('#rbHelp').querySelectorAll('button').length===2,'ช่วยเหลือ: 📖 คู่มือ + 📚 เอกสารอ้างอิง');
  /* ---------- แท็บป้อนค่า Anchor ---------- */

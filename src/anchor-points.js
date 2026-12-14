@@ -191,6 +191,7 @@ function init(){
       P.busy=true; try{ P.list.forEach(pt=>{ restore(pt.s); calcNow(); pt.sum=summary(lastAll(),pt.s); }); }finally{ P.busy=false; }
       restore(P.list[P.active].s); calcNow(); render(); } }catch(e){ P.list=[]; }
 }
-window.AnchorPoints={load,select,setViewMode,autoAll,autoOne,clear,computeAll,render,snap,restore,state:P};
+window.AnchorPoints={load,select,setViewMode,autoAll,autoOne,clear,computeAll,render,snap,restore,state:P,
+  /* v2.9.11 สรุปผลตรวจของจุดที่แสดงอยู่ (ใช้ส่งรอยต่อกลับ Support) */ curSum:()=>{ try{ return summary(lastAll(),snap()); }catch(e){ return null; } }};
 init();
 })();
