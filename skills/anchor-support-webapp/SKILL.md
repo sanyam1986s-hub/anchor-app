@@ -173,3 +173,16 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - console.js: `.cmd-kpis.kpi-off` เมื่อ tab=anchor · support.css: #spInTabs ตัวแปร --sp-lb/--sp-lb2/--sp-lbl/--sp-lbt/--sp-lba (ฟ้าอ่อน + น้ำเงินเข้ม) กับ .sp-intab/.sp-tpl/.sp-mode
 - คู่มือ 7.19 hp-doc (FIG dc_top, dc_side, dc_elev, dc_boq, ap_pop, ae_optpic, ae_fixes, ae_coords, sp_intabs · EX dc_calc, dc_dwg, dc_boq, ap_case, ap_res, ap_auto, ae_fix)
 - tests: v292.test.js (เอกสาร) · v292bolt.test.js (รูปแบบ Bolt/ล็อกคอนกรีต/รูป/ปุ่มแก้/ฟ้าอ่อน) · v29 คลิกทางเลือกเปลี่ยนเป็น dblclick · v21 ผ่านด้วย inputEdges · release รวม 26 ชุด
+
+## v2.9.3 — แบบ 6 Support ท่อดับเพลิง (14 ธ.ค. 2569)
+- `SupportEngine.TEMPLATES.T6`: แผ่นยึดข้างคานคอนกรีต (A, Fixed) → AB แขนบน (a) → BC เสาสั้น (H) → C–E–P–T แขนล่าง (P = จุดแขวนท่อ ที่ L จากผนัง, T = ปลายยื่น e) + ค้ำยัน BE (truss) · `t6Geo(p)` บังคับ a < E < P
+- ฟิลด์ใหม่ของ template: `defSec` (หน้าตัดตั้งต้นต่อแบบ), `plateDef` (ค่าแผ่น/คอนกรีตเมื่อเข้าแบบ — ล็อก แล้วคืนค่าเดิมเมื่อออก ผ่าน `tplSwitch` ใน support-ui), `pipe` (แสดงการ์ด 💧 #spPipe), `mountDef`/`mountPos` (แทน beam เดิม)
+- `SupportEngine.PIPES` / `pipeWeight(name|'6in', span)`: Sch40 เหล็ก π(OD−t)t·7850 + น้ำ π/4·ID²·1000 → D ต่อจุดแขวน · ค่าอ้างอิงชิ้นส่วนแขวน 5W + 250 lb (ข้อมูลเท่านั้น)
+- ค่าตัวเลือก select ห้ามมีเครื่องหมาย " (opts ไม่ escape) → ใช้ '6in'
+- แบบ 6 ค่าตั้งต้นยึดข้างคาน คสล. 20×40 (ผู้ใช้ "คานปูน"): ha = b, cedge = (h − N)/2 · ส่ง Anchor panelH = h, panelW = B + 2·max(c, h)
+- ผลตัวอย่างตามสเก็ตช์ (6" @4.6 ม., L 70, C100 ทุกชิ้น, แผ่น 15×15×0.6, M12 hef 9, คาน 20×40): Member ผ่าน (สูงสุด ~0.32) · แผ่น DG1 ~2.3 ไม่ผ่าน · Anchor ~3.5 ไม่ผ่าน → แนะนำแผ่นใหญ่/หนาขึ้นและ Anchor 4 ดอก
+- **จุดยึด (mount) ทุกแบบ** — engine: `MOUNT_TYPES` {rcWall, rcBeam, rcCol, stBeam, stCol}, `MOUNT_DEF`, `mountOf(cfg,k)` (รวม MOUNT_DEF[ชนิดที่ผู้ใช้เลือก] + template.mountDef + cfg.mounts[k]; ถ้าเปลี่ยนชนิดจากค่า template ห้ามเอา b,h ของ template มาปน), `mountName`, `mountLabel` (เปลี่ยนชื่อแผ่น), `mountConcrete(m,face,pl,base)` → {ha,W,H,c} ส่ง Anchor, `steelBoltCheck` (AISC J3.6/J3.7/J3.11/J3.4 + ปีก/เอวดัดเฉพาะที่ √(4.44Tb′/(pFu)))
+- template.mountPos = เลือก ข้าง/บน ได้ (เฉพาะ T6 จุด A) · T6 บน: โหนด A C B E P T, แผ่น face floor, member AC/CB/BE/EP/CE(truss)/PT, ตรวจเอียงยอดเสา B
+- UI: เก็บใน hidden `#sp_mounts` = JSON {T1:[...],T6:[...]} (snapshot เก็บอัตโนมัติ) · `SupportUI.mountOpen(k)/setMounts(tpl,arr)/mountsOf/mountTxt/mountBox` · popup `#spMountPop` (data-mp-t / data-mp-pos / data-mp-f / data-mp-ok / data-mp-k) · แถบ `#spMountBar` · ปุ่ม `[data-spm-open=k]` · mountSync() ตั้ง sp_ha/sp_cedge สำหรับจุด 0 คอนกรีต · แผ่นเหล็ก: entry.sb, แถวสรุป "Bolt ยึด…", กล่อง .sp-anc-st แทนส่ง Anchor
+- doc-center: bboxS ใช้ plates[0].face + mountBox · mountDoc() วาดคาน/เสา คสล. (hatch) หรือ H เหล็ก · แผ่น steel วาด Bolt + น็อตสองด้าน, ไม่มี hef/grout · BOQ P.bolt (mount:true) "Bolt ยึดแผ่นกับเหล็ก" · calc des-plate มีแถว Bolt + "จุดยึด:" + steps J3
+- test: tests/v293.test.js (40 ข้อ: ท่อ, popup, คานเหล็ก, วางบนคาน, T1 เสาเหล็ก, T4 เสาคอนกรีต, snapshot, DocCenter)

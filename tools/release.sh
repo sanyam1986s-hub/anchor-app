@@ -8,7 +8,7 @@ python3 tools/build.py "$VER" "$DATE"
 [ -f icons/icon-512.png ] || node tools/make_icons.js icons
 node tools/make_help.js
 python3 tools/build.py "$VER" "$DATE"
-for t in tests/engine.test.js tests/v2test.js tests/v21test.js tests/v22test.js tests/v22mp.test.js tests/v22ax.test.js tests/v22conn.test.js tests/v23mobile.test.js tests/v24dual.test.js tests/v241report.test.js tests/v25loads.test.js tests/v251editor.test.js tests/v252layout.test.js tests/v253verify.test.js tests/v253auto.test.js tests/v254opts.test.js tests/v255joint.test.js tests/v26merge.test.js tests/v27model.test.js tests/v28send.test.js tests/v281sec.test.js tests/v282mdl.test.js tests/v29.test.js tests/v291.test.js tests/v292.test.js tests/v292bolt.test.js; do
+for t in tests/engine.test.js tests/v2test.js tests/v21test.js tests/v22test.js tests/v22mp.test.js tests/v22ax.test.js tests/v22conn.test.js tests/v23mobile.test.js tests/v24dual.test.js tests/v241report.test.js tests/v25loads.test.js tests/v251editor.test.js tests/v252layout.test.js tests/v253verify.test.js tests/v253auto.test.js tests/v254opts.test.js tests/v255joint.test.js tests/v26merge.test.js tests/v27model.test.js tests/v28send.test.js tests/v281sec.test.js tests/v282mdl.test.js tests/v29.test.js tests/v291.test.js tests/v292.test.js tests/v292bolt.test.js tests/v293.test.js; do
   [ -f "$t" ] && { echo "== $t"; node "$t" index.html; }
 done
 mkdir -p versions

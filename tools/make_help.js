@@ -414,6 +414,64 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       EX.dc_boq=rows.slice(0,6).map(r=>`${r.mark} ${r.qty.toFixed(1)} ${r.unit}`).join(' · ')+` · รวมทั้งสิ้น ${((($('dcView').querySelector('.dc-grand')||{}).textContent||'').match(/[\d,]+\.\d+/)||['-'])[0]} บาท (ราคาประมาณ แก้ได้)`;
       DC.close(); const tb0=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb0) tb0.click(); await sleep(200); }
   }catch(e){ console.log('v2.9.2 doc fig error',e&&e.stack); }
+  /* ---------- v2.9.3 แบบ 6 — Support ท่อดับเพลิง ยึดข้างคานคอนกรีต (ตัวอย่างหน้างานจริงตามสเก็ตช์) ---------- */
+  try{ const U=w.SupportUI, SE=w.SupportEngine; if(U&&SE&&SE.TEMPLATES.T6){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl, mode0=U._st.mode;
+      const aIds=['anchorType','anchorSize','steelGrade','fc','hef','panelW','panelH','ha','concreteCond','abrgInput','p3B','p3N','p3T'], aKeep={}; aIds.forEach(i=>{ if($(i)) aKeep[i]=$(i).value; });
+      const aRows=[...d.querySelectorAll('#coordTable tbody tr')].map(tr=>[+tr.querySelector('.bx').value,+tr.querySelector('.by').value]);
+      const aLc=$('lcTable').querySelector('tbody').innerHTML, aPc=Object.assign({},w.ANCHOR_PLATE_C||{x:0,y:0});
+      const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
+      d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(350);
+      FIG.t6_card=shot(d.querySelector('.sp-tpl[data-tpl="T6"]'));
+      FIG.t6_pipe=shot($('spPipe').querySelector('.sp-pipe')||$('spPipe'));
+      d.querySelector('.sp-mode[data-mode="check"]').click(); await sleep(200);
+      ['arm','post','brace'].forEach(g=>{ $('sp_s_'+g).value='C-100x50x5x7.5'; ev($('sp_s_'+g),'change'); }); await sleep(400);
+      const dg=d.querySelector('.sp-dg[data-dg="G"]'); if(dg){ dg.click(); await sleep(80); } FIG.t6_2d=`<div class="hp-shot" inert>${svgFig('spSvg',640)}</div>`;
+      let L=U._st.last; const pw=SE.pipeWeight('6in',4.6), P=L.pcs[0], mx=L.mcs.reduce((a,b)=>b.chk.ratio>a.chk.ratio?b:a), df=L.dfs[0];
+      EX.t6_case=`Support ท่อดับเพลิง 6" Sch 40 ใต้โครงหลังคา · แขวนห่างกัน 4.6 ม. · แผ่นยึดข้างคานคอนกรีต 20 × 40 cm · f'c ${L.cfg.fc} ksc · ระยะ a 12 · H 30 · L<sub>b</sub> 36 · L 70 · e 10 cm · เหล็กรางน้ำ C-100×50×5×7.5 ทุกชิ้น · แผ่น 150×150×6 มม. · Anchor 2 ดอก (1 ต่อแถว)`;
+      EX.t6_load=`น้ำหนักท่อ ${pw.ws.toFixed(2)} + น้ำ ${pw.ww.toFixed(2)} = ${pw.w.toFixed(2)} kg/m × 4.6 ม. → D = ${pw.D.toFixed(1)} ≈ ${Math.round(pw.D)} kg · L = 115 kg · U2: 1.2(${Math.round(pw.D)}) + 1.6(115) = ${(1.2*Math.round(pw.D)+1.6*115).toFixed(0)} kg (+ น้ำหนักเหล็กเอง) · ชิ้นส่วนแขวน (NFPA 13) ≥ 5 × ${pw.D.toFixed(1)} + 113.4 = ${(5*pw.D+113.4).toFixed(0)} kg`;
+      EX.t6_res=`โมเมนต์ที่แผ่นยึด M<sub>u</sub> = ${f1(Math.abs(L.an.res[(L.cfg.combos.find(c=>c.ult)||{}).id||'U2'].reactions.A.Mz)/100)} kg-m · Member สูงสุด ${mx.m.id} ratio ${f3(mx.chk.ratio)} ✔ · ค้ำยัน BE ${f3(L.mcs.find(x=>x.m.id==='BE').chk.ratio)} ✔ · การโก่งตัวที่จุดแขวน ${f3(df.val)} ≤ ${f3(df.lim)} cm ✔ · รอยเชื่อม ${(L.cfg.w*10).toFixed(0)} มม. ratio ${f3(P.w.wc.ratio)} ${P.w.wc.ok?'✔':'✘'} · <b>แผ่น 6 มม. DG1 ratio ${f3(P.w.pc.ratio)} ${P.w.pc.ok?'✔':'✘ ไม่ผ่าน'}</b> · แรงดึง Anchor ตัวบน T<sub>u</sub> = ${Math.round(P.w.pc.Tu)} kg`;
+      /* v2.9.3 Popup จุดยึด — รูปจริงจากโปรแกรม + ตัวอย่างค่าจริง */
+      try{ const mp=()=>$('spMountPop'), mf=(f,v)=>{ const i=mp().querySelector(`[data-mp-f="${f}"]`); if(i){ i.value=v; ev(i,'input'); } };
+        FIG.mnt_bar=shot($('spMountBar'));
+        d.querySelector('[data-spm-open="0"]').click(); await sleep(80); FIG.mnt_pop=shot(mp().querySelector('.spm-box')||mp());
+        mp().querySelector('[data-mp-t="stBeam"]').click(); await sleep(40); FIG.mnt_pop_st=shot(mp().querySelector('.spm-box')||mp());
+        mp().querySelector('[data-mp-ok]').click(); await sleep(450); let Ls=U._st.last, Ps=Ls.pcs[0], sb=Ps.sb||{};
+        FIG.mnt_bolt=shot(d.querySelector('.sp-anc-st')||$('spSummary'));
+        EX.mnt_steel=`เปลี่ยนจุดยึด A เป็น <b>ข้างคานเหล็ก ${Ps.mnt.sec}</b> · Bolt ${Ps.mnt.bd} ${Ps.mnt.bg} · แผ่น ${(Ps.pl.tp*10).toFixed(0)} มม. ยึดกับเอวคาน t<sub>w</sub> ${(sb.ts*10).toFixed(1)} มม. → เฉือน ${f3(sb.rV)} · ดึงร่วมเฉือน ${f3(sb.rT)} · แบกทาน ${f3(sb.rB)} · ระยะ ${f3(sb.rG)} · เอวรับดัดเฉพาะที่ ${f3(sb.rF)} → <b>ratio ${f3(sb.ratio)} ${sb.ok?'✔ ผ่าน':'✘ ไม่ผ่าน'}</b>${sb.ok?'':' — Bolt 1 ตัวต่อแถวดึงเอวคานบางให้ดัด → เพิ่ม Bolt เป็น 2 ตัวต่อแถว ยึดที่ปีกคาน หรือใส่แผ่นเสริมเอว (Stiffener)'}`;
+        d.querySelector('[data-spm-open="0"]').click(); await sleep(60); mp().querySelector('[data-mp-t="rcBeam"]').click(); mp().querySelector('[data-mp-pos="top"]').click(); await sleep(30); mf('b',25); mf('h',50); await sleep(30);
+        FIG.mnt_pop_top=shot(mp().querySelector('.spm-box')||mp());
+        mp().querySelector('[data-mp-ok]').click(); await sleep(450); const Lt=U._st.last, Pt=Lt.pcs[0], sw=Lt.dfs.find(x=>/ยอดเสา/.test(x.name)), mxt=Lt.mcs.reduce((a,b)=>b.chk.ratio>a.chk.ratio?b:a);
+        if(dg){ d.querySelector('.sp-dg[data-dg="G"]').click(); await sleep(80); } FIG.mnt_top_2d=`<div class="hp-shot" inert>${svgFig('spSvg',640)}</div>`;
+        EX.mnt_top=`<b>วางบนคานคอนกรีต 25 × 50 cm</b> (เสาตั้งจาก A ขึ้นไป B แล้วยื่นแขนไปจุดแขวน P) → แผ่นยึดเป็นแผ่นฐานบนหลังคาน · h<sub>a</sub> = h = 50 cm · ระยะขอบ c = (25 − ${Pt.pl.N})/2 = ${((25-Pt.pl.N)/2).toFixed(1)} cm · Member วิกฤต ${mxt.m.id} ratio ${f3(mxt.chk.ratio)} · การเอียงตัวที่ยอดเสา ${sw?f3(sw.val)+' ≤ '+f3(sw.lim)+' cm '+(sw.ok?'✔':'✘'):'-'}`;
+        U.setMounts('T6',[]); U.compute(); await sleep(400);
+        d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(350); d.querySelector('[data-spm-open="1"]').click(); await sleep(60);
+        mp().querySelector('[data-mp-t="stCol"]').click(); await sleep(30); FIG.mnt_pop_t1=shot(mp().querySelector('.spm-box')||mp()); mp().querySelector('[data-mp-ok]').click(); await sleep(450);
+        const L1=U._st.last, P1=L1.pcs[L1.pcs.length-1]; EX.mnt_t1=`แบบ 1 จุด D (ค้ำยัน) ยึดข้าง<b>เสาเหล็ก ${P1.mnt.sec}</b> ด้วย Bolt ${P1.mnt.bd} → ratio ${f3(P1.sb.ratio)} ${P1.sb.ok?'✔':'✘'} · จุด A ยังเป็นผนังคอนกรีต (ส่งตรวจ Anchor ตามเดิม)`;
+        U.setMounts('T1',[]); U.compute(); await sleep(300);
+        d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(350); d.querySelector('.sp-mode[data-mode="check"]').click(); await sleep(200);
+        ['arm','post','brace'].forEach(g=>{ $('sp_s_'+g).value='C-100x50x5x7.5'; ev($('sp_s_'+g),'change'); }); await sleep(400);
+      }catch(e){ console.log('mount fig error',e&&e.stack); }
+      let anc='-', anc2='-'; try{
+        U.sendToAnchor(0); await sleep(300); if(w.update) w.update(); await sleep(80);
+        const ca=w.calculateAll(), r=ca.list[ca.governIdx].res, I=r.inputs;
+        anc=`ส่งไปหน้า Anchor: ${I.atype} ${I.sizeKey} h<sub>ef</sub> ${I.hef} cm · h<sub>a</sub> ${I.ha} cm · คอนกรีต ${I.panelW} × ${I.panelH} cm · N<sub>ua</sub> ${I.Nua} kg · V<sub>ua</sub> ${I.Vua} kg → φN<sub>n</sub> ${Math.round(r.phiNn)} kg · ratio ${f3(r.ratioN)} ${r.ok?'✔':'✘ ไม่ผ่าน'}`;
+        w.showAppTab('support'); await sleep(100);
+        ['sp_ptp','sp_pn','sp_pB','sp_pN'].forEach(id=>delete U._st.lock[id]); d.querySelector('.sp-mode[data-mode="design"]').click(); await sleep(900);
+        const L2=U._st.last, P2=L2.pcs[0];
+        U.sendToAnchor(0); await sleep(300); if(w.update) w.update(); await sleep(80);
+        const ca2=w.calculateAll(), r2=ca2.list[ca2.governIdx].res;
+        anc2=`โหมดวิเคราะห์และออกแบบ (ปลดล็อกแผ่น): หน้าตัด ${L2.mcs[0].m.sec.name} · แผ่น ${P2.pl.B}×${P2.pl.N} cm หนา ${(P2.pl.tp*10).toFixed(0)} มม. Anchor ${P2.pl.nPerRow*2} ดอก · DG1 ${f3(P2.w.pc.ratio)} · T<sub>u</sub> ${Math.round(P2.w.pc.Tu)} kg · Anchor ${r2.inputs.sizeKey} h<sub>ef</sub> ${r2.inputs.hef} ratio ${f3(r2.dcr)} ${r2.ok?'✔':'✘ → เพิ่มขนาด/ความลึกฝังด้วย ⚡ Auto ในหน้า Anchor'}`;
+      }catch(e){ console.log('t6 anchor ex error',e&&e.stack); }
+      EX.t6_anc=anc; EX.t6_design=anc2;
+      w.showAppTab('anchor'); await sleep(40); if($('ssBack')) { const x=$('ssBack').querySelector('[data-ssb="x"]'); if(x) x.click(); }
+      aIds.forEach(i=>{ if(aKeep[i]!=null&&$(i)) $(i).value=aKeep[i]; });
+      { const tb=d.querySelector('#coordTable tbody'); tb.innerHTML=''; aRows.forEach(([x,y])=>tb.appendChild(w.boltRow(x,y))); w.renumberBolts(); }
+      $('lcTable').querySelector('tbody').innerHTML=aLc; if(w.renumberLC) w.renumberLC(); w.ANCHOR_PLATE_C=aPc; w.update(); await sleep(60);
+      w.showAppTab('support'); await sleep(60);
+      const tb0=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb0) tb0.click(); await sleep(250);
+      const mb=d.querySelector(`.sp-mode[data-mode="${mode0}"]`); if(mb) mb.click(); await sleep(250); w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.9.3 T6 fig error',e&&e.stack); }
   try{ const AL=w.AnchorLayout, AP=w.AnchorPattern, AE=w.AnchorEditor; if(AL&&AP&&AE){ w.showAppTab('anchor'); await sleep(80);
       const ids=['anchorType','anchorSize','steelGrade','fc','hef','panelW','panelH','ha','concreteCond','abrgInput','p3B','p3N','p3T','ly_dL','ly_dR','ly_dT','ly_dB'], keep={}; ids.forEach(i=>{ if($(i)) keep[i]=$(i).value; });
       const rowsB=[...d.querySelectorAll('#coordTable tbody tr')].map(tr=>[+tr.querySelector('.bx').value,+tr.querySelector('.by').value]);

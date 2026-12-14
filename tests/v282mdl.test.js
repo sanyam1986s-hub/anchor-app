@@ -9,12 +9,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  ok(!!P&&$('spInBody').contains(P)&&P.dataset.inpane==='p0','แผง 0. รูปแบบ · โหมด เป็นแท็บย่อยในแท็บป้อนค่าเดียว');
  const tab=d.querySelector('#smDockTabs [data-dock="in"]'), sub=d.querySelector('#spInTabs [data-in="p0"]');
  ok(!!tab&&d.querySelectorAll('#smDockTabs [data-dock]').length===1&&!!sub&&d.querySelector('#spInTabs .sp-intab')===sub,'แถบ Model มีแท็บ 📝 ป้อนค่า แท็บเดียว · แท็บย่อยแรก = 0. รูปแบบ · โหมด');
- ok(P.contains($('spTpls'))&&P.querySelector('.sp-tstrip')&&P.querySelectorAll('.sp-tpl').length===5,'เลือกรูปแบบ T1–T5 (แถบเลื่อน) อยู่ในแผง');
+ ok(P.contains($('spTpls'))&&P.querySelector('.sp-tstrip')&&P.querySelectorAll('.sp-tpl').length===Object.keys(w.SupportEngine.TEMPLATES).length,'เลือกรูปแบบ T1–T6 (แถบเลื่อน) อยู่ในแผง');
  ok(P.querySelectorAll('.sp-mode').length===2&&P.contains($('spModeHint')),'ปุ่มโหมดการทำงาน 2 ปุ่ม + คำอธิบาย อยู่ในแผง');
  ok([...d.querySelectorAll('#rbSpOut button')].some(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent))&&![...P.querySelectorAll('button')].some(b=>/พิมพ์รายการคำนวณ/.test(b.textContent)),'v2.9: ปุ่ม 🖨️ พิมพ์รายการคำนวณ Support ย้ายเข้า Ribbon ไฟล์ (ไม่ซ้ำในแผง)');
  const hc=d.querySelector('#supportApp .card.sp-hdrgone');
  ok(!!hc&&/ระบบออกแบบ Support/.test(hc.textContent)&&hc.children.length===1,'การ์ดหัวเดิมว่างและถูกซ่อนจากหน้าหลัก');
- ok(d.querySelectorAll('#supportApp .sp-tpl').length===5&&d.querySelectorAll('#supportApp .sp-mode').length===2,'ไม่มีปุ่มซ้ำ (ID/ปุ่มเดิมย้าย ไม่ได้คัดลอก)');
+ ok(d.querySelectorAll('#supportApp .sp-tpl').length===Object.keys(w.SupportEngine.TEMPLATES).length&&d.querySelectorAll('#supportApp .sp-mode').length===2,'ไม่มีปุ่มซ้ำ (ID/ปุ่มเดิมย้าย ไม่ได้คัดลอก)');
  const kids=[...card.children].map(c=>c.id||c.tagName);
  ok(kids[0]==='H2'&&kids.indexOf('spMdlBar')===1&&kids.indexOf('spInTabs')===2&&kids.indexOf('spAssign')<0&&kids.indexOf('spMdlPane')<0,'ลำดับในการ์ด: หัว → แถบ → แท็บป้อนค่าเดียว ('+kids.slice(0,4).join(' · ')+')');
  /* เปิด/ปิด */

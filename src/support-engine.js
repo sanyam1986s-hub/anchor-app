@@ -4,7 +4,7 @@
    หน่วย: kg, cm (โมเมนต์ kg-cm ภายใน, แสดงผล kg-m)
    - Section database + section properties (คำนวณจากมิติ ไม่รวมรัศมีโค้ง → ค่าเผื่อปลอดภัยเล็กน้อย)
    - 2D frame/truss direct-stiffness solver (3 DOF/node)
-   - Templates ตามสเก็ตช์ผู้ใช้: T1 แขน+Tie บน, T2 Cantilever, T3 แขน+ค้ำล่าง, T4 เสา Γ, T5 เสา T
+   - Templates ตามสเก็ตช์ผู้ใช้: T1 แขน+Tie บน, T2 Cantilever, T3 แขน+ค้ำล่าง, T4 เสา Γ, T5 เสา T, T6 ท่อดับเพลิง (แขน+เสาสั้น+ค้ำยัน ยึดข้างคานคอนกรีต, v2.9.3)
    - AISC 360-22 LRFD: D2, E3, F2/F3/F7, G2/G4, H1-1 (+B1)
    - AISC DG1 base/wall plate, AISC J2 fillet weld, J3 bolts (end-plate / gusset)
    Calculation logic only — UI lives in support-ui.js
@@ -309,7 +309,42 @@ const TEMPLATES = {
       params:[['H','ความสูงเสา (H)',150],['L','ความยาวแขนยื่น (L)',60]], groups:{post:'เสา (Post)',arm:'แขน (Arm)'}, rootOpt:true, rootDefault:'fix'},
   T5:{name:'แบบ 5 — เสาตั้งพื้นรูปตัว T (แขนสองข้าง)', mount:'floor',
       params:[['H','ความสูงเสา (H)',150],['L1','แขนซ้าย (L1)',50],['L2','แขนขวา (L2)',50]], groups:{post:'เสา (Post)',arm:'แขน (Arm)'}, rootOpt:true, rootDefault:'fix'},
+  /* v2.9.3 แบบ 6 ตามสเก็ตช์ผู้ใช้ "Support ท่อดับเพลิงหลังโครงหลังคา" — ผู้ใช้ยืนยันว่ายึดกับคานคอนกรีต (คานปูน):
+     แผ่นยึดข้างคาน คสล. ด้วย Anchor (ตรวจ ACI 318-25 บทที่ 17) (A) → แขนบนสั้น AB → เสาสั้น BC (ลึก H) → แขนล่าง C–E–P–T (P = จุดแขวนท่อ, ระยะจากผนัง L ปรับได้)
+     + ค้ำยันเฉียง BE · เชื่อมในโรงงานทุกจุด (โครงแข็ง) · หน้าตัดตั้งต้นเหล็กรางน้ำ C-100×50×5×7.5 · แผ่น 15×15×0.6 cm */
+  T6:{name:'แบบ 6 — ท่อดับเพลิง: แขนยื่นยึดข้างคานคอนกรีต + เสาสั้น + ค้ำยัน', mount:'wall',
+      params:[['a','ระยะแผ่นยึด → เสาสั้น (a)',12],['H','ความลึกเสาสั้น (H)',30],['Lb','ระยะเสาสั้น → ปลายค้ำยัน (Lb)',36],['L','ระยะผนัง → จุดแขวนท่อ (L)',70],['e','ระยะยื่นเลยจุดแขวน (e)',10]],
+      groups:{arm:'แขนบน/แขนล่าง (Arm)',post:'เสาสั้น (Post)',brace:'ค้ำยันเฉียง (Brace)'}, rootOpt:false, rootDefault:'fix',
+      defSec:{arm:'C-100x50x5x7.5',post:'C-100x50x5x7.5',brace:'C-100x50x5x7.5'},
+      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.6,sp_pn:1,sp_ha:20,sp_cedge:12.5}, pipe:true, mountPos:true, mountDef:[{type:'rcBeam',b:20,h:40}]},
 };
+/* v2.9.3 ระยะจริงของแบบ 6 (บังคับให้ a < E < P : ค้ำยันลงก่อนจุดแขวน) */
+function t6Geo(p,top){ const a=Math.max(1,p.a);
+  if(top){ const L=Math.max(p.L,4), xE=Math.min(Math.max(1,p.Lb),L-2); return {a,H:Math.max(1,p.H),L,xE,e:Math.max(0,p.e||0)}; }
+  const L=Math.max(p.L,a+4), xE=Math.min(a+Math.max(1,p.Lb),L-2); return {a,H:Math.max(1,p.H),L,xE,e:Math.max(0,p.e||0)}; }
+/* v2.9.3 Bolt ยึดแผ่นเข้ากับคาน/เสาเหล็ก (ต่อ 1 ดอก) — AISC 360-22 J3.6 · J3.7 · J3.11 + ความหนาชิ้นส่วนรับแรงดึงเฉพาะที่ (AISC Manual Part 9, ไม่คิด prying)
+   o = {Tb,Vb (kg/ดอก), d:'M12', grade, tp (แผ่น cm), sec (หน้าตัดคาน/เสา), pos, Fu, pl:{B,N,ed,ed2,nPerRow}} */
+function steelBoltCheck(o){
+  const db=BOLT_DIA[o.d], g=BOLT_GRADES[o.grade], s=o.sec, steps=[], Ab=Math.PI*db*db/4;
+  const web=o.type==='stBeam'&&o.pos!=='top', ts=web?s.tw:s.tf, tmin=Math.min(o.tp,ts), Fu=o.Fu;
+  const phiRnv=0.75*g.Fnv*Ab, frv=o.Vb/Ab, Fnt2=Math.min(g.Fnt,Math.max(0,1.3*g.Fnt-g.Fnt/(0.75*g.Fnv)*frv)), phiRnt=0.75*Fnt2*Ab;
+  const rV=o.Vb/phiRnv, rT=o.Tb/phiRnt;
+  steps.push({t:'Bolt รับแรงเฉือน — AISC J3.6',h:`A<sub>b</sub> = π×${db}²/4 = ${Ab.toFixed(3)} cm² ; φR<sub>n</sub> = 0.75×F<sub>nv</sub>×A<sub>b</sub> = 0.75×${g.Fnv}×${Ab.toFixed(3)} = ${phiRnv.toFixed(0)} kg ; V<sub>u</sub> = ${o.Vb.toFixed(0)} kg/ดอก → <b>${rV.toFixed(3)}</b>`,ok:rV<=1});
+  steps.push({t:'Bolt รับแรงดึงร่วมแรงเฉือน — AISC J3.7',h:`f<sub>rv</sub> = ${o.Vb.toFixed(0)}/${Ab.toFixed(3)} = ${frv.toFixed(0)} ksc ; F'<sub>nt</sub> = 1.3F<sub>nt</sub> − F<sub>nt</sub>/(φF<sub>nv</sub>)·f<sub>rv</sub> = 1.3×${g.Fnt} − ${g.Fnt}/(0.75×${g.Fnv})×${frv.toFixed(0)} = ${Fnt2.toFixed(0)} ksc (≤ F<sub>nt</sub>) ; φR<sub>n</sub> = 0.75×${Fnt2.toFixed(0)}×${Ab.toFixed(3)} = ${phiRnt.toFixed(0)} kg ; T<sub>u</sub> = ${o.Tb.toFixed(0)} kg/ดอก → <b>${rT.toFixed(3)}</b>`,ok:rT<=1});
+  const phiRnb=0.75*2.4*db*tmin*Fu, rB=o.Vb/phiRnb;
+  steps.push({t:'แรงแบกทานที่รู — AISC J3.11',h:`t = min(แผ่น ${(o.tp*10).toFixed(0)}, ${web?'เอว t<sub>w</sub>':'ปีก t<sub>f</sub>'} ${(ts*10).toFixed(1)}) = ${(tmin*10).toFixed(1)} มม. ; φR<sub>n</sub> = 0.75×2.4×${db}×${tmin.toFixed(2)}×${Fu} = ${phiRnb.toFixed(0)} kg → <b>${rB.toFixed(3)}</b>`,ok:rB<=1});
+  // ระยะ b' จากแนว Bolt ถึงจุดรองรับแข็ง (เอว/ปีก) และความกว้างรับแรง p ต่อดอก
+  const pl=o.pl, nC=Math.max(1,pl.nPerRow|0); let bp, p, geo='', rG=0;
+  if(web){ const hc=s.d-2*s.tf, yb=pl.N/2-pl.ed; bp=hc/2-yb-db/2; p=nC>1?(pl.B-2*pl.ed2)/(nC-1):Math.min(pl.B,4*db);
+    geo=`แผ่นติดเอวคาน: ระยะใส h−2t<sub>f</sub> = ${hc.toFixed(1)} cm ≥ ระยะแถว Bolt + 2×1.25d = ${(2*yb+2.5*db).toFixed(1)} cm`; rG=(2*yb+2.5*db)/hc; }
+  else { const top=o.pos==='top', g2=top?pl.N-2*pl.ed:(nC>1?pl.B-2*pl.ed2:0); bp=g2/2-s.tw/2-db/2; p=top?(nC>1?(pl.B-2*pl.ed2)/(nC-1):Math.min(pl.B,4*db)):Math.min(pl.N/2,4*db);
+    const need=g2+2*1.25*db; geo=g2>0?`gauge g = ${g2.toFixed(1)} cm · ความกว้างปีกต้อง ≥ g + 2×1.25d = ${need.toFixed(1)} cm ; b<sub>f</sub> = ${s.bf.toFixed(1)} cm`:'Bolt 1 ดอกต่อแถวอยู่แนวเอว เจาะไม่ได้ → ต้องใช้ ≥ 2 ดอกต่อแถว (คร่อมเอว)';
+    rG=g2>0?need/s.bf:9.99; if(g2>0&&bp<db) rG=Math.max(rG,(s.tw/2+db/2+db)/(g2/2)); }
+  steps.push({t:'ระยะ Bolt บนชิ้นส่วนเหล็ก (AISC J3.4/ตาราง J3.4 ระยะขอบ ≈ 1.25d)',h:geo+` → <b>${rG.toFixed(3)}</b>`,ok:rG<=1});
+  let rF=0; if(bp>0&&o.Tb>0){ const treq=Math.sqrt(4.44*o.Tb*bp/(p*Fu)); rF=treq/ts;
+    steps.push({t:`ความหนา${web?'เอว':'ปีก'}รับแรงดึงเฉพาะที่ (AISC Manual Part 9, ไม่คิด prying)`,h:`b' = ${bp.toFixed(2)} cm ; p = ${p.toFixed(1)} cm ; t<sub>req</sub> = √(4.44·T·b'/(p·F<sub>u</sub>)) = √(4.44×${o.Tb.toFixed(0)}×${bp.toFixed(2)}/(${p.toFixed(1)}×${Fu})) = ${(treq*10).toFixed(1)} มม. ≤ ${(ts*10).toFixed(1)} มม. → <b>${rF.toFixed(3)}</b>`,ok:rF<=1}); }
+  const ratio=Math.max(rV,rT,rB,rG,rF); return {steps,ratio,ok:ratio<=1,rV,rT,rB,rG,rF,ts};
+}
 
 /* build model: cfg = {tpl, p:{L1..}, root:'fix'|'pin', secs:{arm,post,brace}} */
 function buildModel(cfg){
@@ -345,8 +380,56 @@ function buildModel(cfg){
     supports={A:R}; loadNodes={P:'C',P2:'E'};
     plates=[{node:'A',member:'AB',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด A'}];
     joints=[{type:'endplate',node:'B',member:'BC',label:'จุดต่อแขนขวา–เสา (End Plate) ที่ B'}];
+  } else if(t==='T6' && mountOf(cfg,0).pos==='top'){
+    /* v2.9.3 วางบนคาน/บนเสา: แผ่นยึดบนผิวบน (A) → เสาตั้ง A–C–B (C = จุดยึดค้ำยันที่ระดับ a, B = ยอดเสา a+H) → แขน B–E–P–T + ค้ำยัน CE */
+    const g=t6Geo(p,true), yt=g.a+g.H;
+    nodes=[{id:'A',x:0,y:0},{id:'C',x:0,y:g.a},{id:'B',x:0,y:yt},{id:'E',x:g.xE,y:yt},{id:'P',x:g.L,y:yt}];
+    members=[{id:'AC',i:'A',j:'C',sec:S.post,kind:'frame',group:'post'},{id:'CB',i:'C',j:'B',sec:S.post,kind:'frame',group:'post'},
+      {id:'BE',i:'B',j:'E',sec:S.arm,kind:'frame',group:'arm'},{id:'EP',i:'E',j:'P',sec:S.arm,kind:'frame',group:'arm'},
+      {id:'CE',i:'C',j:'E',sec:S.brace,kind:'truss',group:'brace'}];
+    if(g.e>0){ nodes.push({id:'T',x:g.L+g.e,y:yt}); members.push({id:'PT',i:'P',j:'T',sec:S.arm,kind:'frame',group:'arm'}); }
+    supports={A:[1,1,1]}; loadNodes={P:'P'};
+    plates=[{node:'A',member:'AC',face:'floor',label:'แผ่นยึดบนคานคอนกรีต (Anchor) ที่จุด A'}];
+  } else if(t==='T6'){
+    const g=t6Geo(p);
+    nodes=[{id:'A',x:0,y:0},{id:'B',x:g.a,y:0},{id:'C',x:g.a,y:-g.H},{id:'E',x:g.xE,y:-g.H},{id:'P',x:g.L,y:-g.H}];
+    members=[{id:'AB',i:'A',j:'B',sec:S.arm,kind:'frame',group:'arm'},{id:'BC',i:'B',j:'C',sec:S.post,kind:'frame',group:'post'},
+      {id:'CE',i:'C',j:'E',sec:S.arm,kind:'frame',group:'arm'},{id:'EP',i:'E',j:'P',sec:S.arm,kind:'frame',group:'arm'},
+      {id:'BE',i:'B',j:'E',sec:S.brace,kind:'truss',group:'brace'}];
+    if(g.e>0){ nodes.push({id:'T',x:g.L+g.e,y:-g.H}); members.push({id:'PT',i:'P',j:'T',sec:S.arm,kind:'frame',group:'arm'}); }
+    supports={A:[1,1,1]}; loadNodes={P:'P'};
+    plates=[{node:'A',member:'AB',face:'wall',label:'แผ่นยึดข้างคานคอนกรีต (Anchor) ที่จุด A'}];
   }
+  plates.forEach((pl,k)=>{ const m=mountOf(cfg,k); pl.mnt=m; pl.label=mountLabel(pl.label,m,pl.face,pl.node); });
   return {tpl:t,nodes,members,supports,loadNodes,plates,joints,root};
+}
+/* v2.9.3 จุดยึด (Mount) ต่อแผ่นยึด: ชนิดโครงสร้างที่ยึด + ตำแหน่ง + หน้าตัด
+   type: rcWall ผนัง/พื้นคอนกรีต · rcBeam คานคอนกรีต · rcCol เสาคอนกรีต · stBeam คานเหล็ก · stCol เสาเหล็ก
+   pos : side ยึดข้าง · top วางบน (แบบ 6 เลือกได้ — แบบอื่นตามผิวแผ่น wall=side, floor=top)
+   RC: b × h (cm) · ผนัง t = h_a · เหล็ก: sec (H), Bolt d/grade */
+const MOUNT_TYPES={rcWall:{n:'ผนังคอนกรีต',nTop:'พื้นคอนกรีต',rc:true,ic:'🧱'},rcBeam:{n:'คานคอนกรีต',rc:true,ic:'▭'},rcCol:{n:'เสาคอนกรีต',rc:true,ic:'▯'},
+  stBeam:{n:'คานเหล็ก',rc:false,ic:'Ⅰ'},stCol:{n:'เสาเหล็ก',rc:false,ic:'Ⅰ'}};
+const MOUNT_DEF={rcWall:{},rcBeam:{b:20,h:40},rcCol:{b:40,h:40},stBeam:{sec:'H-200x100x5.5x8',bd:'M16',bg:'ASTM F3125 A325 / 8.8 (N)'},stCol:{sec:'H-150x150x7x10',bd:'M16',bg:'ASTM F3125 A325 / 8.8 (N)'}};
+function defaultMount(t,k,face){ const T=TEMPLATES[t]||{}; const d=T.mountDef&&T.mountDef[k]; return Object.assign({type:'rcWall',pos:face==='floor'?'top':'side'},d||{}); }
+function mountOf(cfg,k){ const T=TEMPLATES[cfg.tpl]||{}, face=k===0?T.mount:'wall'; const d=defaultMount(cfg.tpl,k,face==='floor'?'floor':'wall'), u=(cfg.mounts||[])[k]||{}, ty=u.type||d.type, m=Object.assign({},MOUNT_DEF[ty]||{},ty===d.type?d:{pos:d.pos},u,{type:ty});
+  if(!T.mountPos) m.pos=(face==='floor')?'top':'side'; if(!MOUNT_TYPES[m.type]) m.type='rcWall'; return m; }
+function mountName(m){ const T=MOUNT_TYPES[m.type]||MOUNT_TYPES.rcWall; return m.pos==='top'&&m.type==='rcWall'?T.nTop:T.n; }
+function mountLabel(label,m,face,node){
+  if(!m||(m.type==='rcWall'&&!/คาน|เสา/.test(label))) return label;
+  const rc=(MOUNT_TYPES[m.type]||{}).rc, nm=mountName(m), tag=rc?' (Anchor)':' (Bolt)', suf=(label.match(/\s(\([^()]*\))$/)||[])[1]||'';
+  if(/^แผ่นฐานเสา/.test(label)) return 'แผ่นฐานเสา (Base Plate) บน'+nm+tag+' ที่จุด '+node;
+  return 'แผ่นยึด'+(m.pos==='top'?'บน':'ข้าง')+nm+tag+' ที่จุด '+node+(suf&&!/Anchor|Bolt/.test(suf)?' '+suf:'');
+}
+/* แผ่นยึด → คอนกรีตที่ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17): h_a, ขนาดคอนกรีตรอบแผ่น W (ทิศ X ของหน้า Anchor) × H (ทิศ Y), ระยะขอบ c
+   pl = {B,N} ; face 'wall' → X = B, Y = N ; 'floor' → X = N, Y = B ; base = {ha, cedge} ค่าจากช่องผนัง/พื้น */
+function mountConcrete(m,face,pl,base){
+  const X=face==='wall'?pl.B:pl.N, Y=face==='wall'?pl.N:pl.B, ce=base.cedge, r=v=>+(+v).toFixed(1);
+  if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${face==='floor'?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
+  const b=+m.b||20, h=+m.h||40;
+  if(m.type==='rcBeam'&&m.pos!=='top'){ const c=Math.max(0,(h-Y)/2), L=Math.max(c,h); return {ha:b,W:X+2*L,H:h,c,h:`ข้างคาน: h<sub>a</sub> = b = ${b} cm · c = (h − N)/2 = (${h} − ${Y})/2 = ${r(c)} cm · คอนกรีต (แนวคานต่อเนื่อง ${r(X+2*L)}) × h ${h} cm`}; }
+  if(m.type==='rcCol'&&m.pos!=='top'){ const c=Math.max(0,(b-X)/2), L=Math.max(c,b); return {ha:h,W:b,H:Y+2*L,c,h:`ข้างเสา: h<sub>a</sub> = ความลึกเสา h = ${h} cm · c = (b − B)/2 = (${b} − ${X})/2 = ${r(c)} cm · คอนกรีต b ${b} × (แนวเสาต่อเนื่อง ${r(Y+2*L)}) cm`}; }
+  if(m.type==='rcBeam'){ const c=Math.max(0,(b-X)/2), L=Math.max(c,h); return {ha:h,W:b,H:Y+2*L,c,h:`บนคาน: h<sub>a</sub> = ความลึกคาน h = ${h} cm · c = (b − ${face==='floor'?'N':'B'})/2 = (${b} − ${X})/2 = ${r(c)} cm · คอนกรีต b ${b} × (แนวคานต่อเนื่อง ${r(Y+2*L)}) cm`}; }
+  { const c=Math.max(0,Math.min((b-X)/2,(h-Y)/2)); return {ha:Math.max(100,2*Math.max(b,h)),W:b,H:h,c,h:`บนหัวเสา: หน้าเสา ${b} × ${h} cm · c<sub>min</sub> = min((${b} − ${X})/2, (${h} − ${Y})/2) = ${r(c)} cm · h<sub>a</sub> = ความยาวเสาต่อเนื่อง (ใช้ ${Math.max(100,2*Math.max(b,h))} cm)`}; }
 }
 
 /* load combinations (ASCE 7 / มยผ. LRFD): U1 = 1.4D, U2 = 1.2D + 1.6L ; S = D + L (ใช้งาน)
@@ -780,7 +863,15 @@ function aciInteraction(rN, rV){
   return {ok:rN+rV<=1.2, dcr:(rN+rV)/1.2, rule:'N/φN + V/φV ≤ 1.2'};
 }
 
-const API={orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+/* v2.9.3 ท่อเหล็ก Schedule 40 (ASME B36.10M) สำหรับคำนวณน้ำหนักท่อดับเพลิง+น้ำ ต่อจุดแขวน
+   [ชื่อ, OD มม., t มม., ระยะแขวนสูงสุดทั่วไปของท่อเหล็ก ม.] — น้ำหนักเหล็ก = π(OD−t)t·ρ , น้ำ = π/4·ID²·1000 */
+const PIPES=[['2"',60.3,3.91,3.7],['2½"',73.0,5.16,4.6],['3"',88.9,5.49,4.6],['4"',114.3,6.02,4.6],['5"',141.3,6.55,4.6],['6"',168.3,7.11,4.6],['8"',219.1,8.18,4.6]];
+function pipeWeight(name,span){
+  const k=x=>x[0].replace('"','in'), r=PIPES.find(x=>x[0]===name||k(x)===name)||PIPES[5], OD=r[1], t=r[2], ID=OD-2*t;
+  const ws=Math.PI*(OD-t)*t*7850e-6, ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
+  return {name:r[0],OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3]};
+}
+const API={PIPES,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;

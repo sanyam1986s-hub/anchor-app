@@ -804,3 +804,36 @@ html.ap-lock{overflow:hidden}
 #spInTabs .sp-mode{background:var(--sp-lb);border-color:var(--sp-lbl);color:var(--sp-lbt);}
 #spInTabs .sp-mode:hover{background:var(--sp-lb2);}
 #spInTabs .sp-mode.active{background:var(--sp-lb2);border-color:var(--sp-lba);color:#0f3866;box-shadow:0 2px 8px rgba(47,114,184,.22);}
+/* ===== v2.9.3 จุดยึด (Mount) — แถบในการ์ด 3 + popup เลือกชนิด/ตำแหน่ง/หน้าตัด ===== */
+.spm-bar{background:#eef5ff;border:1px solid #c8daf5;border-radius:10px;padding:8px 10px;margin:6px 0 10px}
+.spm-bar-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.spm-chip{display:inline-flex;gap:6px;align-items:center;margin:3px 6px 3px 0;padding:5px 10px;border-radius:16px;border:1px solid #b9cbe6;background:#fff;color:#0B2545;font-size:12.5px;cursor:pointer}
+.spm-chip span{color:#5a6472;font-size:11.5px}.spm-chip.st{border-color:#9fb0c4;background:#f3f6f9}.spm-chip i{font-style:normal}
+.spm-chip:hover{box-shadow:0 0 0 2px #1F6FEB33}
+.spm-pipe{margin:8px 0;padding:6px 10px;border-radius:8px;background:#eef5ff;border:1px dashed #9fbbe6;font-size:12.8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp-anc-st{background:#f1f5f9;border-color:#c5d0dc}
+.spm-pop{position:fixed;inset:0;z-index:9500;background:rgba(11,37,69,.45);display:flex;align-items:center;justify-content:center;padding:14px}
+.spm-pop[hidden]{display:none}
+.spm-box{background:#fff;border-radius:14px;box-shadow:0 18px 50px rgba(11,37,69,.35);width:min(1040px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;color:#0B2545}
+.spm-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:linear-gradient(90deg,#0B2545,#1F6FEB);color:#fff;font-size:15px}
+.spm-x{background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer}
+.spm-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px 0;border-bottom:1px solid #e3e8ef}
+.spm-tab{border:1px solid #d3dbe6;border-bottom:0;border-radius:8px 8px 0 0;background:#f4f7fb;padding:6px 12px;font-size:12.5px;cursor:pointer;color:#0B2545}
+.spm-tab.on{background:#fff;font-weight:700;box-shadow:inset 0 3px 0 #1F6FEB}
+.spm-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;padding:12px 16px;overflow:auto}
+.spm-body h4{margin:6px 0;font-size:13.5px;color:#13315C}
+.spm-types,.spm-pos{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.spm-type{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border:1.5px solid #d3dbe6;border-radius:10px;background:#fff;cursor:pointer;color:#0B2545;text-align:center}
+.spm-type b{font-size:12.8px}.spm-type span{font-size:10.8px;color:#5a6472;line-height:1.3}
+.spm-type:hover{border-color:#7aa7ee}.spm-type.on{border-color:#1F6FEB;background:#eef5ff;box-shadow:0 0 0 3px #1F6FEB22}
+.spm-ic{width:74px;height:54px}
+.spm-r{display:flex;flex-direction:column;gap:8px}
+.spm-prev{width:100%;background:#fbfcfe;border:1px solid #e3e8ef;border-radius:10px}
+.spm-dt{font-size:10.5px;fill:#3d4b5c;font-weight:700}
+.spm-out{font-size:12.3px;line-height:1.55;background:#f7f9fc;border:1px solid #e3e8ef;border-radius:10px;padding:8px 10px}
+.spm-out .ok{color:#1a7f37}.spm-out .ng{color:#c0392b}.spm-tot{margin-top:4px;padding-top:4px;border-top:1px solid #e3e8ef}
+.spm-ft{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid #e3e8ef;background:#f7f9fc}.spm-ft span{flex:1}
+.spm-ok{background:#1F6FEB!important;color:#fff!important;border-color:#1F6FEB!important;font-weight:700}
+.spm-lb{font-size:10.5px}
+@media (max-width:760px){.spm-body{grid-template-columns:1fr}.spm-types,.spm-pos{grid-template-columns:repeat(2,1fr)}}
+body.spm-on{overflow:hidden}

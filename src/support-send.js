@@ -26,9 +26,9 @@ function plateData(p,cfg){
   let nAll=2*(pl.nPerRow||0), nT=nAll;
   try{ nAll=SE.anchorLayout(face,pl).length; nT=(pc.both||!(pc.Tu>0))?nAll:SE.tensionAnchors(face,pl,pf.tensionSide).length; }catch(e){}
   const Nua=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
-  const W=(face==='wall'?pl.B:pl.N)+2*cfg.cedge, H=(face==='wall'?pl.N:pl.B)+2*cfg.cedge;
+  const mc=SE.mountConcrete?SE.mountConcrete(p.mnt,face,pl,{ha:cfg.ha,cedge:cfg.cedge}):{W:(face==='wall'?pl.B:pl.N)+2*cfg.cedge,H:(face==='wall'?pl.N:pl.B)+2*cfg.cedge,ha:cfg.ha,c:cfg.cedge}, W=mc.W, H=mc.H;
   return {label:p.label,face,sec:(p.sec&&p.sec.name)||'',B:pl.B,N:pl.N,tp:pl.tp,nAll,nT,Nua,Vua:Math.abs(pf.V||0),dir:pf.shearDir||'',
-    eN:pc.both?(pc.eN||0):0,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(p.w.combo&&p.w.combo.name)||'',W,H,ha:cfg.ha,fc:cfg.fc,ce:cfg.cedge,merged:!!p.merged};
+    eN:pc.both?(pc.eN||0):0,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(p.w.combo&&p.w.combo.name)||'',W,H,ha:mc.ha,fc:cfg.fc,ce:+(+mc.c).toFixed(1),merged:!!p.merged,steel:!!p.sb};
 }
 function gather(){
   const U=window.SupportUI; const L=U&&U._st&&U._st.last; if(!L||!L.pcs||!L.pcs.length) return null;

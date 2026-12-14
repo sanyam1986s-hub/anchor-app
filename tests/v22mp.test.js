@@ -43,7 +43,7 @@ const bolts=()=>[...d.querySelectorAll('#coordTable tbody tr')].map(tr=>tr.query
  ok(P.list.every(p=>p.sum.ok),'all points pass after auto');
  // single send button still sends all, opens that point
  w.showAppTab('support'); await sleep(50);
- d.querySelectorAll('.sp-anc:not(.sp-anc-all) button')[1].click(); await sleep(60); d.querySelector('#ssPop [data-ss="ok"]').click(); await sleep(300);
+ d.querySelectorAll('.sp-anc:not(.sp-anc-all) button:not([data-spm-open])')[1].click(); await sleep(60); d.querySelector('#ssPop [data-ss="ok"]').click(); await sleep(300);
  ok(P.list.length===2&&P.view==='one'&&P.active===1,'per-plate button sends all, opens point D');
  // close multi
  d.querySelector('#apClose').click(); await sleep(100); ok(!P.list.length&&$('apBar').style.display==='none','close multi-point mode');

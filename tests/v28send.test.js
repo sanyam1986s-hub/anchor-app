@@ -39,7 +39,7 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  P.querySelector('[data-ss="back"]').click(); await sleep(40);
  ok(!SS.isOpen&&$('supportApp').style.display===''&&$('anchorApp').style.display==='none','↩ ย้อนกลับ → ปิด popup อยู่หน้า Support ไม่ส่ง');
  /* ---------- 4. ปุ่มส่งของแผ่น D → เลือกจุดนั้น แล้ว ✔ ตกลง ---------- */
- d.querySelectorAll('.sp-anc:not(.sp-anc-all) button')[1].click(); await sleep(60);
+ d.querySelectorAll('.sp-anc:not(.sp-anc-all) button:not([data-spm-open])')[1].click(); await sleep(60);
  ok(SS.isOpen&&SS.state.view==='one'&&SS.state.i===1&&P.querySelector('.ss-chip.on').dataset.ssp==='1','ปุ่มส่งของแผ่น D → popup เลือก '+pcs[1].label);
  ok(P.querySelectorAll('.ss-tbl thead th').length===2,'จุดเดียว → ตาราง 1 คอลัมน์ค่า');
  P.querySelector('[data-ss="ok"]').click(); await sleep(400);
