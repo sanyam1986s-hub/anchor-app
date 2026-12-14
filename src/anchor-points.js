@@ -62,7 +62,7 @@ function summary(A,s){
 function shortName(n){ const m=String(n).match(/จุด\s*[A-Z0-9]+(\s*\([^)]*\))?/); return m?m[0]:String(n).slice(0,24); }
 function scopeIds(html,p){ const ids=new Set(); html.replace(/\sid="([^"]+)"/g,(m,i)=>{ ids.add(i); return m; }); if(!ids.size) return html;
   return html.replace(/\sid="([^"]+)"/g,(m,i)=>` id="${p}${i}"`).replace(/url\(#([^)]+)\)/g,(m,i)=>ids.has(i)?`url(#${p}${i})`:m).replace(/href="#([^"]+)"/g,(m,i)=>ids.has(i)?`href="#${p}${i}"`:m); }
-function planSvg(k){ const d=$('diagram'); if(!d) return ''; const c=d.cloneNode(true); c.removeAttribute('id'); c.setAttribute('class','ap-plan'); return scopeIds(c.outerHTML,'ap'+k+'_'); }
+function planSvg(k){ const d=$('diagram'); if(!d) return ''; const c=d.cloneNode(true); c.removeAttribute('id'); c.setAttribute('class','ap-plan'); c.querySelectorAll('.ae-hit').forEach(x=>x.remove()); return scopeIds(c.outerHTML,'ap'+k+'_'); }
 function scene(A){ try{ if(!window.AnchorExt||!A) return null; return JSON.parse(JSON.stringify(AnchorExt.scene3D(A.list[A.governIdx].res))); }catch(e){ return null; } }
 
 /* บันทึกจุดปัจจุบัน (ค่า + ผล) */

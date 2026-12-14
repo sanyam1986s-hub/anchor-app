@@ -131,6 +131,8 @@ function findTarget(key){
 }
 function goTo(key,step){
   const tab=curTab(); if(step&&S.view==='step') setStep(tab,+step,true);
+  // v2.5.1: การ์ดพิกัด Bolt ถูกรวมเข้าหน้าแสดงเดียว → ตาราง = popup แก้ไข, ผัง = การ์ด 2D/3D
+  if(window.AnchorEditor&&tab==='anchor'){ if(key==='coordTable'){ AnchorEditor.open('bolt:0'); return; } if(key==='diagram'&&document.getElementById('dualCard')) key='dualCard'; }
   const el=findTarget(key); if(!el) return;
   const card=el.closest('.card')||el; if(card.closest('details')) card.closest('details').open=true;
   el.scrollIntoView({behavior:'smooth',block:'center'});
@@ -231,7 +233,7 @@ function inject(){
     const id=(e.target.closest('button')||{}).id;
     if(id==='cmdRun') run('(กดคำสั่ง) ');
     else if(id==='cmdAuto') autoCmd();
-    else if(id==='cmd3d'){ if(curTab()!=='anchor') showAppTab('anchor'); if(S.view==='step') setStep('anchor',1,true); if(window.setView) window.setView('3d'); const d=$('diagram')||$('a3dWrap'); if(d) d.closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); log('🧊 แสดงภาพ 3D'); }
+    else if(id==='cmd3d'){ if(curTab()!=='anchor') showAppTab('anchor'); if(S.view==='step') setStep('anchor',1,true); if(window.AnchorLayout&&AnchorLayout.setDualMode&&$('dualCard')){ AnchorLayout.setDualMode('3d'); $('dualCard').scrollIntoView({behavior:'smooth',block:'start'}); } else { if(window.setView) window.setView('3d'); const d=$('diagram')||$('a3dWrap'); if(d) d.closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); } log('🧊 แสดงภาพ 3D'); }
     else if(id==='cmdPrint'){ const tab=curTab(); if(tab==='support'&&window.SupportUI) SupportUI.print(); else if(window.togglePrintOptions){ if(S.view==='step') setStep('anchor',3,true); togglePrintOptions(); window.scrollTo({top:0,behavior:'smooth'}); } log('🖨️ พิมพ์รายการคำนวณ'); }
     else if(id==='cmdHelp'){ showAppTab('help'); }
     else if(id==='cmdKpiT'){ const k=$('cmdKpis'); const hid=k.style.display==='none'; k.style.display=hid?'':'none'; LS.set('anchorKpiHide',hid?'0':'1'); }

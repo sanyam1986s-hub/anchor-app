@@ -65,7 +65,9 @@ const near=(a,b,t)=>Math.abs(a-b)<=(t||1e-6)*Math.max(1,Math.abs(b));
  // popup: click member
  const mem=L.an.model.members[0].id;
  fire($('spSvg').querySelector(`.sp-mhit[data-mem="${mem}"]`),'click'); await sleep(30);
- ok(!!$('ldPop')&&$('ldPop').textContent.includes('แรงบน Member '+mem),'click member → popup opens for '+mem);
+ ok(!$('ldPop')&&w.SupportEditor&&w.SupportEditor.sel==='mem:'+mem,'v2.5.1: single click member → selects '+mem+' (popup opens from the editor / table)');
+ w.SupportEditor.select(null); SL.openPop(mem); await sleep(30);
+ ok(!!$('ldPop')&&$('ldPop').textContent.includes('แรงบน Member '+mem),'member load popup opens for '+mem);
  $('lp_case').value='D'; $('lp_type').value='P'; fire($('lp_type'),'change'); $('lp_val').value='60'; $('lp_a').value='0.5';
  $('ldPop').querySelector('[data-pact="apply"]').click(); await sleep(350);
  const nOn=()=>row().filter(m=>m.member===mem).length; const n1=nOn();

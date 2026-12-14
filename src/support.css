@@ -136,3 +136,71 @@ label .fc-preset{width:auto;margin:0 0 0 4px;}
 .ui-tip b{display:block;color:#ff8cc6;font-size:13px}
 .ui-tip span{display:block;opacity:.92}
 @media print{.sp-ldcard .ld-tabs,.sp-ldcard .action-btn,.ld-ib,.ui-tip,.ld-pop-back{display:none!important}}
+
+/* ===== v2.5.1 เลือกชิ้นส่วน (ชมพูทึบ ตัวอื่นจาง) + หน้าแก้ไขเต็มจอ ===== */
+.ae-hit [data-part]{fill:transparent;stroke:none;cursor:pointer;pointer-events:all}
+.ae-hit [data-part]:hover{fill:rgba(224,33,138,.16);stroke:#e0218a;stroke-width:1.2}
+.ae-hit .ae-sel{fill:#e0218a;fill-opacity:.9;stroke:#8a0f52;stroke-width:1.6}
+.ae-hit rect.ae-sel[data-part="concrete"]{fill-opacity:.42}
+.ae-hit rect.ae-sel[data-part="plate"]{fill-opacity:.78}
+svg.ae-on > :not(.ae-hit):not(defs){opacity:.3;transition:opacity .15s}
+#spSvg .sp-phit{cursor:pointer}
+#spSvg .sp-mhit:hover{stroke:rgba(224,33,138,.28)}
+#spSvg .sp-phit:hover{fill:rgba(224,33,138,.35)}
+#spSvg.sp-selon > :not(.sp-hsel):not(.sp-mhit):not(defs){opacity:.28;transition:opacity .15s}
+.ae-open-btn{margin-left:10px;padding:6px 14px;border-radius:999px;border:2px solid #e0218a;background:linear-gradient(180deg,#ff4fa8,#e0218a);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(224,33,138,.35);vertical-align:middle;font-family:inherit}
+.ae-open-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.ae-hint,.se-hint{margin:4px 0 6px;color:#8a0f52}
+html.ae-lock,html.ae-lock body{overflow:hidden}
+.ae-full{display:none;position:fixed;inset:0;z-index:8000;background:#f4f8f6;flex-direction:column;font-size:14px}
+.ae-full.open{display:flex}
+.ae-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#0b4d3b;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ae-head .action-btn{margin:0}
+.ae-sp{flex:1}
+.ae-chip{background:#e0218a;color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.ae-dcr{border-radius:8px;padding:3px 10px;font-weight:800;background:#fff;color:#333}
+.ae-dcr.ok{color:#1a7f37}.ae-dcr.ng{color:#c0392b}
+.ae-closebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;background:#fff4d6;border-bottom:2px solid #e6b800}
+.ae-closebar[hidden]{display:none}
+.ae-body{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:12px;padding:12px;overflow:auto;min-height:0}
+.ae-main,.ae-side{min-width:0;overflow:auto;background:#fff;border-radius:12px;padding:10px;box-shadow:0 1px 6px rgba(11,37,69,.1)}
+.ae-main .plan-flex{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.4fr);gap:12px}
+.ae-main #diagram{max-height:calc(100vh - 210px)}
+.ae-3d{position:relative}
+.ae-3d canvas{width:100%;height:300px;display:block;border-radius:8px;background:#eef4f0}
+.ae-3dbar{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.ae-grp{border:1px solid #dfe6ee;border-radius:10px;padding:6px 10px;margin:8px 0}
+.ae-grp h4{margin:2px 0 6px;cursor:pointer;font-size:14px}
+.ae-grp.on{border-color:#e0218a;box-shadow:0 0 0 2px rgba(224,33,138,.18);background:#fff7fb}
+.ae-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 10px}
+.ae-f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#3d4b5c}
+.ae-f i{font-style:normal;color:#8090a8}
+.ae-f input,.ae-f select{padding:5px 7px;border:1px solid #c7d0db;border-radius:6px;font:inherit;font-size:13px}
+.ae-rt td,.ae-rt th{font-size:12px}
+.ae-rt tr.bad td{background:#fdecea}
+.ae-rt tr.ae-rsel td{background:#ffe0f0 !important;font-weight:700}
+.ae-rt tr[data-se-row]{cursor:pointer}
+.r-ok{color:#1a7f37;font-weight:700}.r-w{color:#b7791f;font-weight:700}.r-ng{color:#c0392b;font-weight:800}
+.ae-lcs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.ae-lc{border-radius:6px;padding:2px 7px;font-size:12px;border:1px solid #cfd8e3}
+.ae-lc.ok{background:#e8f6ec}.ae-lc.ng{background:#fdecea}.ae-lc.gov{outline:2px solid #e0218a}
+.ae-bad{background:#fff5f5;border:1px solid #f1b0a8;border-radius:8px;padding:6px 10px;margin-top:6px}
+.ae-bad ul{margin:4px 0 4px 18px;padding:0}
+.ae-okmsg{color:#1a7f37;font-weight:700}
+#coordTable tr.ae-row td{background:#ffe0f0}
+#coordTable tr.ae-row input{border-color:#e0218a}
+@media (max-width:900px){
+ .ae-body{grid-template-columns:1fr;padding:8px}
+ .ae-main .plan-flex{grid-template-columns:1fr}
+ .ae-3d canvas{height:240px}
+ .ae-head{padding:8px 10px}.ae-head b{font-size:13px}
+}
+@media print{.ae-full,.ae-open-btn,.ae-hint,.se-hint{display:none !important}}
+/* v2.5.1 รวมการ์ดผังตำแหน่ง Bolt เข้าหน้าแสดงเดียว (การ์ด 2D/3D) — ตารางพิกัดแก้ใน popup */
+#anchorApp .card.ae-src{display:none!important}
+.dual-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}
+.dual-tools .ae-bolt-btn{margin:0 6px 0 0}
+.dual-tools #labelModeBtn{margin-left:auto}
+#dualCard #geomSummary{margin-top:8px}
+@media print{ #anchorApp .card.ae-src{display:block!important} #anchorApp .card.ae-src .diagram-side,#anchorApp .card.ae-src h2 .ae-open-btn{display:none!important} .dual-tools{display:none!important} }
+.hp-svg.hp-selon > :not(.sp-hsel):not(.sp-mhit):not(defs){opacity:.28}

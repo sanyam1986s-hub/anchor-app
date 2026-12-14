@@ -363,12 +363,17 @@ window.renderTitleBlock=function(){ const r=origTB?origTB.apply(this,arguments):
 /* ============================ 2D + 3D side by side ============================ */
 let dualViewer=null, dualOn=true, dualMode='both';
 /* v2.4: เลือกโหมดแสดง 2D / 3D / 2D+3D / ซ่อน — ปุ่มแบบเดียวกับหน้าวิเคราะห์ Support (viewbar) */
-const DUAL_MODES=[['2d','📐 ผังแปลน 2D'],['3d','🧊 ภาพ 3D'],['both','📐+🧊 2D + 3D'],['off','✕ ซ่อน']];
+/* v2.5.1: รวมการ์ด "ผังตำแหน่ง Bolt / รูปตัด" เข้ามาเป็นหน้าแสดงเดียว — เลือก ผัง 2D / รูปตัด X-X / รูปตัด Y-Y / 3D / 2D+3D */
+const DUAL_MODES=[['2d','📐 ผังแปลน 2D'],['secX','✂️ รูปตัด X-X'],['secY','✂️ รูปตัด Y-Y'],['3d','🧊 ภาพ 3D'],['both','📐+🧊 2D + 3D'],['off','✕ ซ่อน']];
+const DUAL_CAP={plan:'ผังแปลน (Plan View) · X → ขวา, Y ↑ ขึ้น · N ⊙ พุ่งออกจากหน้าคอนกรีต',sectionX:'รูปตัด X-X — ตัดตามแนวแกน X (ตรงกับเส้นตัด X-X ในผังแปลน)',sectionY:'รูปตัด Y-Y — ตัดตามแนวแกน Y (ตรงกับเส้นตัด Y-Y ในผังแปลน)'};
+function dualView(){ return dualMode==='secX'?'sectionX':dualMode==='secY'?'sectionY':'plan'; }
 function setDualMode(m){
   if(!DUAL_MODES.some(x=>x[0]===m)) m='both'; dualMode=m; dualOn=m!=='off';
   const g=$('dualGrid'); if(!g) return;
-  g.style.display=dualOn?'':'none'; g.classList.toggle('one',m==='2d'||m==='3d');
-  $('dualP2').hidden=m==='3d'; $('dualP3').hidden=m==='2d';
+  const two=m==='2d'||m==='secX'||m==='secY';
+  g.style.display=dualOn?'':'none'; g.classList.toggle('one',two||m==='3d');
+  $('dualP2').hidden=m==='3d'; $('dualP3').hidden=two;
+  const cap=document.querySelector('#dualP2 .dual-cap'); if(cap) cap.textContent=DUAL_CAP[dualView()];
   document.querySelectorAll('#dualCard .dual-mode').forEach(b=>b.classList.toggle('active',b.dataset.dm===m));
   try{ localStorage.setItem('anchorDualMode',m); }catch(e){}
   if(dualOn&&typeof update==='function') update();
@@ -377,7 +382,7 @@ function setDualMode(m){
 function injectDual(){
   const mc=$('anchorModeCard'); if(!mc||$('dualCard')) return;
   const c=document.createElement('div'); c.className='card'; c.id='dualCard';
-  c.innerHTML=`<h2>🖼️ ผังแปลน 2D / ภาพ 3D <span class="hint" style="margin-left:8px">แกน X-Y · ทิศแรง · ระยะขอบ ตรงกันทั้งสองภาพ</span></h2>
+  c.innerHTML=`<h2>🖼️ ผังแปลน 2D / รูปตัด / ภาพ 3D <span class="hint" style="margin-left:8px">แกน X-Y · ทิศแรง · ระยะขอบ ตรงกันทั้งสองภาพ</span></h2>
    <div class="viewbar dual-bar">${DUAL_MODES.map(([k,t])=>`<button type="button" class="viewbtn dual-mode" data-dm="${k}">${t}</button>`).join('')}</div>
    <div class="dual-grid" id="dualGrid">
      <div class="dual-pane" id="dualP2"><div class="dual-cap">ผังแปลน (Plan View) · X → ขวา, Y ↑ ขึ้น · N ⊙ พุ่งออกจากหน้าคอนกรีต</div><svg id="dualPlan" viewBox="0 0 500 500"></svg></div>
@@ -402,7 +407,8 @@ window.renderDiagram=function(res){
   const r=prevRender(res);
   if(dualOn && !busy && $('dualPlan')){
     try{
-      if(typeof currentView!=='undefined' && currentView!=='plan'){ const cv=currentView; currentView='plan'; prevRender(res); copyPlan(); currentView=cv; prevRender(res); }
+      const want=dualView(); $('dualPlan').dataset.view=want;
+      if(typeof currentView!=='undefined' && currentView!==want){ const cv=currentView; currentView=want; prevRender(res); copyPlan(); currentView=cv; prevRender(res); }
       else copyPlan();
       if(dualViewer && window.AnchorExt && AnchorExt.scene3D) dualViewer.setScene(res?AnchorExt.scene3D(res):null);
       document.querySelectorAll('#dualCard [data-mount]').forEach(b=>b.classList.toggle('active',b.dataset.mount===(window.ANCHOR3D_MOUNT==='floor'?'floor':'wall')));
@@ -501,8 +507,10 @@ function autoDesign(opt){
   return best?{size:best.L.size,hef:best.L.hef,nx:best.L.nx,ny:best.L.ny,sx:best.L.sx,sy:best.L.sy,pe:best.L.pe,n:best.n,dcr:best.dcr,evals}:{fail:true,evals,near:bestFail&&bestFail.dcr};
 }
 
-window.AnchorLayout={setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
+window.AnchorLayout={dualViewer:()=>dualViewer,setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
   fixes:()=>fixes, applyFix:i=>{ const f=fixes[i]; if(f){ f.apply(); update(); return f.text; } return null; },
-  lock:()=>lock, setLock:(k,v)=>{lock[k]=v;paintLocks();}, isCustom:()=>custom};
+  lock:()=>lock, setLock:(k,v)=>{lock[k]=v;paintLocks();}, isCustom:()=>custom,
+  /* v2.5.1: กลับไปใช้ผังกริดสม่ำเสมอ (ยกเลิกพิกัดที่แก้เอง) — ใช้ในปุ่มปรับอัตโนมัติของหน้าแก้ไข */
+  regrid:()=>{ custom=false; applyL(readL()); }};
 if(typeof document!=='undefined' && document.getElementById('anchorModeCard')){ inject(); update(); }
 })();

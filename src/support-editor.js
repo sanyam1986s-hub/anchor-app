@@ -1,0 +1,157 @@
+/* ==========================================================================
+   SUPPORT EDITOR v1.0 (v2.5.1) — เลือก/แก้ไขชิ้นส่วน Support แบบเดียวกับหน้า Anchor
+   - คลิก 1 ครั้งที่ Member หรือแผ่นยึด (ผัง 2D / ภาพ 3D) = เลือก → สีชมพูทึบ ตัวอื่นจางลง
+   - ดับเบิลคลิก = เปิดหน้าแก้ไขเต็มจอ โฟกัสที่ชิ้นส่วนนั้น
+       Member → ชนิด/ขนาดหน้าตัด แกนดัด + แรงบน Member (เพิ่ม/แทนที่/ลบ ผ่านหน้าต่างแรงเดิม)
+       แผ่นยึด → ขนาด B×N×t ระยะขอบ จำนวน Anchor รอยเชื่อม
+   - Ratio ทุกรายการสด + รายการที่ไม่ผ่าน · ปรับอัตโนมัติก่อนปิด (โหมดวิเคราะห์และออกแบบ)
+   ใช้: SupportEditor.open(part), close(force), select(part), sel — part = 'mem:<id>' | 'plate:<node>'
+   ========================================================================== */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f3=v=>isFinite(v)?(+v).toFixed(3):'—';
+let sel=null, ed=null, viewer=null, moved=[], ph=null;
+const L=()=>(window.SupportUI&&SupportUI._st&&SupportUI._st.last)||null;
+function partTH(k){ if(!k) return ''; const [t,id]=k.split(':'); const l=L();
+  if(t==='mem'){ const m=l&&l.an.model.members.find(x=>x.id===id); const gl=m&&window.SupportEngine?((SupportEngine.TEMPLATES[l.cfg.tpl]||{}).groups||{})[m.group]:''; return `Member ${id}${gl?' — '+gl:''}${m?' ('+m.sec.name+')':''}`; }
+  if(t==='plate'){ const p=l&&(l.an.model.plates||[]).find(x=>x.node===id); return p?p.label:'แผ่นยึดจุด '+id; }
+  return k; }
+
+function viewers(){ const v=[]; try{ if(window.SupportUI&&SupportUI._viewer3) v.push(SupportUI._viewer3()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
+function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=k=>select(k); v.onDbl=k=>open(k); }
+function select(k){
+  sel=k||null; const svg=$('spSvg'); if(svg) svg.classList.toggle('sp-selon',!!sel);
+  if(window.SupportUI&&SupportUI._draw) SupportUI._draw();
+  viewers().forEach(v=>{ hook(v); if(v.select) v.select(sel); });
+  if(ed&&ed.classList.contains('open')) refresh();
+}
+function svgEv(e){
+  const m=e.target.closest&&e.target.closest('.sp-mhit'), p=e.target.closest&&e.target.closest('.sp-phit');
+  const k=m?'mem:'+m.dataset.mem:(p?'plate:'+p.dataset.plate:null);
+  if(e.type==='dblclick'){ if(k){ e.preventDefault(); open(k); } return; }
+  select(k);
+}
+function wire(){ const s=$('spSvg'); if(s&&!s.dataset.se){ s.dataset.se='1'; s.addEventListener('click',svgEv); s.addEventListener('dblclick',svgEv); }
+  const card=s&&s.closest('.card'), h=card&&card.querySelector('h2');
+  if(h&&!h.querySelector('.ae-open-btn')) h.insertAdjacentHTML('beforeend','<button type="button" class="ae-open-btn" data-se-open="1" data-tip="เปิดหน้าแก้ไขเต็มจอ|แก้หน้าตัด Member แรงบน Member และแผ่นยึด — ผัง 2D/3D และ Ratio อัปเดตทันที · ปรับอัตโนมัติได้ก่อนปิด">🔍 เปิดหน้าแก้ไขเต็มจอ</button>');
+  if(s&&!document.querySelector('.se-hint')) s.insertAdjacentHTML('beforebegin','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิก = เปิดหน้าแก้ไขเต็มจอ</p>');
+  viewers().forEach(hook);
+}
+
+/* mirror fields (เหมือนหน้า Anchor) */
+function mirror(id,label){ const o=$(id); if(!o) return '';
+  const lab=label||(((o.closest('.field')||{}).querySelector&&o.closest('.field').querySelector('label'))||{}).textContent||id;
+  const ctl=o.tagName==='SELECT'?`<select data-mir="${id}">${o.innerHTML}</select>`:`<input type="${o.type==='number'?'number':'text'}" data-mir="${id}" step="${o.step||'any'}"${o.readOnly?' readonly':''}>`;
+  return `<label class="ae-f"><span>${esc(lab.trim())}</span>${ctl}</label>`; }
+function syncMirrors(){ if(!ed) return; ed.querySelectorAll('[data-mir]').forEach(m=>{ const o=$(m.dataset.mir); if(!o||m===document.activeElement) return; if(m.tagName==='SELECT'&&m.innerHTML!==o.innerHTML) m.innerHTML=o.innerHTML; m.value=o.value; }); }
+function onMirror(e){ const m=e.target.closest&&e.target.closest('[data-mir]'); if(!m) return; e.stopPropagation(); const o=$(m.dataset.mir); if(!o) return; o.value=m.value; o.dispatchEvent(new Event(e.type,{bubbles:true})); }
+
+function propsHtml(){
+  const l=L(); if(!l) return '<p class="hint">กดคำนวณก่อน</p>';
+  const [t,id]=(sel||'').split(':'), md=l.an.model, tpl=l.cfg.tpl;
+  const params=[...document.querySelectorAll('#spParams input')].map(i=>mirror(i.id)).join('');
+  if(t==='mem'){
+    const m=md.members.find(x=>x.id===id); if(!m) return '';
+    const g=m.group, ml=((window.SupportLoads&&SupportLoads._state().ml[tpl])||[]).map((x,i)=>[x,i]).filter(([x])=>x.member===id);
+    const joint=$('sp_bd')?`<div class="ae-grp on"><h4>🔩 จุดต่อที่ B</h4><div class="ae-fs">${['sp_bd','sp_bn','sp_btp','sp_bg','sp_pf'].map(k=>mirror(k)).join('')}</div></div>`:'';
+    return `<div class="ae-grp on"><h4>┃ หน้าตัด Member ${esc(id)} <span class="hint">(กลุ่มเดียวกันใช้หน้าตัดเดียวกัน)</span></h4><div class="ae-fs">${mirror('sp_t_'+g,'ชนิดหน้าตัด')}${mirror('sp_s_'+g,'ขนาด')}${$('sp_ax_'+g)&&$('sp_axw_'+g)&&$('sp_axw_'+g).style.visibility!=='hidden'?mirror('sp_ax_'+g,'การวาง (แกนรับดัด)'):''}</div></div>
+     <div class="ae-grp on"><h4>➡️ แรงบน Member ${esc(id)} (${ml.length} รายการ)</h4>
+       ${ml.length?`<table class="sp-table ae-ml"><tbody>${ml.map(([x,i])=>`<tr><td>${esc(x.case)}</td><td>${x.type==='P'?'จุด P':'แผ่ U'}</td><td>${esc(x.dir)}</td><td>${esc(x.val)} ${x.type==='P'?'kg':'kg/m'}</td><td><button type="button" class="small-btn" data-se-edit="${i}">✏️</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">ยังไม่มีแรงบน Member นี้</p>'}
+       <button type="button" class="action-btn" data-se-load="1">➕ เพิ่ม / แทนที่ / ลบแรงบน Member ${esc(id)}</button></div>
+     ${joint}<div class="ae-grp"><h4>📏 ระยะ/รูปแบบ</h4><div class="ae-fs">${params}</div></div>`;
+  }
+  if(t==='plate'){
+    const ids=id==='A'?['sp_pB','sp_pN','sp_ptp','sp_pmat','sp_ped','sp_ped2','sp_pn','sp_w','sp_fexx']:['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'];
+    return `<div class="ae-grp on"><h4>▭ ${esc(partTH(sel))}</h4><div class="ae-fs">${ids.map(k=>mirror(k)).join('')}</div></div>
+      <div class="ae-grp"><h4>🧱 คอนกรีต</h4><div class="ae-fs">${mirror('sp_fc',"f'c คอนกรีต (ksc)")}${['sp_ha','sp_cedge','sp_a2a1'].map(k=>mirror(k)).join('')}</div></div>`;
+  }
+  return `<p class="hint">คลิก Member หรือแผ่นยึดในผัง 2D / ภาพ 3D เพื่อเลือกชิ้นส่วนที่จะแก้</p><div class="ae-grp"><h4>📏 ระยะ/รูปแบบ</h4><div class="ae-fs">${params}</div></div>`;
+}
+function rows(){
+  const l=L(); if(!l) return []; const r=[]; const [t,id]=(sel||'').split(':');
+  l.mcs.forEach(x=>r.push({k:'mem:'+x.m.id,t:`Member ${x.m.id} — ${x.m.sec.name}`,c:x.chk.govern+' · '+x.chk.combo,v:x.chk.ratio}));
+  l.dfs.forEach(d=>r.push({k:'defl',t:d.name,c:'L/'+l.cfg.dlim,v:d.val/d.lim}));
+  l.pcs.forEach(p=>{ r.push({k:'plate:'+p.node,t:p.label,c:'แผ่น · '+p.w.combo.name,v:p.w.pc.ratio}); r.push({k:'plate:'+p.node,t:'รอยเชื่อม จุด '+p.node,c:'AISC J2.4',v:p.w.wc.ratio}); });
+  l.jcs.forEach(j=>r.push({k:'joint',t:j.label,c:'AISC J3 · '+j.chk.combo,v:j.chk.ratio}));
+  return r;
+}
+function state(){ const r=rows(); const bad=r.filter(x=>x.v>1+1e-9); return {ok:r.length>0&&!bad.length,bad,rows:r}; }
+
+function build(){
+  ed=document.createElement('div'); ed.id='seFull'; ed.className='ae-full se-full'; ed.setAttribute('role','dialog'); ed.setAttribute('aria-label','หน้าแก้ไข Support เต็มจอ');
+  ed.innerHTML=`<div class="ae-head"><b>🔍 หน้าแก้ไข Support เต็มจอ</b><span class="ae-chip" id="seChip"></span><span class="ae-dcr" id="seDcr">—</span>
+     <span class="ae-sp"></span><button type="button" class="action-btn" data-se="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button><button type="button" class="action-btn primary" data-se="close" data-tip="ปิดและอัปเดต|ปิดหน้าแก้ไข ค่าที่แก้อยู่ในหน้าหลักแล้ว — ถ้ายังไม่ผ่านจะถามก่อนว่าจะปรับอัตโนมัติหรือไม่ (Esc)">✔ ปิดและอัปเดต</button></div>
+   <div class="ae-closebar" id="seCloseBar" hidden><b>⚠️ ยังมีรายการไม่ผ่าน</b> <span id="seCloseMsg"></span>
+     <button type="button" class="action-btn primary" data-se="autoclose" data-tip="ปรับอัตโนมัติแล้วปิด|ปรับค่าจนผ่าน แล้วปิดหน้าแก้ไข">⚙️ ปรับอัตโนมัติแล้วปิด</button><button type="button" class="action-btn" data-se="force" data-tip="ปิดโดยไม่ปรับ|เก็บค่าที่แก้ไว้ตามเดิม แม้ยังไม่ผ่าน">ปิดโดยไม่ปรับ</button><button type="button" class="action-btn" data-se="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
+   <div class="ae-body"><div class="ae-main" id="seMain"></div>
+     <div class="ae-side"><div class="ae-3d"><canvas id="se3d"></canvas><div class="ae-3dbar">${[['iso','ไอโซ'],['front','ด้านหน้า'],['top','ด้านบน'],['end','ตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn" data-sev="${k}">${t}</button>`).join('')}</div></div>
+       <div class="ae-props" id="seProps"></div><div class="ae-ratio" id="seRatio"></div></div></div>`;
+  ($('supportApp')||document.body).appendChild(ed);
+  ed.addEventListener('click',e=>{
+    const b=e.target.closest('[data-se]'); if(b){ const a=b.dataset.se;
+      if(a==='auto') auto(); else if(a==='close') close(false); else if(a==='force') close(true);
+      else if(a==='autoclose'){ auto(); close(true); } else if(a==='back') $('seCloseBar').hidden=true; return; }
+    const v=e.target.closest('[data-sev]'); if(v&&viewer){ viewer.setView(v.dataset.sev); return; }
+    if(e.target.closest('[data-se-load]')&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1]); return; }
+    const ee=e.target.closest('[data-se-edit]'); if(ee&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1],+ee.dataset.seEdit); return; }
+    const rr=e.target.closest('[data-se-row]'); if(rr&&/^(mem|plate):/.test(rr.dataset.seRow)) select(rr.dataset.seRow);
+  });
+  ed.addEventListener('input',onMirror,true); ed.addEventListener('change',onMirror,true);
+  viewer=Support3D.create($('se3d')); hook(viewer);
+}
+function open(part){
+  if(!window.Support3D||!$('spSvg')) return;
+  if(!ed) build();
+  if(ed.classList.contains('open')){ if(part!==undefined) select(part); return; }
+  const svg=$('spSvg'), card=svg.closest('.card'); moved=[...card.children].filter(c=>c.tagName!=='H2'&&c.id!=='spReact'&&!c.classList.contains('se-hint'));
+  ph=document.createComment('se-placeholder'); card.insertBefore(ph,moved[0]||null); moved.forEach(c=>$('seMain').appendChild(c));
+  ed.classList.add('open'); document.documentElement.classList.add('ae-lock'); $('seCloseBar').hidden=true;
+  document.addEventListener('keydown',onKey);
+  select(part!==undefined?part:sel);
+  setTimeout(()=>{ if(viewer) viewer.redraw(); const f=$('seProps').querySelector('.ae-grp.on input,.ae-grp.on select'); if(f) f.focus(); },30);
+}
+function close(force){
+  if(!ed||!ed.classList.contains('open')) return;
+  const st=state();
+  if(!force&&!st.ok){ $('seCloseMsg').textContent=`${st.bad.length} รายการ (สูงสุด ${st.bad.map(x=>x.t+' '+f3(x.v)).slice(0,2).join(', ')})`; $('seCloseBar').hidden=false; return; }
+  if(ph&&ph.parentNode){ moved.forEach(c=>ph.parentNode.insertBefore(c,ph)); ph.remove(); } ph=null; moved=[];
+  ed.classList.remove('open'); document.documentElement.classList.remove('ae-lock'); document.removeEventListener('keydown',onKey);
+  if(window.SupportUI&&SupportUI._draw) SupportUI._draw();
+}
+function onKey(e){ if(e.key!=='Escape'||$('ldPop')) return; if(!$('seCloseBar').hidden){ $('seCloseBar').hidden=true; return; } close(false); }
+/* ปรับอัตโนมัติ: ปลดล็อก 🔓 เฉพาะช่องของรายการที่ไม่ผ่าน (ค่าที่ผ่านอยู่แล้วคงไว้) แล้วใช้โหมดวิเคราะห์และออกแบบ */
+const LOCK_OF={'plate:A':['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_w'],'plate:D':['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'],joint:['sp_bd','sp_bn','sp_btp','sp_pf']};
+function auto(){
+  const U=window.SupportUI; if(U&&U._st&&U._st.lock){ state().bad.forEach(x=>(LOCK_OF[x.k]||[]).forEach(id=>{ delete U._st.lock[id]; })); if(window.SupportConn&&SupportConn.paintLocks) SupportConn.paintLocks(); }
+  const b=document.querySelector('#supportApp .sp-mode[data-mode="design"]'); if(b) b.click(); else if(U) U.compute(); refresh(); }
+function refresh(){
+  if(!ed||!ed.classList.contains('open')) return;
+  const l=L(); $('seChip').textContent=sel?'เลือก: '+partTH(sel):'ยังไม่ได้เลือกชิ้นส่วน — คลิกที่ผัง/ภาพ 3D';
+  const pr=$('seProps'), key=sel+'|'+(l?l.cfg.tpl:'')+'|'+JSON.stringify(((window.SupportLoads&&l&&SupportLoads._state().ml[l.cfg.tpl])||[]));
+  if(pr.dataset.k!==key||!pr.innerHTML){ pr.innerHTML=propsHtml(); pr.dataset.k=key; } syncMirrors();
+  const st=state(), worst=st.rows.reduce((a,b)=>!a||b.v>a.v?b:a,null);
+  const d=$('seDcr'); d.className='ae-dcr '+(st.ok?'ok':'ng'); d.textContent=worst?(st.ok?'✅ ':'❌ ')+'Ratio สูงสุด '+f3(worst.v):'—';
+  $('seRatio').innerHTML=`<h4>📊 Ratio สด ทุกรายการ <span class="hint">(แถวสีชมพู = ชิ้นส่วนที่เลือก · คลิกแถวเพื่อเลือก)</span></h4>
+   <table class="sp-table ae-rt"><thead><tr><th>รายการ</th><th>เกณฑ์/กรณีวิกฤต</th><th>Ratio</th></tr></thead><tbody>${st.rows.map(x=>`<tr data-se-row="${esc(x.k)}" class="${x.k===sel?'ae-rsel':''} ${x.v>1+1e-9?'bad':''}"><td style="text-align:left">${esc(x.t)}</td><td>${esc(x.c)}</td><td class="${x.v>1?'r-ng':x.v>0.9?'r-w':'r-ok'}">${f3(x.v)}</td></tr>`).join('')}</tbody></table>
+   ${st.ok?'<p class="ae-okmsg">✅ ผ่านทุกรายการ</p>':`<div class="ae-bad"><b>❌ รายการที่ไม่ผ่าน ${st.bad.length} รายการ</b><ul>${st.bad.map(x=>`<li>${esc(x.t)}: ${f3(x.v)} &gt; 1.0</li>`).join('')}</ul><p class="hint">กด ⚙️ ปรับแก้อัตโนมัติ = โหมดวิเคราะห์และออกแบบ เลือกหน้าตัดและแผ่นยึดที่ผ่านให้</p></div>`}`;
+  try{ if(viewer&&l) viewer.setScene(Support3D.buildScene(l.cfg,l.an,l.pcs||[])); if(viewer) viewer.select(sel); }catch(e){ console.error(e); }
+}
+/* หลังคำนวณใหม่ทุกครั้ง */
+function hookCompute(){
+  if(!window.SupportLoads||SupportLoads.__se) return; SupportLoads.__se=1;
+  const pa=SupportLoads.afterCompute;
+  SupportLoads.afterCompute=function(cfg,an){ const r=pa.apply(this,arguments);
+    try{ wire(); if(sel){ const [t,id]=sel.split(':'); const ok=t==='mem'?an.model.members.some(m=>m.id===id):(an.model.plates||[]).some(p=>p.node===id); if(!ok){ sel=null; const s=$('spSvg'); if(s) s.classList.remove('sp-selon'); } }
+      viewers().forEach(v=>{ hook(v); if(v.select&&v.selected!==sel) v.select(sel); }); setTimeout(refresh,0); }catch(e){ console.error(e); }
+    return r; };
+}
+function init(){ hookCompute(); wire();
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-se-open]')) open(sel); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sel&&!(ed&&ed.classList.contains('open'))&&!$('ldPop')&&!(window.AnchorEditor&&AnchorEditor.isOpen)) select(null); });
+}
+hookCompute();
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+window.SupportEditor={open,close,select,refresh,state,partTH,get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
+})();

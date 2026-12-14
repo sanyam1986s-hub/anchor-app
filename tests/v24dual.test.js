@@ -9,7 +9,7 @@ const fire=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  await sleep(400);
  /* ---------- 1. mode selector ---------- */
  const btns=[...d.querySelectorAll('#dualCard .dual-mode')];
- ok(btns.length===4&&btns.every(b=>b.classList.contains('viewbtn')),'dual card has 4 mode buttons (viewbar style like Support): '+btns.map(b=>b.textContent).join(' | '));
+ ok(btns.length===6&&btns.every(b=>b.classList.contains('viewbtn')),'dual card has 6 mode buttons (2D · section X · section Y · 3D · 2D+3D · hide) (viewbar style like Support): '+btns.map(b=>b.textContent).join(' | '));
  ok(d.querySelector('#dualCard .dual-mode.active').dataset.dm==='both','default mode = 2D + 3D');
  const click=m=>d.querySelector(`#dualCard .dual-mode[data-dm="${m}"]`).click();
  click('2d'); await sleep(60);

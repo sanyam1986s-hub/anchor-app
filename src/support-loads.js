@@ -75,9 +75,15 @@ function svg(cfg,md,X,Y,comboId){
     }
   });
   g+='</g><defs>'+Object.entries(CASE_COL).map(([k,c])=>`<marker id="spAr_${k}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="${c}"/></marker>`).join('')+'</defs>';
-  // เส้นโปร่งใสสำหรับกดเลือก Member (เปิดหน้าต่างป้อนแรง)
+  // v2.5.1 ชิ้นส่วนที่เลือก (ชมพูทึบ) + เส้นโปร่งใสสำหรับคลิกเลือก Member / แผ่นยึด
+  const SEL=window.SupportEditor?SupportEditor.sel:null, ED=!!window.SupportEditor;
+  md.members.forEach(m=>{ if(SEL!=='mem:'+m.id) return; const a=nd(m.i), b=nd(m.j);
+    g+=`<line class="sp-hsel" x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="#e0218a" stroke-width="10" stroke-linecap="round"/>`; });
+  (md.plates||[]).forEach(p=>{ const n=nd(p.node); if(!n) return; const wl=p.face==='wall', w=wl?12:44, h=wl?44:12, x=X(n.x)-(wl?w:w/2), y=Y(n.y)-(wl?h/2:0);
+    const on=SEL==='plate:'+p.node;
+    g+=`<rect class="sp-phit${on?' sp-hsel':''}" data-plate="${esc(p.node)}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${on?'#e0218a':'rgba(96,112,132,.28)'}" stroke="${on?'#8a0f52':'#46586e'}" stroke-width="1.2"><title>${esc(p.label||('แผ่นยึดจุด '+p.node))} — คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ</title></rect>`; });
   md.members.forEach(m=>{ const a=nd(m.i), b=nd(m.j);
-    g+=`<line class="sp-mhit" data-mem="${esc(m.id)}" x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="transparent" stroke-width="18"><title>กดเพื่อป้อนแรงบน Member ${esc(m.id)}</title></line>`;
+    g+=`<line class="sp-mhit" data-mem="${esc(m.id)}" x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="transparent" stroke-width="18"><title>Member ${esc(m.id)} — ${ED?'คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ (หน้าตัด + แรงบน Member)':'กดเพื่อป้อนแรงบน Member'}</title></line>`;
     g+=`<text x="${(X(a.x)+X(b.x))/2+8}" y="${(Y(a.y)+Y(b.y))/2+16}" class="sp-mid">${esc(m.id)}</text>`; });
   return g;
 }
@@ -89,7 +95,7 @@ function mount(){
   host.dataset.on='1'; host.className='card sp-ldcard';
   host.addEventListener('click',onClick); host.addEventListener('change',onEdit);
   host.addEventListener('input',e=>{ e.stopPropagation(); });
-  const svgEl=$('spSvg'); if(svgEl&&!svgEl.dataset.mhit){ svgEl.dataset.mhit='1'; svgEl.addEventListener('click',e=>{ const h=e.target.closest('.sp-mhit'); if(h) openPop(h.dataset.mem); }); }
+  const svgEl=$('spSvg'); if(svgEl&&!svgEl.dataset.mhit){ svgEl.dataset.mhit='1'; svgEl.addEventListener('click',e=>{ if(window.SupportEditor) return; const h=e.target.closest('.sp-mhit'); if(h) openPop(h.dataset.mem); }); }
   return true;
 }
 function caseOpts(sel){ return S.cases.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.id)}</option>`).join(''); }

@@ -17,7 +17,7 @@ const set=(id,v,ev)=>{ const e=$(id); e.value=String(v); fire(e,ev||'input'); fi
 const FIG={}, EX={};
 const f0=x=>Math.round(x).toLocaleString('en-US'), f1=x=>(+x).toFixed(1), f3=x=>(+x).toFixed(3);
 const clean=s=>s.replace(/\s(id|onclick)="[^"]*"/g,'').replace(/<button/g,'<button tabindex="-1" disabled');
-function svgFig(id,w){ const el=$(id); if(!el) return ''; const c=el.cloneNode(true); c.removeAttribute('id'); c.setAttribute('class','hp-svg'); if(w) c.setAttribute('style','max-width:'+w+'px'); return c.outerHTML.replace(/\sid="(?!arrow|dim|cut|clip|panelGrad|cardShadow|softShadow|spHatch|spAr)[^"]*"/g,''); }
+function svgFig(id,w,keepHit){ const el=$(id); if(!el) return ''; const c=el.cloneNode(true); c.removeAttribute('id'); if(!keepHit){ c.querySelectorAll('.ae-hit').forEach(x=>x.remove()); c.classList.remove('ae-on'); } c.querySelectorAll('.ae-hit title').forEach(x=>x.remove()); c.setAttribute('class','hp-svg'+(keepHit&&el.classList.contains('ae-on')?' ae-on':'')+(keepHit&&el.classList.contains('sp-selon')?' hp-selon':'')); if(w) c.setAttribute('style','max-width:'+w+'px'); return c.outerHTML.replace(/\sid="(?!arrow|dim|cut|clip|panelGrad|cardShadow|softShadow|spHatch|spAr)[^"]*"/g,''); }
 function shot(el){ return el?`<div class="hp-shot" inert>${clean(el.outerHTML)}</div>`:''; }
 function gov(){ const a=w.calculateAll(); const g=a.list[a.governIdx]; return {a,g,r:g.res}; }
 function modeOf(r,t){ const L=t?r.tensionModes:r.shearModes, v=t?r.phiNn:r.phiVn; return (L.find(m=>!m.na&&Math.abs(m.val-v)<1e-6)||{label:'-'}).label; }
@@ -182,6 +182,41 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
     EX.e3_verdict=$('spVerdict').textContent.trim();
     SL._reset(); UI.compute(); await sleep(300);
   }catch(e){ console.log('e3 error',e&&e.stack); }
+  /* ---------- v2.5.1 หน้าแสดงเดียว + คลิกเลือก + หน้าแก้ไขเต็มจอ (ค่าจริงจากตัวอย่างที่ 2: T3 จุด A) ---------- */
+  try{ const AE=w.AnchorEditor, AL=w.AnchorLayout, SE=w.SupportEditor;
+    w.showAppTab('anchor'); await sleep(150); w.update(); await sleep(80);
+    FIG.ed_bar=shot(d.querySelector('#dualCard .dual-bar')); FIG.ed_tools=shot($('dualTools'));
+    AE.select('bolt:0'); await sleep(30); FIG.ed_sel=svgFig('dualPlan',520,true); AE.select(null);
+    AL.setDualMode('secX'); await sleep(80); FIG.ed_secX=svgFig('dualPlan',520); AL.setDualMode('both'); await sleep(60);
+    const G0=gov(), I0=G0.r.inputs, b0=G0.r.geom.bolts[0], st=G0.r.tensionModes.find(m=>!m.na&&m.val>0);
+    EX.ed_case=`${I0.sizeKey} × ${I0.n} ดอก · h<sub>ef</sub> ${f1(I0.hef)} cm · คอนกรีต ${f1(I0.panelW)} × ${f1(I0.panelH)} × ${f1(I0.ha)} cm`;
+    EX.ed_b1=`Anchor #1 (X, Y) = (${f1(b0.x)}, ${f1(b0.y)}) cm`;
+    EX.ed_dcr0=f3(G0.g.dcr); EX.ed_lc0=G0.g.lc.name;
+    EX.ed_steel=st?`${st.label}: N<sub>ua</sub> / φN = ${f0(I0.Nua)} / ${f0(st.val)} = ${f3(I0.Nua/st.val)}`:'-';
+    EX.ed_int=`N ${f3(G0.r.ratioN)} + V ${f3(G0.r.ratioV)} → DCR ${f3(G0.g.dcr)}`;
+    AE.open('bolt:0'); await sleep(120);
+    FIG.ed_head=shot($('aeFull').querySelector('.ae-head')); FIG.ed_ratio=shot($('aeRatio'));
+    FIG.ed_props=shot($('aeProps'));
+    // แก้ตำแหน่ง Bolt ใน popup: ย้าย Anchor #1 เข้าใกล้ขอบซ้ายเหลือ 3 cm → ไม่ผ่าน → ปิด → ถามก่อน → ปรับอัตโนมัติแล้วปิด
+    const r1=d.querySelector('#coordTable tbody tr'), bx=r1.querySelector('.bx'), xNew=-I0.panelW/2+3;
+    bx.value=String(xNew); fire(bx,'input'); fire(bx,'change'); await sleep(150);
+    const G1=gov(), nBad=+(($('lyCheck')||{dataset:{}}).dataset.fail||0);
+    EX.ed_move=`X ของ Anchor #1: ${f1(b0.x)} → ${f1(xNew)} cm (ห่างขอบซ้าย 3.0 cm)`;
+    EX.ed_fail=`DCR ${f3(G1.g.dcr)} (${G1.g.lc.name}) ${G1.a.allOk?'':'❌'} · ระยะ/ผังไม่ผ่าน ${nBad} ข้อ`;
+    FIG.ed_failratio=shot($('aeRatio'));
+    AE.close(false); await sleep(30); FIG.ed_close=shot($('aeCloseBar')); EX.ed_closemsg=$('aeCloseMsg').textContent.trim();
+    $('aeFull').querySelector('[data-ae="autoclose"]').click(); await sleep(200);
+    const G2=gov(), I2=G2.r.inputs; EX.ed_auto=`${I2.sizeKey} × ${I2.n} ดอก · h<sub>ef</sub> ${f1(I2.hef)} cm → DCR ${f3(G2.g.dcr)} (${G2.g.lc.name}) ${G2.a.allOk?'✅ ผ่านทุก Load Case':'❌'}`;
+    EX.ed_b1a=`Anchor #1 กลับไปที่ (${f1(G2.r.geom.bolts[0].x)}, ${f1(G2.r.geom.bolts[0].y)}) cm`;
+    EX.ed_closed=$('aeFull').classList.contains('open')?'ยังเปิดอยู่':'ปิดแล้ว ค่ากลับไปที่หน้าหลัก';
+    /* Support: คลิก Member = เลือก · ดับเบิลคลิก = หน้าแก้ไข */
+    if(SE){ w.showAppTab('support'); await sleep(150); const L=w.SupportUI._st.last, m0=L.mcs[0];
+      SE.select('mem:'+m0.m.id); await sleep(40); FIG.ed_spsel=svgFig('spSvg',640,true);
+      SE.open('mem:'+m0.m.id); await sleep(120); FIG.ed_spprops=shot($('seProps')); FIG.ed_spratio=shot($('seRatio'));
+      EX.ed_sp_mem=`Member ${m0.m.id} = ${m0.m.sec.name} · DCR ${f3(m0.chk.ratio)} (${m0.chk.combo})`;
+      const pA=L.pcs[0]; EX.ed_sp_plate=pA?`แผ่นยึด ${pA.label}: ${pA.pl.B}×${pA.pl.N}×${(pA.pl.tp*10).toFixed(0)} มม.`:'-';
+      SE.close(true); SE.select(null); await sleep(60); w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.5.1 fig error',e&&e.stack); }
   /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
   try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */

@@ -216,7 +216,7 @@ function importEtabs(){
     msg.innerHTML=`✅ นำเข้า ${pick.length} จาก ${rows.length} แถว (หน่วย × ${f} → kg) — แรงถอนสูงสุด ${pick[0].Nua.toLocaleString()} kg`;
   }catch(e){ msg.innerHTML='❌ '+e.message; }
 }
-window.AnchorExt={parseEtabs,importEtabs,autoDesignAnchor,scene3D,plateGeom,planSteel,getMount,setMount};
+window.AnchorExt={viewer3D:()=>viewer,parseEtabs,importEtabs,autoDesignAnchor,scene3D,plateGeom,planSteel,getMount,setMount};
 
 /* ---------------- init ---------------- */
 function init(){

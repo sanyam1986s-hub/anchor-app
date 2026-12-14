@@ -8,13 +8,14 @@
 'use strict';
 const DEG=Math.PI/180;
 const shade=(rgb,f,a)=>`rgba(${rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f)))).join(',')},${a})`;
+let K=null; // v2.5.1 คีย์ชิ้นส่วนสำหรับเลือก (mem:T1 / plate:A)
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 
 /* กล่องเอียงตามแกน (O + e·s + U·u + V·v) */
 function obox(polys,O,e,U,V,s0,s1,u0,u1,v0,v1,rgb,alpha,tag){
   const P=(s,u,v)=>add(add(add(O,mul(e,s)),mul(U,u)),mul(V,v));
   const c=[P(s0,u0,v0),P(s1,u0,v0),P(s1,u1,v0),P(s0,u1,v0),P(s0,u0,v1),P(s1,u0,v1),P(s1,u1,v1),P(s0,u1,v1)];
-  [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach(f=>polys.push({pts:f.map(i=>c[i]),rgb,alpha,tag}));
+  [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach(f=>polys.push({pts:f.map(i=>c[i]),rgb,alpha,tag,key:K}));
 }
 /* ชิ้นส่วนเป็นชุดสี่เหลี่ยมในหน้าตัด [u0,u1,v0,v1] — u = ทิศความลึก d, v = ทิศความกว้าง bf */
 function secRects(s){
@@ -40,7 +41,7 @@ function create(canvas){
   const ctx=canvas.getContext&&canvas.getContext('2d');
   if(!ctx){ const noop=()=>{}; return {setScene:noop,redraw:noop,setView:noop,toDataURL:()=>'',polys:()=>[]}; }
   const st={yaw:-38*DEG,el:22*DEG,zoom:1,panX:0,panY:0};
-  let scene=null, polys=[], bbox=null, labels=[];
+  let scene=null, polys=[], bbox=null, labels=[], drawn=[];
 
   function build(){
     polys=[]; labels=[]; if(!scene) return;
@@ -51,7 +52,7 @@ function create(canvas){
     else obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],E.x0-35,E.x1+35,-Wy/2,Wy/2,-15,0,conc,0.55,'conc');
     // แผ่นเหล็ก + Anchor
     s.plates.forEach(p=>{
-      const n=p.node, O=[n.x,0,n.y];
+      const n=p.node, O=[n.x,0,n.y]; K='plate:'+p.label;
       if(p.face==='wall'){ // แผ่นในระนาบ Y–Z ที่ x=0..tp, B ตาม Y, N ตาม Z
         obox(polys,O,[1,0,0],[0,1,0],[0,0,1],0,p.tp,-p.B/2,p.B/2,-p.N/2,p.N/2,[120,132,148],1,'plate');
         const rows=[-(p.N/2-p.ed),p.N/2-p.ed], nC=Math.max(1,p.nPerRow|0), sp=p.B/2-p.ed2;
@@ -72,13 +73,14 @@ function create(canvas){
       const nIn=[-e[2],0,e[0]], nOut=[0,1,0];      // นอร์มอลในระนาบ / ออกนอกระนาบ
       const major=m.axis!=='minor';
       const U=major?nIn:nOut, V=major?nOut:nIn;  // แกนหลัก: ความลึก d อยู่ในระนาบดัด ; แกนรอง: หมุน 90°
-      const rgb=steel[m.group]||steel.arm;
+      const rgb=steel[m.group]||steel.arm; K='mem:'+m.id;
       // ร่นปลายเล็กน้อยไม่ให้ทะลุแผ่น
       const s0=0.4, s1=L-0.4;
       secRects(m.sec).forEach(([u0,u1,v0,v1])=>obox(polys,a,e,U,V,s0,s1,u0,u1,v0,v1,rgb,1,'mem'));
       const mid=add(a,mul(e,L/2)), lift=(m.sec.d||m.sec.b||m.sec.dia||5)/2+6;
       labels.push({p:add(mid,mul(nIn,lift)),t:`${m.id}: ${m.sec.name}${(m.sec.type==='H'||m.sec.type==='C')?(major?' · แกนหลัก':' · แกนรอง'):''}`,c:'#0B2545'});
     });
+    K=null;
     s.nodes.forEach(n=>labels.push({p:[n.x,0,n.y],t:n.id,c:'#C69214',node:true}));
     Object.entries(s.loads||{}).forEach(([k,id])=>{ const n=s.nodes.find(q=>q.id===id); if(n) labels.push({arrow:true,p:[n.x,0,n.y],t:k}); });
     bbox={x0:Math.min(s.wall?-18:E.x0-35,E.x0),x1:E.x1+(s.wall?10:35),y0:-Wy/2,y1:Wy/2,z0:s.wall?E.z0-25:-15,z1:E.z1+(s.wall?25:20)};
@@ -103,7 +105,10 @@ function create(canvas){
       let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]; const nl=Math.hypot(...n)||1;
       return {p,sp,d,lit:0.6+0.4*Math.abs((n[0]*Ld[0]+n[1]*Ld[1]+n[2]*Ld[2])/nl),L:p.tag==='conc'?0:1}; });
     items.sort((A,B)=>A.L-B.L||A.d-B.d);
+    drawn=items; const SEL=st.sel, PINK=[224,33,138];
     items.forEach(({p,sp,lit})=>{ ctx.beginPath(); sp.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
+      if(SEL){ const on=p.key===SEL; ctx.fillStyle=on?shade(PINK,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
+        ctx.strokeStyle=on?'#8a0f52':'rgba(60,70,80,.15)'; ctx.lineWidth=on?0.9:0.5; ctx.stroke(); return; }
       ctx.fillStyle=shade(p.rgb,lit,p.alpha); ctx.fill(); ctx.strokeStyle=p.tag==='conc'?'rgba(60,70,80,.35)':shade(p.rgb,lit*0.7,0.7); ctx.lineWidth=p.tag==='conc'?1:0.5; ctx.stroke(); });
     labels.forEach(l=>{ const q=scr(l.p);
       if(l.arrow){ ctx.strokeStyle='#c0392b'; ctx.fillStyle='#c0392b'; ctx.lineWidth=2.6; ctx.beginPath(); ctx.moveTo(q[0],q[1]-60); ctx.lineTo(q[0],q[1]-10); ctx.stroke();
@@ -112,22 +117,31 @@ function create(canvas){
     const O=[46,h-34]; [[1,0,0,'X','#c0392b'],[0,1,0,'Y','#1a7f37'],[0,0,1,'Z','#1F6FEB']].forEach(([x,y,z,t,c])=>{ const r=rot([x,y,z]); const e=[O[0]+24*r.sx,O[1]-24*r.sy];
       ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
     if(scene.title) halo(scene.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
-    const hint=(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม/เลื่อน · แตะ 2 ครั้งรีเซ็ต':'ลากหมุน · ล้อซูม · Shift+ลากเลื่อน · ดับเบิลคลิกรีเซ็ต'; ctx.font='11px Sarabun, sans-serif'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif');
+    const hint=(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม · แตะ=เลือก · แตะ 2 ครั้ง=แก้ไข':'ลากหมุน · ล้อซูม · คลิก=เลือก · ดับเบิลคลิก=แก้ไข'; ctx.font='11px Sarabun, sans-serif'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif');
   }
   let drag=null; canvas.style.touchAction='none'; canvas.style.cursor='grab';
   const P2=new Map(); let pinch=null;
   const pinchStart=()=>{ const a=[...P2.values()]; pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2,zoom:st.zoom}; drag=null; };
   const pinchMove=()=>{ const a=[...P2.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1, cx=(a[0].x+a[1].x)/2, cy=(a[0].y+a[1].y)/2;
     st.zoom=Math.max(0.3,Math.min(6,pinch.zoom*d/pinch.d)); st.panX+=cx-pinch.cx; st.panY+=cy-pinch.cy; pinch.cx=cx; pinch.cy=cy; draw(); };
-  canvas.addEventListener('pointerdown',e=>{ P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(P2.size===2){ pinchStart(); canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); return; } if(P2.size>2) return; drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2}; canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); });
+  let down=null; // จุดกดล่าสุด → แยก 'คลิกเลือก' ออกจาก 'ลากหมุน'
+  canvas.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY}; P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(P2.size===2){ pinchStart(); canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); return; } if(P2.size>2) return; drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2}; canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove',e=>{ if(P2.has(e.pointerId)) P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pinch&&P2.size>=2){ pinchMove(); return; } if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
     if(drag.pan){ st.panX+=dx; st.panY+=dy; } else { st.yaw-=dx*0.008; st.el=Math.max(-10*DEG,Math.min(90*DEG,st.el+dy*0.008)); } draw(); });
   const end=e=>{ if(e&&e.pointerId!=null) P2.delete(e.pointerId); if(P2.size<2) pinch=null; drag=null; }; canvas.addEventListener('pointerup',end); canvas.addEventListener('pointerleave',end); canvas.addEventListener('pointercancel',end);
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('wheel',e=>{ e.preventDefault(); st.zoom=Math.max(0.3,Math.min(6,st.zoom*(e.deltaY<0?1.12:1/1.12))); draw(); },{passive:false});
-  canvas.addEventListener('dblclick',()=>api.setView('iso'));
+  /* v2.5.1 คลิก = เลือก · ดับเบิลคลิก = เปิดหน้าแก้ไข (ที่ว่าง = รีเซ็ตมุมมอง) */
+  function pickAt(cx,cy){ const r=canvas.getBoundingClientRect(), x=cx-r.left, y=cy-r.top;
+    // ผ่านแรก: ชิ้นทึบก่อน (คลิกทะลุคอนกรีตโปร่งใสไปถึง Bolt/แผ่นได้) · ผ่านสอง: ชิ้นโปร่งใส
+    for(const solid of [true,false]) for(let k=drawn.length-1;k>=0;k--){ const it=drawn[k]; if(!it.p.key||((it.p.alpha>=0.6)!==solid)) continue; const q=it.sp; let c=false;
+      for(let i=0,j=q.length-1;i<q.length;j=i++){ if(((q[i][1]>y)!==(q[j][1]>y))&&(x<(q[j][0]-q[i][0])*(y-q[i][1])/((q[j][1]-q[i][1])||1e-9)+q[i][0])) c=!c; }
+      if(c) return it.p.key; } return null; }
+  canvas.addEventListener('click',e=>{ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5) return; const k=pickAt(e.clientX,e.clientY); if(api.onPick) api.onPick(k,e); });
+  canvas.addEventListener('dblclick',e=>{ const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } api.setView('iso'); });
   const api={
     setScene(s){ scene=s; build(); draw(); }, redraw(){ draw(); },
+    select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     setView(v){ const V={iso:[-38,22],front:[0,0],top:[0,90],side:[-90,0],end:[90,8]}[v]||[-38,22]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
     toDataURL(){ return canvas.toDataURL('image/png'); }, polys:()=>polys, labels:()=>labels, project:p=>scr(p).slice(0,2),
   };
