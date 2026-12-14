@@ -150,6 +150,17 @@ const D={
 'กาว Adhesive ≈ (ml, +20%)':'Adhesive ≈ (ml, +20%)','น้ำหนักเหล็ก Anchor (kg)':'Anchor steel weight (kg)','น้ำหนักแผ่นเหล็ก (kg)':'Plate weight (kg)','น้ำหนักเหล็กรวม (kg)':'Total steel weight (kg)',
 'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
 'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
+/* ---- v2.5.5 จุดต่อ Bolt + อัปเดต/ตรวจสอบ ---- */
+'🔄 อัปเดต / ตรวจสอบ':'🔄 Update / Check','✔ ปิด':'✔ Close','✖ ยกเลิก':'✖ Cancel','🔄 อัปเดตแล้วปิด':'🔄 Update & close','ปิดโดยไม่ตรวจ':'Close without checking','ปิดโดยไม่บันทึก':'Close without saving',
+'✎ แก้ค่าแล้วยังไม่ได้กดอัปเดต / ตรวจสอบ':'✎ Values edited but not updated / checked yet','✎ แก้ค่าแล้ว — กด 🔄 อัปเดต / ตรวจสอบ':'✎ Edited — press 🔄 Update / Check','ยังไม่ได้กดตรวจสอบ':'Not checked yet','ตรวจล่าสุด':'Last check',
+'🔩 รูปแบบ Bolt จุดต่อ…':'🔩 Joint bolt pattern…','อย่างง่าย — นับจำนวน Bolt':'Simple — bolt count only','① เลือกรูปแบบ':'① Choose pattern','② ป้อน/แก้ค่าและพิกัด':'② Enter/edit values & coordinates','◀ ① เลือกรูปแบบ':'◀ ① Choose pattern',
+'1 แนว ตามแรง':'1 line along force','2 แนว ขนาน':'2 parallel lines','ตาราง แถว × แนว':'Grid rows × lines','กำหนดพิกัดเอง':'Custom coordinates','อย่างง่าย (เดิม)':'Simple (legacy)',
+'Extended 4 ดอก':'Extended 4-bolt','Extended 8 ดอก':'Extended 8-bolt','Flush 4 ดอก':'Flush 4-bolt','Flush 6 ดอก':'Flush 6-bolt',
+'ขนาด Bolt':'Bolt size','ระยะห่างตามแรง s (cm)':'Pitch along force s (cm)','ระยะห่างแถว s (cm)':'Row pitch s (cm)','ระยะห่างขวาง g (cm)':'Gauge g (cm)','ระยะขอบปลาย e (cm)':'End distance e (cm)','ระยะขอบข้าง e_s (cm)':'Side edge e_s (cm)',
+'แผ่นกว้าง B (cm)':'Plate width B (cm)','แผ่นยาว H (cm)':'Plate length H (cm)','แผ่นสูง H (cm)':'Plate height H (cm)','➕ เพิ่ม Bolt':'➕ Add bolt','📐 จัดแผ่นครอบ Bolt':'📐 Fit plate to bolts',
+'📊 ตรวจทันที (ร่าง)':'📊 Live check (draft)','รายการตรวจ (AISC 360-22)':'Check (AISC 360-22)','📝 รายการคำนวณ (แทนค่าทีละขั้น)':'📝 Calculation (step-by-step substitution)',
+'ระยะห่าง Bolt ต่ำสุด':'Minimum bolt spacing','ระยะขอบต่ำสุด':'Minimum edge distance','ระยะห่าง/ขอบสูงสุด':'Maximum spacing/edge','แบกทาน/ฉีกขาดรอบรู ทั้งกลุ่ม':'Bearing/tearout at holes, whole group',
+'ร่างยังไม่ได้นำไปใช้':'Draft not applied yet','ใช้ในแบบแล้ว':'Applied to design','ค่าปัจจุบันในแบบ':'Current design values','ความหนา End Plate':'End plate thickness','กลุ่ม Bolt แบบยืดหยุ่น':'elastic bolt group'
 };
 const TH=/[฀-๿]/;
 let KEYS=null, RX=null;

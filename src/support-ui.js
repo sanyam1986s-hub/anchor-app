@@ -158,15 +158,18 @@ function buildTplInputs(){
      <div class="field"><label>Bolt</label><select id="sp_bd">${opts(bolts,'M16')}</select></div>
      <div class="field"><label>จำนวน Bolt</label><select id="sp_bn">${opts([2,3,4,6],2)}</select></div>
      <div class="field"><label>หนา Gusset/ปีก (มม.)</label><select id="sp_btp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)]),0.9)}</select></div></div>
-     <div class="field"><label>เกรด Bolt (AISC Table J3.2)</label><select id="sp_bg">${opts(grades,'ASTM F3125 A325 / 8.8 (N)')}</select></div>`;
+     <div class="field"><label>เกรด Bolt (AISC Table J3.2)</label><select id="sp_bg">${opts(grades,'ASTM F3125 A325 / 8.8 (N)')}</select></div>${jointBtn()}`;
   else if(st.tpl==='T4'||st.tpl==='T5') $('spJointIn').innerHTML=`<h3>จุดต่อแขน–เสา ที่จุด B (End Plate + Bolt)</h3><div class="row3">
      <div class="field"><label>Bolt</label><select id="sp_bd">${opts(bolts,'M16')}</select></div>
      <div class="field"><label>จำนวน Bolt (2 แถวดึง/อัด)</label><select id="sp_bn">${opts([4,6,8],4)}</select></div>
      <div class="field"><label>หนา End Plate</label><select id="sp_btp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.6)}</select></div></div>
      <div class="row2"><div class="field"><label>เกรด Bolt</label><select id="sp_bg">${opts(grades,'ASTM F3125 A325 / 8.8 (N)')}</select></div>
-     <div class="field"><label>p<sub>f</sub> ระยะ Bolt → ปีก (cm)</label><input type="number" id="sp_pf" value="4" step="0.5"></div></div>`;
+     <div class="field"><label>p<sub>f</sub> ระยะ Bolt → ปีก (cm)</label><input type="number" id="sp_pf" value="4" step="0.5"></div></div>${jointBtn()}`;
   else $('spJointIn').innerHTML='';
 }
+/* v2.5.5 รูปแบบ Bolt (พิกัดจริง) เก็บใน input ซ่อน sp_bgeo (JSON) — แก้ผ่าน popup 2 ขั้น (SupportJoint) */
+function jointBtn(){ return `<input type="hidden" id="sp_bgeo" value=""><div class="sj-bar"><button type="button" class="action-btn sj-open" data-sj-open="B" data-tip="รูปแบบ Bolt จุดต่อ|เปิด popup 2 ขั้น: ① เลือกรูปแบบการจัด Bolt ② ป้อน/แก้ขนาด ระยะ และพิกัด X/Y ของแต่ละดอก — ตรวจ AISC J3.3–J3.10 อัตโนมัติ (หรือดับเบิลคลิกสัญลักษณ์ 🔩 ที่จุดต่อในผัง)">🔩 รูปแบบ Bolt จุดต่อ…</button><span class="sj-sum" id="sjSum">อย่างง่าย — นับจำนวน Bolt</span></div>`; }
+function readGeo(){ const e=$('sp_bgeo'); if(!e||!e.value) return null; try{ const g=JSON.parse(e.value); return g&&g.pat&&g.pat!=='std'&&Array.isArray(g.pts)&&g.pts.length?g:null; }catch(x){ return null; } }
 /* แสดงตัวเลือกแกนเฉพาะ H / Channel (หน้าตัดสมมาตรไม่มีผล) */
 function axVis(g){ const w=$('sp_axw_'+g), t=$('sp_t_'+g); if(w&&t) w.style.visibility=(t.value==='H'||t.value==='C')?'':'hidden'; }
 const axOf=g=>{ const e=$('sp_ax_'+g), t=$('sp_t_'+g); return e&&t&&(t.value==='H'||t.value==='C')?e.value:'major'; };
@@ -200,7 +203,7 @@ function readCfg(){
     plate2:{B:num('sp_qB',15),N:num('sp_qN',20),tp:num('sp_qtp',1.2),nPerRow:num('sp_qn',1)},
     fc:num('sp_fc',240),A2A1:num('sp_a2a1',1),ha:num('sp_ha',20),cedge:num('sp_cedge',30),
     w:num('sp_w',0.6),FEXX:num('sp_fexx',4920),
-    bolt:{d:($('sp_bd')||{}).value||'M16',n:num('sp_bn',2),tp:num('sp_btp',0.9),grade:($('sp_bg')||{}).value||'ASTM F3125 A325 / 8.8 (N)',pf:num('sp_pf',4)}};
+    bolt:(()=>{ const b={d:($('sp_bd')||{}).value||'M16',n:num('sp_bn',2),tp:num('sp_btp',0.9),grade:($('sp_bg')||{}).value||'ASTM F3125 A325 / 8.8 (N)',pf:num('sp_pf',4)}, g=readGeo(); if(g){ b.geo=g; b.n=g.pts.length; } return b; })()};
 }
 
 /* ---------------- analysis + checks ---------------- */
@@ -276,6 +279,11 @@ function jointChecks(cfg,an){
     let worst=null;
     ULT(cfg).forEach(c=>{
       const r=an.res[c.id].members[j.member]; let chk;
+      const G=cfg.bolt.geo, mm=an.model.members.find(x=>x.id===j.member);
+      if(G&&G.pts&&G.pts.length){ const jj={db:SE.BOLT_DIA[cfg.bolt.d],grade:cfg.bolt.grade,t:cfg.bolt.tp,Fu:cfg.mat.Fu};
+        if(j.type==='gusset'){ const Pu=Math.max(Math.abs(r.Nmax),Math.abs(r.Nmin)); chk=SE.jointGeoCheck('gusset',jj,G,{Pu},mm.sec); chk.Pu=Pu; }
+        else chk=SE.jointGeoCheck('endplate',jj,G,{M:Math.abs(r.Mi),V:Math.abs(r.f[1]),N:Math.max(0,-r.f[0])},mm.sec);
+        chk.geo=true; chk.combo=c.name; if(!worst||chk.ratio>worst.ratio+1e-12||(Math.abs(chk.ratio-worst.ratio)<=1e-12&&chk.ratioF>worst.ratioF)) worst=chk; return; }
       if(j.type==='gusset'){ const Pu=Math.max(Math.abs(r.Nmax),Math.abs(r.Nmin));
         chk=SE.gussetCheck({db:SE.BOLT_DIA[cfg.bolt.d],grade:cfg.bolt.grade,tg:cfg.bolt.tp,Fu:cfg.mat.Fu,nb:cfg.bolt.n},Pu); chk.Pu=Pu; }
       else { const m=an.model.members.find(x=>x.id===j.member); const N=-r.f[0];
@@ -365,7 +373,17 @@ function autoConn(cfg,log){
     const ns=isLocked('sp_bn')?[cfg.bolt.n]:(j.type==='gusset'?[2,3,4,6]:[4,6,8]);
     const ts=isLocked('sp_btp')?[cfg.bolt.tp]:SE.PLATE_T.filter(t=>t>=(j.type==='endplate'?1.2:0.6));
     let found=false;
-    outer: for(const n of ns) for(const d of ds) for(const t of ts){ cfg.bolt.n=n; cfg.bolt.d=d; cfg.bolt.tp=t;
+    if(cfg.bolt.geo){ // v2.5.5 รูปแบบพิกัดจริง: ปรับขนาด/ความหนา และจำนวนดอกตามแนวแรง (ระยะตามมาตรฐาน 3d, e ≥ Table J3.4) — แบบกำหนดเองคงพิกัด
+      const G0=cfg.bolt.geo, cust=G0.pat==='C', nls=cust||isLocked('sp_bn')?[G0.nl]:[G0.nl,G0.nl+1,G0.nl+2,G0.nl+3].filter(x=>j.type==='gusset'||x===G0.nl);
+      const pats=cust||isLocked('sp_bn')||j.type!=='endplate'?[G0.pat]:[G0.pat,...['X4','F6','X8'].filter(x=>x!==G0.pat)];
+      geoLoop: for(const pt of pats) for(const nl of nls) for(const d of ds) for(const t of ts){ cfg.bolt.d=d; cfg.bolt.tp=t;
+        if(!isLocked('sp_pf')) cfg.bolt.pf=Math.max(3.5,up05(1.5*SE.BOLT_DIA[d]+cfg.w));
+        cfg.bolt.geo=cust?G0:SE.jointPattern(j.type,{pat:pt,d,nl,nc:G0.nc,pf:cfg.bolt.pf},an.model.members.find(x=>x.id===j.member).sec); cfg.bolt.n=cfg.bolt.geo.pts.length;
+        if(jointChecks(cfg,an)[0].chk.ok){found=true;break geoLoop;} }
+      if(!found){ cfg.bolt.geo=G0; cfg.bolt.n=G0.pts.length; }
+      const ge=$('sp_bgeo'); if(ge) ge.value=JSON.stringify(cfg.bolt.geo);
+    }
+    else outer: for(const n of ns) for(const d of ds) for(const t of ts){ cfg.bolt.n=n; cfg.bolt.d=d; cfg.bolt.tp=t;
       if(!isLocked('sp_pf')) cfg.bolt.pf=Math.max(3.5,up05(1.5*SE.BOLT_DIA[d]+cfg.w));
       if(jointChecks(cfg,runAll(cfg))[0].chk.ok){found=true;break outer;} }
     log.push(found?`จุดต่อที่ B: Bolt <b>${cfg.bolt.n}-${cfg.bolt.d}</b> หนา ${j.type==='endplate'?'End Plate':'Gusset'} <b>${(cfg.bolt.tp*10).toFixed(0)} มม.</b>${j.type==='endplate'?`, p<sub>f</sub> = ${cfg.bolt.pf} cm`:''}`:'⚠ จุดต่อที่ B: ยังหา Bolt ที่ผ่านไม่ได้ภายใต้ค่าที่ล็อก — ปลดล็อก 🔓 หรือเพิ่มเกรด Bolt');
@@ -394,13 +412,14 @@ function validate(cfg){
   });
   return W;
 }
+function ensureOpt(id,v){ const e=$(id); if(e&&e.tagName==='SELECT'&&![...e.options].some(o=>o.value===String(v))){ const o=document.createElement('option'); o.value=String(v); o.textContent=String(v); e.appendChild(o); } }
 function writeBack(cfg,secsToo){
   if(secsToo) Object.keys(cfg.secs).forEach(g=>{ const s=$('sp_s_'+g); if(s){ s.value=cfg.secs[g].name; const a=$('sp_auto_'+g); if(a) a.textContent='(ออกแบบอัตโนมัติ)'; } });
   const set=(id,v)=>{ const e=$(id); if(e&&!isLocked(id)) e.value=String(v); };
   set('sp_ped',cfg.plate.ed); set('sp_ped2',cfg.plate.ed2); set('sp_pn',cfg.plate.nPerRow); set('sp_qn',cfg.plate2.nPerRow); set('sp_pf',cfg.bolt.pf);
   set('sp_pB',cfg.plate.B); set('sp_pN',cfg.plate.N); set('sp_ptp',cfg.plate.tp);
   set('sp_qB',cfg.plate2.B); set('sp_qN',cfg.plate2.N); set('sp_qtp',cfg.plate2.tp);
-  set('sp_w',cfg.w); set('sp_bd',cfg.bolt.d); set('sp_bn',cfg.bolt.n); set('sp_btp',cfg.bolt.tp);
+  set('sp_w',cfg.w); set('sp_bd',cfg.bolt.d); ensureOpt('sp_bn',cfg.bolt.n); set('sp_bn',cfg.bolt.n); set('sp_btp',cfg.bolt.tp); if(window.SupportJoint&&SupportJoint.summary) SupportJoint.summary();
   updMat();
 }
 
@@ -619,5 +638,5 @@ function init(){
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks};
+window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();

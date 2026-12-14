@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f3=v=>isFinite(v)?(+v).toFixed(3):'—', f0=v=>isFinite(v)?Math.round(v).toLocaleString():'—';
 const PART_TH=k=>!k?'':k==='concrete'?'คอนกรีตรองรับ':k==='plate'?'แผ่นเหล็ก':k==='member'?'ชิ้นส่วนเหล็กที่ยึด':/^bolt:/.test(k)?'Anchor #'+(+k.split(':')[1]+1):k;
-let sel=null, ed=null, viewer=null, ph=null, tmr=null;
+let sel=null, ed=null, viewer=null, ph=null, tmr=null, dirty=false, lastChk=null;
 
 /* ---------------- ชั้นคลิกเลือกบนผัง 2D ---------------- */
 function lastRes(){ return (typeof lastResult!=='undefined'&&lastResult)?lastResult:null; }
@@ -105,7 +105,9 @@ function propsHtml(){
 function build(){
   ed=document.createElement('div'); ed.id='aeFull'; ed.className='ae-full'; ed.setAttribute('role','dialog'); ed.setAttribute('aria-label','หน้าแก้ไข Anchor เต็มจอ');
   ed.innerHTML=`<div class="ae-head"><b>🔍 หน้าแก้ไข Anchor เต็มจอ</b><span class="ae-chip" id="aeChip"></span><span class="ae-dcr" id="aeDcr">—</span>
-     <span class="ae-sp"></span><button type="button" class="action-btn" data-ae="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button><button type="button" class="action-btn primary" data-ae="close" data-tip="ปิดและอัปเดต|ปิดหน้าแก้ไข ค่าที่แก้อยู่ในหน้าหลักแล้ว — ถ้ายังไม่ผ่านจะถามก่อนว่าจะปรับอัตโนมัติหรือไม่ (Esc)">✔ ปิดและอัปเดต</button></div>
+     <span class="ae-sp"></span><button type="button" class="action-btn" data-ae="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button><span class="ae-upd" id="aeUpd">—</span><button type="button" class="action-btn ae-updbtn" data-ae="upd" data-tip="อัปเดต / ตรวจสอบ|คำนวณใหม่ด้วยค่าที่แก้ แล้วอัปเดตผัง 2D/3D และตาราง Ratio ทันที — หน้าต่างยังเปิดอยู่ แก้ต่อได้ (Ctrl+Enter)">🔄 อัปเดต / ตรวจสอบ</button><button type="button" class="action-btn primary" data-ae="close" data-tip="ปิด|ปิดหน้าแก้ไข — ถ้าแก้ค่าแล้วยังไม่กดอัปเดต/ตรวจสอบ หรือยังมีรายการไม่ผ่าน จะถามก่อน (Esc)">✔ ปิด</button></div>
+   <div class="ae-closebar ae-updbar" id="aeUpdBar" hidden><b>✎ แก้ค่าแล้วยังไม่ได้กดอัปเดต / ตรวจสอบ</b>
+     <button type="button" class="action-btn primary" data-ae="updclose" data-tip="อัปเดตแล้วปิด|คำนวณและตรวจสอบใหม่ก่อน ถ้าผ่านทุกข้อจะปิดให้ ถ้าไม่ผ่านจะถามต่อ">🔄 อัปเดตแล้วปิด</button><button type="button" class="action-btn" data-ae="force" data-tip="ปิดโดยไม่ตรวจ|ปิดทันที ผลที่แสดงเป็นผลคำนวณล่าสุด">ปิดโดยไม่ตรวจ</button><button type="button" class="action-btn" data-ae="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
    <div class="ae-closebar" id="aeCloseBar" hidden><b>⚠️ ยังมีรายการไม่ผ่าน</b> <span id="aeCloseMsg"></span>
      <button type="button" class="action-btn primary" data-ae="autoclose" data-tip="ปรับอัตโนมัติแล้วปิด|ปรับค่าจนผ่าน แล้วปิดหน้าแก้ไข">⚙️ ปรับอัตโนมัติแล้วปิด</button><button type="button" class="action-btn" data-ae="force" data-tip="ปิดโดยไม่ปรับ|เก็บค่าที่แก้ไว้ตามเดิม แม้ยังไม่ผ่าน">ปิดโดยไม่ปรับ</button><button type="button" class="action-btn" data-ae="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
    <div class="ae-body"><div class="ae-main" id="aeMain"></div>
@@ -115,12 +117,14 @@ function build(){
   ($('anchorApp')||document.body).appendChild(ed);
   ed.addEventListener('click',e=>{
     const b=e.target.closest('[data-ae]'); if(b){ const a=b.dataset.ae;
-      if(a==='auto') auto(); else if(a==='close') close(false); else if(a==='force') close(true);
-      else if(a==='autoclose'){ auto(); const st=state(); if(st.ok) close(true); else { $('aeCloseMsg').innerHTML='ปรับอัตโนมัติแล้วยังไม่ผ่าน — '+esc(st.msg)+' · แก้ค่าที่ 🔒 ล็อกไว้ หรือกดปิดโดยไม่ปรับ'; $('aeCloseBar').hidden=false; } } else if(a==='back') $('aeCloseBar').hidden=true; return; }
+      if(a==='auto') auto(); else if(a==='upd') upd(); else if(a==='updclose') upd(()=>close(false)); else if(a==='close') close(false); else if(a==='force') close(true);
+      else if(a==='autoclose'){ auto(); const st=state(); if(st.ok) close(true); else { $('aeCloseMsg').innerHTML='ปรับอัตโนมัติแล้วยังไม่ผ่าน — '+esc(st.msg)+' · แก้ค่าที่ 🔒 ล็อกไว้ หรือกดปิดโดยไม่ปรับ'; $('aeCloseBar').hidden=false; } } else if(a==='back'){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; } return; }
     const v=e.target.closest('[data-aev]'); if(v&&viewer){ viewer.setView(v.dataset.aev); return; }
     const g=e.target.closest('.ae-grp h4'); if(g){ const k=g.parentNode.dataset.grp; select(k==='bolt'?'bolt:0':k); }
   });
   ed.addEventListener('input',onMirror); ed.addEventListener('change',onMirror);
+  const mark=e=>{ if(e.target.closest&&e.target.closest('.ae-props,.ae-main')&&e.target.matches&&e.target.matches('input,select,textarea')){ dirty=true; updTag(); } };
+  ed.addEventListener('input',mark); ed.addEventListener('change',mark);
   viewer=Anchor3D.create($('ae3d')); hook(viewer);
 }
 function open(part){
@@ -130,7 +134,7 @@ function open(part){
   const pf=document.querySelector('#anchorApp .plan-flex'); if(!pf) return;
   ph=document.createComment('ae-placeholder'); pf.parentNode.insertBefore(ph,pf); $('aeMain').appendChild(pf);
   if(typeof currentView!=='undefined'&&currentView==='3d'&&typeof setView==='function') setView('plan');
-  ed.classList.add('open'); unmergeForEditor(); document.documentElement.classList.add('ae-lock'); $('aeCloseBar').hidden=true;
+  ed.classList.add('open'); unmergeForEditor(); document.documentElement.classList.add('ae-lock'); $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; dirty=false; lastChk=null; updTag();
   if(typeof update==='function') update();
   select(part!==undefined?part:sel);
   setTimeout(()=>{ if(viewer) viewer.redraw(); focusPart(true); },30);
@@ -138,15 +142,31 @@ function open(part){
 }
 function close(force){
   if(!ed||!ed.classList.contains('open')) return;
+  if(!force&&dirty){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=false; return; }
   const st=state();
-  if(!force&&!st.ok){ $('aeCloseMsg').innerHTML=esc(st.msg); $('aeCloseBar').hidden=false; return; }
+  if(!force&&!st.ok){ $('aeUpdBar').hidden=true; $('aeCloseMsg').innerHTML=esc(st.msg); $('aeCloseBar').hidden=false; return; }
+  $('aeUpdBar').hidden=true; dirty=false;
   const pf=$('aeMain').querySelector('.plan-flex'); if(pf&&ph&&ph.parentNode){ ph.parentNode.insertBefore(pf,ph); ph.remove(); } ph=null;
   ed.classList.remove('open'); document.documentElement.classList.remove('ae-lock'); remergeAfterEditor();
   document.removeEventListener('keydown',onKey);
   document.querySelectorAll('#coordTable tr.ae-row').forEach(r=>r.classList.remove('ae-row'));
   if(typeof update==='function') update();
 }
-function onKey(e){ if(e.key!=='Escape'||$('ldPop')) return; if(!$('aeCloseBar').hidden){ $('aeCloseBar').hidden=true; return; } close(false); }
+function onKey(e){
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!$('ldPop')){ e.preventDefault(); e.stopPropagation(); upd(); return; }
+  if(e.key!=='Escape'||$('ldPop')) return; if(!$('aeCloseBar').hidden||!$('aeUpdBar').hidden){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; return; } close(false); }
+/* 🔄 อัปเดต / ตรวจสอบ — คำสั่งแยกจากปิด: คำนวณใหม่ทันที (รวมค่าที่โหมด "กดคำสั่ง" พักไว้) แล้วอัปเดตผัง/3D/Ratio โดยไม่ปิดหน้าต่าง */
+function upd(then){
+  const C=window.AppConsole&&AppConsole.state, done=()=>{ dirty=false; refresh(); const st=state(), A=st.A, g=A&&A.list[A.governIdx];
+    lastChk={t:new Date(),ok:st.ok,nLC:A?A.list.length:0,bad:A?A.list.filter(x=>!x.ok).length:0,nBad:st.nBad,max:g?g.dcr:0}; updTag(true); if($('aeUpdBar')) $('aeUpdBar').hidden=true; if(st.ok&&$('aeCloseBar')) $('aeCloseBar').hidden=true; if(then) then(); };
+  if(C&&C.dirty&&C.dirty.size){ C.dirty.forEach(m=>{ if(m.dataset&&m.dataset.mir){ const o=$(m.dataset.mir); if(o) o.value=m.value; } }); AppConsole.run('(🔄 อัปเดต/ตรวจสอบ ในหน้าแก้ไข)'); setTimeout(done,60); return; }
+  try{ if(typeof update==='function') update(); }catch(e){ console.error(e); } done(); }
+function updTag(flash){ const u=$('aeUpd'); if(!u) return;
+  if(dirty){ u.className='ae-upd dirty'; u.textContent='✎ แก้ค่าแล้ว — กด 🔄 อัปเดต / ตรวจสอบ'; return; }
+  if(!lastChk){ u.className='ae-upd'; u.textContent='ยังไม่ได้กดตรวจสอบ'; return; }
+  const c=lastChk, hh=c.t.toTimeString().slice(0,8);
+  u.className='ae-upd '+(c.ok?'ok':'ng')+(flash?' flash':''); u.textContent=`🔄 ตรวจล่าสุด ${hh} · `+(c.ok?`✅ ผ่าน ${c.nLC} Load Case`:`❌ ไม่ผ่าน ${c.bad}/${c.nLC} Load Case`+(c.nBad?` + ระยะ ${c.nBad} ข้อ`:''))+` · DCR สูงสุด ${f3(c.max)}`;
+  if(flash){ setTimeout(()=>u.classList.remove('flash'),900); } }
 /* ปรับอัตโนมัติ: หาค่าที่ 🔓 ใหม่ · ถ้ายังไม่ผ่านเพราะขนาด/h_ef ถูกล็อก (เช่นแก้มือในหน้านี้) → ปลดล็อก 2 ค่านี้แล้วลองอีกครั้ง */
 function auto(){
   const AL=window.AnchorLayout; if(!AL||!AL.autoDesign) return;
@@ -155,7 +175,7 @@ function auto(){
     if(un.length){ un.forEach(k=>AL.setLock(k,false)); AL.autoDesign({}); if(typeof update==='function') update(); } }
   // พิกัดที่แก้เองทำให้ระยะขอบ/ระยะห่างไม่ผ่าน และโปรแกรมคงผังเดิมไว้ → กลับไปผังกริดแล้วออกแบบใหม่
   if(!state().ok&&AL.isCustom&&AL.isCustom()&&AL.regrid){ AL.regrid(); if(typeof update==='function') update(); AL.autoDesign({}); if(typeof update==='function') update(); }
-  refresh(); }
+  dirty=false; if(ed&&ed.classList.contains('open')) upd(); }
 
 function state(){
   // โหมด "กดคำสั่ง" ที่ยังมีค่าค้างไม่ได้คำนวณ → ใช้ผลล่าสุด ไม่คำนวณแทรก
@@ -213,5 +233,5 @@ function init(){ wire($('diagram')); wire($('dualPlan')); addButtons(); merge();
   paintHits(); viewers().forEach(hook);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.AnchorEditor={open,close,select,refresh,state,merge,get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
+window.AnchorEditor={open,close,select,refresh,state,merge,upd,get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
 })();

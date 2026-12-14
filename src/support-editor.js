@@ -12,7 +12,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f3=v=>isFinite(v)?(+v).toFixed(3):'—';
-let sel=null, ed=null, viewer=null, moved=[], ph=null;
+let sel=null, ed=null, viewer=null, moved=[], ph=null, dirty=false, lastChk=null;
 const L=()=>(window.SupportUI&&SupportUI._st&&SupportUI._st.last)||null;
 function partTH(k){ if(!k) return ''; const [t,id]=k.split(':'); const l=L();
   if(t==='mem'){ const m=l&&l.an.model.members.find(x=>x.id===id); const gl=m&&window.SupportEngine?((SupportEngine.TEMPLATES[l.cfg.tpl]||{}).groups||{})[m.group]:''; return `Member ${id}${gl?' — '+gl:''}${m?' ('+m.sec.name+')':''}`; }
@@ -28,6 +28,8 @@ function select(k){
   if(ed&&ed.classList.contains('open')) refresh();
 }
 function svgEv(e){
+  const jh=e.target.closest&&e.target.closest('.sp-jhit');
+  if(jh){ e.preventDefault(); if(e.type==='dblclick'&&window.SupportJoint) SupportJoint.open(jh.dataset.joint); else { const l=L(), jj=l&&l.an.model.joints.find(x=>x.node===jh.dataset.joint); if(jj) select('mem:'+jj.member); } return; }
   const m=e.target.closest&&e.target.closest('.sp-mhit'), p=e.target.closest&&e.target.closest('.sp-phit');
   const k=m?'mem:'+m.dataset.mem:(p?'plate:'+p.dataset.plate:null);
   if(e.type==='dblclick'){ if(k){ e.preventDefault(); open(k); } return; }
@@ -55,7 +57,7 @@ function propsHtml(){
   if(t==='mem'){
     const m=md.members.find(x=>x.id===id); if(!m) return '';
     const g=m.group, ml=((window.SupportLoads&&SupportLoads._state().ml[tpl])||[]).map((x,i)=>[x,i]).filter(([x])=>x.member===id);
-    const joint=$('sp_bd')?`<div class="ae-grp on"><h4>🔩 จุดต่อที่ B</h4><div class="ae-fs">${['sp_bd','sp_bn','sp_btp','sp_bg','sp_pf'].map(k=>mirror(k)).join('')}</div></div>`:'';
+    const joint=$('sp_bd')?`<div class="ae-grp on"><h4>🔩 จุดต่อที่ B</h4><div class="ae-fs">${['sp_bd','sp_bn','sp_btp','sp_bg','sp_pf'].map(k=>mirror(k)).join('')}</div><button type="button" class="action-btn sj-open" data-sj-open="B">🔩 รูปแบบ Bolt / พิกัด (popup 2 ขั้น)…</button></div>`:'';
     return `<div class="ae-grp on"><h4>┃ หน้าตัด Member ${esc(id)} <span class="hint">(กลุ่มเดียวกันใช้หน้าตัดเดียวกัน)</span></h4><div class="ae-fs">${mirror('sp_t_'+g,'ชนิดหน้าตัด')}${mirror('sp_s_'+g,'ขนาด')}${$('sp_ax_'+g)&&$('sp_axw_'+g)&&$('sp_axw_'+g).style.visibility!=='hidden'?mirror('sp_ax_'+g,'การวาง (แกนรับดัด)'):''}</div></div>
      <div class="ae-grp on"><h4>➡️ แรงบน Member ${esc(id)} (${ml.length} รายการ)</h4>
        ${ml.length?`<table class="sp-table ae-ml"><tbody>${ml.map(([x,i])=>`<tr><td>${esc(x.case)}</td><td>${x.type==='P'?'จุด P':'แผ่ U'}</td><td>${esc(x.dir)}</td><td>${esc(x.val)} ${x.type==='P'?'kg':'kg/m'}</td><td><button type="button" class="small-btn" data-se-edit="${i}">✏️</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">ยังไม่มีแรงบน Member นี้</p>'}
@@ -74,7 +76,7 @@ function rows(){
   l.mcs.forEach(x=>r.push({k:'mem:'+x.m.id,t:`Member ${x.m.id} — ${x.m.sec.name}`,c:x.chk.govern+' · '+x.chk.combo,v:x.chk.ratio}));
   l.dfs.forEach(d=>r.push({k:'defl',t:d.name,c:'L/'+l.cfg.dlim,v:d.val/d.lim}));
   l.pcs.forEach(p=>{ r.push({k:'plate:'+p.node,t:p.label,c:'แผ่น · '+p.w.combo.name,v:p.w.pc.ratio}); r.push({k:'plate:'+p.node,t:'รอยเชื่อม จุด '+p.node,c:'AISC J2.4',v:p.w.wc.ratio}); });
-  l.jcs.forEach(j=>r.push({k:'joint',t:j.label,c:'AISC J3 · '+j.chk.combo,v:j.chk.ratio}));
+  l.jcs.forEach(j=>r.push({k:'joint:'+j.node,t:j.label,c:(j.chk.geo?'AISC J3 พิกัดจริง':'AISC J3')+' · '+j.chk.combo,v:j.chk.ratio}));
   return r;
 }
 function state(){ const r=rows(); const bad=r.filter(x=>x.v>1+1e-9); return {ok:r.length>0&&!bad.length,bad,rows:r}; }
@@ -82,7 +84,9 @@ function state(){ const r=rows(); const bad=r.filter(x=>x.v>1+1e-9); return {ok:
 function build(){
   ed=document.createElement('div'); ed.id='seFull'; ed.className='ae-full se-full'; ed.setAttribute('role','dialog'); ed.setAttribute('aria-label','หน้าแก้ไข Support เต็มจอ');
   ed.innerHTML=`<div class="ae-head"><b>🔍 หน้าแก้ไข Support เต็มจอ</b><span class="ae-chip" id="seChip"></span><span class="ae-dcr" id="seDcr">—</span>
-     <span class="ae-sp"></span><button type="button" class="action-btn" data-se="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button><button type="button" class="action-btn primary" data-se="close" data-tip="ปิดและอัปเดต|ปิดหน้าแก้ไข ค่าที่แก้อยู่ในหน้าหลักแล้ว — ถ้ายังไม่ผ่านจะถามก่อนว่าจะปรับอัตโนมัติหรือไม่ (Esc)">✔ ปิดและอัปเดต</button></div>
+     <span class="ae-sp"></span><button type="button" class="action-btn" data-se="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button><span class="ae-upd" id="seUpd">—</span><button type="button" class="action-btn ae-updbtn" data-se="upd" data-tip="อัปเดต / ตรวจสอบ|คำนวณใหม่ด้วยค่าที่แก้ แล้วอัปเดตผัง 2D/3D และตาราง Ratio ทันที — หน้าต่างยังเปิดอยู่ แก้ต่อได้ (Ctrl+Enter)">🔄 อัปเดต / ตรวจสอบ</button><button type="button" class="action-btn primary" data-se="close" data-tip="ปิด|ปิดหน้าแก้ไข — ถ้าแก้ค่าแล้วยังไม่กดอัปเดต/ตรวจสอบ หรือยังมีรายการไม่ผ่าน จะถามก่อน (Esc)">✔ ปิด</button></div>
+   <div class="ae-closebar ae-updbar" id="seUpdBar" hidden><b>✎ แก้ค่าแล้วยังไม่ได้กดอัปเดต / ตรวจสอบ</b>
+     <button type="button" class="action-btn primary" data-se="updclose" data-tip="อัปเดตแล้วปิด|คำนวณและตรวจสอบใหม่ก่อน ถ้าผ่านทุกข้อจะปิดให้ ถ้าไม่ผ่านจะถามต่อ">🔄 อัปเดตแล้วปิด</button><button type="button" class="action-btn" data-se="force" data-tip="ปิดโดยไม่ตรวจ|ปิดทันที ผลที่แสดงเป็นผลคำนวณล่าสุด">ปิดโดยไม่ตรวจ</button><button type="button" class="action-btn" data-se="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
    <div class="ae-closebar" id="seCloseBar" hidden><b>⚠️ ยังมีรายการไม่ผ่าน</b> <span id="seCloseMsg"></span>
      <button type="button" class="action-btn primary" data-se="autoclose" data-tip="ปรับอัตโนมัติแล้วปิด|ปรับค่าจนผ่าน แล้วปิดหน้าแก้ไข">⚙️ ปรับอัตโนมัติแล้วปิด</button><button type="button" class="action-btn" data-se="force" data-tip="ปิดโดยไม่ปรับ|เก็บค่าที่แก้ไว้ตามเดิม แม้ยังไม่ผ่าน">ปิดโดยไม่ปรับ</button><button type="button" class="action-btn" data-se="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
    <div class="ae-body"><div class="ae-main" id="seMain"></div>
@@ -91,13 +95,17 @@ function build(){
   ($('supportApp')||document.body).appendChild(ed);
   ed.addEventListener('click',e=>{
     const b=e.target.closest('[data-se]'); if(b){ const a=b.dataset.se;
-      if(a==='auto') auto(); else if(a==='close') close(false); else if(a==='force') close(true);
-      else if(a==='autoclose'){ auto(); close(true); } else if(a==='back') $('seCloseBar').hidden=true; return; }
+      if(a==='auto') auto(); else if(a==='upd') upd(); else if(a==='close') close(false); else if(a==='force') close(true);
+      else if(a==='updclose') upd(()=>close(false));
+      else if(a==='autoclose'){ auto(); close(true); } else if(a==='back'){ $('seCloseBar').hidden=true; $('seUpdBar').hidden=true; } return; }
     const v=e.target.closest('[data-sev]'); if(v&&viewer){ viewer.setView(v.dataset.sev); return; }
     if(e.target.closest('[data-se-load]')&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1]); return; }
     const ee=e.target.closest('[data-se-edit]'); if(ee&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1],+ee.dataset.seEdit); return; }
     const rr=e.target.closest('[data-se-row]'); if(rr&&/^(mem|plate):/.test(rr.dataset.seRow)) select(rr.dataset.seRow);
+    if(rr&&/^joint:/.test(rr.dataset.seRow)&&window.SupportJoint) SupportJoint.open(rr.dataset.seRow.split(':')[1]);
   });
+  const mark=e=>{ if(e.target.closest&&e.target.closest('.ae-props,.ae-main')&&e.target.matches&&e.target.matches('input,select,textarea')){ dirty=true; updTag(); } };
+  ed.addEventListener('input',mark,true); ed.addEventListener('change',mark,true);
   ed.addEventListener('input',onMirror,true); ed.addEventListener('change',onMirror,true);
   viewer=Support3D.create($('se3d')); hook(viewer);
 }
@@ -107,25 +115,40 @@ function open(part){
   if(ed.classList.contains('open')){ if(part!==undefined) select(part); return; }
   const svg=$('spSvg'), card=svg.closest('.card'); moved=[...card.children].filter(c=>c.tagName!=='H2'&&c.id!=='spReact'&&!c.classList.contains('se-hint'));
   ph=document.createComment('se-placeholder'); card.insertBefore(ph,moved[0]||null); moved.forEach(c=>$('seMain').appendChild(c));
-  ed.classList.add('open'); document.documentElement.classList.add('ae-lock'); $('seCloseBar').hidden=true;
+  ed.classList.add('open'); document.documentElement.classList.add('ae-lock'); $('seCloseBar').hidden=true; $('seUpdBar').hidden=true; dirty=false; lastChk=null; updTag();
   document.addEventListener('keydown',onKey);
   select(part!==undefined?part:sel);
   setTimeout(()=>{ if(viewer) viewer.redraw(); const f=$('seProps').querySelector('.ae-grp.on input,.ae-grp.on select'); if(f) f.focus(); },30);
 }
 function close(force){
   if(!ed||!ed.classList.contains('open')) return;
+  if(!force&&dirty){ $('seCloseBar').hidden=true; $('seUpdBar').hidden=false; return; }
   const st=state();
-  if(!force&&!st.ok){ $('seCloseMsg').textContent=`${st.bad.length} รายการ (สูงสุด ${st.bad.map(x=>x.t+' '+f3(x.v)).slice(0,2).join(', ')})`; $('seCloseBar').hidden=false; return; }
+  if(!force&&!st.ok){ $('seUpdBar').hidden=true; $('seCloseMsg').textContent=`${st.bad.length} รายการ (สูงสุด ${st.bad.map(x=>x.t+' '+f3(x.v)).slice(0,2).join(', ')})`; $('seCloseBar').hidden=false; return; }
   if(ph&&ph.parentNode){ moved.forEach(c=>ph.parentNode.insertBefore(c,ph)); ph.remove(); } ph=null; moved=[];
-  ed.classList.remove('open'); document.documentElement.classList.remove('ae-lock'); document.removeEventListener('keydown',onKey);
+  ed.classList.remove('open'); document.documentElement.classList.remove('ae-lock'); document.removeEventListener('keydown',onKey); $('seUpdBar').hidden=true; dirty=false;
   if(window.SupportUI&&SupportUI._draw) SupportUI._draw();
 }
-function onKey(e){ if(e.key!=='Escape'||$('ldPop')) return; if(!$('seCloseBar').hidden){ $('seCloseBar').hidden=true; return; } close(false); }
+function onKey(e){
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!$('ldPop')){ e.preventDefault(); e.stopPropagation(); upd(); return; }
+  if(e.key!=='Escape'||$('ldPop')) return; if(!$('seCloseBar').hidden||!$('seUpdBar').hidden){ $('seCloseBar').hidden=true; $('seUpdBar').hidden=true; return; } close(false); }
+/* 🔄 อัปเดต / ตรวจสอบ — คำสั่งแยกจากปิด: คำนวณใหม่ทันที (รวมค่าที่โหมด "กดคำสั่ง" พักไว้) แล้วอัปเดตผัง/3D/Ratio โดยไม่ปิดหน้าต่าง */
+function upd(then){
+  const C=window.AppConsole&&AppConsole.state, done=()=>{ dirty=false; refresh(); const st=state(); lastChk={t:new Date(),ok:st.ok,n:st.rows.length,bad:st.bad.length,max:st.rows.reduce((a,b)=>Math.max(a,b.v),0)}; updTag(true); if($('seUpdBar')) $('seUpdBar').hidden=true; if(st.ok&&$('seCloseBar')) $('seCloseBar').hidden=true; if(then) then(); };
+  if(C&&C.dirty&&C.dirty.size){ C.dirty.forEach(m=>{ if(m.dataset&&m.dataset.mir){ const o=$(m.dataset.mir); if(o) o.value=m.value; } }); AppConsole.run('(🔄 อัปเดต/ตรวจสอบ ในหน้าแก้ไข)'); setTimeout(done,60); return; }
+  try{ if(window.SupportUI) SupportUI.compute(); }catch(e){ console.error(e); } done(); }
+function updTag(flash){ const u=$('seUpd'); if(!u) return;
+  if(dirty){ u.className='ae-upd dirty'; u.textContent='✎ แก้ค่าแล้ว — กด 🔄 อัปเดต / ตรวจสอบ'; return; }
+  if(!lastChk){ u.className='ae-upd'; u.textContent='ยังไม่ได้กดตรวจสอบ'; return; }
+  const c=lastChk, hh=c.t.toTimeString().slice(0,8);
+  u.className='ae-upd '+(c.ok?'ok':'ng')+(flash?' flash':''); u.textContent=`🔄 ตรวจล่าสุด ${hh} · `+(c.ok?`✅ ผ่าน ${c.n}/${c.n} รายการ`:`❌ ไม่ผ่าน ${c.bad}/${c.n} รายการ`)+` · Ratio สูงสุด ${f3(c.max)}`;
+  if(flash){ setTimeout(()=>u.classList.remove('flash'),900); } }
 /* ปรับอัตโนมัติ: ปลดล็อก 🔓 เฉพาะช่องของรายการที่ไม่ผ่าน (ค่าที่ผ่านอยู่แล้วคงไว้) แล้วใช้โหมดวิเคราะห์และออกแบบ */
 const LOCK_OF={'plate:A':['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_w'],'plate:D':['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'],joint:['sp_bd','sp_bn','sp_btp','sp_pf']};
+const lockKey=k=>/^joint:/.test(k)?'joint':k;
 function auto(){
-  const U=window.SupportUI; if(U&&U._st&&U._st.lock){ state().bad.forEach(x=>(LOCK_OF[x.k]||[]).forEach(id=>{ delete U._st.lock[id]; })); if(window.SupportConn&&SupportConn.paintLocks) SupportConn.paintLocks(); }
-  const b=document.querySelector('#supportApp .sp-mode[data-mode="design"]'); if(b) b.click(); else if(U) U.compute(); refresh(); }
+  const U=window.SupportUI; if(U&&U._st&&U._st.lock){ state().bad.forEach(x=>(LOCK_OF[lockKey(x.k)]||[]).forEach(id=>{ delete U._st.lock[id]; })); if(window.SupportConn&&SupportConn.paintLocks) SupportConn.paintLocks(); }
+  const b=document.querySelector('#supportApp .sp-mode[data-mode="design"]'); if(b) b.click(); else if(U) U.compute(); dirty=false; if(ed&&ed.classList.contains('open')) upd(); }
 function refresh(){
   if(!ed||!ed.classList.contains('open')) return;
   const l=L(); $('seChip').textContent=sel?'เลือก: '+partTH(sel):'ยังไม่ได้เลือกชิ้นส่วน — คลิกที่ผัง/ภาพ 3D';
@@ -153,5 +176,5 @@ function init(){ hookCompute(); wire();
 }
 hookCompute();
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.SupportEditor={open,close,select,refresh,state,partTH,auto,get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
+window.SupportEditor={open,close,select,refresh,state,partTH,auto,upd,get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
 })();

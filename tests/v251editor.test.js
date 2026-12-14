@@ -83,6 +83,10 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  hm.value='4'; ev(hm,'input'); ev(hm,'change'); await sleep(80);
  ok(!AE.state().ok,'hef 4 cm → not passing ('+AE.state().msg+')');
  ae.querySelector('[data-ae="close"]').click(); await sleep(20);
+ ok(ae.classList.contains('open')&&!$('aeUpdBar').hidden&&$('aeCloseBar').hidden&&/แก้ค่าแล้ว/.test($('aeUpd').textContent),'v2.5.5: close after editing without 🔄 → asks "อัปเดตแล้วปิด / ปิดโดยไม่ตรวจ / กลับไปแก้" first');
+ ae.querySelector('[data-ae="upd"]').click(); await sleep(40);
+ ok(ae.classList.contains('open')&&$('aeUpdBar').hidden&&/ไม่ผ่าน/.test($('aeUpd').textContent)&&!AE.dirty,'🔄 อัปเดต / ตรวจสอบ → recomputed, editor stays open, status "'+$('aeUpd').textContent+'"');
+ ae.querySelector('[data-ae="close"]').click(); await sleep(20);
  ok(ae.classList.contains('open')&&!$('aeCloseBar').hidden&&$('aeCloseMsg').textContent.length>5,'close while failing → asks: auto-adjust & close / close anyway / back');
  ae.querySelector('[data-ae="back"]').click(); ok($('aeCloseBar').hidden&&ae.classList.contains('open'),'"กลับไปแก้" keeps editor open');
  key('Escape'); await sleep(10); ok(!$('aeCloseBar').hidden&&ae.classList.contains('open'),'Esc while failing → same question');
@@ -144,6 +148,10 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  const big=opts[opts.length-1]; const st0=SE.state();
  const tp=se.querySelector('[data-mir="sp_ptp"]'); tp.value=tp.options[0].value; ev(tp,'change'); await sleep(400);
  const sf=SE.state(); ok(!sf.ok&&UI._st.lock.sp_ptp,'thin plate t = '+(tp.value*10)+' mm → '+sf.bad.length+' item(s) fail');
+ se.querySelector('[data-se="close"]').click(); await sleep(20);
+ ok(!$('seUpdBar').hidden&&$('seCloseBar').hidden&&SE.dirty,'v2.5.5: close after editing → asks to 🔄 update/check first');
+ se.querySelector('[data-se="upd"]').click(); await sleep(60);
+ ok($('seUpdBar').hidden&&!SE.dirty&&/ไม่ผ่าน/.test($('seUpd').textContent)&&se.classList.contains('open'),'🔄 อัปเดต / ตรวจสอบ → stays open, status "'+$('seUpd').textContent+'"');
  se.querySelector('[data-se="close"]').click(); await sleep(20);
  ok(!$('seCloseBar').hidden&&se.classList.contains('open'),'close while failing → asks first');
  se.querySelector('[data-se="autoclose"]').click(); await sleep(500);

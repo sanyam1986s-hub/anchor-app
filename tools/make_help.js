@@ -298,6 +298,55 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       [...d.querySelectorAll('#lcTable tbody tr')].forEach((tr,i)=>{ if(lcs[i]){ tr.querySelector('.lc-Nua').value=lcs[i][0]; tr.querySelector('.lc-Vua').value=lcs[i][1]; } });
       w.ANCHOR_PLATE_C=pc0; w.ANCHOR3D_MEMBER=mem0; Object.keys(lk0).forEach(k=>AL.setLock(k,lk0[k])); w.update(); await sleep(40); }
   }catch(e){ console.log('v2.5.4 fig error',e&&e.stack); }
+  /* ---------- v2.5.5 popup จุดต่อ Bolt 2 ขั้น + 🔄 อัปเดต/ตรวจสอบ ---------- */
+  try{ const SJ=w.SupportJoint, U=w.SupportUI, SEn=w.SupportEngine, SEd=w.SupportEditor; if(SJ&&U&&SEn.jointGeoCheck){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;
+      d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(250);
+      let L=U._st.last; const j=L.an.model.joints[0], jc0=L.jcs[0].chk;
+      EX.j_case=`T1 แขนยื่นยึดผนัง + Tie ด้านบน · ${L.mcs.map(m=>'Member '+m.m.id+' = '+m.m.sec.name).join(' · ')} · จุดต่อ Tie–แขน ที่ ${j.node} (${j.member}) · ค่าเดิม ${L.cfg.bolt.n}-${L.cfg.bolt.d} หนา ${(L.cfg.bolt.tp*10).toFixed(0)} มม. แบบอย่างง่าย Ratio ${f3(jc0.ratio)}`;
+      // หน้าแก้ไข Support: ปุ่ม 🔄 อัปเดต/ตรวจสอบ แยกจาก ✔ ปิด
+      if(SEd){ SEd.open('mem:'+j.member); await sleep(80); const f=$('seProps').querySelector('[data-mir="sp_btp"]');
+        if(f){ f.value=f.options[f.options.length-1].value; f.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(150); }
+        $('seFull').querySelector('[data-se="close"]').click(); await sleep(30);
+        FIG.u_dirty=shot($('seFull').querySelector('.ae-head'))+shot($('seUpdBar'));
+        $('seFull').querySelector('[data-se="upd"]').click(); await sleep(250);
+        FIG.u_ok=shot($('seFull').querySelector('.ae-head')); EX.u_ok=$('seUpd').textContent;
+        SEd.close(true); await sleep(40); delete U._st.lock.sp_btp; U.compute(); await sleep(150); }
+      L=U._st.last;
+      SJ.open(j.node); await sleep(60); const pop=$('sjPop');
+      FIG.j_s1=shot(pop.querySelector('.sj-box'));
+      pop.querySelector('.sj-card[data-pat="L1"]').click(); await sleep(40);
+      let D=SJ.draft, ck=SJ.checkOf(); const db=SEn.BOLT_DIA[D.d], dh=SEn.holeDia(db), Fu=L.cfg.mat.Fu, t=D.tp, g=SEn.BOLT_GRADES[D.grade], Ab=Math.PI*db*db/4, phiV=0.75*g.Fnv*Ab;
+      let Pu=0; U._ult(L.cfg).forEach(c=>{ const r=L.an.res[c.id].members[j.member]; Pu=Math.max(Pu,Math.abs(r.Nmax),Math.abs(r.Nmin)); });
+      const lcE=D.e-dh/2, lcI=D.s-dh, per=lc=>Math.min(phiV,0.75*Math.min(1.2*lc*t*Fu,2.4*db*t*Fu)), sum=D.nl>1?2*per(Math.min(lcE,lcI))+(D.nl-2)*per(lcI):per(lcE);
+      EX.j_l1=`${D.pts.length}-${D.d} (d = ${db} cm, d<sub>h</sub> = ${dh} cm) · s = 3d → ${D.s} cm · e = max(e<sub>min</sub> ${SEn.BOLT_EMIN[D.d]}, 1.5d) → ${D.e} cm · แผ่น ${D.B} × ${D.H} cm · หนา ${(t*10).toFixed(0)} มม.`;
+      EX.j_j33=`2.67d/s = 2.67×${db}/${D.s} = <b>${f3(2.67*db/D.s)}</b>`;
+      EX.j_j34=`e<sub>min</sub>/e = ${SEn.BOLT_EMIN[D.d]}/${D.e} = <b>${f3(SEn.BOLT_EMIN[D.d]/D.e)}</b>`;
+      EX.j_j310=`P<sub>u</sub> (สูงสุดทุก Combination) = ${f0(Pu)} kg · φR<sub>nv</sub> = 0.75×${g.Fnv}×${Ab.toFixed(3)} = ${f0(phiV)} kg/ดอก · ดอกปลาย l<sub>c</sub> = e − d<sub>h</sub>/2 = ${D.e} − ${(dh/2).toFixed(2)} = ${lcE.toFixed(2)} cm → φR<sub>n</sub> = 0.75×min(1.2×${lcE.toFixed(2)}×${t}×${Fu}, 2.4×${db}×${t}×${Fu}) = ${f0(0.75*Math.min(1.2*lcE*t*Fu,2.4*db*t*Fu))} kg${D.nl>1?` · ดอกใน l<sub>c</sub> = s − d<sub>h</sub> = ${lcI.toFixed(2)} cm`:''} · ΣR = Σ min(φR<sub>nv</sub>, φR<sub>n,i</sub>) = ${f0(sum)} kg → ${f0(Pu)}/${f0(sum)} = <b>${f3(Pu/sum)}</b> (โปรแกรม ${f3(ck.items.find(x=>x.k==='b').ratio)})`;
+      EX.j_l1r=`Ratio สูงสุด ${f3(ck.ratio)} ${ck.ok?'✅ ผ่าน':'❌ ไม่ผ่าน'} (${ck.items.map(x=>x.k).join(', ')})`;
+      FIG.j_s2=shot(pop.querySelector('.sj-box'));
+      const x0=pop.querySelector('[data-x="0"]'); x0.value=String(D.B/2); x0.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(30);
+      ck=SJ.checkOf(); EX.j_bad=`ย้ายดอก 1 ไป X = ${D.B/2} cm (ขอบแผ่น) → รูปแบบเปลี่ยนเป็น “กำหนดพิกัดเอง” · ดอก 1 เป็นสีแดง · J3.4 Ratio ${f3(ck.items.find(x=>x.k==='e').ratio)} ❌`;
+      FIG.j_bad=shot($('sjFig'))+shot($('sjChk').querySelector('.sj-ck'));
+      pop.querySelector('.sj-foot [data-sj="auto"]').click(); await sleep(40);
+      D=SJ.draft; ck=SJ.checkOf(); EX.j_auto=`${D.pts.length}-${D.d} หนา ${(D.tp*10).toFixed(0)} มม. แผ่น ${D.B} × ${D.H} cm → Ratio ${f3(ck.ratio)} ${ck.ok?'✅':'❌'}`;
+      pop.querySelector('.sj-foot [data-sj="upd"]').click(); await sleep(150);
+      EX.j_apply=`${$('sjUpd').textContent} · สรุปใต้ช่องจุดต่อ: ${$('sjSum').textContent}`;
+      FIG.j_foot=shot(pop.querySelector('.sj-foot'));
+      SJ.close(true); await sleep(20);
+      // End Plate (T4 เสา + แขน)
+      const tE=['T4','T5'].find(k=>d.querySelector(`.sp-tpl[data-tpl="${k}"]`));
+      if(tE){ d.querySelector(`.sp-tpl[data-tpl="${tE}"]`).click(); await sleep(250); const L2=U._st.last, jE=L2.an.model.joints[0], m=L2.an.model.members.find(x=>x.id===jE.member);
+        SJ.open(jE.node); await sleep(40); pop.querySelector('.sj-card[data-pat="X4"]').click(); await sleep(30);
+        const E=SJ.draft, ce=SJ.checkOf(), y=E.pts[0][1], sd=SEn.secDims(m.sec);
+        const st=ce.steps.find(s=>/โมเมนต์/.test(s.t)); EX.je_case=`${tE} · แขน ${m.sec.name} (d = ${sd.dd} cm) · Extended 4 ดอก ${E.d} p<sub>f</sub> = ${E.pf} cm → แถว Bolt ที่ y = ±(d/2 + p<sub>f</sub>) = ±${y} cm · แผ่น ${E.B} × ${E.H} cm`;
+        EX.je_tb=st?st.h:''; EX.je_r=ce.items.map(x=>`${x.t.split(' — ')[0]} ${f3(x.ratio)}`).join(' · ');
+        FIG.je_s2=shot($('sjFig'));
+        SJ.close(true); }
+      const ge=$('sp_bgeo'); if(ge) ge.value=''; ['sp_bd','sp_bn','sp_btp','sp_pf'].forEach(k=>delete U._st.lock[k]);
+      const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
+      w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.5.5 fig error',e&&e.stack); }
   /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
   try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */

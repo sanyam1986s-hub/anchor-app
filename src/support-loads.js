@@ -82,6 +82,9 @@ function svg(cfg,md,X,Y,comboId){
   (md.plates||[]).forEach(p=>{ const n=nd(p.node); if(!n) return; const wl=p.face==='wall', w=wl?12:44, h=wl?44:12, x=X(n.x)-(wl?w:w/2), y=Y(n.y)-(wl?h/2:0);
     const on=SEL==='plate:'+p.node;
     g+=`<rect class="sp-phit${on?' sp-hsel':''}" data-plate="${esc(p.node)}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${on?'#e0218a':'rgba(96,112,132,.28)'}" stroke="${on?'#8a0f52':'#46586e'}" stroke-width="1.2"><title>${esc(p.label||('แผ่นยึดจุด '+p.node))} — คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ</title></rect>`; });
+    // v2.5.5 สัญลักษณ์จุดต่อ Bolt — ดับเบิลคลิก = popup รูปแบบ Bolt
+  (md.joints||[]).forEach(j=>{ const n=nd(j.node); if(!n||!window.SupportJoint) return; const cx=X(n.x)+16, cy=Y(n.y)-18;
+    g+=`<g class="sp-jhit" data-joint="${esc(j.node)}"><circle cx="${cx}" cy="${cy}" r="11" fill="#fff6d6" stroke="#b7791f" stroke-width="1.6"/><polygon points="${[0,1,2,3,4,5].map(k=>`${cx+6*Math.cos(k*Math.PI/3)},${cy+6*Math.sin(k*Math.PI/3)}`).join(' ')}" fill="#7a5a12"/><circle cx="${cx}" cy="${cy}" r="2.4" fill="#fff6d6"/><title>จุดต่อ Bolt ที่ ${esc(j.node)} — ดับเบิลคลิก = เลือกรูปแบบ Bolt / ป้อน/แก้ค่าและพิกัด (popup 2 ขั้น)</title></g>`; });
   md.members.forEach(m=>{ const a=nd(m.i), b=nd(m.j);
     g+=`<line class="sp-mhit" data-mem="${esc(m.id)}" x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="transparent" stroke-width="18"><title>Member ${esc(m.id)} — ${ED?'คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ (หน้าตัด + แรงบน Member)':'กดเพื่อป้อนแรงบน Member'}</title></line>`;
     g+=`<text x="${(X(a.x)+X(b.x))/2+8}" y="${(Y(a.y)+Y(b.y))/2+16}" class="sp-mid">${esc(m.id)}</text>`; });

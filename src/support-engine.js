@@ -650,6 +650,94 @@ function endPlateCheck(j, sec, f){
   return {steps,ratio,ok:ratio<=1,Tb,tmin};
 }
 
+/* ---------------- v2.5.5 Bolt pattern (พิกัดจริง) — AISC 360-22 J3.3 / J3.4 / J3.5 / J3.6 / J3.7 / J3.10 ----------------
+   พิกัดแผ่นเฉพาะที่: x = ขวาง, y = ตามแนวแรง (Gusset) หรือ ตามความลึกหน้าตัด (End Plate, + = ฝั่งดึง) · หน่วย cm, kg */
+const BOLT_EMIN={M12:1.8,M16:2.2,M20:2.6,M22:2.8,M24:3.0};            // AISC Table J3.4M (mm → cm)
+const holeDia=db=>+(db+(db<=2.4?0.2:0.3)).toFixed(2);                    // AISC Table J3.3M รูมาตรฐาน
+const up05g=x=>Math.ceil(x*2-1e-9)/2;
+const JOINT_PATTERNS={
+  gusset:[{k:'L1',t:'1 แนว ตามแรง',h:'Bolt เรียงแนวเดียวตามแนวแรงในชิ้นส่วน (ฉาก/แผ่นแคบ)'},
+          {k:'L2',t:'2 แนว ขนาน',h:'Bolt 2 แนวคู่กัน (Gusset/ปีกกว้าง)'},
+          {k:'G',t:'ตาราง แถว × แนว',h:'กำหนดจำนวนแนวขวางและจำนวนตามแรงเอง'},
+          {k:'C',t:'กำหนดพิกัดเอง',h:'ป้อน/แก้พิกัด X/Y ของแต่ละดอกในตาราง'},
+          {k:'std',t:'อย่างง่าย (เดิม)',h:'นับจำนวน Bolt อย่างเดียว ไม่ตรวจระยะ'}],
+  endplate:[{k:'X4',t:'Extended 4 ดอก',h:'แถวนอกปีกบน/ล่าง แถวละ 2 ดอก (4E)'},
+          {k:'X8',t:'Extended 8 ดอก',h:'แถวนอก + แถวในของปีกทั้งสองฝั่ง (8ES)'},
+          {k:'F4',t:'Flush 4 ดอก',h:'แผ่นเสมอปีก แถวในปีกบน/ล่าง'},
+          {k:'F6',t:'Flush 6 ดอก',h:'Flush + แถวกลางรับเฉือน'},
+          {k:'C',t:'กำหนดพิกัดเอง',h:'ป้อน/แก้พิกัด X/Y ของแต่ละดอกในตาราง'},
+          {k:'std',t:'อย่างง่าย (เดิม)',h:'นับจำนวน Bolt อย่างเดียว ไม่ตรวจระยะ'}]};
+function secDims(sec){ const minor=sec&&sec.axis==='minor';
+  const dd=sec?(minor?(sec.bf||sec.d):(sec.d||sec.b||sec.dia||10)):10, tf=sec?(minor?(sec.tw||sec.t||0.5):(sec.tf||sec.t||0.5)):0.5, bf=sec?(minor?(sec.d||sec.bf):(sec.bf||sec.b||sec.d||10)):10;
+  return {dd,tf,bf}; }
+/* สร้างพิกัดจากรูปแบบ — p = {pat, d, nl, nc, s, g, e, es, pf} */
+function jointPattern(type,p,sec){
+  const db=BOLT_DIA[p.d]||1.6, emin=BOLT_EMIN[p.d]||1.25*db;
+  const g={pat:p.pat,d:p.d,nl:Math.max(1,Math.round(p.nl||2)),nc:Math.max(1,Math.round(p.nc||1)),
+    s:+p.s||up05g(3*db), g:+p.g||up05g(3*db), e:+p.e||up05g(Math.max(emin,1.5*db)), es:+p.es||up05g(Math.max(emin,1.5*db)), pf:+p.pf||4};
+  let pts=[];
+  if(p.pat==='C'&&Array.isArray(p.pts)&&p.pts.length){ pts=p.pts.map(q=>[+q[0]||0,+q[1]||0]); g.B=+p.B||10; g.H=+p.H||10; g.pts=pts; return g; }
+  if(type==='gusset'){
+    if(p.pat==='L1') g.nc=1; if(p.pat==='L2') g.nc=2;
+    for(let c=0;c<g.nc;c++) for(let k=0;k<g.nl;k++) pts.push([+((c-(g.nc-1)/2)*g.g).toFixed(2), +((k-(g.nl-1)/2)*g.s).toFixed(2)]);
+    g.B=up05g((g.nc-1)*g.g+2*g.es); g.H=up05g((g.nl-1)*g.s+2*g.e);
+  }else{
+    const {dd,tf,bf}=secDims(sec), yo=dd/2+g.pf, yi=dd/2-tf-g.pf, x=g.g/2;
+    const rows=p.pat==='X8'?[yo,yi,-yi,-yo]:p.pat==='F4'?[yi,-yi]:p.pat==='F6'?[yi,0,-yi]:[yo,-yo];
+    rows.forEach(y=>{ pts.push([-x,+y.toFixed(2)],[x,+y.toFixed(2)]); });
+    g.nc=2; g.nl=rows.length;
+    const ymax=Math.max(...rows.map(Math.abs));
+    g.B=up05g(Math.max(bf,g.g+2*g.es)); g.H=up05g(Math.max(dd,2*(ymax+g.e)));
+  }
+  g.pts=pts; return g;
+}
+function jointGeoCheck(type,j,geo,f,sec){
+  const db=j.db, dh=holeDia(db), t=j.t, Fu=j.Fu, b=boltBasic(db,j.grade,t,Fu), P=geo.pts||[], n=P.length, B=geo.B, H=geo.H;
+  const dn=Object.keys(BOLT_DIA).find(k=>BOLT_DIA[k]===db)||'', emin=BOLT_EMIN[dn]||1.25*db;
+  const steps=[], items=[], f2=x=>(+x).toFixed(2), f0=x=>(+x).toFixed(0), f3=x=>(+x).toFixed(3);
+  const add=(k,t2,h,ratio)=>{ const r=isFinite(ratio)?Math.max(0,ratio):9.99; items.push({k,t:t2,ratio:r,ok:r<=1+1e-9}); steps.push({t:t2,h:h+` → <b>${f3(r)}</b> ${r<=1+1e-9?'✅ ผ่าน':'❌ ไม่ผ่าน'}`,ok:r<=1+1e-9}); };
+  if(!n){ add('n','จำนวน Bolt','ยังไม่มี Bolt ในตาราง',9.99); return {steps,items,ratio:9.99,ok:false,n:0}; }
+  // ระยะห่าง/ระยะขอบ
+  let smin=Infinity, nnMax=0; const nn=P.map((p,i)=>{ let m=Infinity; P.forEach((q,k)=>{ if(k!==i){ const dd=Math.hypot(p[0]-q[0],p[1]-q[1]); m=Math.min(m,dd); smin=Math.min(smin,dd); } }); return m; });
+  if(n>1) nnMax=Math.max(...nn);
+  const ed=P.map(p=>Math.min(B/2-Math.abs(p[0]),H/2-Math.abs(p[1]))), eAct=Math.min(...ed), eMaxAct=Math.max(...ed);
+  const sReq=2.67*db, sMaxL=Math.min(24*t,30), eMaxL=Math.min(12*t,15);
+  if(n>1) add('s','ระยะห่าง Bolt ต่ำสุด — AISC J3.3',`s<sub>min</sub> ≥ 2⅔d = 2.67×${f2(db)} = ${f2(sReq)} cm (แนะนำ 3d = ${f2(3*db)}) ; s จริง = ${f2(smin)} cm ; ${f2(sReq)}/${f2(smin)}`,smin>0?sReq/smin:9.99);
+  add('e','ระยะขอบต่ำสุด — AISC J3.4 (Table J3.4M)',`แผ่น ${f2(B)} × ${f2(H)} cm ; e<sub>min</sub> (${dn}) = ${f2(emin)} cm ; e จริง (ดอกที่ชิดขอบสุด) = ${f2(eAct)} cm ; ${f2(emin)}/${f2(eAct)}`,eAct>0?emin/eAct:9.99);
+  add('smax','ระยะห่าง/ขอบสูงสุด — AISC J3.5',`s ≤ min(24t, 30) = ${f2(sMaxL)} cm${n>1?` (ห่างดอกข้างเคียงมากสุด ${f2(nnMax)})`:''} ; ขอบ ≤ min(12t, 15) = ${f2(eMaxL)} cm (จริง ${f2(eMaxAct)})`,Math.max(n>1?nnMax/sMaxL:0,eMaxAct/eMaxL));
+  // l_c ต่อดอก (ทั้งสองทิศตามแนวแรง ใช้ค่าน้อย — แรงกลับทิศได้)
+  const lcOf=p=>{ let up=H/2-p[1]-dh/2, dn2=H/2+p[1]-dh/2;
+    P.forEach(q=>{ if(Math.abs(q[0]-p[0])<1e-6){ const dy=q[1]-p[1]; if(dy>1e-6) up=Math.min(up,dy-dh); if(dy<-1e-6) dn2=Math.min(dn2,-dy-dh); } });
+    return Math.max(0,Math.min(up,dn2)); };
+  const lc=P.map(lcOf), rb=lc.map(l=>0.75*Math.min(1.2*l*t*Fu,2.4*db*t*Fu)), per=rb.map(r=>Math.min(b.phiRnv,r)), sum=per.reduce((a,c)=>a+c,0);
+  const lcMin=Math.min(...lc), iMin=lc.indexOf(lcMin);
+  const bearTxt=`d<sub>h</sub> = ${f2(dh)} cm (Table J3.3M) ; l<sub>c</sub> น้อยสุด = ${f2(lcMin)} cm (ดอกที่ ${iMin+1}) ; φR<sub>n</sub> = 0.75×min(1.2·l<sub>c</sub>·t·F<sub>u</sub>, 2.4·d·t·F<sub>u</sub>) = 0.75×min(1.2×${f2(lcMin)}×${t}×${Fu}, 2.4×${f2(db)}×${t}×${Fu}) = ${f0(rb[iMin])} kg ; ΣR = Σ min(φR<sub>nv</sub>, φR<sub>n,i</sub>) = ${f0(sum)} kg`;
+  if(type==='gusset'){
+    const Pu=Math.abs(f.Pu||0);
+    add('v','Bolt รับแรงเฉือน (Single Shear) — AISC J3.6',`A<sub>b</sub> = π×${f2(db)}²/4 = ${f3(b.Ab)} cm² ; φR<sub>nv</sub> = 0.75×${b.Fnv}×${f3(b.Ab)} = ${f0(b.phiRnv)} kg/ดอก ; P<sub>u</sub>/n = ${f0(Pu)}/${n} = ${f0(Pu/n)} kg`,(Pu/n)/b.phiRnv);
+    add('b','แบกทาน/ฉีกขาดรอบรู ทั้งกลุ่ม — AISC J3.10',bearTxt+` ; P<sub>u</sub> = ${f0(Pu)} kg ; ${f0(Pu)}/${f0(sum)}`,sum>0?Pu/sum:9.99);
+  }else{
+    const ys=P.map(p=>p[1]), yb=ys.reduce((a,c)=>a+c,0)/n, Iy=ys.reduce((a,y)=>a+(y-yb)**2,0), ymax=Math.max(...ys.map(y=>y-yb));
+    const M=Math.abs(f.M||0), N=Math.max(0,f.N||0), V=Math.abs(f.V||0);
+    const Tb=(Iy>1e-9?M*ymax/Iy:(M>0?Infinity:0))+N/n, frv=V/n/b.Ab;
+    const Fntp=Math.min(b.Fnt,1.3*b.Fnt-b.Fnt/(0.75*b.Fnv)*frv), phiT=0.75*Fntp*b.Ab;
+    steps.push({t:'แรงดึงใน Bolt จากโมเมนต์ (กลุ่ม Bolt แบบยืดหยุ่น)',h:`ȳ = ${f2(yb)} cm ; Σ(y−ȳ)² = ${f2(Iy)} cm² ; y<sub>max</sub> = ${f2(ymax)} cm<br>T<sub>b</sub> = M·y<sub>max</sub>/Σ(y−ȳ)² + N/n = ${f0(M/100)}×100×${f2(ymax)}/${f2(Iy)} + ${f0(N)}/${n} = ${isFinite(Tb)?f0(Tb):'∞ (Bolt แถวเดียวรับโมเมนต์ไม่ได้)'} kg/ดอก`,ok:isFinite(Tb)});
+    add('t','Bolt รับแรงดึงร่วมแรงเฉือน — AISC J3.7',`f<sub>rv</sub> = V/(n·A<sub>b</sub>) = ${f0(frv)} ksc ; F'<sub>nt</sub> = 1.3F<sub>nt</sub> − F<sub>nt</sub>/(φF<sub>nv</sub>)·f<sub>rv</sub> ≤ F<sub>nt</sub> = ${f0(Fntp)} ksc ; φR<sub>n</sub> = 0.75×${f0(Fntp)}×${f3(b.Ab)} = ${f0(phiT)} kg ; ${isFinite(Tb)?f0(Tb):'∞'}/${f0(phiT)}`,Tb/phiT);
+    add('b','Bolt เฉือน + แบกทาน/ฉีกขาด ทั้งกลุ่ม — AISC J3.6, J3.10',bearTxt+` ; V<sub>u</sub> = ${f0(V)} kg ; ${f0(V)}/${f0(sum)}`,sum>0?V/sum:(V>0?9.99:0));
+    // ความหนา End Plate — T-stub ไม่คิด Prying (AISC Manual Eq. 9-30a)
+    const {dd,tf}=secDims(sec), yfl=dd/2-tf/2, tens=P.filter(p=>p[1]-yb>1e-6);
+    if(tens.length&&isFinite(Tb)){
+      const bp=Math.max(0.5*db,Math.min(...tens.map(p=>Math.abs(Math.abs(p[1]-yb)-yfl)))-db/2);
+      const nRow=Math.max(1,P.filter(p=>Math.abs(p[1]-Math.max(...ys))<1e-6).length), pw=B/nRow;
+      const tmin=Math.sqrt(4*Tb*bp/(0.9*pw*Fu));
+      add('tp','ความหนา End Plate (T-stub ไม่คิด Prying — AISC Manual Eq. 9-30a)',`b' = |y<sub>bolt</sub> − y<sub>ปีก</sub>| − d/2 = ${f2(bp)} cm ; p = B/${nRow} = ${f2(pw)} cm ; t<sub>min</sub> = √(4T·b'/(φ·p·F<sub>u</sub>)) = √(4×${f0(Tb)}×${f2(bp)}/(0.9×${f2(pw)}×${Fu})) = ${f2(tmin)} cm ; t = ${t} cm ; ${f2(tmin)}/${t}`,tmin/t);
+    }
+  }
+  const ratio=Math.max(...items.map(x=>x.ratio));
+  const ratioF=Math.max(0,...items.filter(x=>['v','b','t','tp'].includes(x.k)).map(x=>x.ratio));   // ส่วนที่ขึ้นกับแรง — ใช้เลือกกรณีวิกฤตเมื่อ Ratio รวมเท่ากัน (ระยะไม่ขึ้นกับแรง)
+  return {steps,items,ratio,ratioF,ok:ratio<=1+1e-9,n,dh,emin,smin,eAct,lc};
+}
+
 /* ---------------- ACI 17.8 interaction (for separate tension/shear groups) ---------------- */
 function aciInteraction(rN, rV){
   if(rN<=0.2) return {ok:rV<=1, dcr:rV, rule:'N/φN ≤ 0.2 → ตรวจ V/φV ≤ 1.0'};
@@ -659,7 +747,7 @@ function aciInteraction(rN, rV){
 
 const API={orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
-  weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear};
+  weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims};
 root.SupportEngine=API;
 if(typeof module!=='undefined' && module.exports) module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
