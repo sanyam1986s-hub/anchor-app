@@ -775,7 +775,7 @@ function hefInit(){ const h=$('hef'); if(!h||$('hefStdHint')) return;
   const on=()=>{ autoHef(); };
   $('anchorSize').addEventListener('change',on); $('anchorType').addEventListener('change',on);
   ['input','change'].forEach(ev=>{ h.addEventListener(ev,paintHef); if($('ha')) $('ha').addEventListener(ev,paintHef); });
-  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-hefstd]'); if(!b) return; autoHef(); $('hef').dispatchEvent(new Event('input',{bubbles:true})); $('hef').dispatchEvent(new Event('change',{bubbles:true})); });
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-hefstd]'); if(!b) return; autoHef(); $('hef').dispatchEvent(new Event('input',{bubbles:true})); $('hef').dispatchEvent(new Event('change',{bubbles:true})); lock.hef=false; paintLocks(); }); /* v2.9.6 ↺ ใช้ค่ามาตรฐาน → h_ef กลับเป็น 🔓 (ตามขนาด Bolt อัตโนมัติ) */
   paintHef(); }
 window.AnchorLayout={hefStd,autoHef,paintHef,patternOptions,usePattern,lockedEdges,designOptions,useOption,editOption,options:()=>optState,fitPlate,plateReq,boq,plateEdgeNow,dualViewer:()=>dualViewer,setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
   fixes:()=>fixes, applyFix:i=>{ const f=fixes[i]; if(f){ f.apply(); update(); return f.text; } return null; },

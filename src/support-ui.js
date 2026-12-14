@@ -262,7 +262,9 @@ const LDT_DEF={t:'gen',pipe:'4in',sch:'40',n:1,span:4.0,LL:115,aD:0,aL:0};
 const CBSET_T=[['lrfd','ASCE 7 LRFD: 1.4D · 1.2D+1.6L (D = ท่อเต็มน้ำ W)'],['nfpa','NFPA 13: 1.0 × (5W + 250 lb) ไม่คูณ factor'],['env','ค่ามากกว่าของ LRFD กับ NFPA 13']];
 const CBSET_DEF={S:'lrfd',B:'nfpa'};
 function ldtAll(){ try{ const v=JSON.parse(($('sp_ldt')||{}).value||'{}'); return v&&typeof v==='object'?v:{}; }catch(e){ return {}; } }
-function ldtGet(k){ return Object.assign({},LDT_DEF,(ldtAll()[st.tpl]||{})[k]||{}); }
+/* v2.9.5 แบบ 6: ค่าเริ่มต้นท่อของจุดที่ยังไม่เคยตั้ง = ตามตัวช่วยท่อดับเพลิงของแบบ (6" Sch40 @4.6 ม.) ไม่ให้ D ลดเองเมื่อสลับเป็น 💧 */
+function ldtDef(){ const d=Object.assign({},LDT_DEF), p=$('sp_pipe'); if(p&&p.value){ d.pipe=p.value; d.sch=($('sp_psch')||{}).value||'40'; d.span=num('sp_pspan',4.6); d.LL=num('sp_pLL',115); } return d; }
+function ldtGet(k){ return Object.assign(ldtDef(),(ldtAll()[st.tpl]||{})[k]||{}); }
 function ldtSet(k,o){ const a=ldtAll(); a[st.tpl]=Object.assign({},a[st.tpl]||{},{[k]:o}); const e=$('sp_ldt'); if(e) e.value=JSON.stringify(a); }
 function cbGet(){ return Object.assign({},CBSET_DEF,(ldtAll()[st.tpl]||{})._cb||{}); }
 const cbLab=v=>(CBSET_T.find(x=>x[0]===v)||CBSET_T[0])[1];

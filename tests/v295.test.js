@@ -109,7 +109,22 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
    /* กรณีคอนกรีตบางเกิน → บอกเหตุผล */
    set('ha','6'); await sleep(60); tr.forEach(r=>{ r.querySelector('.lc-Nua').value=9000; ev(r.querySelector('.lc-Nua'),'input'); }); w.update&&w.update(); await sleep(80);
    const R=AE.fixAll(); ok(R&&!R.ok&&/ยังไม่ผ่าน/.test(R.msg)&&/h<sub>a<\/sub>|คอนกรีต/.test(R.msg),'แก้ไม่ได้ → บอกข้อที่ยังไม่ผ่าน + สาเหตุ (คอนกรีตที่ล็อกไว้)');
-   set('ha','30'); tr.forEach((r,i)=>{ r.querySelector('.lc-Nua').value=i?1800:2600; ev(r.querySelector('.lc-Nua'),'input'); }); w.update&&w.update(); await sleep(60); }
+   /* ⑥ง v2.9.6: ข้อความผลแก้อัตโนมัติผูกกับชุดแรงที่แก้ — รับแรง/ค่าใหม่แล้วไม่ค้าง */
+   AE.open(); await sleep(150); AE.refresh(); const stale0=/แก้อัตโนมัติแล้วยังไม่ผ่าน/.test($('aeRatio').textContent);
+   set('ha','30'); tr.forEach((r,i)=>{ r.querySelector('.lc-Nua').value=i?1800:2600; ev(r.querySelector('.lc-Nua'),'input'); }); w.update&&w.update(); await sleep(60);
+   AE.refresh(); await sleep(60); const stale1=/แก้อัตโนมัติแล้วยังไม่ผ่าน/.test($('aeRatio').textContent);
+   ok(stale0&&!stale1,'⑥ง ผลแก้อัตโนมัติ (ไม่ผ่าน) แสดงทันทีหลังกด แต่เมื่อแรง/ค่าเปลี่ยนแล้วข้อความเก่าไม่ค้าง ('+stale0+' → '+stale1+')');
+   AE.close(true); await sleep(40); }
+ /* ---------- ⑥ค ↺ ใช้ค่ามาตรฐาน h_ef ไม่ล็อกช่อง (ทดสอบเว็บจริง v2.9.6) ---------- */
+ { w.showAppTab('anchor'); await sleep(150); const L0=AL.lock(); AL.setLock('hef',false); $('hef').value='9'; ev($('hef'),'input'); await sleep(80);
+   const b=d.querySelector('[data-hefstd]'); ok(!!b,'h_ef ≠ มาตรฐาน → มีปุ่ม ↺ ใช้ค่ามาตรฐาน'); if(b){ b.click(); await sleep(150); }
+   ok(Math.abs(parseFloat($('hef').value)-AL.hefStd($('anchorType').value,$('anchorSize').value,parseFloat($('ha').value)).hef)<1e-6&&AL.lock().hef===false,'กด ↺ → h_ef = ค่ามาตรฐาน และยังเป็น 🔓 (ไม่ล็อกเอง)'); }
+ /* ---------- ⑥ข แบบ 6: สลับจุด P เป็น 💧 → ใช้ท่อตามตัวช่วยของแบบ (6" Sch40 @4.6 ม. = 215 kg) ไม่ลดเป็นค่า 4" ---------- */
+ { w.showAppTab('support'); await sleep(100); $('spTpls').querySelector('[data-tpl="T6"]').click(); await sleep(300);
+   const s6=d.querySelector('#spLoads select.sp-ldt[data-k="P"]'); s6.value='pipe'; ev(s6,'change'); await sleep(300);
+   const D6=+d.querySelector('#supportApp .sp-ld[data-k="P"][data-c="D"]').value, f6=d.querySelector('#spLoads tr.sp-ldp[data-k="P"] .sp-ldf[data-f="pipe"]');
+   ok(Math.abs(D6-215.4)<0.6&&f6&&f6.value==='6in','แบบ 6: เลือก 💧 ท่อดับเพลิง → ใช้ท่อ 6" Sch40 @4.6 ม. ตามตัวช่วยของแบบ (D = '+D6+' kg)');
+   s6.value='gen'; ev(s6,'change'); await sleep(200); }
  /* ---------- ⑥ ชนิดน้ำหนักต่อจุด: ทั่วไป / ท่อดับเพลิง / ท่อ + ทั่วไป ---------- */
  { w.showAppTab('support'); await sleep(100); $('spTpls').querySelector('[data-tpl="T1"]').click(); await sleep(300);
    const sel=d.querySelector('#spLoads select.sp-ldt[data-k="P"]'); ok(!!sel&&sel.value==='gen'&&sel.options.length===3,'ตารางแรงมีช่อง ชนิดน้ำหนัก (ทั่วไป/ท่อดับเพลิง/ท่อ+ทั่วไป) ค่าตั้งต้น = ทั่วไป');

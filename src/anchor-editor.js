@@ -336,7 +336,8 @@ function auto(){
 /* v2.9.5 🛠️ แก้ทุกปัญหาให้ผ่าน (ปุ่มเดียว): ปลดล็อกทุกค่า Anchor (ยกเว้นคอนกรีต: ขนาด · h_a · f'c · สภาพ คงตามที่ตั้ง) → กลับผังกริด
    → ค้นหาเต็มช่วง M8–M24 ทุกผัง (จำนวนขั้นต่ำ 1) → ใช้ปุ่มแก้รายข้อที่ไม่เปลี่ยนคอนกรีตซ้ำจนไม่เหลือ → ใช้ในแบบทันที
    + ถ้ารับค่ามาจาก Support ส่งแผ่น/จำนวน Anchor กลับไปให้ Support คำนวณหน้าตัดใหม่ */
-let fixAllMsg='';
+let fixAllMsg='', fixAllSig=''; /* v2.9.6 ผลแก้ทุกปัญหาผูกกับชุดแรง/ผลที่แก้ — รับแรงใหม่หรือแก้ค่าแล้ว ข้อความเก่าไม่ค้าง */
+const fxSig=A=>A&&A.list?A.list.map(x=>x.lc.name+':'+f3(x.dcr)).join('|'):'';
 function fixAll(){
   const AL=window.AnchorLayout; if(!AL||!AL.autoDesign) return null;
   const val=id=>($(id)||{}).value, pick=()=>({g:val('steelGrade'),size:val('anchorSize'),hef:val('hef'),n:document.querySelectorAll('#coordTable tbody tr').length,B:val('p3B'),N:val('p3N'),t:val('p3T')});
@@ -369,6 +370,7 @@ function fixAll(){
   fixAllMsg=st.ok?`🛠️ <b>แก้ทุกปัญหาแล้ว — ผ่านทุก Load Case และระยะ/ผังทุกข้อ</b> · DCR สูงสุด ${f3(d0)} → <b>${f3(d1)}</b>${chg.length?'<br>เปลี่ยน: '+chg.join(' · '):''}${steps.length?'<br><span class="hint">'+esc(steps.join(' · '))+'</span>':''}<br><span class="hint">ใช้ในแบบแล้ว (ผัง 2D/3D · รายงาน · แบบ · ตารางเบอร์ชิ้นส่วน อัปเดตตามค่านี้) · 🔒 คอนกรีตคงตามที่ตั้ง${sync}</span>`
     :`❌ <b>แก้อัตโนมัติแล้วยังไม่ผ่าน</b> · DCR สูงสุด ${f3(d0)} → ${f3(d1)}${chg.length?'<br>เปลี่ยนแล้ว: '+chg.join(' · '):''}<br>ที่ยังไม่ผ่าน: ${esc([...(A1?A1.list.filter(x=>!x.ok).map(x=>x.lc.name+' DCR '+f3(x.dcr)):[]),...left].slice(0,6).join(' · '))||'—'}`+
       `<br>สาเหตุ: ค้นหาครบทุกขนาด M8–M24 ทุกผัง Bolt แล้ว แต่คอนกรีตที่ล็อกไว้ไม่พอ${why?' — '+why[1]:''}<br>ต้องแก้ค่าที่โปรแกรมไม่เปลี่ยนเอง: เพิ่มความหนา h<sub>a</sub> · ขยายขนาด/ขอบคอนกรีต · เพิ่ม f'c · หรือลดแรง (กด 🛠️ ท้ายข้อที่ระบุ “เปลี่ยนคอนกรีต”)`;
+  fixAllSig=fxSig(A1);
   fixMsg=''; dirty=false; if(ed&&ed.classList.contains('open')) upd();
   return {ok:st.ok,dcr0:d0,dcr1:d1,changes:chg,steps,msg:fixAllMsg};
 }
@@ -404,6 +406,7 @@ function refresh(){
   const st=state(), A=st.A, box=$('aeRatio'), dcr=$('aeDcr');
   if(!A){ box.innerHTML='<p class="hint">ยังไม่มีผลคำนวณ — ป้อนพิกัด Anchor และแรง</p>'; dcr.textContent='—'; return; }
   const g=A.list[A.governIdx], r=g.res, I=r.inputs;
+  if(fixAllMsg&&fixAllSig!==fxSig(A)) fixAllMsg='';
   dcr.className='ae-dcr '+(st.ok?'ok':'ng'); dcr.textContent=(st.ok?'✅ ':'❌ ')+'DCR '+f3(g.dcr);
   /* v2.9.2: ทุกข้อที่ไม่ผ่านมีปุ่ม 🛠️ แก้ไขและนำไปใช้ (ค่าตามข้อความของข้อนั้น) — กดแล้วผัง/3D/Ratio อัปเดตทันที */
   const lyBad=[...document.querySelectorAll('#lyCheck .ly-row.bad')].map(x=>{ const fx=[...x.querySelectorAll('.ly-fix')].map(f=>{ const b=f.querySelector('[data-fix]'), c=f.cloneNode(true); c.querySelectorAll('button').forEach(y=>y.remove()); return {i:b?+b.dataset.fix:-1,t:c.innerHTML.replace(/^\s*💡\s*/,'').trim()}; }).filter(f=>f.i>=0);

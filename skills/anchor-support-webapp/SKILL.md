@@ -213,3 +213,10 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - **ชุด Load Combination ท่อดับเพลิง** (support-ui.js): มีแถว pipe → `fpCfg(loads)` on · `readCfg` เติม `NF_COMBO` (f D1.2 L1.6 กับโหลดที่สเกลแล้ว: D'=nf/1.2(+aD), L'=aL → 1.2D' = 5W+113.4 kg) · `cfg.fp.loadsNF` ใช้เฉพาะ combo `nf` · `pickU(cfg,set)` → `US(cfg)` โครงเหล็ก (memberChecks) / `UB(cfg)` แผ่น-รอยเชื่อม-Bolt-Anchor (plate/weld/lcRows/plateOptions) · ค่าเริ่ม `CBSET_DEF={S:'lrfd',B:'nfpa'}` เลือกได้ lrfd/nfpa/env ที่ `tr.sp-cbrow .sp-cbs[data-f=S|B]` (เก็บ `_cb` ใน ldt ต่อ tpl) · wizard mirror `.sw-cbset` · รายงาน `fpInfo(cfg)` (หมายเหตุ ACI 318-25 §17.5.1 φ คาลิเบรตกับ factored load · ⚠ ถ้า NF < 1.2D+1.6L)
 - **หน้าป้อนค่าเต็มจอ**: `.ae-3d` ใน `.ae-side` ของ `#seFull` ตั้ง `hidden` (viewer ยังสร้างอยู่ ไม่ต้องแตะ) · ดู 3D เต็มที่ปุ่ม 3D (`#sp3dWrap`)
 - ตรวจ fix-all ผ่าน Support จริงต้องส่งด้วย `SupportSend.open(i)` + คลิก `[data-ss=ok]` (ไม่ใช่ `SupportUI.sendToAnchor`) เพราะ sync กลับต้องมี `SupportSend.state.sent` · คู่มือ `EX.fix6`
+
+## v2.9.6 — แก้จากการทดสอบเว็บจริง (14 ธ.ค. 2569)
+- support-ui.js `ldtDef()`: จุด P สลับเป็น 💧 ท่อดับเพลิง → ค่าเริ่มต้นท่อใช้ตัวช่วยของแบบ T6 (sp_pipe/sp_psch/sp_pspan/sp_pLL) ไม่ใช่ 4" @4 ม. (เดิม D ตกจาก 215 → 97 kg)
+- anchor-layout.js hefInit: ปุ่ม `[data-hefstd]` ↺ → autoHef แล้วตั้ง `lock.hef=false; paintLocks()` (เดิมการ dispatch input ทำให้ล็อก 🔒)
+- anchor-editor.js: `fixAllSig = fxSig(A1)` (ชื่อ LC:DCR) ตอน fixAll; ใน refresh() ถ้าลายเซ็นเปลี่ยน → ล้าง `fixAllMsg` (ข้อความ "❌ แก้อัตโนมัติแล้วยังไม่ผ่าน" ไม่ค้าง)
+- tests/v295.test.js: ⑥ข (T6 💧 → D≈215.4, ท่อ 6in) · ⑥ค (↺ → 🔓) · ⑥ง (ข้อความ fix-all หายเมื่อแรงเปลี่ยน)
+- บทเรียน: ทดสอบเว็บจริงด้วย remote browser ที่ ?v=29x หลัง deploy เสมอ — 3 ปัญหานี้ unit test ไม่เจอ
