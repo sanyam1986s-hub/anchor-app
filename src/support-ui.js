@@ -1,0 +1,496 @@
+/* ==========================================================================
+   SUPPORT UI v2.0 — หน้าจอโมดูล Support (ใช้ SupportEngine สำหรับคำนวณทั้งหมด)
+   โหมด: ออกแบบอัตโนมัติ (Analysis & Design) / ป้อนค่าและตรวจสอบ (Input & Check)
+   ========================================================================== */
+(function(){
+'use strict';
+const SE=window.SupportEngine; if(!SE) return;
+const $=id=>document.getElementById(id);
+const f0=n=>(n===null||n===undefined||!isFinite(n))?'—':Math.round(n).toLocaleString('en-US');
+const f2=n=>(n===null||n===undefined||!isFinite(n))?'—':n.toFixed(2);
+const f3=n=>(n===null||n===undefined||!isFinite(n))?'—':n.toFixed(3);
+const okTag=(ok,warn)=>ok?'<span class="sp-ok">✔ ผ่าน</span>':(warn?'<span class="sp-warn">⚠ ควรตรวจ</span>':'<span class="sp-ng">✘ ไม่ผ่าน</span>');
+const ratioCls=r=>r<=0.85?'sp-r-good':(r<=1?'sp-r-mid':'sp-r-bad');
+
+const TYPE_OPTS={
+  arm:[['H','H-Beam (JIS)'],['C','Channel [ (JIS)'],['RHS','ท่อเหลี่ยม □ (STKR)']],
+  post:[['H','H-Beam (JIS)'],['RHS','ท่อเหลี่ยม □ (STKR)']],
+  braceT:[['L','เหล็กฉาก L'],['ROD','เหล็กเส้น/Tie Rod (รับดึงเท่านั้น)'],['RHS','ท่อเหลี่ยม □'],['C','Channel [']],
+  braceC:[['L','เหล็กฉาก L'],['RHS','ท่อเหลี่ยม □'],['C','Channel ['],['H','H-Beam']],
+};
+const DEF_SEC={arm:'H-150x75x5x7',post:'H-150x150x7x10',brace:'L-65x65x6'};
+const st={tpl:'T1', mode:'design', combo:'U2', diag:'M', pvals:{}, last:null};
+
+/* ---------------- template icons ---------------- */
+function icon(t){
+  const W='<line x1="8" y1="6" x2="8" y2="58" stroke="#5a6472" stroke-width="3"/>'+Array.from({length:7},(_,i)=>`<line x1="2" y1="${10+i*7}" x2="8" y2="${5+i*7}" stroke="#9aa4b2" stroke-width="1.2"/>`).join('');
+  const F='<line x1="4" y1="58" x2="96" y2="58" stroke="#5a6472" stroke-width="3"/>'+Array.from({length:13},(_,i)=>`<line x1="${6+i*7}" y1="64" x2="${11+i*7}" y2="58" stroke="#9aa4b2" stroke-width="1.2"/>`).join('');
+  const P=(x,y)=>`<line x1="${x}" y1="${y-16}" x2="${x}" y2="${y-3}" stroke="#c0392b" stroke-width="2.2"/><polygon points="${x-4},${y-8} ${x+4},${y-8} ${x},${y-1}" fill="#c0392b"/>`;
+  const m='stroke="#0B2545" stroke-width="4" stroke-linecap="round"', b='stroke="#C69214" stroke-width="3" stroke-linecap="round"';
+  let g='';
+  if(t==='T1') g=W+`<line x1="8" y1="44" x2="90" y2="44" ${m}/><line x1="8" y1="12" x2="60" y2="44" ${b}/>`+P(90,44);
+  if(t==='T2') g=W+`<line x1="8" y1="30" x2="90" y2="30" ${m}/>`+P(90,30);
+  if(t==='T3') g=W+`<line x1="8" y1="18" x2="90" y2="18" ${m}/><line x1="8" y1="52" x2="56" y2="18" ${b}/>`+P(90,18);
+  if(t==='T4') g=F+`<line x1="20" y1="58" x2="20" y2="16" ${m}/><line x1="20" y1="16" x2="88" y2="16" ${m}/>`+P(88,16);
+  if(t==='T5') g=F+`<line x1="50" y1="58" x2="50" y2="18" ${m}/><line x1="12" y1="18" x2="88" y2="18" ${m}/>`+P(88,18)+P(12,18);
+  return `<svg viewBox="0 0 100 68" width="100" height="68">${g}</svg>`;
+}
+
+/* ---------------- static HTML ---------------- */
+function opts(list,sel){ return list.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o]; return `<option value="${v}" ${String(v)===String(sel)?'selected':''}>${t}</option>`;}).join(''); }
+function shell(){
+  const root=$('supportApp');
+  root.innerHTML=`
+<div class="wrap">
+ <div class="card">
+  <h2>🏗️ ระบบออกแบบ Support เหล็ก — เลือกรูปแบบมาตรฐาน</h2>
+  <div class="sp-tpls" id="spTpls">${Object.entries(SE.TEMPLATES).map(([k,t])=>`<button type="button" class="sp-tpl" data-tpl="${k}">${icon(k)}<span>${t.name}</span></button>`).join('')}</div>
+  <div class="sp-modebar">
+    <span class="sp-mlabel">โหมดการทำงาน:</span>
+    <button type="button" class="sp-mode" data-mode="design">🔧 วิเคราะห์โครงสร้างและออกแบบ (เลือกหน้าตัดอัตโนมัติ)</button>
+    <button type="button" class="sp-mode" data-mode="check">✍️ ป้อนค่าเองและตรวจสอบ</button>
+    <button type="button" class="action-btn" style="margin-left:auto" onclick="SupportUI.print()">🖨️ พิมพ์รายการคำนวณ Support</button>
+  </div>
+  <p class="hint" id="spModeHint"></p>
+ </div>
+ <div class="grid">
+  <div>
+   <div class="card"><h2>1. ระยะ รูปแบบจุดยึด และน้ำหนักบรรทุก</h2>
+     <div id="spParams" class="row3"></div>
+     <div class="row3">
+       <div class="field" id="spRootWrap"><label>จุดยึดแขนที่ผนัง/เสา (จุด A)</label><select id="sp_root">${opts([['fix','ยึดแน่น (Fixed) — แผ่นรับโมเมนต์'],['pin','ยึดหมุน (Pinned) — แผ่นรับแรงเฉือน/ดึง']],'pin')}</select></div>
+       <div class="field"><label>รวมน้ำหนักตัวเหล็กเอง (Self-weight) ใน D</label><select id="sp_sw">${opts([['1','รวม'],['0','ไม่รวม']],'1')}</select></div>
+       <div class="field"><label>เกณฑ์การโก่งตัวยอมให้ (ใช้งาน D+L) L/</label><input type="number" id="sp_dlim" value="180" step="10"></div>
+     </div>
+     <table class="sp-table"><thead><tr><th>จุดรับแรง</th><th>D — น้ำหนักคงที่ (kg)</th><th>L — น้ำหนักจร (kg)</th><th>H — แรงราบ +ขวา (kg)</th></tr></thead><tbody id="spLoads"></tbody></table>
+     <p class="hint">ทิศแรง: D และ L เป็นแรงดิ่งลง · H เป็นแรงราบ (คิดเป็นแรงจร ตัวคูณเดียวกับ L) · ชุดผสมแรง: <b>U1 = 1.4D</b> · <b>U2 = 1.2D + 1.6L</b> (ASCE 7 / มยผ. LRFD) · ตรวจการโก่งด้วย <b>S = D + L</b></p>
+   </div>
+   <div class="card"><h2>2. วัสดุและหน้าตัดเหล็ก (AISC 360-22 LRFD)</h2>
+     <div class="row2">
+       <div class="field"><label>ชนิดเหล็กรูปพรรณ</label><select id="sp_mat">${opts(Object.keys(SE.STEEL_MAT),'SS400 (มอก.1227 / JIS G3101)')}</select></div>
+       <div class="field"><label>F<sub>y</sub> / F<sub>u</sub> (ksc)</label><input type="text" id="sp_fyfu" readonly></div>
+     </div>
+     <div id="spSecs"></div>
+     <div class="row3">
+       <div class="field"><label>K (แรงอัด) ชิ้นส่วนรับแรงอัด</label><input type="number" id="sp_k" value="1.0" step="0.1"></div>
+       <div class="field"><label>L<sub>b</sub>/L ของแขน (ช่วงไม่ค้ำยันด้านข้าง)</label><input type="number" id="sp_lb" value="1.0" step="0.1"></div>
+       <div class="field"><label>C<sub>b</sub> (ค่าเผื่อปลอดภัย = 1.0)</label><input type="number" id="sp_cb" value="1.0" step="0.05"></div>
+     </div>
+   </div>
+   <div class="card"><h2>3. จุดต่อ: แผ่นเหล็กยึดคอนกรีต รอยเชื่อม และ Bolt</h2>
+     <h3>แผ่นเหล็กหลัก (จุด A) — B ตามแนวนอน, N ตามแนวแขนดัด</h3>
+     <div class="row3">
+       <div class="field"><label>B (cm)</label><input type="number" id="sp_pB" value="20" step="1"></div>
+       <div class="field"><label>N (cm)</label><input type="number" id="sp_pN" value="30" step="1"></div>
+       <div class="field"><label>ความหนา t<sub>p</sub> (มม.)</label><select id="sp_ptp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.6)}</select></div>
+     </div>
+     <div class="row3">
+       <div class="field"><label>ระยะขอบแผ่น → แถว Anchor (ตาม N), cm</label><input type="number" id="sp_ped" value="5" step="0.5"></div>
+       <div class="field"><label>ระยะขอบแผ่น → Anchor ริม (ตาม B), cm</label><input type="number" id="sp_ped2" value="5" step="0.5"></div>
+       <div class="field"><label>จำนวน Anchor ต่อแถว (2 แถว)</label><select id="sp_pn">${opts([1,2,3,4],2)}</select></div>
+     </div>
+     <div id="spPlate2"></div>
+     <div class="row3">
+       <div class="field"><label>f'c คอนกรีต (ksc)</label><input type="number" id="sp_fc" value="240" step="10"></div>
+       <div class="field"><label>√(A<sub>2</sub>/A<sub>1</sub>) → ใส่ A<sub>2</sub>/A<sub>1</sub> (1–4)</label><input type="number" id="sp_a2a1" value="1" step="0.5"></div>
+       <div class="field"><label>ความหนาผนัง/พื้นคอนกรีต h<sub>a</sub> (cm)</label><input type="number" id="sp_ha" value="20" step="1"></div>
+     </div>
+     <div class="row3">
+       <div class="field"><label>ระยะขอบคอนกรีตรอบแผ่น (cm) — ส่งไปตรวจ Anchor</label><input type="number" id="sp_cedge" value="30" step="1"></div>
+       <div class="field"><label>ขนาดรอยเชื่อม Fillet w</label><select id="sp_w">${opts(SE.WELD_W.map(w=>[w,(w*10).toFixed(0)+' มม.']),0.6)}</select></div>
+       <div class="field"><label>ลวดเชื่อม</label><select id="sp_fexx">${opts(Object.entries(SE.ELECTRODES).map(([k,v])=>[v,k]),4920)}</select></div>
+     </div>
+     <div id="spJointIn"></div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h2>แบบจำลองและผลวิเคราะห์ 2D (Direct Stiffness)</h2>
+     <div class="viewbar">
+       ${[['G','📐 รูปแบบ/ระยะ'],['D','〰️ การโก่งตัว'],['M','M — โมเมนต์'],['V','V — เฉือน'],['N','N — แรงตามแกน']].map(([k,t])=>`<button type="button" class="viewbtn sp-dg" data-dg="${k}">${t}</button>`).join('')}
+       <select class="viewbtn" id="sp_combo">${opts(SE.COMBOS.map(c=>[c.id,'ชุดแรง '+c.name]),'U2')}</select>
+     </div>
+     <svg id="spSvg" viewBox="0 0 640 430" class="sp-svg"></svg>
+     <div id="spReact"></div>
+   </div>
+   <div class="card"><h2>ผลการตรวจสอบรวม</h2><div id="spVerdict" class="verdict-banner">—</div><div id="spSummary"></div></div>
+  </div>
+ </div>
+ <div class="card"><h2>รายการคำนวณโดยละเอียด — สมการ + แทนค่า + ผล</h2><div id="spDetail"></div></div>
+</div>`;
+}
+
+/* ---------------- dynamic inputs ---------------- */
+function braceKind(t){ return t==='T1'?'braceT':'braceC'; }
+function buildTplInputs(){
+  const T=SE.TEMPLATES[st.tpl];
+  document.querySelectorAll('.sp-tpl').forEach(b=>b.classList.toggle('active',b.dataset.tpl===st.tpl));
+  $('spParams').innerHTML=T.params.map(([k,lab,def])=>{ const v=st.pvals[st.tpl+k]??def; return `<div class="field"><label>${lab}, cm</label><input type="number" id="sp_p_${k}" data-k="${k}" value="${v}" step="5" min="1"></div>`; }).join('');
+  $('spRootWrap').style.display=T.rootOpt?'':'none'; $('sp_root').value=T.rootDefault;
+  const keys=st.tpl==='T5'?[['P','P1 (แขนขวา, จุด C)'],['P2','P2 (แขนซ้าย, จุด E)']]:[['P','P (ปลายแขน, จุด C)']];
+  $('spLoads').innerHTML=keys.map(([k,t])=>`<tr><td>${t}</td><td><input type="number" class="sp-ld" data-k="${k}" data-c="D" value="${k==='P2'?150:200}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="L" value="${k==='P2'?300:500}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="H" value="0"></td></tr>`).join('');
+  const groups=Object.entries(T.groups);
+  $('spSecs').innerHTML=groups.map(([g,lab])=>{ const kind=g==='brace'?braceKind(st.tpl):g; const t0=SE.SECTIONS[DEF_SEC[g]].type;
+    return `<div class="row2"><div class="field"><label>${lab} — ชนิดหน้าตัด</label><select id="sp_t_${g}" data-g="${g}" class="sp-type">${opts(TYPE_OPTS[kind],t0)}</select></div>
+      <div class="field"><label>${lab} — ขนาด <span class="sp-auto" id="sp_auto_${g}"></span></label><select id="sp_s_${g}"></select></div></div>`; }).join('');
+  groups.forEach(([g])=>fillSecSel(g,DEF_SEC[g]));
+  // secondary plate (tie/brace) & joint inputs
+  const hasP2=st.tpl==='T1'||st.tpl==='T3';
+  $('spPlate2').innerHTML=hasP2?`<h3>แผ่นเหล็กยึด${st.tpl==='T1'?' Tie':'ค้ำยัน'} (จุด D)</h3><div class="row3">
+     <div class="field"><label>B (cm)</label><input type="number" id="sp_qB" value="15" step="1"></div>
+     <div class="field"><label>N (cm)</label><input type="number" id="sp_qN" value="20" step="1"></div>
+     <div class="field"><label>t<sub>p</sub></label><select id="sp_qtp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.2)}</select></div></div>
+     <div class="row3"><div class="field"><label>Anchor ต่อแถว (2 แถว)</label><select id="sp_qn">${opts([1,2],1)}</select></div></div>`:'';
+  const bolts=Object.keys(SE.BOLT_DIA), grades=Object.keys(SE.BOLT_GRADES);
+  if(hasP2) $('spJointIn').innerHTML=`<h3>จุดต่อ${st.tpl==='T1'?' Tie':'ค้ำยัน'}–แขน ที่จุด B (Gusset + Bolt รับเฉือน)</h3><div class="row3">
+     <div class="field"><label>Bolt</label><select id="sp_bd">${opts(bolts,'M16')}</select></div>
+     <div class="field"><label>จำนวน Bolt</label><select id="sp_bn">${opts([1,2,3,4,6],2)}</select></div>
+     <div class="field"><label>หนา Gusset/ปีก (มม.)</label><select id="sp_btp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)]),0.9)}</select></div></div>
+     <div class="field"><label>เกรด Bolt (AISC Table J3.2)</label><select id="sp_bg">${opts(grades,'ASTM F3125 A325 / 8.8 (N)')}</select></div>`;
+  else if(st.tpl==='T4'||st.tpl==='T5') $('spJointIn').innerHTML=`<h3>จุดต่อแขน–เสา ที่จุด B (End Plate + Bolt)</h3><div class="row3">
+     <div class="field"><label>Bolt</label><select id="sp_bd">${opts(bolts,'M16')}</select></div>
+     <div class="field"><label>จำนวน Bolt (2 แถวดึง/อัด)</label><select id="sp_bn">${opts([4,6,8],4)}</select></div>
+     <div class="field"><label>หนา End Plate</label><select id="sp_btp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.6)}</select></div></div>
+     <div class="row2"><div class="field"><label>เกรด Bolt</label><select id="sp_bg">${opts(grades,'ASTM F3125 A325 / 8.8 (N)')}</select></div>
+     <div class="field"><label>p<sub>f</sub> ระยะ Bolt → ปีก (cm)</label><input type="number" id="sp_pf" value="4" step="0.5"></div></div>`;
+  else $('spJointIn').innerHTML='';
+}
+function fillSecSel(g,pick){
+  const type=$('sp_t_'+g).value, list=SE.sectionsOfTypes([type]);
+  const sel=$('sp_s_'+g); const prev=pick||sel.value;
+  sel.innerHTML=list.map(s=>`<option value="${s.name}">${s.name} (${s.w.toFixed(1)} kg/m)</option>`).join('');
+  if(list.some(s=>s.name===prev)) sel.value=prev;
+}
+function setModeUI(){
+  document.querySelectorAll('.sp-mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===st.mode));
+  const design=st.mode==='design';
+  $('spModeHint').innerHTML=design?'🔧 <b>โหมดวิเคราะห์และออกแบบ:</b> ป้อนระยะ วัสดุ และแรง — โปรแกรมวิเคราะห์ 2D แล้วเลือก<b>หน้าตัดเบาที่สุดที่ผ่าน</b> ความหนาแผ่นเหล็ก ขนาดรอยเชื่อม และจำนวน/ขนาด Bolt ให้อัตโนมัติ (ค่าในช่องจะถูกเติมผลที่ออกแบบได้)'
+    :'✍️ <b>โหมดป้อนค่าเองและตรวจสอบ:</b> เลือกหน้าตัด แผ่นเหล็ก รอยเชื่อม และ Bolt เอง — โปรแกรมตรวจสอบทุกรายการ พร้อมแสดงผ่าน/ไม่ผ่าน';
+  document.querySelectorAll('#spSecs select[id^="sp_s_"]').forEach(s=>s.classList.toggle('sp-autofill',design));
+}
+
+/* ---------------- read config ---------------- */
+const num=(id,d)=>{ const e=$(id); const v=e?parseFloat(e.value):NaN; return isFinite(v)?v:d; };
+function readCfg(){
+  const T=SE.TEMPLATES[st.tpl], p={};
+  T.params.forEach(([k,,def])=>{ p[k]=Math.max(1,num('sp_p_'+k,def)); st.pvals[st.tpl+k]=p[k]; });
+  const secs={}; Object.keys(T.groups).forEach(g=>{ secs[g]=SE.SECTIONS[$('sp_s_'+g).value]; });
+  const loads={}; document.querySelectorAll('.sp-ld').forEach(i=>{ (loads[i.dataset.k]=loads[i.dataset.k]||{})[i.dataset.c]=parseFloat(i.value)||0; });
+  const matKey=$('sp_mat').value, mat=SE.STEEL_MAT[matKey];
+  return {tpl:st.tpl,p,secs,loads,root:T.rootOpt?$('sp_root').value:T.rootDefault,mat,matKey,sw:$('sp_sw').value==='1',
+    dlim:num('sp_dlim',180),K:num('sp_k',1),kLb:num('sp_lb',1),Cb:num('sp_cb',1),
+    plate:{B:num('sp_pB',20),N:num('sp_pN',30),tp:num('sp_ptp',1.6),ed:num('sp_ped',5),ed2:num('sp_ped2',5),nPerRow:num('sp_pn',2)},
+    plate2:{B:num('sp_qB',15),N:num('sp_qN',20),tp:num('sp_qtp',1.2),nPerRow:num('sp_qn',1)},
+    fc:num('sp_fc',240),A2A1:num('sp_a2a1',1),ha:num('sp_ha',20),cedge:num('sp_cedge',30),
+    w:num('sp_w',0.6),FEXX:num('sp_fexx',4920),
+    bolt:{d:($('sp_bd')||{}).value||'M16',n:num('sp_bn',2),tp:num('sp_btp',0.9),grade:($('sp_bg')||{}).value||'ASTM F3125 A325 / 8.8 (N)',pf:num('sp_pf',4)}};
+}
+
+/* ---------------- analysis + checks ---------------- */
+function runAll(cfg){
+  const model=SE.buildModel(cfg), res={};
+  SE.COMBOS.forEach(c=>{ res[c.id]=SE.analyze(model,SE.makeLoadCase(model,cfg.loads,c,cfg.sw)); });
+  return {model,res};
+}
+function memberChecks(cfg,an){
+  const out=[];
+  an.model.members.forEach(m=>{
+    let worst=null;
+    SE.COMBOS.filter(c=>c.ult).forEach(c=>{
+      const r=an.res[c.id].members[m.id];
+      const F={Nt:Math.max(0,r.Nmax),Nc:Math.max(0,-r.Nmin),M:Math.abs(r.Mmax),V:Math.abs(r.Vmax),L:r.L};
+      const mc=SE.memberCheck(m.sec,cfg.mat,F,{kind:m.kind,K:cfg.K,kLb:m.group==='arm'?cfg.kLb:1,Cb:cfg.Cb});
+      mc.F=F; mc.combo=c.name;
+      if(!worst||mc.ratio>worst.ratio) worst=mc;
+    });
+    out.push({m,chk:worst});
+  });
+  return out;
+}
+function deflChecks(cfg,an){
+  const S=an.res.S, out=[], p=cfg.p, t=cfg.tpl;
+  const Larm = t==='T2'?p.L:(t==='T4'?p.L:(t==='T5'?Math.max(p.L1,p.L2):p.L1+p.L2));
+  const tip=an.model.loadNodes.P, d=S.disp[tip];
+  // relative vertical deflection of arm tip (subtract support-point movement for floor types)
+  let dy=Math.abs(d.uy); if(t==='T4'||t==='T5'){ dy=Math.abs(d.uy-S.disp.B.uy); }
+  const lim=Larm/cfg.dlim;
+  out.push({name:'การโก่งตัวดิ่งที่ปลายแขน (จุด '+tip+')',val:dy,lim,L:Larm,ok:dy<=lim,group:'arm',
+    h:`δ = ${dy.toFixed(3)} cm (S: D+L) ; δ<sub>allow</sub> = L/${cfg.dlim} = ${Larm}/${cfg.dlim} = ${lim.toFixed(3)} cm`});
+  if(t==='T5'){ const e=S.disp.E; const dE=Math.abs(e.uy-S.disp.B.uy), lE=p.L1/cfg.dlim; out.push({name:'การโก่งตัวดิ่งปลายแขนซ้าย (จุด E)',val:dE,lim:lE,L:p.L1,ok:dE<=lE,group:'arm',h:`δ = ${dE.toFixed(3)} cm ; δ<sub>allow</sub> = ${p.L1}/${cfg.dlim} = ${lE.toFixed(3)} cm`}); }
+  if(t==='T4'||t==='T5'){ const ux=Math.abs(S.disp.B.ux), l2=p.H/cfg.dlim;
+    out.push({name:'การเอียงตัวที่หัวเสา (จุด B)',val:ux,lim:l2,L:p.H,ok:ux<=l2,group:'post',h:`Δ = ${ux.toFixed(3)} cm ; Δ<sub>allow</sub> = H/${cfg.dlim} = ${p.H}/${cfg.dlim} = ${l2.toFixed(3)} cm`}); }
+  return out;
+}
+function plateDefs(cfg,an){
+  return an.model.plates.map((pd,i)=>{
+    const g=an.model.members.find(m=>m.id===pd.member);
+    const P=i===0?cfg.plate:Object.assign({},cfg.plate,cfg.plate2,{ed:Math.min(cfg.plate.ed,cfg.plate2.N/4),ed2:Math.min(cfg.plate.ed2,cfg.plate2.B/4)});
+    return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:{B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:cfg.mat.Fy,fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec},idx:i});
+  });
+}
+function plateChecks(cfg,an){
+  return plateDefs(cfg,an).map(pd=>{
+    let worst=null;
+    SE.COMBOS.filter(c=>c.ult).forEach(c=>{
+      const R=an.res[c.id].reactions[pd.node], pf=SE.plateForces(pd.face,R);
+      const pc=SE.plateCheck(pd.pl,pf);
+      const LwT=pd.sec.type==='ROD'?Math.PI*pd.sec.dia:2*(pd.sec.b||pd.sec.d)+2*(pd.sec.t||0.5);
+      const wc=SE.weldCheck(pd.sec,cfg.w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},pd.pl.tp,LwT);
+      // anchors per row / shear per anchor
+      const nRow=pd.pl.nPerRow, nTot=2*nRow;
+      const Tanc = pc.both ? (pc.Tu/nRow) : (isFinite(pc.Tu)&&pc.Tu>0 ? pc.Tu/nRow : 0);
+      const Vanc = pf.V/nTot;
+      const score=Math.max(pc.ratio,wc.ratio);
+      const rec={combo:c,R,pf,pc,wc,Tanc,Vanc,score};
+      if(!worst||score>worst.score) worst=rec;
+    });
+    return Object.assign(pd,{w:worst});
+  });
+}
+function jointChecks(cfg,an){
+  return an.model.joints.map(j=>{
+    let worst=null;
+    SE.COMBOS.filter(c=>c.ult).forEach(c=>{
+      const r=an.res[c.id].members[j.member]; let chk;
+      if(j.type==='gusset'){ const Pu=Math.max(Math.abs(r.Nmax),Math.abs(r.Nmin));
+        chk=SE.gussetCheck({db:SE.BOLT_DIA[cfg.bolt.d],grade:cfg.bolt.grade,tg:cfg.bolt.tp,Fu:cfg.mat.Fu,nb:cfg.bolt.n},Pu); chk.Pu=Pu; }
+      else { const m=an.model.members.find(x=>x.id===j.member); const N=-r.f[0];
+        chk=SE.endPlateCheck({db:SE.BOLT_DIA[cfg.bolt.d],grade:cfg.bolt.grade,tp:cfg.bolt.tp,Fu:cfg.mat.Fu,nb:cfg.bolt.n,nbt:cfg.bolt.n/2,pf:cfg.bolt.pf,p:Math.max(4,(m.sec.bf||m.sec.d)/2)},m.sec,{M:Math.abs(r.Mi),V:Math.abs(r.f[1]),N:Math.max(0,N)}); }
+      chk.combo=c.name; if(!worst||chk.ratio>worst.ratio) worst=chk;
+    });
+    return Object.assign({},j,{chk:worst});
+  });
+}
+
+/* ---------------- automatic design ---------------- */
+function autoDesign(cfg){
+  const log=[]; const T=SE.TEMPLATES[cfg.tpl];
+  const lists={}; Object.keys(T.groups).forEach(g=>{ lists[g]=SE.sectionsOfTypes([$('sp_t_'+g).value]); cfg.secs[g]=lists[g][0]; });
+  let an, guard=0, done=false;
+  while(!done && guard++<120){
+    an=runAll(cfg); const mcs=memberChecks(cfg,an), dfs=deflChecks(cfg,an); done=true;
+    const bump=new Set();
+    mcs.forEach(x=>{ if(!x.chk.ok) bump.add(x.m.group); });
+    dfs.forEach(d=>{ if(!d.ok){ bump.add(d.group==='post'&&cfg.secs.post?'post':'arm'); if(cfg.secs.post) bump.add('post'); } }); // floor types: post rotation adds to arm-tip deflection
+    if(bump.size){ done=false; let moved=false;
+      bump.forEach(g=>{ const L=lists[g], i=L.indexOf(cfg.secs[g]); if(i<L.length-1){ cfg.secs[g]=L[i+1]; moved=true; } });
+      if(!moved){ // arm maxed out → stiffen brace for deflection
+        if(cfg.secs.brace){ const L=lists.brace,i=L.indexOf(cfg.secs.brace); if(i<L.length-1){ cfg.secs.brace=L[i+1]; moved=true; } }
+      }
+      if(!moved){ log.push('⚠ หน้าตัดใหญ่สุดในรายการยังไม่ผ่าน — ลองเปลี่ยนชนิดหน้าตัดหรือลดระยะ/แรง'); break; }
+    }
+  }
+  Object.keys(T.groups).forEach(g=>log.push(`${T.groups[g]}: เลือก <b>${cfg.secs[g].name}</b> (${cfg.secs[g].w.toFixed(1)} kg/m)`));
+  // plates
+  const sizePlate=(key,i)=>{
+    for(let k=0;k<12;k++){
+      an=runAll(cfg); const pcs=plateChecks(cfg,an); const pc=pcs[i]; if(!pc) return;
+      const P=key==='plate'?cfg.plate:cfg.plate2;
+      if(!isFinite(pc.w.pc.Tu)){ P.N+=5; continue; }
+      const treq=Math.max(...SE.COMBOS.filter(c=>c.ult).map(c=>{ const R=an.res[c.id].reactions[pc.node]; return SE.plateCheck(pc.pl,SE.plateForces(pc.face,R)).treq; }));
+      const t=SE.PLATE_T.find(x=>x>=treq-1e-9);
+      if(t===undefined){ P.N+=5; P.B+=5; continue; }
+      P.tp=t; break;
+    }
+    log.push(`${i===0?'แผ่นเหล็กหลัก (A)':'แผ่นเหล็กจุด D'}: ${(key==='plate'?cfg.plate:cfg.plate2).B}×${(key==='plate'?cfg.plate:cfg.plate2).N} cm หนา <b>${((key==='plate'?cfg.plate:cfg.plate2).tp*10).toFixed(0)} มม.</b>`);
+  };
+  sizePlate('plate',0); if(an.model.plates.length>1) sizePlate('plate2',1);
+  // weld
+  for(const w of SE.WELD_W){ cfg.w=w; an=runAll(cfg); const pcs=plateChecks(cfg,an); if(pcs.every(p=>{ const r=SE.COMBOS.filter(c=>c.ult).every(c=>{ const pf=SE.plateForces(p.face,an.res[c.id].reactions[p.node]); const LwT=p.sec.type==='ROD'?Math.PI*p.sec.dia:2*(p.sec.b||p.sec.d)+2*(p.sec.t||0.5); return SE.weldCheck(p.sec,w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},p.pl.tp,LwT).ok; }); return r; })) break; }
+  log.push(`รอยเชื่อม Fillet: <b>${(cfg.w*10).toFixed(0)} มม.</b>`);
+  // joint bolts
+  if(an.model.joints.length){
+    const j=an.model.joints[0]; const ds=['M12','M16','M20','M24'];
+    const ns=j.type==='gusset'?[1,2,3,4,6]:[4,6,8]; let found=false;
+    outer: for(const n of ns) for(const d of ds){ cfg.bolt.n=n; cfg.bolt.d=d;
+      if(j.type==='endplate'){ for(const t of SE.PLATE_T.filter(t=>t>=1.2)){ cfg.bolt.tp=t; if(jointChecks(cfg,runAll(cfg))[0].chk.ok){found=true;break outer;} } }
+      else if(jointChecks(cfg,runAll(cfg))[0].chk.ok){found=true;break outer;} }
+    log.push(found?`จุดต่อที่ B: Bolt <b>${cfg.bolt.n}-${cfg.bolt.d}</b>${j.type==='endplate'?` End Plate หนา <b>${(cfg.bolt.tp*10).toFixed(0)} มม.</b>`:''}`:'⚠ จุดต่อที่ B: ยังหา Bolt ที่ผ่านไม่ได้ — เพิ่มความหนา Gusset หรือเกรด Bolt');
+  }
+  return log;
+}
+function writeBack(cfg){
+  Object.keys(cfg.secs).forEach(g=>{ const s=$('sp_s_'+g); if(s){ s.value=cfg.secs[g].name; const a=$('sp_auto_'+g); if(a) a.textContent='(ออกแบบอัตโนมัติ)'; } });
+  const set=(id,v)=>{ const e=$(id); if(e) e.value=String(v); };
+  set('sp_pB',cfg.plate.B); set('sp_pN',cfg.plate.N); set('sp_ptp',cfg.plate.tp);
+  set('sp_qB',cfg.plate2.B); set('sp_qN',cfg.plate2.N); set('sp_qtp',cfg.plate2.tp);
+  set('sp_w',cfg.w); set('sp_bd',cfg.bolt.d); set('sp_bn',cfg.bolt.n); set('sp_btp',cfg.bolt.tp);
+}
+
+/* ---------------- drawing ---------------- */
+function drawModel(cfg,an){
+  const svg=$('spSvg'), md=an.model, r=an.res[st.combo];
+  const xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const Wd=640,Hd=430,pad=80, sc=Math.min((Wd-2*pad)/Math.max(1,x1-x0),(Hd-2*pad)/Math.max(1,y1-y0));
+  const X=x=>pad+(x-x0)*sc+((Wd-2*pad)-(x1-x0)*sc)/2, Y=y=>Hd-pad-(y-y0)*sc-((Hd-2*pad)-(y1-y0)*sc)/2;
+  let g='<defs><marker id="spAr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>';
+  // support surfaces
+  const wall=SE.TEMPLATES[cfg.tpl].mount==='wall';
+  if(wall){ const xw=X(0), ya=Y(y1)-40, yb=Y(y0)+40; g+=`<rect x="${xw-14}" y="${ya}" width="14" height="${yb-ya}" fill="url(#spHatch)" stroke="#5a6472"/>`; }
+  else { const yf=Y(0); g+=`<rect x="${X(x0)-60}" y="${yf}" width="${(x1-x0)*sc+120}" height="14" fill="url(#spHatch)" stroke="#5a6472"/>`; }
+  g='<defs><pattern id="spHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#9aa4b2" stroke-width="2"/></pattern></defs>'+g;
+  const nd=id=>md.nodes.find(n=>n.id===id);
+  const maxAbs=k=>Math.max(1e-9,...md.members.map(m=>Math.max(...r.members[m.id].pts.map(p=>Math.abs(p[k])))));
+  const kMap={M:'M',V:'V',N:'N'}; const dk=kMap[st.diag];
+  const amp=dk?55/maxAbs(dk):0;
+  // deflection scale
+  let dmax=1e-9; Object.values(r.disp).forEach(d=>dmax=Math.max(dmax,Math.hypot(d.ux,d.uy)));
+  const dsc=st.diag==='D'?40/(dmax*sc):0;
+  md.members.forEach(m=>{
+    const a=nd(m.i),b=nd(m.j), rm=r.members[m.id], col=m.group==='arm'?'#0B2545':(m.group==='post'?'#13315C':'#C69214');
+    g+=`<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${col}" stroke-width="${m.kind==='truss'?4:6}" stroke-linecap="round" opacity="${st.diag==='G'?1:0.35}"/>`;
+    if(dk){
+      const c=rm.c,s=rm.s, nx=-s, ny=c; // local +y normal (world)
+      const sign=dk==='M'?-1:1;  // draw M on tension side convention
+      const pts=rm.pts.map(p=>{ const wx=a.x+c*p.x, wy=a.y+s*p.x; const v=p[dk]*amp*sign; return [X(wx)+nx*v, Y(wy)-ny*v]; });
+      const base=[[X(a.x),Y(a.y)],...pts,[X(b.x),Y(b.y)]];
+      g+=`<polygon points="${base.map(q=>q.join(',')).join(' ')}" fill="${dk==='M'?'rgba(31,111,235,.18)':(dk==='V'?'rgba(26,127,55,.18)':'rgba(198,146,20,.22)')}" stroke="${dk==='M'?'#1F6FEB':(dk==='V'?'#1a7f37':'#C69214')}" stroke-width="1.4"/>`;
+      // label extreme
+      let pk=rm.pts[0]; rm.pts.forEach(p=>{ if(Math.abs(p[dk])>Math.abs(pk[dk])) pk=p; });
+      if(Math.abs(pk[dk])>1e-6){ const wx=a.x+c*pk.x, wy=a.y+s*pk.x, v=pk[dk]*amp*sign; const lx=X(wx)+nx*v, ly=Y(wy)-ny*v;
+        const val=dk==='M'?(pk[dk]/100).toFixed(1)+' kg-m':Math.round(pk[dk]).toLocaleString()+' kg';
+        g+=`<text x="${lx+4}" y="${ly-4}" class="sp-lbl">${val}</text>`; }
+    }
+    if(st.diag==='D'){
+      const da=r.disp[m.i], db=r.disp[m.j];
+      g+=`<line x1="${X(a.x+da.ux*dsc)}" y1="${Y(a.y+da.uy*dsc)}" x2="${X(b.x+db.ux*dsc)}" y2="${Y(b.y+db.uy*dsc)}" stroke="#c0392b" stroke-width="2.4" stroke-dasharray="6,3"/>`;
+    }
+  });
+  if(st.diag==='D'){ const tip=md.loadNodes.P, d=r.disp[tip], n=nd(tip); g+=`<text x="${X(n.x)+8}" y="${Y(n.y)+22}" class="sp-lbl" fill="#c0392b">δy = ${d.uy.toFixed(3)} cm (ขยาย ${dsc.toFixed(0)}×)</text>`; }
+  // supports & nodes
+  Object.entries(md.supports).forEach(([id,R])=>{ const n=nd(id); const fixed=R[2]===1;
+    g+= fixed?`<rect x="${X(n.x)-6}" y="${Y(n.y)-6}" width="12" height="12" fill="#0B2545"/>`:`<circle cx="${X(n.x)}" cy="${Y(n.y)}" r="6" fill="#fff" stroke="#0B2545" stroke-width="2.5"/>`; });
+  md.nodes.forEach(n=>{ g+=`<circle cx="${X(n.x)}" cy="${Y(n.y)}" r="2.6" fill="#0B2545"/><text x="${X(n.x)+7}" y="${Y(n.y)-8}" class="sp-node">${n.id}</text>`; });
+  // loads
+  Object.entries(md.loadNodes).forEach(([k,id])=>{ const n=nd(id), q=cfg.loads[k]||{}; const c=SE.COMBOS.find(c=>c.id===st.combo);
+    const Pv=c.fD*(q.D||0)+c.fL*(q.L||0), Ph=c.fL*(q.H||0);
+    if(Pv) g+=`<line x1="${X(n.x)}" y1="${Y(n.y)-58}" x2="${X(n.x)}" y2="${Y(n.y)-8}" stroke="#c0392b" stroke-width="2.6" marker-end="url(#spAr)"/><text x="${X(n.x)+6}" y="${Y(n.y)-46}" class="sp-lbl" fill="#c0392b">${k} = ${Math.round(Pv).toLocaleString()} kg</text>`;
+    if(Ph) g+=`<line x1="${X(n.x)-(Ph>0?60:-60)}" y1="${Y(n.y)+16}" x2="${X(n.x)-(Ph>0?8:-8)}" y2="${Y(n.y)+16}" stroke="#c0392b" stroke-width="2.4" marker-end="url(#spAr)"/><text x="${X(n.x)-58}" y="${Y(n.y)+32}" class="sp-lbl" fill="#c0392b">H = ${Math.round(Ph)} kg</text>`; });
+  // dimensions (geometry view)
+  if(st.diag==='G'){
+    const p=cfg.p, dim=(xa,ya,xb,yb,t,o)=>`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="#5a6472" stroke-width="1" marker-start="url(#spAr)"/><text x="${(xa+xb)/2+(o?o[0]:0)}" y="${(ya+yb)/2+(o?o[1]:-5)}" class="sp-dim" text-anchor="middle">${t}</text>`;
+    const yb=Y(y0)+34;
+    if(cfg.tpl==='T1'||cfg.tpl==='T3'){ const yy=cfg.tpl==='T1'?Y(0)+34:Y(0)-30; g+=dim(X(0),yy,X(p.L1),yy,'L1 = '+p.L1+' cm')+dim(X(p.L1),yy,X(p.L1+p.L2),yy,'L2 = '+p.L2+' cm');
+      const xh=X(0)-34; g+=dim(xh,Y(0),xh,Y(cfg.tpl==='T1'?p.H:-p.H),'H = '+p.H,[-26,0]);
+      const br=md.members.find(m=>m.group==='brace'); const L=Math.hypot(p.L1,p.H); const a=Math.atan2(p.H,p.L1)/Math.PI*180;
+      g+=`<text x="${X(p.L1/2)+8}" y="${Y((cfg.tpl==='T1'?p.H:-p.H)/2)}" class="sp-dim">${br.group==='brace'?(cfg.tpl==='T1'?'Tie':'Strut'):''} ยาว ${L.toFixed(1)} cm · ${a.toFixed(1)}°</text>`; }
+    if(cfg.tpl==='T2') g+=dim(X(0),Y(0)+34,X(p.L),Y(0)+34,'L = '+p.L+' cm');
+    if(cfg.tpl==='T4'){ g+=dim(X(0),Y(p.H)-34,X(p.L),Y(p.H)-34,'L = '+p.L+' cm')+dim(X(0)-34,Y(0),X(0)-34,Y(p.H),'H = '+p.H,[-26,0]); }
+    if(cfg.tpl==='T5'){ g+=dim(X(-p.L1),Y(p.H)-34,X(0),Y(p.H)-34,'L1 = '+p.L1)+dim(X(0),Y(p.H)-34,X(p.L2),Y(p.H)-34,'L2 = '+p.L2)+dim(X(0)+34,Y(0),X(0)+34,Y(p.H),'H = '+p.H,[30,0]); }
+    md.members.forEach(m=>{ const a=nd(m.i),b=nd(m.j); if(m.id==='BC'&&cfg.tpl!=='T5'&&cfg.tpl!=='T4') return; g+=`<text x="${(X(a.x)+X(b.x))/2+6}" y="${(Y(a.y)+Y(b.y))/2+16}" class="sp-sec">${m.sec.name}</text>`; });
+  }
+  g+=`<text x="10" y="18" class="sp-lbl">${SE.TEMPLATES[cfg.tpl].name} — ${SE.COMBOS.find(c=>c.id===st.combo).name}</text>`;
+  svg.innerHTML=g;
+}
+
+/* ---------------- render results ---------------- */
+function stepsHtml(steps){ return steps.map(s=>`<div class="sp-step ${s.ok?'':(s.warnOnly?'warn':'bad')}"><div class="sp-st">${s.ok?'✔':(s.warnOnly?'⚠':'✘')} ${s.t}</div><div class="sp-sb">${s.h}</div></div>`).join(''); }
+function render(cfg,an,mcs,dfs,pcs,jcs,log){
+  st.last={cfg,an,mcs,dfs,pcs,jcs};
+  drawModel(cfg,an);
+  // reactions
+  $('spReact').innerHTML=`<h3>แรงปฏิกิริยาที่จุดรองรับ (แรงที่จุดยึดกระทำต่อโครงสร้าง)</h3><div style="overflow-x:auto"><table class="sp-table"><thead><tr><th>ชุดแรง</th>${Object.keys(an.model.supports).map(id=>`<th>${id}: R<sub>x</sub> (kg)</th><th>${id}: R<sub>y</sub> (kg)</th><th>${id}: M (kg-m)</th>`).join('')}</tr></thead><tbody>`+
+    SE.COMBOS.map(c=>`<tr><td>${c.name}</td>${Object.keys(an.model.supports).map(id=>{const R=an.res[c.id].reactions[id];return `<td>${f0(R.Rx)}</td><td>${f0(R.Ry)}</td><td>${(R.Mz/100).toFixed(1)}</td>`;}).join('')}</tr>`).join('')+`</tbody></table></div>
+    <p class="hint">ตรวจสมดุล (${SE.COMBOS.find(c=>c.id===st.combo).name}): ΣF<sub>y</sub> = ${(()=>{const r=an.res[st.combo];const sumR=Object.values(r.reactions).reduce((s,R)=>s+R.Ry,0);return f2(sumR);})()} kg = น้ำหนักลงรวม (รวม Self-weight ถ้าเลือก)</p>`;
+  // summary table
+  const rows=[];
+  mcs.forEach(x=>rows.push([`ชิ้นส่วน ${x.m.id} — ${SE.TEMPLATES[cfg.tpl].groups[x.m.group]}`,x.m.sec.name,x.chk.govern+' · '+x.chk.combo,x.chk.ratio]));
+  dfs.forEach(d=>rows.push([d.name,`${d.val.toFixed(3)} / ${d.lim.toFixed(3)} cm`,'L/'+cfg.dlim+' (ใช้งาน)',d.val/d.lim]));
+  pcs.forEach(p=>{ rows.push([p.label,`${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)} มม.`,'DG1 · '+p.w.combo.name,p.w.pc.ratio]); rows.push(['รอยเชื่อม '+p.label.replace('แผ่นยึดผนัง ','').replace('แผ่นฐานเสา (Base Plate) ',''),`Fillet ${(cfg.w*10).toFixed(0)} มม.`,'AISC J2.4',p.w.wc.ratio]); });
+  jcs.forEach(j=>rows.push([j.label,`${cfg.bolt.n}-${cfg.bolt.d}`+(j.type==='endplate'?` / t ${(cfg.bolt.tp*10).toFixed(0)} มม.`:''),'AISC J3 · '+j.chk.combo,j.chk.ratio]));
+  const allOk=rows.every(r=>r[3]<=1+1e-9);
+  const worst=rows.reduce((a,b)=>b[3]>a[3]?b:a,rows[0]);
+  const vb=$('spVerdict'); vb.className='verdict-banner '+(allOk?'ok':'ng');
+  vb.innerHTML=allOk?`✅ ผ่านทุกรายการ — อัตราส่วนสูงสุด ${f3(worst[3])} (${worst[0]})`:`❌ ไม่ผ่าน — ${worst[0]} อัตราส่วน ${f3(worst[3])}`;
+  $('spSummary').innerHTML=(log&&log.length?`<div class="sp-log"><b>ผลออกแบบอัตโนมัติ</b><br>${log.join('<br>')}</div>`:'')+
+    `<table class="sp-table"><thead><tr><th>รายการ</th><th>หน้าตัด/ขนาด</th><th>เกณฑ์/กรณีวิกฤต</th><th>อัตราส่วน</th><th>ผล</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${ratioCls(r[3])}">${f3(r[3])}</td><td>${okTag(r[3]<=1+1e-9)}</td></tr>`).join('')}</tbody></table>`+
+    pcs.map(p=>anchorBox(cfg,p)).join('');
+  // detail
+  let d='';
+  d+=`<details open><summary>ก. ข้อมูลออกแบบและแบบจำลอง</summary><div class="sp-sb">รูปแบบ: <b>${SE.TEMPLATES[cfg.tpl].name}</b> · จุด A: <b>${cfg.root==='fix'?'ยึดแน่น (Fixed)':'ยึดหมุน (Pinned)'}</b> · เหล็ก ${cfg.matKey} F<sub>y</sub> = ${cfg.mat.Fy} ksc, F<sub>u</sub> = ${cfg.mat.Fu} ksc · E = 2,040,000 ksc<br>
+    ระยะ: ${Object.entries(cfg.p).map(([k,v])=>k+' = '+v+' cm').join(', ')} · แรง: ${Object.entries(cfg.loads).map(([k,q])=>`${k}: D ${q.D}, L ${q.L}, H ${q.H} kg`).join(' ; ')}<br>
+    วิเคราะห์: Direct Stiffness Method 2D (3 DOF/จุด) — ชิ้นส่วนแขน/เสา = Frame, Tie/ค้ำยัน = Truss (ปลายหมุน) · คุณสมบัติหน้าตัดคำนวณจากมิติ (ไม่รวมรัศมีโค้ง → ค่าเผื่อปลอดภัยเล็กน้อย)</div></details>`;
+  mcs.forEach(x=>{ const F=x.chk.F; d+=`<details><summary>ข. ชิ้นส่วน ${x.m.id} — ${x.m.sec.name} : ${okTag(x.chk.ok)} (${f3(x.chk.ratio)})</summary>
+    <div class="sp-sb">แรงออกแบบ (${x.chk.combo}): P<sub>u,ดึง</sub> = ${f0(F.Nt)} kg, P<sub>u,อัด</sub> = ${f0(F.Nc)} kg, M<sub>u</sub> = ${(F.M/100).toFixed(1)} kg-m, V<sub>u</sub> = ${f0(F.V)} kg, L = ${F.L.toFixed(1)} cm<br>
+    หน้าตัด: A = ${f2(x.m.sec.A)} cm², I<sub>x</sub> = ${f2(x.m.sec.Ix)} cm⁴${x.m.sec.Zx?`, Z<sub>x</sub> = ${f2(x.m.sec.Zx)} cm³, S<sub>x</sub> = ${f2(x.m.sec.Sx)} cm³`:''}, r<sub>min</sub> = ${f2(x.m.sec.rmin)} cm, w = ${x.m.sec.w.toFixed(2)} kg/m</div>${stepsHtml(x.chk.steps)}</details>`; });
+  d+=`<details><summary>ค. ตรวจการโก่งตัว (ใช้งาน D+L) : ${okTag(dfs.every(x=>x.ok))}</summary>${dfs.map(x=>`<div class="sp-step ${x.ok?'':'bad'}"><div class="sp-st">${x.ok?'✔':'✘'} ${x.name}</div><div class="sp-sb">${x.h} → <b>${(x.val/x.lim).toFixed(3)}</b></div></div>`).join('')}</details>`;
+  pcs.forEach(p=>{ const pf=p.w.pf; d+=`<details><summary>ง. ${p.label} — ${okTag(p.w.pc.ok&&p.w.wc.ok)} (${f3(Math.max(p.w.pc.ratio,p.w.wc.ratio))})</summary>
+    <div class="sp-sb">แรงที่แผ่น (${p.w.combo.name}): P<sub>u</sub> = ${f0(pf.P)} kg ${pf.P>=0?'(อัดเข้าคอนกรีต)':'(ถอนออก)'}, M<sub>u</sub> = ${(pf.M/100).toFixed(1)} kg-m, V<sub>u</sub> = ${f0(pf.V)} kg · ${p.face==='wall'?'แผ่นติดผนัง: แรงตั้งฉากผนัง = R<sub>x</sub>, แรงเฉือน = R<sub>y</sub>':'แผ่นฐานบนพื้น: แรงอัด = R<sub>y</sub>, แรงเฉือน = R<sub>x</sub>'}</div>
+    ${stepsHtml(p.w.pc.steps)}${stepsHtml(p.w.wc.steps)}
+    <div class="sp-step"><div class="sp-st">➜ แรงต่อ Anchor (ส่งไปตรวจ ACI 318-25 บทที่ 17)</div><div class="sp-sb">${p.w.pc.both?`แรงถอนทั้ง 2 แถว: แถวดึงมาก T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`:`แถวด้านดึง T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`} = <b>${f0(p.w.Tanc)} kg/ดอก</b> ; เฉือน V<sub>u</sub> = ${f0(pf.V)} ÷ ${2*p.pl.nPerRow} = <b>${f0(p.w.Vanc)} kg/ดอก</b></div></div></details>`; });
+  jcs.forEach(j=>{ d+=`<details><summary>จ. ${j.label} — ${okTag(j.chk.ok)} (${f3(j.chk.ratio)})</summary>${j.chk.Pu!==undefined?`<div class="sp-sb">แรงตามแกน Tie/ค้ำยัน P<sub>u</sub> = ${f0(j.chk.Pu)} kg (${j.chk.combo})</div>`:''}${stepsHtml(j.chk.steps)}</details>`; });
+  d+=`<p class="hint">อ้างอิง: AISC 360-22 (D2, E3, B4.1, F2, F3, F7, G2, G4, H1, J2.4, J3.6, J3.7, J3.11, J8, App.8) · AISC Design Guide 1 (3rd Ed.) · ACI 318-25 บทที่ 17 (ตรวจ Anchor ในแท็บ Anchor) · ASCE 7 / มยผ. ชุดผสมแรง LRFD — วิศวกรผู้ออกแบบต้องตรวจสอบรายละเอียดการต่อ ระยะขอบ Bolt (J3.4) และ Block Shear (J4.3) ประกอบ</p>`;
+  $('spDetail').innerHTML=d;
+}
+function anchorBox(cfg,p){
+  return `<div class="sp-anc"><div><b>${p.label}</b> — Anchor ${2*p.pl.nPerRow} ดอก: T<sub>u</sub> = <b>${f0(p.w.Tanc)}</b> kg/ดอก, V<sub>u</sub> = <b>${f0(p.w.Vanc)}</b> kg/ดอก (${p.w.combo.name})</div>
+    <button type="button" class="action-btn" onclick="SupportUI.sendToAnchor(${p.idx})">⚓ ส่งไปตรวจ/ออกแบบ Anchor (ACI 17) + ดู 3D</button></div>`;
+}
+
+/* ---------------- main compute ---------------- */
+function compute(){
+  try{
+    const cfg=readCfg(); let log=null;
+    if(st.mode==='design'){ log=autoDesign(cfg); writeBack(cfg); }
+    else document.querySelectorAll('.sp-auto').forEach(a=>a.textContent='');
+    const an=runAll(cfg);
+    render(cfg,an,memberChecks(cfg,an),deflChecks(cfg,an),plateChecks(cfg,an),jointChecks(cfg,an),log);
+  }catch(e){ $('spVerdict').className='verdict-banner ng'; $('spVerdict').textContent='⚠ '+e.message; console.error(e); }
+}
+let timer=null; const schedule=()=>{ clearTimeout(timer); timer=setTimeout(compute,120); };
+
+/* ---------------- link to ACI 17 anchor module ---------------- */
+function sendToAnchor(i){
+  if(!st.last) return; const {cfg}=st.last; const p=st.last.pcs[i]; if(!p) return;
+  const pl=p.pl, pf=p.w.pf, face=p.face;
+  const anchors=p.w.pc.both||!(p.w.pc.Tu>0) ? SE.anchorLayout(face,pl) : SE.tensionAnchors(face,pl,pf.tensionSide);
+  const Nua=p.w.pc.both?p.w.pc.Tall:Math.max(0,isFinite(p.w.pc.Tu)?p.w.pc.Tu:0);
+  const eN=p.w.pc.both?p.w.pc.eN:0;
+  const set=(id,v)=>{ const e=document.getElementById(id); if(e){ e.value=v; } };
+  set('panelW',(face==='wall'?pl.B:pl.N)+2*cfg.cedge); set('panelH',(face==='wall'?pl.N:pl.B)+2*cfg.cedge); set('ha',cfg.ha); set('fc',cfg.fc);
+  // bolts
+  const tb=document.querySelector('#coordTable tbody'); tb.innerHTML='';
+  anchors.forEach(a=>tb.appendChild(boltRow(+a.x.toFixed(2),+a.y.toFixed(2)))); if(typeof renumberBolts==='function') renumberBolts();
+  // load cases: governing + all ultimate combos at this plate
+  const lb=document.querySelector('#lcTable tbody'); lb.innerHTML='';
+  SE.COMBOS.filter(c=>c.ult).forEach(c=>{ const R=st.last.an.res[c.id].reactions[p.node], f=SE.plateForces(face,R), pc=SE.plateCheck(pl,f);
+    const N=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
+    lb.appendChild(lcRow({name:c.id+' '+p.node,Nua:Math.round(N),Vua:Math.round(f.V),dir:f.shearDir,eN:+(pc.both?pc.eN:0).toFixed(2),eV:0})); });
+  if(typeof renumberLC==='function') renumberLC();
+  // 3D plate & member stub
+  set('p3B',face==='wall'?pl.B:pl.N); set('p3N',face==='wall'?pl.N:pl.B); set('p3T',pl.tp);
+  const s=p.sec; window.ANCHOR3D_MEMBER = (s.type==='H'||s.type==='C'||s.type==='RHS')?{type:s.type,d:s.d,bf:s.bf,tw:s.tw,tf:s.tf,t:s.t,len:Math.max(20,s.d*1.5),axis:face==='wall'?'y':'x'}:null;
+  window.showAppTab('anchor');
+  if(typeof setView==='function') setView('3d');
+  if(typeof update==='function') update();
+  const note=document.getElementById('a3dNote'); if(note) note.innerHTML=`ส่งมาจาก Support: <b>${p.label}</b> — แรงต่อกลุ่ม Anchor ด้านดึง N<sub>ua</sub> = ${f0(Nua)} kg${eN?`, e'<sub>N</sub> = ${eN.toFixed(2)} cm`:''} · แผ่น ${pl.B}×${pl.N}×${(pl.tp*10).toFixed(0)} มม. · คอนกรีตรอบแผ่น ${cfg.cedge} cm`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------------- print ---------------- */
+function print(){ document.body.classList.add('print-support'); document.querySelectorAll('#spDetail details').forEach(d=>d.open=true); setTimeout(()=>{ window.print(); setTimeout(()=>document.body.classList.remove('print-support'),500); },60); }
+
+/* ---------------- init ---------------- */
+function init(){
+  shell(); buildTplInputs(); setModeUI();
+  const root=$('supportApp');
+  root.addEventListener('click',e=>{
+    const t=e.target.closest('.sp-tpl'); if(t){ st.tpl=t.dataset.tpl; buildTplInputs(); setModeUI(); updMat(); compute(); return; }
+    const m=e.target.closest('.sp-mode'); if(m){ st.mode=m.dataset.mode; setModeUI(); compute(); return; }
+    const d=e.target.closest('.sp-dg'); if(d){ st.diag=d.dataset.dg; document.querySelectorAll('.sp-dg').forEach(b=>b.classList.toggle('active',b===d)); if(st.last) drawModel(st.last.cfg,st.last.an); return; }
+  });
+  const onChange=e=>{ e.stopPropagation();
+    if(e.target.classList.contains('sp-type')) fillSecSel(e.target.dataset.g);
+    if(e.target.id==='sp_mat') updMat();
+    if(e.target.id==='sp_combo'){ st.combo=e.target.value; if(st.last) drawModel(st.last.cfg,st.last.an); return; }
+    // manual edit of an auto-designed field in design mode → switch to check mode so the user's value is kept
+    if(st.mode==='design' && e.type==='change' && /^sp_(s_|ptp|qtp|w$|bd|bn|btp)/.test(e.target.id)){ st.mode='check'; setModeUI(); }
+    schedule(); };
+  root.addEventListener('input',onChange); root.addEventListener('change',onChange);
+  document.querySelector('.sp-dg[data-dg="M"]').classList.add('active'); st.diag='M';
+  updMat(); compute();
+}
+function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} / Fu ${m.Fu}`; }
+
+window.SupportUI={init,compute,sendToAnchor,print,_st:st,_readCfg:readCfg,_runAll:runAll};
+})();

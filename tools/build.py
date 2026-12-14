@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Build: inline src/*.js + src/support.css into index.html (idempotent, marker-based).
+Usage: python3 tools/build.py [VERSION]"""
+import re, sys, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+VER = sys.argv[1] if len(sys.argv) > 1 else '2.0'
+DATE_TH = sys.argv[2] if len(sys.argv) > 2 else '14 ธ.ค. 2569'
+p = ROOT / 'index.html'
+s = p.read_text(encoding='utf-8')
+src = lambda n: (ROOT / 'src' / n).read_text(encoding='utf-8')
+
+def put(s, begin, end, content, anchor, before=True):
+    blk = f'{begin}\n{content}\n{end}'
+    if begin in s:
+        return re.sub(re.escape(begin) + r'.*?' + re.escape(end), lambda m: blk, s, count=1, flags=re.S)
+    i = s.index(anchor)
+    return s[:i] + blk + '\n' + s[i:] if before else s[:i+len(anchor)] + '\n' + blk + s[i+len(anchor):]
+
+# CSS
+s = put(s, '/*V2-CSS-BEGIN*/', '/*V2-CSS-END*/', src('support.css'), '</style>')
+# tabs after header
+tabs = ('<nav class="app-tabs">'
+        '<button type="button" class="app-tab active" data-tab="anchor" onclick="showAppTab(\'anchor\')">⚓ Anchor to Concrete (ACI 318-25 บทที่ 17)</button>'
+        '<button type="button" class="app-tab" data-tab="support" onclick="showAppTab(\'support\')">🏗️ Support เหล็ก + จุดต่อ (AISC 360-22)</button>'
+        '</nav>')
+s = put(s, '<!--V2-TABS-BEGIN-->', '<!--V2-TABS-END-->', tabs, '</header>', before=False)
+# wrap anchor app
+if 'id="anchorApp"' not in s:
+    s = s.replace('<div class="wrap">', '<div id="anchorApp">\n<div class="wrap">', 1)
+    s = s.replace('\n<footer>', '\n</div><!-- /anchorApp -->\n<div id="supportApp" style="display:none"></div>\n<footer>', 1)
+# scripts before </body>
+js = '<script>\n' + src('support-engine.js') + '\n</script>\n<script>\n' + src('anchor3d.js') + '\n</script>\n<script>\n' + src('support-ui.js') + '\n</script>\n<script>\n' + src('anchor-ext.js') + '\n</script>'
+s = put(s, '<!--V2-JS-BEGIN-->', '<!--V2-JS-END-->', js, '</body>')
+# version labels
+s = re.sub(r'<title>.*?</title>', f'<title>Anchor &amp; Support Design v{VER} — ACI 318-25 บทที่ 17 + AISC 360-22</title>', s, count=1, flags=re.S)
+s = re.sub(r'(<h1>)(.*?)(</h1>)', lambda m: m.group(1) + re.sub(r'\s*<span class="ver-badge">.*?</span>', '', m.group(2)) + f' <span class="ver-badge">v{VER}</span>' + m.group(3), s, count=1, flags=re.S)
+s = re.sub(r'(<footer>)(.*?)(</footer>)', lambda m: m.group(1) + re.sub(r'\s*\| เวอร์ชัน .*$', '', m.group(2)) + f' | เวอร์ชัน v{VER} ({DATE_TH})' + m.group(3), s, count=1, flags=re.S)
+p.write_text(s, encoding='utf-8')
+print('built v' + VER, len(s), 'bytes')
