@@ -23,7 +23,7 @@ const SYM={
   sp_w:['w','ขนาดรอยเชื่อม Fillet','มม.'], sp_bd:['d<sub>b</sub>','ขนาด Bolt จุดต่อ B','—'], sp_bn:['n<sub>b</sub>','จำนวน Bolt จุดต่อ B','ตัว'],
   sp_btp:['t<sub>g</sub>','หนา Gusset / End Plate','มม.'], sp_pf:['p<sub>f</sub>','ระยะ Bolt → ผิวปีก (End Plate)','cm'],
   sp_cedge:['c<sub>e</sub>','ระยะขอบคอนกรีตรอบแผ่น (ค่าหน้างาน)','cm'], sp_fc:["f'<sub>c</sub>",'กำลังคอนกรีต (ค่าหน้างาน)','ksc'], sp_ha:['h<sub>a</sub>','ความหนาผนัง/พื้น (ค่าหน้างาน)','cm'],
-  sp_p_L:['L','ระยะแขน','cm'], sp_p_L1:['L1','ระยะช่วงแรก','cm'], sp_p_L2:['L2','ระยะช่วงที่สอง','cm'], sp_p_H:['H','ระยะดิ่ง','cm'],
+  sp_p_L:['L','ระยะแขน','cm'], sp_p_Lb:['L<sub>b</sub>','ระยะเสา → ปลายค้ำยัน','cm'], sp_p_EP:['EP','ระยะปลายค้ำยัน E → จุดแขวน P (L = Lb + EP)','cm'], sp_myt:['y<sub>t</sub>','ระยะกลางแผ่น A → หลังคาน คสล. (ใช้หาระยะขอบ c บน/ล่างของ Anchor)','cm'], sp_p_a:['a','ตำแหน่งแผ่นยึดบนเสา','cm'], sp_p_L1:['L1','ระยะช่วงแรก','cm'], sp_p_L2:['L2','ระยะช่วงที่สอง','cm'], sp_p_H:['H','ระยะดิ่ง','cm'],
 };
 const PART_F={M:['sp_mB','sp_mN','sp_mtp','sp_mn','sp_ped','sp_ped2','sp_w','sp_cedge','sp_fc','sp_ha'],A:['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_w','sp_cedge','sp_fc','sp_ha'],D:['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w','sp_ped','sp_ped2'],B:['sp_bd','sp_bn','sp_btp','sp_pf']};
 const isAuto=id=>(UI().AUTO_F||[]).includes(id);
@@ -155,7 +155,7 @@ function refresh(){
 function ratioOf(pt){ return pt.k==='B'?pt.j.chk.ratio:Math.max(pt.pc.w.pc.ratio,pt.pc.w.wc.ratio); }
 function okTag(pt){ const r=ratioOf(pt); return `<b class="${r<=1+1e-9?'sp-ok':'sp-ng'}">${r<=1+1e-9?'✔':'✘'} ${f3(r)}</b>`; }
 /* สัญลักษณ์บนรูปแบบจำลอง (L, L1, L2, H) คลิกได้ */
-function paintModelSyms(){ document.querySelectorAll('#spSvg text.sp-dim').forEach(t=>{ const m=/^(L1|L2|L|H)\s*=/.exec(t.textContent); if(m){ t.classList.add('cn-sym'); t.dataset.f='sp_p_'+m[1]; } }); }
+function paintModelSyms(){ document.querySelectorAll('#spSvg text.sp-dim').forEach(t=>{ const m=/^(L1|L2|Lb|L|H|EP|a|yt)\s*=/.exec(t.textContent); if(m){ t.classList.add('cn-sym'); t.dataset.f=m[1]==='yt'?'sp_myt':'sp_p_'+m[1]; } }); }
 
 /* ---------- แก้ค่าเร็ว (คลิกสัญลักษณ์) ---------- */
 function quickEdit(id,anchorEl){

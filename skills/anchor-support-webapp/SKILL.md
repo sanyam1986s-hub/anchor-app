@@ -220,3 +220,13 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - anchor-editor.js: `fixAllSig = fxSig(A1)` (ชื่อ LC:DCR) ตอน fixAll; ใน refresh() ถ้าลายเซ็นเปลี่ยน → ล้าง `fixAllMsg` (ข้อความ "❌ แก้อัตโนมัติแล้วยังไม่ผ่าน" ไม่ค้าง)
 - tests/v295.test.js: ⑥ข (T6 💧 → D≈215.4, ท่อ 6in) · ⑥ค (↺ → 🔓) · ⑥ง (ข้อความ fix-all หายเมื่อแรงเปลี่ยน)
 - บทเรียน: ทดสอบเว็บจริงด้วย remote browser ที่ ?v=29x หลัง deploy เสมอ — 3 ปัญหานี้ unit test ไม่เจอ
+
+## v2.9.7 — 3D เต็มแท็บ · สูตรในช่องตัวเลข · ✏️ กำหนดเอง · EP · y_t (14 ธ.ค. 2569)
+- 3D: `layout3D(is3)` ใน support-ui.js ย้าย `.viewbar` (มี sp_combo) + `.sp-3dbar` เข้า `#sp3dPanel` (prepend ใน `#sp3dWrap`) ใส่ class `sp-3dfull` (CSS grid 210px | 1fr, canvas `calc(100vh - 210px)`) + ResizeObserver วาดใหม่ · ใช้ได้ทุกแบบ T1–T6 · กลับ 2D ย้ายแถบกลับ
+- สูตร: `src/custom-input.js` (`window.CustomInput`) ใส่ใน build.py ต่อจาก support-engine.js · focusin เปลี่ยน input number → text + `data-ce-num` · Enter/blur คำนวณ (+ − × ÷ ^ วงเล็บ) · ผิด → "⚠ สูตรไม่ถูกต้อง" คืนค่าเดิม
+- ✏️ กำหนดเอง: KINDS sec/bolt/tp/weld/cnt/mat/bgrade/fexx/asize เพิ่ม option `__cus` → dialog `#ceDlg` → ลงตาราง SE/ANCHOR_SIZES + localStorage `ce_custom_v1` · test ต้องเรียก `CustomInput._reset()` ตอนจบ
+- EP (T6): `#sp_p_EP` · L = Lb + EP (L เป็นค่าที่ได้) · แก้ L/Lb → EP คำนวณใหม่
+- y_t (T6 คานข้าง คสล.): `SE.beamYt(m,N)` ค่าเริ่ม h/2 จำกัด [N/2, h−N/2] · `#sp_myt` เก็บใน mounts[0].yt · mountConcrete คืน cT = yt − N/2, cB = h − yt − N/2, cy = h/2 − yt · sendToAnchor เลื่อน Anchor y + cy และ `ANCHOR_PLATE_C.y = cy` → c_a ACI 17 จริง
+- ดับเบิลคลิกรูปจุดยึด `[data-spm-dbl]` → `SupportUI.mountOpen(k)` (popup ใช้ `hidden` ไม่ใช่ class open) · popup มีช่อง yt และ f'c
+- หน้าแก้ไข Anchor: mirror fc, concreteCond, ha, steelGrade, fyaInput, futaInput, steelDuct, abrgInput, anchorCat, adhesiveProduct, tau* + ปุ่ม `data-ae-mem`
+- test: tests/v297.test.js (37 ข้อ) · คู่มือหัวข้อ 9ข. + รูปที่ 21–26 (make_help.js บล็อก v2.9.7: FIG t6_yt, ep_f, ce_dlg, ce_asz, ce_sel, mnt_pop7 · EX t6_geo, t6_yt, expr)

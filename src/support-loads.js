@@ -65,7 +65,8 @@ function svg(cfg,md,X,Y,comboId){
     if(ml.type==='P'){
       const [px,py]=at(Math.min(L,Math.max(0,pos(ml.a))));
       g+=`<line x1="${px-sx*44}" y1="${py-sy*44}" x2="${px-sx*4}" y2="${py-sy*4}" stroke="${col}" stroke-width="2.2" marker-end="url(#spAr_${(caseOf(ml.case)||{}).type||'other'})"/>`;
-      g+=`<text x="${px-sx*50}" y="${py-sy*50-3}" class="sp-mlt" fill="${col}" text-anchor="middle">${esc(ml.case)} ${Math.abs(v)} ${unit}</text>`;
+      /* v2.9.7 ป้ายแรงจุดบน Member วางด้านซ้ายลูกศรแนวดิ่ง (ไม่ทับป้ายแรงที่ node เช่น P = … kg ทางขวา) */ const vtl=Math.abs(sx)<0.3;
+      g+=`<text x="${vtl?px-6:px-sx*50}" y="${vtl?py-sy*30:py-sy*50-3}" class="sp-mlt" fill="${col}" text-anchor="${vtl?'end':'middle'}">${esc(ml.case)} ${Math.abs(v)} ${unit}</text>`;
     }else{
       const xa=Math.max(0,pos(ml.a)), xb=Math.min(L,ml.b===''||ml.b==null?L:pos(ml.b)); if(xb<=xa) return;
       const n=Math.max(2,Math.round((xb-xa)/L*7)); let top='';

@@ -433,11 +433,15 @@ function mountLabel(label,m,face,node){
 }
 /* แผ่นยึด → คอนกรีตที่ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17): h_a, ขนาดคอนกรีตรอบแผ่น W (ทิศ X ของหน้า Anchor) × H (ทิศ Y), ระยะขอบ c
    pl = {B,N} ; face 'wall' → X = B, Y = N ; 'floor' → X = N, Y = B ; base = {ha, cedge} ค่าจากช่องผนัง/พื้น */
+/* v2.9.7 ระยะกลางแผ่น → หลังคาน (คานคอนกรีต ยึดข้าง) : ว่าง = h/2 · จำกัดให้แผ่นอยู่ในความลึกคาน N/2 ≤ y_t ≤ h − N/2 */
+function beamYt(m,N){ const h=+m.h||40, n=Math.min(+N||0,h), v=+m.yt; return Math.min(Math.max(isFinite(v)&&m.yt!==''&&m.yt!=null?v:h/2,n/2),h-n/2); }
 function mountConcrete(m,face,pl,base){
   const X=face==='wall'?pl.B:pl.N, Y=face==='wall'?pl.N:pl.B, ce=base.cedge, r=v=>+(+v).toFixed(1);
   if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${face==='floor'?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
   const b=+m.b||20, h=+m.h||40;
-  if(m.type==='rcBeam'&&m.pos!=='top'){ const c=Math.max(0,(h-Y)/2), L=Math.max(c,h); return {ha:b,W:X+2*L,H:h,c,h:`ข้างคาน: h<sub>a</sub> = b = ${b} cm · c = (h − N)/2 = (${h} − ${Y})/2 = ${r(c)} cm · คอนกรีต (แนวคานต่อเนื่อง ${r(X+2*L)}) × h ${h} cm`}; }
+  if(m.type==='rcBeam'&&m.pos!=='top'){ /* v2.9.7 y_t = ระยะกลางแผ่น A → หลังคาน (ป้อน/แก้ได้) · ค่าตั้งต้น h/2 = แผ่นอยู่กึ่งกลางความลึกคาน */
+    const yt=beamYt(m,Y), cT=Math.max(0,yt-Y/2), cB=Math.max(0,h-yt-Y/2), c=Math.min(cT,cB), L=Math.max(c,h), cy=+(h/2-yt).toFixed(2);
+    return {ha:b,W:X+2*L,H:h,c,cT,cB,cy,yt,h:`ข้างคาน: h<sub>a</sub> = b = ${b} cm · y<sub>t</sub> (กลางแผ่น → หลังคาน) = ${r(yt)} cm · c<sub>บน</sub> = y<sub>t</sub> − N/2 = ${r(yt)} − ${r(Y/2)} = ${r(cT)} cm · c<sub>ล่าง</sub> = h − y<sub>t</sub> − N/2 = ${h} − ${r(yt)} − ${r(Y/2)} = ${r(cB)} cm · คอนกรีต (แนวคานต่อเนื่อง ${r(X+2*L)}) × h ${h} cm`}; }
   if(m.type==='rcCol'&&m.pos!=='top'){ const c=Math.max(0,(b-X)/2), L=Math.max(c,b); return {ha:h,W:b,H:Y+2*L,c,h:`ข้างเสา: h<sub>a</sub> = ความลึกเสา h = ${h} cm · c = (b − B)/2 = (${b} − ${X})/2 = ${r(c)} cm · คอนกรีต b ${b} × (แนวเสาต่อเนื่อง ${r(Y+2*L)}) cm`}; }
   if(m.type==='rcBeam'){ const c=Math.max(0,(b-X)/2), L=Math.max(c,h); return {ha:h,W:b,H:Y+2*L,c,h:`บนคาน: h<sub>a</sub> = ความลึกคาน h = ${h} cm · c = (b − ${face==='floor'?'N':'B'})/2 = (${b} − ${X})/2 = ${r(c)} cm · คอนกรีต b ${b} × (แนวคานต่อเนื่อง ${r(Y+2*L)}) cm`}; }
   { const c=Math.max(0,Math.min((b-X)/2,(h-Y)/2)); return {ha:Math.max(100,2*Math.max(b,h)),W:b,H:h,c,h:`บนหัวเสา: หน้าเสา ${b} × ${h} cm · c<sub>min</sub> = min((${b} − ${X})/2, (${h} − ${Y})/2) = ${r(c)} cm · h<sub>a</sub> = ความยาวเสาต่อเนื่อง (ใช้ ${Math.max(100,2*Math.max(b,h))} cm)`}; }
@@ -904,7 +908,7 @@ function pipeWeight(name,span,sch){
   const ws=r[2][sc][1], ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
   return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
-const API={PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;

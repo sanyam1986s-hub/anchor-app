@@ -131,7 +131,7 @@ function mountDoc(c,B,Y,k){ const md=c.L.an.model, cfg=c.L.cfg, SE=c.SE; let g='
   const T=(x,y,t,an)=>`<text x="${x}" y="${y}" font-size="${2.4*k}"${an?` text-anchor="${an}"`:''}>${esc(t)}</text>`;
   (md.plates||[]).forEach((pl,i)=>{ const m=pl.mnt||(SE.mountOf?SE.mountOf(cfg,i):{type:'rcWall'}), n=nd(pl.node); if(!n) return; const s=(SE.SECTIONS||{})[m.sec]||{}, wall=pl.face!=='floor';
     if(m.type==='rcWall'){ if(!strip){ strip=true; g+=wall?hatch(-18,Y(B.y1-10),0,Y(B.y0+10),k):hatch(B.x0+10,Y(0),B.x1-10,Y(-15),k); } return; }
-    if(wall){ if(m.type==='rcBeam') g+=H(n.x-m.b,Y(n.y+m.h/2),n.x,Y(n.y-m.h/2))+T(n.x-m.b-1*k,Y(n.y-m.h/2)+4*k,`คาน คสล. ${m.b}×${m.h} cm`,'end');
+    if(wall){ if(m.type==='rcBeam'){ const yt=SE.beamYt?SE.beamYt(m,(cfg.plate||{}).N):m.h/2; g+=H(n.x-m.b,Y(n.y+yt),n.x,Y(n.y+yt-m.h))+T(n.x-m.b-1*k,Y(n.y+yt-m.h)+4*k,`คาน คสล. ${m.b}×${m.h} cm`,'end'); }
       else if(m.type==='rcCol') g+=H(n.x-m.h,Y(B.y1-10),n.x,Y(B.y0+10))+T(n.x-m.h-1*k,Y(B.y0+10)+4*k,`เสา คสล. ${m.b}×${m.h} cm`,'end');
       else if(m.type==='stBeam'){ const xw=n.x-s.tw/2; g+=ST(xw-s.bf/2,Y(n.y+s.d/2),xw+s.bf/2,Y(n.y+s.d/2-s.tf))+ST(xw-s.bf/2,Y(n.y-s.d/2+s.tf),xw+s.bf/2,Y(n.y-s.d/2))+ST(n.x-s.tw,Y(n.y+s.d/2-s.tf),n.x,Y(n.y-s.d/2+s.tf))+T(xw-s.bf/2-1*k,Y(n.y-s.d/2)+4*k,'คานเหล็ก '+m.sec,'end'); }
       else g+=ST(n.x-s.d,Y(B.y1-10),n.x,Y(B.y0+10))+`<line x1="${n.x-s.tf}" y1="${Y(B.y1-10)}" x2="${n.x-s.tf}" y2="${Y(B.y0+10)}" class="dc-cl"/>`+T(n.x-s.d-1*k,Y(B.y0+10)+4*k,'เสาเหล็ก '+m.sec,'end'); }

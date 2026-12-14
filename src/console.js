@@ -63,7 +63,7 @@ function clearDirty(){ S.dirty.forEach(el=>el.classList&&el.classList.remove('cm
 function isHeld(el){
   if(S.mode!=='manual'||!el||!el.matches) return false;
   if(!el.closest('#anchorApp,#supportApp')) return false;
-  if(!el.matches('input[type=number],.coord-table input')) return false;
+  if(!el.matches('input[type=number],input[data-ce-num],.coord-table input')) return false;
   if(/^(ly_|p3)/.test(el.id||'')||el.closest('#etabsImp,#printOptions,#lyPanel')) return false;
   return true;
 }

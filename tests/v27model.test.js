@@ -25,7 +25,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(A.classList.contains('on')&&/Member/.test(A.textContent)&&/Ratio/.test(A.textContent),`คลิก Member ${arm.id} → แถบ Assign ของ Member + Ratio`);
  const ms=[...A.querySelectorAll('[data-m]')];
  ok(ms[0].tagName==='SELECT'&&ms[0].value===$('sp_t_arm').value&&ms[1].value===$('sp_s_arm').value,'ช่องชนิด/ขนาด = ค่าเดียวกับช่องเดิม');
- const big=[...ms[1].options].map(o=>o.value).pop(); ms[1].value=big; ev(ms[1],'change'); await sleep(450);
+ const big=[...ms[1].options].map(o=>o.value).filter(v=>v!=='__cus').pop(); ms[1].value=big; ev(ms[1],'change'); await sleep(450);
  ok($('sp_s_arm').value===big&&U._st.last.mcs.some(x=>x.m.id===arm.id&&x.m.sec.name===big)&&U._st.mode==='check',`แก้ขนาดใน Assign → ${big} ใช้คำนวณทันที (โหมดตรวจตามค่าที่ป้อน)`);
  ok(!!A.querySelector('[data-as="load"]')&&!!A.querySelector('[data-as="full"]'),'ปุ่ม ➡️ แรงบน Member + ⚙️ ตั้งค่า 3 ขั้น');
  // 3) editor 3 step via dblclick on member

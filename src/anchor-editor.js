@@ -103,10 +103,10 @@ function onMirror(e){ const m=e.target.closest&&e.target.closest('[data-mir]'); 
 function propsHtml(){
   const grp=(k,t,body)=>`<div class="ae-grp" data-grp="${k}"><h4>${t}</h4>${body}</div>`;
   return grp('coords','📍 พิกัด Anchor · ขนาดคอนกรีต (สูงสุด 16 ดอก)',`<div class="ae-coordhome" id="aeCoordHome"></div>`)+
-    grp('concrete','🧱 คอนกรีตรองรับ + ระยะขอบ',`<div class="ae-fs">${['L','R','T','B'].map(s=>mirror('ly_d'+s,null,'cm')).join('')}</div><p class="hint">ความกว้าง/สูง/ha แก้ที่หัวข้อ 📍 ด้านบน · ขอบว่าง = ไกล</p>`)+
-    grp('bolt','⚓ Anchor',`<div class="ae-fs">${mirror('anchorType','ชนิด Anchor')}${mirror('anchorSize','ขนาด')}${mirror('hef','ระยะฝัง hef','cm')}</div><p class="hint">พิกัด X/Y ของแต่ละดอก แก้ในตาราง 📍 ด้านบน (แถวที่เลือกเป็นสีชมพู)</p>`)+
+    grp('concrete','🧱 คอนกรีตรองรับ + ระยะขอบ',`<div class="ae-fs">${mirror('fc',"กำลังคอนกรีต f'c",'ksc')}${mirror('concreteCond','สภาพคอนกรีต (แตกร้าว/ไม่แตกร้าว)')}${mirror('ha','ความหนาคอนกรีต ha','cm')}${['L','R','T','B'].map(s=>mirror('ly_d'+s,null,'cm')).join('')}</div><p class="hint">ความกว้าง/สูง/ha แก้ที่หัวข้อ 📍 ด้านบน · ขอบว่าง = ไกล</p>`)+
+    grp('bolt','⚓ Anchor',`<div class="ae-fs">${mirror('anchorType','ชนิด Anchor')}${mirror('anchorSize','ขนาด')}${mirror('hef','ระยะฝัง hef','cm')}${mirror('steelGrade','เกรดเหล็ก Anchor')}${mirror('fyaInput','fya','ksc')}${mirror('futaInput','futa','ksc')}${mirror('steelDuct','ความเหนียว (Ductile)')}${mirror('abrgInput','Abrg (หัว/แหวน)','cm²')}${mirror('anchorCat','Category (Post-installed)')}${mirror('adhesiveProduct','ผลิตภัณฑ์กาว (Adhesive)')}${mirror('tauUncr','τuncr','ksc')}${mirror('tauCr','τcr','ksc')}${mirror('tauWet','τwet','ksc')}</div><p class="hint">พิกัด X/Y ของแต่ละดอก แก้ในตาราง 📍 ด้านบน (แถวที่เลือกเป็นสีชมพู)</p>`)+
     grp('plate','▭ แผ่นเหล็ก',`<div class="ae-fs">${mirror('p3B','B ตามแกน X','cm')}${mirror('p3N','N ตามแกน Y','cm')}${mirror('p3T','ความหนา t','cm')}</div><p class="hint">ว่าง = อัตโนมัติ (ครอบ Anchor + ขอบ 5 cm)</p><button type="button" class="small-btn ap-open" data-ap-open="1" data-tip="🔩 จัดรูปแบบ Bolt|เลือกรูปแบบการจัด Bolt จากรูปแรเงา · แผ่นเหล็กปรับอัตโนมัติ · คอนกรีตคงตามที่ป้อน (หรือดับเบิลคลิกที่แผ่นเหล็ก)">🔩 จัดรูปแบบ Bolt…</button>`)+
-    grp('member','┃ ชิ้นส่วนเหล็กที่ยึด',`<p class="hint">ชิ้นส่วนเหล็กมาจากหน้า Support (ส่งไปตรวจ Anchor) — แก้หน้าตัดที่หน้า Support · แสดงในภาพ 3D เท่านั้น</p>`);
+    grp('member','┃ ชิ้นส่วนเหล็กที่ยึด',`<p class="hint">ชิ้นส่วนเหล็กมาจากหน้า Support (ส่งไปตรวจ Anchor) · แก้ชนิด/ขนาดหน้าตัด วัสดุ แผ่น Bolt รอยเชื่อม และจุดยึดคอนกรีตได้ที่หน้าแก้ไข Support</p><button type="button" class="small-btn" data-ae-mem="1">✏️ แก้ชิ้นส่วนเหล็ก / หน้าตัด (หน้า Support)…</button>`);
 }
 /* ---------------- v2.9 หน้าแก้ไข 3 ขั้น (แบบเดียวกับ Support): ① ทางเลือก ±2 พร้อม DCR · ② ป้อน/แก้ค่า · ③ ตรวจสอบ · ใช้ ---------------- */
 const STEPS=[[1,'① ทางเลือก ±2 (DCR)'],[2,'② ป้อน / แก้ค่า'],[3,'③ ตรวจสอบ · ใช้']];
@@ -260,6 +260,7 @@ function build(){
   ed.addEventListener('dblclick',e=>{ if(e.target.closest('[data-aeuse]')) return; const ob=e.target.closest('[data-aeopt],[data-aepat]'); if(!ob) return; e.preventDefault();
     if(ob.dataset.aepat) patUse(ob.dataset.aepat); else useOpt(ob.dataset.aeopt); });
   ed.addEventListener('click',e=>{
+    if(e.target.closest('[data-ae-mem]')){ /* v2.9.7 แก้ชิ้นส่วนเหล็กที่ยึด → หน้าแก้ไข Support */ close(true); if(typeof showAppTab==='function') showAppTab('support'); setTimeout(()=>{ if(window.SupportEditor) window.SupportEditor.open('plate:A',2); },60); return; }
     const sb=e.target.closest('[data-aest]'); if(sb){ showStep(+sb.dataset.aest); return; }
     const fb=e.target.closest('[data-aefix]'); if(fb){ applyFix(+fb.dataset.aefix); return; }
     if(e.target.closest('[data-aoe-use]')){ optEdUse(e.target.closest('.ao-ed')); return; }

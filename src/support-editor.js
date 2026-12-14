@@ -32,6 +32,7 @@ function select(k,jt){
 function svgEv(e){
   const jh=e.target.closest&&e.target.closest('.sp-jhit');
   if(jh){ e.preventDefault(); if(e.type==='dblclick'&&window.SupportJoint) SupportJoint.open(jh.dataset.joint); else { const l=L(), jj=l&&l.an.model.joints.find(x=>x.node===jh.dataset.joint); if(jj) select('mem:'+jj.member,jh.dataset.joint); } return; }
+  const mh=e.target.closest&&e.target.closest('[data-spm-dbl]'); if(mh&&e.type==='dblclick'&&window.SupportUI&&SupportUI.mountOpen){ e.preventDefault(); SupportUI.mountOpen(+mh.dataset.spmDbl); return; }  // v2.9.7
   const m=e.target.closest&&e.target.closest('.sp-mhit'), p=e.target.closest&&e.target.closest('.sp-phit');
   const k=m?'mem:'+m.dataset.mem:(p?'plate:'+p.dataset.plate:null);
   if(e.type==='dblclick'){ e.preventDefault(); if(k) open(k,1); else if(!(ed&&ed.classList.contains('open'))) open(undefined,1); return; }

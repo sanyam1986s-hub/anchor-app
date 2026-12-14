@@ -925,3 +925,30 @@ tr.sp-ldp td{background:#f5f9ff;text-align:left}
 .sp-ptbl{font-size:12px;margin-top:6px}.sp-ptbl td,.sp-ptbl th{padding:3px 6px;text-align:center}
 .sp-ptc{cursor:pointer}.sp-ptc:hover{background:#e3effd}.sp-ptc.on{background:#2f6fd6;color:#fff}.sp-ptc.on b{color:#fff}
 .sw-ldp{grid-column:1/-1;background:#f5f9ff;border-radius:6px;padding:6px 8px;font-size:12px}
+/* v2.9.7 ภาพ 3D เต็มแท็บ + กรอบชุดคำสั่งด้านซ้ายของรูป */
+.sp-3dwrap.sp-3dfull{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px;align-items:start;}
+.sp-3dfull>.sp-3dpanel{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:10px;position:sticky;top:6px;}
+.sp-3dfull>canvas.sp-3d{grid-column:2;grid-row:1;height:calc(100vh - 210px);min-height:520px;border-radius:10px;border:1px solid var(--line,#d6dde6);}
+.sp-3dpanel .viewbar,.sp-3dpanel .sp-3dbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px;border:1px solid var(--line,#d6dde6);border-radius:10px;background:rgba(255,255,255,.65);}
+.sp-3dpanel .viewbar::before{content:'📊 มุมมองผล · ชุดแรง';font-weight:700;font-size:12px;opacity:.8;}
+.sp-3dpanel .sp-3dbar::before{content:'🧊 มุมมอง 3D';font-weight:700;font-size:12px;opacity:.8;}
+.sp-3dpanel .viewbtn{width:100%;text-align:left;margin:0;}
+.sp-3dpanel select.viewbtn{white-space:normal;}
+.sp-3dpanel .hint{font-size:11px;line-height:1.35;}
+.sp-epf input{background:#fffbe8;}
+@media (max-width:760px){ .sp-3dwrap.sp-3dfull{grid-template-columns:1fr;} .sp-3dfull>.sp-3dpanel{position:static;grid-row:1;} .sp-3dfull>canvas.sp-3d{grid-column:1;grid-row:2;min-height:300px;height:60vh;}
+  .sp-3dpanel .viewbar,.sp-3dpanel .sp-3dbar{flex-direction:row;flex-wrap:wrap;} .sp-3dpanel .viewbtn{width:auto;} }
+/* v2.9.7 ช่องตัวเลขพิมพ์สูตร (ระหว่างแก้ช่องเป็น type=text) + ✏️ กำหนดเอง */
+input[data-ce-num]:focus{outline:none;border-color:var(--blue,#1f6feb);background:#fff;box-shadow:0 0 0 3px rgba(31,111,235,.14);}
+body.theme-sci input[data-ce-num]:focus{border-color:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.20);}
+.lc-table input[data-ce-num]{padding:4px;font-size:11.5px;text-align:center;} .ld-t input[data-ce-num]{width:72px} .dc-og input[data-ce-num]{width:64px;}
+.ce-tip{position:absolute;z-index:100000;background:#0b2545;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;}
+.ce-tip.bad{background:#b42318;}
+.ce-dlg{position:fixed;inset:0;z-index:99990;background:rgba(10,20,35,.45);display:flex;align-items:center;justify-content:center;padding:12px;}
+.ce-box{background:#fff;border-radius:12px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;}
+.ce-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0b5a43;color:#fff;} .ce-x{background:none;border:0;color:#fff;font-size:18px;cursor:pointer;}
+.ce-bd{padding:12px 14px;display:flex;flex-direction:column;gap:8px;} .ce-f{display:flex;flex-direction:column;gap:3px;font-size:13px;} .ce-f i{font-style:normal;opacity:.7;}
+.ce-f input{padding:7px 9px;border:1px solid #c8d3e0;border-radius:8px;font-size:14px;} .ce-err{color:#b42318;font-weight:600;margin:0;}
+.ce-ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid #e3e8ef;}
+option.ce-cus{font-weight:700;color:#0b5a43;}
+.spm-hit{cursor:pointer;} .spm-hit:hover{stroke:#0b5a43;stroke-width:2;}
