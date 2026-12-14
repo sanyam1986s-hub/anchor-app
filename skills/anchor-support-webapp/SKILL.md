@@ -61,3 +61,12 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - Single view (merge): bolt layout card gets `#boltCard.ae-src` (display:none!important, printed via @media print without diagram); `#dualTools` row in `#dualCard` holds 📍 แก้ไขตำแหน่ง Bolt (`data-ae-open="bolt"`) + diagForceSel/forceValBtn/labelModeBtn/dimToggleBtn (moved into the editor viewbar while open, back on close); `#geomSummary` under the dual card. Dual modes now 2d/secX/secY/3d/both/off (`dualPlan.dataset.view`). console.js goTo('coordTable') opens the editor, 'diagram' → dualCard; cmd3d → setDualMode('3d').
 - `src/support-editor.js`: `.sp-mhit`/`.sp-phit` click = select, dblclick = `#seFull`; LOCK_OF unlock for failing plates/joints then design mode.
 - Tests: `tests/v251editor.test.js` (fake canvas Proxy); v24dual expects 6 mode buttons. Manual 5.6–5.7, 7.7 with real T3 values (`ed_*` in make_help: move bolt #1 to 3 cm from edge → 2 layout fails → autoclose regrids).
+
+## v2.5.2 — จัดหน้า Support (src/support-layout.js)
+- โมดูลใหม่ `src/support-layout.js` (build.py ต่อจาก support-editor.js) ย้าย DOM หลัง shell สร้างเสร็จ — ไม่แตะการคำนวณ id เดิมทุกช่อง
+- `#spTpls` อยู่ใน `.sp-tstrip` (◀ ▶ `data-tnav`) class `sp-ttabs` = flex แถวเดียว overflow-x:auto
+- `#spInTabs.sp-intabs` > `.sp-inhead` (`.sp-intab[data-in=p1|p1a|p2|p3]`, `[data-intog]`) + `#spInBody` > การ์ด `.sp-inpane[data-inpane]` (ซ่อนด้วย `.sp-tabhide`) · localStorage spInTab / spInOpen / spResView
+- `#spResCard` อยู่ถัดการ์ดแบบจำลอง: `#spVerdict` + `#spResBrief` (สร้างจาก `SupportEditor.state().rows`, ปุ่ม `data-sb-edit` / `data-sb-auto`) + `#spResFull` (`#spSummary` + `#spReact`) · การ์ดผลตรวจรวมเดิมถูกลบ
+- console.js: cardsOf ให้ spResCard = ขั้น 2 · refreshSteps นับการ์ดใน `.sp-intabs>.sp-inbody>.card` · goTo เปิดแท็บ/มุมมองที่มีเป้าหมาย แล้วสลับขั้นตามการ์ด
+- `SupportEditor.auto` export แล้ว · API: `SupportLayout.{setTab,setOpen,setView,brief,tab,open,view}`
+- ทดสอบ: tests/v252layout.test.js (อยู่ใน release.sh) · คู่มือข้อ 7.8 รูป 8ซ–8ฏ (make_help บล็อก v2.5.2)

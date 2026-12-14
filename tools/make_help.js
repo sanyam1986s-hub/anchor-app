@@ -217,6 +217,30 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const pA=L.pcs[0]; EX.ed_sp_plate=pA?`แผ่นยึด ${pA.label}: ${pA.pl.B}×${pA.pl.N}×${(pA.pl.tp*10).toFixed(0)} มม.`:'-';
       SE.close(true); SE.select(null); await sleep(60); w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.1 fig error',e&&e.stack); }
+  /* ---------- v2.5.2 จัดหน้า Support: แท็บรูปแบบ · แท็บข้อมูลออกแบบ · ผลตรวจย่อ/ละเอียด ---------- */
+  try{ const SL=w.SupportLayout, SE2=w.SupportEditor, U=w.SupportUI;
+    if(SL&&SE2&&U){ w.showAppTab('support'); await sleep(150); SL.setOpen(true); SL.setTab('p1'); SL.setView('brief'); await sleep(40);
+      const tp=$('spTpls'), L0=U._st.last;
+      FIG.sl_strip=shot(tp.parentElement); FIG.sl_inhead=shot($('spInTabs').querySelector('.sp-inhead'));
+      EX.sl_tpls=[...tp.querySelectorAll('.sp-tpl')].map(b=>b.dataset.tpl).join(' · '); EX.sl_tpl=L0.cfg.tpl+' ('+(U._st.mode==='design'?'โหมดออกแบบ':'โหมดตรวจสอบ')+')';
+      let st=SE2.state(); const mx=st.rows.reduce((a,x)=>x.v>a.v?x:a,st.rows[0]);
+      EX.sl_rows=st.rows.length; EX.sl_max=`${mx.t} Ratio ${f3(mx.v)} (${mx.c})`;
+      FIG.sl_brief=shot($('spResCard'));
+      SL.setTab('p2'); await sleep(20); FIG.sl_tab2=shot($('spInTabs').querySelector('.sp-inhead')); SL.setTab('p1');
+      // ตัวอย่างไม่ผ่าน: โหมดตรวจสอบ + น้ำหนักจร P1 = 6,000 kg
+      d.querySelector('#supportApp .sp-mode[data-mode="check"]').click(); await sleep(150);
+      const Ld=d.querySelector('.sp-ld[data-c="L"]'), v0=Ld.value; Ld.value='6000'; fire(Ld,'input'); fire(Ld,'change'); await sleep(120); U.compute(); await sleep(200);
+      st=SE2.state(); EX.sl_load=`น้ำหนักจร L ที่จุดรับแรงแรก: ${f0(+v0)} → 6,000 kg (โหมดตรวจสอบ คงหน้าตัดเดิม)`;
+      EX.sl_ng=st.bad.length?`❌ ไม่ผ่าน ${st.bad.length} รายการ: `+st.bad.map(x=>`${x.t} = ${f3(x.v)}`).join(' · '):'ผ่าน';
+      FIG.sl_ng=shot($('spResBrief'));
+      d.querySelector('#spResBrief [data-sb-auto]')&&d.querySelector('#spResBrief [data-sb-auto]').click(); await sleep(400);
+      const st2=SE2.state(), L2=U._st.last, mx2=st2.rows.reduce((a,x)=>x.v>a.v?x:a,st2.rows[0]);
+      EX.sl_auto=`${st2.ok?'✅ ผ่านทุกรายการ':'❌ ยังไม่ผ่าน '+st2.bad.length+' รายการ'} · ${L2.mcs.map(m=>'Member '+m.m.id+' = '+m.m.sec.name).join(' · ')} · Ratio สูงสุด ${f3(mx2.v)} (${mx2.t})`;
+      FIG.sl_auto=shot($('spResBrief'));
+      Ld.value=v0; fire(Ld,'input'); fire(Ld,'change'); await sleep(80); d.querySelector('#supportApp .sp-mode[data-mode="design"]').click(); await sleep(250);
+      SL.setView('full'); await sleep(30); FIG.sl_react=shot($('spReact')); SL.setView('brief');
+      w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.5.2 fig error',e&&e.stack); }
   /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
   try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */

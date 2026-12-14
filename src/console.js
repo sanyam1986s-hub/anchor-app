@@ -134,7 +134,10 @@ function goTo(key,step){
   // v2.5.1: การ์ดพิกัด Bolt ถูกรวมเข้าหน้าแสดงเดียว → ตาราง = popup แก้ไข, ผัง = การ์ด 2D/3D
   if(window.AnchorEditor&&tab==='anchor'){ if(key==='coordTable'){ AnchorEditor.open('bolt:0'); return; } if(key==='diagram'&&document.getElementById('dualCard')) key='dualCard'; }
   const el=findTarget(key); if(!el) return;
-  const card=el.closest('.card')||el; if(card.closest('details')) card.closest('details').open=true;
+  // v2.5.2: เปิดแท็บข้อมูล / มุมมองผลตรวจที่มีเป้าหมายอยู่ก่อนเลื่อนไปหา
+  if(window.SupportLayout){ const pn=el.closest('.sp-inpane'); if(pn) SupportLayout.setTab(pn.dataset.inpane); if(el.closest('#spResFull')) SupportLayout.setView('full'); }
+  const card=el.closest('.card')||el;
+  if(S.view==='step'&&card.dataset.wzStep&&+card.dataset.wzStep!==(S.step[tab]||1)) setStep(tab,+card.dataset.wzStep,true); if(card.closest('details')) card.closest('details').open=true;
   el.scrollIntoView({behavior:'smooth',block:'center'});
   card.classList.remove('cmd-flash'); void card.offsetWidth; card.classList.add('cmd-flash');
 }
@@ -155,7 +158,7 @@ function cardsOf(tab){
     const root=$('supportApp'); if(!root) return out;
     root.querySelectorAll('.card').forEach(c=>{
       let s=1;
-      if(c.querySelector('#spSvg')) s=2;
+      if(c.querySelector('#spSvg')||c.id==='spResCard') s=2; // v2.5.2: ผลตรวจรวมอยู่ใต้แบบจำลอง 2D
       else if(c.querySelector('#spVerdict,#spDetail')) s=3;
       out[s].push(c); });
   }
@@ -180,7 +183,7 @@ function refreshSteps(){
   const groups=cardsOf(tab);
   [1,2,3].forEach(s=>groups[s].forEach(c=>{ c.classList.toggle('wz-hide',S.view==='step'&&s!==cur); c.dataset.wzStep=s; }));
   // hide empty grid columns in step view
-  document.querySelectorAll('#anchorApp .grid>div,#supportApp .grid>div').forEach(col=>{ const cs=[...col.querySelectorAll(':scope>.card')]; col.classList.toggle('wz-hide',S.view==='step'&&cs.length>0&&cs.every(c=>c.classList.contains('wz-hide'))); });
+  document.querySelectorAll('#anchorApp .grid>div,#supportApp .grid>div').forEach(col=>{ const cs=[...col.querySelectorAll(':scope>.card,:scope>.sp-intabs>.sp-inbody>.card')]; col.classList.toggle('wz-hide',S.view==='step'&&cs.length>0&&cs.every(c=>c.classList.contains('wz-hide'))); });
   document.querySelectorAll('#anchorApp .grid,#supportApp .grid').forEach(g=>{ const vis=[...g.children].filter(c=>!c.classList.contains('wz-hide')).length; g.classList.toggle('wz-one',S.view==='step'&&vis===1); });
   const nav=$('wzNav'); if(nav){ nav.style.display=S.view==='step'?'':'none';
     $('wzPrev').disabled=cur<=1; $('wzNext').disabled=cur>=3;

@@ -153,5 +153,5 @@ function init(){ hookCompute(); wire();
 }
 hookCompute();
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.SupportEditor={open,close,select,refresh,state,partTH,get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
+window.SupportEditor={open,close,select,refresh,state,partTH,auto,get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
 })();
