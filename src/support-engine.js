@@ -210,7 +210,13 @@ function solveLinear(K, F){
 /* ---------------- 2D frame analysis ----------------
    model = {nodes:[{id,x,y}], members:[{id,i,j,sec,kind:'frame'|'truss',group}],
             supports:{nodeId:[ux,uy,rz]}, }
-   loadCase = {nodal:[{node,Fx,Fy,Mz}], udl:[{member,wy}] }  (wy global, kg/cm, − = ลง) */
+   loadCase = {nodal:[{node,Fx,Fy,Mz}], udl:[{member,wy}], mload:[...] }  (wy global, kg/cm, − = ลง)
+   v2.5 mload = {member, type:'P'|'U', dir:'G'|'GX'|'GY'|'L1'|'L2', v, a, b}
+     type P: v = แรง (kg) ที่ระยะ a (cm จากปลาย i) · type U: v = แรงแผ่ (kg/cm) ช่วง a..b (cm)
+     dir G = แรงโน้มถ่วง (+ ลง), GX = แกน X โลก (+ ขวา), GY = แกน Y โลก (+ ขึ้น),
+         L1 = ตามแกนชิ้นส่วน (+ จาก i ไป j), L2 = ตั้งฉากแกนชิ้นส่วน (+ ตามแกน y เฉพาะที่ = หมุน +90° จากแกน i→j)
+     แรงยึดปลาย (Fixed-end) ของแรงจุด: M_i = P a b²/L², M_j = −P a² b/L², R_i = P b²(3a+b)/L³, R_j = P a²(a+3b)/L³
+     แรงแผ่บางช่วง = อินทิเกรตสูตรแรงจุดด้วย Gauss 2 จุด (ฟังก์ชันกำลังสาม → ได้ค่าแม่นตรง) */
 function analyze(model, lc){
   const idx={}; model.nodes.forEach((nd,k)=>idx[nd.id]=k);
   const nN=model.nodes.length, ndof=3*nN;
@@ -229,16 +235,27 @@ function analyze(model, lc){
     const kg=Array.from({length:6},()=>new Array(6).fill(0));
     for(let p=0;p<6;p++)for(let q=0;q<6;q++){let v=0;for(let r=0;r<6;r++)for(let t=0;t<6;t++)v+=T[r][p]*kl[r][t]*T[t][q];kg[p][q]=v;}
     for(let p=0;p<6;p++)for(let q=0;q<6;q++)K[dofs[p]][dofs[q]]+=kg[p][q];
-    return {m,L,c,s,kl,T,dofs,px:0,py:0,eq:[0,0,0,0,0,0]};
+    return {m,L,c,s,kl,T,dofs,px:0,py:0,eq:[0,0,0,0,0,0],ld:[]};
   });
-  // member UDL (global vertical wy) → local px, py & equivalent nodal loads
-  (lc.udl||[]).forEach(u=>{
-    const me=mem.find(z=>z.m.id===u.member); if(!me) return;
-    const px=me.s*u.wy, py=me.c*u.wy, L=me.L; me.px+=px; me.py+=py;
-    const truss=me.m.kind==='truss';
-    const eq=[px*L/2, py*L/2, truss?0:py*L*L/12, px*L/2, py*L/2, truss?0:-py*L*L/12];
+  // member loads → local components (px ตามแกน, py ตั้งฉาก) + แรงยึดปลายเทียบเท่า
+  const toLocal=(me,dir,v)=>{ let gx=0,gy=0;
+    if(dir==='L1') return [v,0]; if(dir==='L2') return [0,v];
+    if(dir==='GX') gx=v; else if(dir==='GY') gy=v; else gy=-v;   // 'G' = แรงโน้มถ่วง + ลง
+    return [me.c*gx+me.s*gy, -me.s*gx+me.c*gy]; };
+  const ptEq=(L,a,px,py,truss)=>{ const b=L-a;
+    return truss?[px*b/L, py*b/L, 0, px*a/L, py*a/L, 0]
+      :[px*b/L, py*b*b*(3*a+b)/L**3, py*a*b*b/(L*L), px*a/L, py*a*a*(a+3*b)/L**3, -py*a*a*b/(L*L)]; };
+  const addLoad=(me,type,dir,v,a,b)=>{
+    const L=me.L, truss=me.m.kind==='truss'; a=Math.min(L,Math.max(0,a||0));
+    const [px,py]=toLocal(me,dir,v); let eq;
+    if(type==='P'){ eq=ptEq(L,a,px,py,truss); me.ld.push({type:'P',a,px,py}); }
+    else { b=Math.min(L,Math.max(a,(b===undefined||b===null)?L:b)); if(b-a<1e-9) return;
+      const m=(a+b)/2, h=(b-a)/2, g=h/Math.sqrt(3), e1=ptEq(L,m-g,px,py,truss), e2=ptEq(L,m+g,px,py,truss);
+      eq=e1.map((v1,k)=>(v1+e2[k])*h); me.ld.push({type:'U',a,b,px,py}); }
     for(let k=0;k<6;k++) me.eq[k]+=eq[k];
-  });
+  };
+  (lc.udl||[]).forEach(u=>{ const me=mem.find(z=>z.m.id===u.member); if(!me) return; addLoad(me,'U','GY',u.wy,0,me.L); });
+  (lc.mload||[]).forEach(u=>{ const me=mem.find(z=>z.m.id===u.member); if(!me||!u.v) return; addLoad(me,u.type==='P'?'P':'U',u.dir||'G',u.v,u.a,u.b); });
   mem.forEach(me=>{ for(let p=0;p<6;p++){ let v=0; for(let r=0;r<6;r++) v+=me.T[r][p]*me.eq[r]; F[me.dofs[p]]+=v; } });
   (lc.nodal||[]).forEach(f=>{ const k=idx[f.node]; F[3*k]+=f.Fx||0; F[3*k+1]+=f.Fy||0; F[3*k+2]+=f.Mz||0; });
   // restraints (rotation of nodes with only truss members is restrained to avoid singularity)
@@ -259,9 +276,18 @@ function analyze(model, lc){
     const dg=me.dofs.map(d=>u[d]); const dl=me.T.map(row=>row.reduce((s,v,q)=>s+v*dg[q],0));
     const f=me.kl.map(row=>row.reduce((s,v,q)=>s+v*dl[q],0)).map((v,k)=>v-me.eq[k]);
     const nS=24, pts=[]; let Mmax=0,Vmax=0,Nmax=-1e30,Nmin=1e30;
-    for(let k=0;k<=nS;k++){ const x=me.L*k/nS;
-      const N=-f[0]-me.px*x, V=f[1]+me.py*x, M=(me.m.kind==='truss')?0:(f[1]*x-f[2]+me.py*x*x/2);
-      pts.push({x,N,V,M}); if(Math.abs(M)>Math.abs(Mmax)) Mmax=M; if(Math.abs(V)>Math.abs(Vmax)) Vmax=V; Nmax=Math.max(Nmax,N); Nmin=Math.min(Nmin,N); }
+    // จุดคำนวณ: แบ่ง 24 ช่วง + ตำแหน่งแรงจุด (ซ้าย/ขวา) และขอบแรงแผ่
+    const xs=[]; for(let k=0;k<=nS;k++) xs.push(me.L*k/nS);
+    me.ld.forEach(l=>{ if(l.type==='P'){ xs.push(l.a); if(l.a<me.L) xs.push(Math.min(me.L,l.a+1e-6)); } else { xs.push(l.a,l.b); } });
+    const xu=[...new Set(xs.map(x=>+x.toFixed(7)))].sort((p,q)=>p-q);
+    const truss=me.m.kind==='truss';
+    xu.forEach(x=>{
+      let N=-f[0], V=f[1], M=truss?0:(f[1]*x-f[2]);
+      me.ld.forEach(l=>{
+        if(l.type==='P'){ if(x>l.a+1e-9){ N-=l.px; V+=l.py; if(!truss) M+=l.py*(x-l.a); } }
+        else { const sg=Math.min(Math.max(x-l.a,0),l.b-l.a); if(sg>0){ N-=l.px*sg; V+=l.py*sg; if(!truss) M+=l.py*sg*(x-l.a-sg/2); } }
+      });
+      pts.push({x,N,V,M}); if(Math.abs(M)>Math.abs(Mmax)) Mmax=M; if(Math.abs(V)>Math.abs(Vmax)) Vmax=V; Nmax=Math.max(Nmax,N); Nmin=Math.min(Nmin,N); });
     members[me.m.id]={id:me.m.id,L:me.L,c:me.c,s:me.s,f,pts,Mmax,Vmax:(me.m.kind==='truss')?0:Vmax,Nmax,Nmin,
       Mi:-f[2], Mj:f[5], kind:me.m.kind};
   });
@@ -326,12 +352,69 @@ function buildModel(cfg){
 /* load combinations (ASCE 7 / มยผ. LRFD): U1 = 1.4D, U2 = 1.2D + 1.6L ; S = D + L (ใช้งาน)
    loads = {P:{D,L,H}, P2:{D,L,H}}  (D,L = แรงดิ่งลง kg, H = แรงราบ +ขวา kg จัดเป็นแรงจร) ; selfWeight bool */
 const COMBOS = [ {id:'U1',name:'U1: 1.4D',fD:1.4,fL:0,ult:true}, {id:'U2',name:'U2: 1.2D+1.6L',fD:1.2,fL:1.6,ult:true}, {id:'S',name:'S: D+L (ใช้งาน)',fD:1.0,fL:1.0,ult:false} ];
-function makeLoadCase(model, loads, combo, selfWeight){
-  const nodal=[], udl=[];
+
+/* ---------------- v2.5 Load Case (Load Pattern) + Load Combination ----------------
+   ชนิด Load Case: dead / live / wind / seismic / other
+   แรงที่จุดรับแรง (ตารางเดิม): D → case D, L → case L, H (แรงราบ) → case L (คงพฤติกรรมเดิม)
+   Self-weight → case D */
+const CASE_TYPES={dead:'Dead (น้ำหนักคงที่)',live:'Live (น้ำหนักจร)',wind:'Wind (แรงลม)',seismic:'Seismic (แผ่นดินไหว)',other:'Other (อื่น ๆ)'};
+const LOAD_CASES=[ {id:'D',name:'Dead — น้ำหนักคงที่ + น้ำหนักตัวเอง',type:'dead',fixed:true}, {id:'L',name:'Live — น้ำหนักจร',type:'live',fixed:true},
+  {id:'W',name:'Wind — แรงลม (มยผ. 1311 / ASCE 7)',type:'wind'}, {id:'E',name:'Seismic — แผ่นดินไหว (มยผ. 1301/1302)',type:'seismic'} ];
+const C_=(id,f,type,ref)=>({id,f,type,ref});
+/* ชุดผสมแรงสำเร็จรูป (เลือกเป็นกลุ่ม) — type ult = กำลังประลัย (ใช้ออกแบบหน้าตัด/จุดต่อ/Anchor), serv = ใช้งาน (ตรวจการโก่งตัว) */
+const COMBO_SETS={
+  'ASCE7-LRFD':{name:'ASCE 7-22 LRFD §2.3.1 (กำลัง) + D+L ใช้งาน',ref:'ASCE/SEI 7-22 §2.3.1',list:[
+    C_('U1',{D:1.4},'ult','2.3.1(1)'), C_('U2',{D:1.2,L:1.6},'ult','2.3.1(2)'), C_('U3',{D:1.2,W:0.5},'ult','2.3.1(3) (L หรือ 0.5W)'),
+    C_('U4',{D:1.2,W:1.0,L:1.0},'ult','2.3.1(4)'), C_('U5',{D:0.9,W:1.0},'ult','2.3.1(5)'),
+    C_('U6',{D:1.2,E:1.0,L:1.0},'ult','2.3.6(6) (ไม่รวม Ev)'), C_('U7',{D:0.9,E:1.0},'ult','2.3.6(7) (ไม่รวม Ev)'),
+    C_('S',{D:1.0,L:1.0},'serv','ใช้งาน (ตรวจการโก่งตัว)') ]},
+  'ASCE7-ASD':{name:'ASCE 7-22 ASD §2.4.1 (ใช้งาน — ตรวจการโก่งตัว)',ref:'ASCE/SEI 7-22 §2.4.1',list:[
+    C_('A1',{D:1.0},'serv','2.4.1(1)'), C_('A2',{D:1.0,L:1.0},'serv','2.4.1(2)'), C_('A3',{D:1.0,W:0.6},'serv','2.4.1(5)'),
+    C_('A4',{D:1.0,L:0.75,W:0.45},'serv','2.4.1(6a) D+0.75L+0.75(0.6W)'), C_('A5',{D:0.6,W:0.6},'serv','2.4.1(7)'),
+    C_('A6',{D:1.0,E:0.7},'serv','2.4.5(8)'), C_('A7',{D:1.0,L:0.75,E:0.525},'serv','2.4.5(9)'), C_('A8',{D:0.6,E:0.7},'serv','2.4.5(10)') ]},
+  'TH2566':{name:'กฎกระทรวง พ.ศ. 2566 — ข้อ 7 กำลังประลัย + ข้อ 6 ใช้งาน',ref:'กฎกระทรวงกำหนดการรับน้ำหนัก ความต้านทาน ความคงทนของอาคาร พ.ศ. 2566 ข้อ 6–7',list:[
+    C_('T1',{D:1.4,L:1.7},'ult','ข้อ 7(1) 1.4D+1.7L'), C_('T2',{D:1.05,L:1.275,W:1.6},'ult','ข้อ 7(2) 0.75(1.4D+1.7L)+1.6W'),
+    C_('T3',{D:0.9,W:1.6},'ult','ข้อ 7(2) 0.9D+1.6W'), C_('T4',{D:1.05,L:1.275,E:1.0},'ult','ข้อ 7(3) 0.75(1.4D+1.7L)+1.0E'),
+    C_('T5',{D:0.9,E:1.0},'ult','ข้อ 7(3) 0.9D+1.0E'),
+    C_('TS1',{D:1.0,L:1.0},'serv','ข้อ 6(1) D+L'), C_('TS2',{D:1.0,L:0.75,W:0.75},'serv','ข้อ 6(2) D+0.75(L+W)'), C_('TS3',{D:0.6,W:1.0},'serv','ข้อ 6(2) 0.6D+W'),
+    C_('TS4',{D:1.0,E:0.7},'serv','ข้อ 6(3) D+0.7E'), C_('TS5',{D:1.0,L:0.75,E:0.525},'serv','ข้อ 6(3) D+0.525E+0.75L'), C_('TS6',{D:0.6,E:0.7},'serv','ข้อ 6(3) 0.6D+0.7E') ]},
+};
+const fmtF=v=>(+v.toFixed(3)).toString();
+/* ชื่อชุดผสมจากตัวคูณ เช่น "U2: 1.2D+1.6L" (serv เติม "(ใช้งาน)") */
+function comboName(c){ const t=Object.entries(c.f||{}).filter(([,v])=>v).map(([k,v],i)=>(v<0?'−':(i?'+':''))+(Math.abs(v)===1?'':fmtF(Math.abs(v)))+k).join('');
+  return c.id+': '+(t||'0')+(c.type==='serv'?' (ใช้งาน)':''); }
+function comboFactor(c,k){ if(c.f) return c.f[k]||0; return k==='D'?(c.fD||0):(k==='L'?(c.fL||0):0); }
+/* ขยายชุดผสม: (1) ข้ามชุดที่อ้าง Load Case ด้านข้าง/อื่น ๆ ที่ไม่มีแรง (2) สร้าง ± ของ W/E อัตโนมัติ (แบบ ETABS) */
+function expandCombos(list,opt){
+  opt=opt||{}; const has=opt.hasLoad||(()=>true), cases=opt.cases||LOAD_CASES, rev=opt.rev!==false;
+  const typ=id=>(cases.find(c=>c.id===id)||{}).type||'other';
+  const out=[];
+  list.filter(c=>c.on!==false).forEach(c=>{
+    const used=Object.entries(c.f||{}).filter(([,v])=>v).map(([k])=>k);
+    if(used.some(k=>!cases.find(x=>x.id===k))) return;
+    if(used.some(k=>!(typ(k)==='dead'||typ(k)==='live')&&!has(k))) return;
+    const base=Object.assign({},c,{f:Object.assign({},c.f)}); base.ult=c.type!=='serv'; base.name=c.name||comboName(base);
+    base.fD=comboFactor(base,'D'); base.fL=comboFactor(base,'L'); out.push(base);
+    const lat=used.filter(k=>typ(k)==='wind'||typ(k)==='seismic');
+    if(rev&&lat.length){ const m=Object.assign({},base,{id:c.id+'−',f:Object.assign({},c.f)}); lat.forEach(k=>m.f[k]=-c.f[k]); m.name=comboName(m); m.mirror=c.id; out.push(m); }
+  });
+  return out;
+}
+/* member load (หน่วยผู้ใช้) → mload ของ analyze: P kg, U kg/m → kg/cm ; ระยะ rel (0–1) หรือ cm */
+function memberLen(model,id){ const m=model.members.find(x=>x.id===id); if(!m) return 0; const a=model.nodes.find(n=>n.id===m.i), b=model.nodes.find(n=>n.id===m.j); return Math.hypot(b.x-a.x,b.y-a.y); }
+function mloadToAnalysis(model,ml,k){
+  const L=memberLen(model,ml.member); if(!L) return null;
+  const pos=v=>ml.rel?(+v||0)*L:(+v||0);
+  const a=pos(ml.a), b=ml.type==='U'?(ml.b===''||ml.b===undefined||ml.b===null?L:pos(ml.b)):undefined;
+  return {member:ml.member,type:ml.type==='P'?'P':'U',dir:ml.dir||'G',v:k*(+ml.val||0)/(ml.type==='P'?1:100),a,b};
+}
+function makeLoadCase(model, loads, combo, selfWeight, ext){
+  const nodal=[], udl=[], mload=[]; const fD=comboFactor(combo,'D'), fL=comboFactor(combo,'L');
   Object.entries(model.loadNodes).forEach(([key,node])=>{ const q=loads[key]||{D:0,L:0,H:0};
-    nodal.push({node, Fx:combo.fL*(q.H||0), Fy:-(combo.fD*(q.D||0)+combo.fL*(q.L||0)), Mz:0}); });
-  if(selfWeight) model.members.forEach(m=>udl.push({member:m.id, wy:-combo.fD*m.sec.w/100}));
-  return {nodal,udl};
+    nodal.push({node, Fx:fL*(q.H||0), Fy:-(fD*(q.D||0)+fL*(q.L||0)), Mz:0}); });
+  if(selfWeight) model.members.forEach(m=>udl.push({member:m.id, wy:-fD*m.sec.w/100}));
+  ((ext&&ext.mloads)||[]).forEach(ml=>{ const k=comboFactor(combo,ml.case); if(!k) return; const x=mloadToAnalysis(model,ml,k); if(x) mload.push(x); });
+  return {nodal,udl,mload};
 }
 
 /* ---------------- AISC 360-22 member checks (LRFD) ---------------- */
@@ -575,7 +658,7 @@ function aciInteraction(rN, rV){
 }
 
 const API={orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
-  analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
+  analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear};
 root.SupportEngine=API;
 if(typeof module!=='undefined' && module.exports) module.exports=API;

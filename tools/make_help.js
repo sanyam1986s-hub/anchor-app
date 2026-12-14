@@ -151,6 +151,39 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       sel.value='major'; fire(sel,'change'); await sleep(300); const a0=a1&&pick(a1.id);
       EX.e2_ax=a1&&a0?`ชิ้น ${a1.id} ${a0.sec}: แกนหลัก DCR ${f3(a0.r)} → แกนรอง ${f3(a1.r)}`:'-'; }
   }catch(e){ EX.e2_ax='-'; }
+  /* ---------- v2.5 ตัวอย่างที่ 3: Load Combination กฎกระทรวง 2566 + แรงบน Member (ลมยกรางเคเบิลภายนอกอาคาร) ---------- */
+  try{ w.showAppTab('support'); await sleep(150);
+    const SL=w.SupportLoads, UI=w.SupportUI; SL._reset();
+    d.querySelector('.sp-mode[data-mode="design"]').click(); await sleep(350);
+    const card=$('spLoadDefs'), tabL=k=>card.querySelector(`[data-ltab="${k}"]`).click();
+    tabL('combo'); $('ld_set').value='TH2566'; fire($('ld_set'),'change'); card.querySelector('[data-lact="setrep"]').click(); await sleep(400);
+    EX.e3_c0=UI._st.last.cfg.combos.map(c=>c.name).join(' · ');
+    const S0=JSON.parse(JSON.stringify(SL._state()));
+    S0.ml={T3:[{member:'AB',case:'W',type:'U',dir:'GY',val:40,a:0,b:'',rel:true},{member:'BC',case:'W',type:'U',dir:'GY',val:40,a:0,b:'',rel:true},{member:'AB',case:'D',type:'P',dir:'G',val:40,a:0.5,b:'',rel:true}]};
+    SL._set(S0); UI.compute(); await sleep(400);
+    const L3=UI._st.last; tabL('combo'); await sleep(30);
+    FIG.e3_combo=shot(card);
+    EX.e3_n=L3.cfg.combos.length; EX.e3_list=L3.cfg.combos.map(c=>c.name).join(' · ');
+    tabL('mload'); await sleep(30); FIG.e3_mload=shot(card);
+    SL.openPop('AB'); await sleep(30); FIG.e3_pop=shot($('ldPop').firstElementChild); SL.closePop();
+    tabL('case'); await sleep(30); FIG.e3_case=shot(card); tabL('combo');
+    const gb=d.querySelector('.sp-dg[data-dg="G"]'); if(gb) gb.click(); await sleep(60); FIG.e3_model=svgFig('spSvg',640);
+    const sel=$('sp_combo'); const tw=L3.cfg.combos.find(c=>c.id==='T3'); if(tw){ sel.value='T3'; fire(sel,'change'); await sleep(60); }
+    const mb=d.querySelector('.sp-dg[data-dg="M"]'); if(mb) mb.click(); await sleep(60); FIG.e3_M=svgFig('spSvg',640);
+    sel.value=L3.cfg.combos[0].id; fire(sel,'change'); await sleep(30);
+    EX.e3_secs=L3.mcs.map(x=>`${x.m.id} = ${x.m.sec.name} · DCR ${f3(x.chk.ratio)} (${x.chk.combo})`).join(' ; ');
+    const pA=L3.pcs[0]; EX.e3_plate=`${pA.label}: ${pA.pl.B}×${pA.pl.N}×${(pA.pl.tp*10).toFixed(0)} มม. · ชุดวิกฤต ${pA.w.combo.name} · T<sub>u</sub> = ${f0(pA.w.Tanc)} kg/ดอก, V<sub>u</sub> = ${f0(pA.w.Vanc)} kg/ดอก`;
+    const df=L3.dfs.reduce((a,x)=>!a||x.val/x.lim>a.val/a.lim?x:a,null); EX.e3_defl=df?`${f3(df.val/df.lim)} (${df.combo})`:'-';
+    const RA=Object.keys(L3.an.res.T1.reactions)[0], sumRy=c=>Object.values(L3.an.res[c].reactions).reduce((s,R)=>s+R.Ry,0);
+    const Lab=w.SupportEngine.memberLen(L3.an.model,'AB'), Lbc=w.SupportEngine.memberLen(L3.an.model,'BC');
+    EX.e3_W=f1(40*(Lab+Lbc)/100); EX.e3_Lab=f1(Lab); EX.e3_Lbc=f1(Lbc);
+    EX.e3_dRy=f1(sumRy('T3')-sumRy('T3−')); EX.e3_dRyHand=f1(-2*1.6*40*(Lab+Lbc)/100);
+    EX.e3_T1=`ΣR<sub>y</sub>(T1) = ${f1(sumRy('T1'))} kg · ΣR<sub>y</sub>(T3: 0.9D+1.6W) = ${f1(sumRy('T3'))} kg · ΣR<sub>y</sub>(T3−: 0.9D−1.6W) = ${f1(sumRy('T3−'))} kg`;
+    EX.e3_verdict=$('spVerdict').textContent.trim();
+    SL._reset(); UI.compute(); await sleep(300);
+  }catch(e){ console.log('e3 error',e&&e.stack); }
+  /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
+  try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */
   FIG.dual=svgFig('dualPlan',520);
   { const db=d.querySelector('#dualCard .dual-bar'); FIG.dual_bar=db?shot(db):''; }

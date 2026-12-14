@@ -19,6 +19,8 @@ const TYPE_OPTS={
   braceC:[['L','เหล็กฉาก L'],['RHS','ท่อเหลี่ยม □'],['C','Channel ['],['H','H-Beam']],
 };
 const DEF_SEC={arm:'H-150x75x5x7',post:'H-150x150x7x10',brace:'L-65x65x6'};
+/* v2.5 ชุดผสมแรงที่ใช้จริง (มาจาก SupportLoads — Load Case/Combination แบบ ETABS) */
+const CBS=cfg=>(cfg&&cfg.combos)||SE.COMBOS, ULT=cfg=>CBS(cfg).filter(c=>c.ult), SRV=cfg=>CBS(cfg).filter(c=>!c.ult);
 const st={tpl:'T1', mode:'design', combo:'U2', diag:'M', pvals:{}, axes:{}, lock:{}, warn:[], last:null};
 
 /* ---------------- template icons ---------------- */
@@ -63,8 +65,9 @@ function shell(){
        <div class="field"><label>เกณฑ์การโก่งตัวยอมให้ (ใช้งาน D+L) L/</label><input type="number" id="sp_dlim" value="180" step="10"></div>
      </div>
      <table class="sp-table"><thead><tr><th>จุดรับแรง</th><th>D — น้ำหนักคงที่ (kg)</th><th>L — น้ำหนักจร (kg)</th><th>H — แรงราบ +ขวา (kg)</th></tr></thead><tbody id="spLoads"></tbody></table>
-     <p class="hint">ทิศแรง: D และ L เป็นแรงดิ่งลง · H เป็นแรงราบ (คิดเป็นแรงจร ตัวคูณเดียวกับ L) · ชุดผสมแรง: <b>U1 = 1.4D</b> · <b>U2 = 1.2D + 1.6L</b> (ASCE 7 / มยผ. LRFD) · ตรวจการโก่งด้วย <b>S = D + L</b></p>
+     <p class="hint">ทิศแรง: D และ L เป็นแรงดิ่งลง · H เป็นแรงราบ (คิดเป็นแรงจร ตัวคูณเดียวกับ L) · ชุดผสมแรง (Load Combination) และแรงบน Member (แรงจุด / แรงแผ่สม่ำเสมอ) ตั้งได้ในการ์ด <b>1ก.</b> ด้านล่าง — เลือกชุด ASCE 7 หรือกฎกระทรวง พ.ศ. 2566 ได้ · กดที่เส้น Member ในรูปเพื่อป้อนแรงได้ทันที</p>
    </div>
+   <div id="spLoadDefs"></div>
    <div class="card"><h2>2. วัสดุและหน้าตัดเหล็ก (AISC 360-22 LRFD)</h2>
      <div class="row2">
        <div class="field"><label>ชนิดเหล็กรูปพรรณ</label><select id="sp_mat">${opts(Object.keys(SE.STEEL_MAT),'SS400 (มอก.1227 / JIS G3101)')}</select></div>
@@ -188,9 +191,10 @@ function readCfg(){
   T.params.forEach(([k,,def])=>{ p[k]=Math.max(1,num('sp_p_'+k,def)); st.pvals[st.tpl+k]=p[k]; });
   const secs={}; Object.keys(T.groups).forEach(g=>{ secs[g]=SE.orientSec(SE.SECTIONS[$('sp_s_'+g).value],axOf(g)); st.axes[st.tpl+g]=axOf(g); });
   const loads={}; document.querySelectorAll('.sp-ld').forEach(i=>{ (loads[i.dataset.k]=loads[i.dataset.k]||{})[i.dataset.c]=parseFloat(i.value)||0; });
+  const LP=window.SupportLoads?SupportLoads.part(st.tpl):{combos:SE.COMBOS,mloads:[],cases:SE.LOAD_CASES};
   const matKey=$('sp_mat').value, mat=SE.STEEL_MAT[matKey];
   const pmat=($('sp_pmat')||{}).value||'SS400 (มอก.1227 / JIS G3101)';
-  return {tpl:st.tpl,tplName:T.name,p,secs,loads,pmat,root:T.rootOpt?$('sp_root').value:T.rootDefault,mat,matKey,sw:$('sp_sw').value==='1',
+  return {tpl:st.tpl,tplName:T.name,p,secs,loads,combos:LP.combos,mloads:LP.mloads,cases:LP.cases,pmat,root:T.rootOpt?$('sp_root').value:T.rootDefault,mat,matKey,sw:$('sp_sw').value==='1',
     dlim:num('sp_dlim',180),K:num('sp_k',1),kLb:num('sp_lb',1),Cb:num('sp_cb',1),
     plate:{B:num('sp_pB',20),N:num('sp_pN',30),tp:num('sp_ptp',1.6),ed:num('sp_ped',5),ed2:num('sp_ped2',5),nPerRow:num('sp_pn',2)},
     plate2:{B:num('sp_qB',15),N:num('sp_qN',20),tp:num('sp_qtp',1.2),nPerRow:num('sp_qn',1)},
@@ -202,14 +206,14 @@ function readCfg(){
 /* ---------------- analysis + checks ---------------- */
 function runAll(cfg){
   const model=SE.buildModel(cfg), res={};
-  SE.COMBOS.forEach(c=>{ res[c.id]=SE.analyze(model,SE.makeLoadCase(model,cfg.loads,c,cfg.sw)); });
-  return {model,res};
+  CBS(cfg).forEach(c=>{ res[c.id]=SE.analyze(model,SE.makeLoadCase(model,cfg.loads,c,cfg.sw,{mloads:cfg.mloads})); });
+  return {model,res,combos:CBS(cfg)};
 }
 function memberChecks(cfg,an){
   const out=[];
   an.model.members.forEach(m=>{
     let worst=null;
-    SE.COMBOS.filter(c=>c.ult).forEach(c=>{
+    ULT(cfg).forEach(c=>{
       const r=an.res[c.id].members[m.id];
       const F={Nt:Math.max(0,r.Nmax),Nc:Math.max(0,-r.Nmin),M:Math.abs(r.Mmax),V:Math.abs(r.Vmax),L:r.L};
       const tmax=Math.max(m.sec.tf||0,m.sec.tw||0,m.sec.t||0), matT=Object.assign({},cfg.mat,{Fy:SE.fyAt(cfg.matKey,tmax)});
@@ -222,14 +226,20 @@ function memberChecks(cfg,an){
   return out;
 }
 function deflChecks(cfg,an){
-  const S=an.res.S, out=[], p=cfg.p, t=cfg.tpl;
+  // v2.5: ตรวจทุกชุดใช้งาน (serv) แล้วใช้ค่าที่วิกฤตที่สุดของแต่ละรายการ
+  const svs=SRV(cfg); if(!svs.length) return [];
+  const all=svs.map(c=>({c,out:deflOne(cfg,an,an.res[c.id],c)}));
+  return all[0].out.map((x,k)=>{ let w=all[0]; all.forEach(a=>{ if(a.out[k].val>w.out[k].val) w=a; }); const r=w.out[k]; r.combo=w.c.name; return r; });
+}
+function deflOne(cfg,an,S,cb){
+  const out=[], p=cfg.p, t=cfg.tpl;
   const Larm = t==='T2'?p.L:(t==='T4'?p.L:(t==='T5'?Math.max(p.L1,p.L2):p.L1+p.L2));
   const tip=an.model.loadNodes.P, d=S.disp[tip];
   // relative vertical deflection of arm tip (subtract support-point movement for floor types)
   let dy=Math.abs(d.uy); if(t==='T4'||t==='T5'){ dy=Math.abs(d.uy-S.disp.B.uy); }
   const lim=Larm/cfg.dlim;
   out.push({name:'การโก่งตัวดิ่งที่ปลายแขน (จุด '+tip+')',val:dy,lim,L:Larm,ok:dy<=lim,group:'arm',
-    h:`δ = ${dy.toFixed(3)} cm (S: D+L) ; δ<sub>allow</sub> = L/${cfg.dlim} = ${Larm}/${cfg.dlim} = ${lim.toFixed(3)} cm`});
+    h:`δ = ${dy.toFixed(3)} cm (${cb.name}) ; δ<sub>allow</sub> = L/${cfg.dlim} = ${Larm}/${cfg.dlim} = ${lim.toFixed(3)} cm`});
   if(t==='T5'){ const e=S.disp.E; const dE=Math.abs(e.uy-S.disp.B.uy), lE=p.L1/cfg.dlim; out.push({name:'การโก่งตัวดิ่งปลายแขนซ้าย (จุด E)',val:dE,lim:lE,L:p.L1,ok:dE<=lE,group:'arm',h:`δ = ${dE.toFixed(3)} cm ; δ<sub>allow</sub> = ${p.L1}/${cfg.dlim} = ${lE.toFixed(3)} cm`}); }
   if(t==='T4'||t==='T5'){ const ux=Math.abs(S.disp.B.ux), l2=p.H/cfg.dlim;
     out.push({name:'การเอียงตัวที่หัวเสา (จุด B)',val:ux,lim:l2,L:p.H,ok:ux<=l2,group:'post',h:`Δ = ${ux.toFixed(3)} cm ; Δ<sub>allow</sub> = H/${cfg.dlim} = ${p.H}/${cfg.dlim} = ${l2.toFixed(3)} cm`}); }
@@ -245,7 +255,7 @@ function plateDefs(cfg,an){
 function plateChecks(cfg,an){
   return plateDefs(cfg,an).map(pd=>{
     let worst=null;
-    SE.COMBOS.filter(c=>c.ult).forEach(c=>{
+    ULT(cfg).forEach(c=>{
       const R=an.res[c.id].reactions[pd.node], pf=SE.plateForces(pd.face,R);
       const pc=SE.plateCheck(pd.pl,pf);
       const LwT=pd.sec.type==='ROD'?Math.PI*pd.sec.dia:2*(pd.sec.b||pd.sec.d)+2*(pd.sec.t||0.5);
@@ -264,7 +274,7 @@ function plateChecks(cfg,an){
 function jointChecks(cfg,an){
   return an.model.joints.map(j=>{
     let worst=null;
-    SE.COMBOS.filter(c=>c.ult).forEach(c=>{
+    ULT(cfg).forEach(c=>{
       const r=an.res[c.id].members[j.member]; let chk;
       if(j.type==='gusset'){ const Pu=Math.max(Math.abs(r.Nmax),Math.abs(r.Nmin));
         chk=SE.gussetCheck({db:SE.BOLT_DIA[cfg.bolt.d],grade:cfg.bolt.grade,tg:cfg.bolt.tp,Fu:cfg.mat.Fu,nb:cfg.bolt.n},Pu); chk.Pu=Pu; }
@@ -334,7 +344,7 @@ function autoConn(cfg,log){
       an=runAll(cfg); const pc=plateChecks(cfg,an)[i]; if(!pc) return;
       if(!isFinite(pc.w.pc.Tu)){ if(!grow(false)) break; continue; }
       if(tpL) break;
-      const treqAt=tt=>Math.max(...SE.COMBOS.filter(c=>c.ult).map(cb=>{ const R=an.res[cb.id].reactions[pc.node]; return SE.plateCheck(Object.assign({},pc.pl,{tp:tt,Fy:SE.fyAt(cfg.pmat,tt)}),SE.plateForces(pc.face,R)).treq; }));
+      const treqAt=tt=>Math.max(...ULT(cfg).map(cb=>{ const R=an.res[cb.id].reactions[pc.node]; return SE.plateCheck(Object.assign({},pc.pl,{tp:tt,Fy:SE.fyAt(cfg.pmat,tt)}),SE.plateForces(pc.face,R)).treq; }));
       const t=SE.PLATE_T.find(x=>x>=treqAt(x)-1e-9);
       if(t===undefined){ if(!grow(true)){ P.tp=SE.PLATE_T[SE.PLATE_T.length-1]; break; } continue; }
       P.tp=t; break;
@@ -345,7 +355,7 @@ function autoConn(cfg,log){
   // weld — ขนาดมาตรฐานเล็กสุดที่ผ่าน (≥ ขนาดต่ำสุด AISC Table J2.4 ตามความหนาแผ่น)
   if(!isLocked('sp_w')){
     const tmin=Math.min(cfg.plate.tp,...an.model.members.map(m=>m.sec.tf||m.sec.t||m.sec.tw||1)), wmin=tmin<=0.6?0.3:(tmin<=1.3?0.5:(tmin<=1.9?0.6:0.8));
-    for(const w of SE.WELD_W.filter(x=>x>=wmin)){ cfg.w=w; an=runAll(cfg); if(plateChecks(cfg,an).every(p=>SE.COMBOS.filter(c=>c.ult).every(c=>{ const pf=SE.plateForces(p.face,an.res[c.id].reactions[p.node]); const LwT=p.sec.type==='ROD'?Math.PI*p.sec.dia:2*(p.sec.b||p.sec.d)+2*(p.sec.t||0.5); return SE.weldCheck(p.sec,w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},p.pl.tp,LwT).ok; }))) break; }
+    for(const w of SE.WELD_W.filter(x=>x>=wmin)){ cfg.w=w; an=runAll(cfg); if(plateChecks(cfg,an).every(p=>ULT(cfg).every(c=>{ const pf=SE.plateForces(p.face,an.res[c.id].reactions[p.node]); const LwT=p.sec.type==='ROD'?Math.PI*p.sec.dia:2*(p.sec.b||p.sec.d)+2*(p.sec.t||0.5); return SE.weldCheck(p.sec,w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},p.pl.tp,LwT).ok; }))) break; }
   }
   log.push(`รอยเชื่อม Fillet: <b>${(cfg.w*10).toFixed(0)} มม.</b>${isLocked('sp_w')?' 🔒':''}`);
   // joint bolts — ขนาด/จำนวนมาตรฐาน (M12–M24) น้อยสุดที่ผ่าน
@@ -404,6 +414,7 @@ function draw3D(cfg,an){
 function drawModel(cfg,an){
   const is3=st.diag==='3D'; $('spSvg').style.display=is3?'none':''; $('sp3dWrap').hidden=!is3;
   if(is3){ draw3D(cfg,an); return; }
+  if(!an.res[st.combo]) st.combo=(CBS(cfg).find(c=>c.id==='U2')||ULT(cfg)[0]||CBS(cfg)[0]).id;
   const svg=$('spSvg'), md=an.model, r=an.res[st.combo];
   const xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
@@ -449,8 +460,8 @@ function drawModel(cfg,an){
     g+= fixed?`<rect x="${X(n.x)-6}" y="${Y(n.y)-6}" width="12" height="12" fill="#0B2545"/>`:`<circle cx="${X(n.x)}" cy="${Y(n.y)}" r="6" fill="#fff" stroke="#0B2545" stroke-width="2.5"/>`; });
   md.nodes.forEach(n=>{ g+=`<circle cx="${X(n.x)}" cy="${Y(n.y)}" r="2.6" fill="#0B2545"/><text x="${X(n.x)+7}" y="${Y(n.y)-8}" class="sp-node">${n.id}</text>`; });
   // loads
-  Object.entries(md.loadNodes).forEach(([k,id])=>{ const n=nd(id), q=cfg.loads[k]||{}; const c=SE.COMBOS.find(c=>c.id===st.combo);
-    const Pv=c.fD*(q.D||0)+c.fL*(q.L||0), Ph=c.fL*(q.H||0);
+  Object.entries(md.loadNodes).forEach(([k,id])=>{ const n=nd(id), q=cfg.loads[k]||{}; const c=CBS(cfg).find(c=>c.id===st.combo)||CBS(cfg)[0];
+    const Pv=SE.comboFactor(c,'D')*(q.D||0)+SE.comboFactor(c,'L')*(q.L||0), Ph=SE.comboFactor(c,'L')*(q.H||0);
     if(Pv) g+=`<line x1="${X(n.x)}" y1="${Y(n.y)-58}" x2="${X(n.x)}" y2="${Y(n.y)-8}" stroke="#c0392b" stroke-width="2.6" marker-end="url(#spAr)"/><text x="${X(n.x)+6}" y="${Y(n.y)-46}" class="sp-lbl" fill="#c0392b">${k} = ${Math.round(Pv).toLocaleString()} kg</text>`;
     if(Ph) g+=`<line x1="${X(n.x)-(Ph>0?60:-60)}" y1="${Y(n.y)+16}" x2="${X(n.x)-(Ph>0?8:-8)}" y2="${Y(n.y)+16}" stroke="#c0392b" stroke-width="2.4" marker-end="url(#spAr)"/><text x="${X(n.x)-58}" y="${Y(n.y)+32}" class="sp-lbl" fill="#c0392b">H = ${Math.round(Ph)} kg</text>`; });
   // dimensions (geometry view)
@@ -466,7 +477,9 @@ function drawModel(cfg,an){
     if(cfg.tpl==='T5'){ g+=dim(X(-p.L1),Y(p.H)-34,X(0),Y(p.H)-34,'L1 = '+p.L1)+dim(X(0),Y(p.H)-34,X(p.L2),Y(p.H)-34,'L2 = '+p.L2)+dim(X(0)+34,Y(0),X(0)+34,Y(p.H),'H = '+p.H,[30,0]); }
     md.members.forEach(m=>{ const a=nd(m.i),b=nd(m.j); if(m.id==='BC'&&cfg.tpl!=='T5'&&cfg.tpl!=='T4') return; g+=`<text x="${(X(a.x)+X(b.x))/2+6}" y="${(Y(a.y)+Y(b.y))/2+16}" class="sp-sec">${m.sec.name}${axTag(m.sec)}</text>`; });
   }
-  g+=`<text x="10" y="18" class="sp-lbl">${SE.TEMPLATES[cfg.tpl].name} — ${SE.COMBOS.find(c=>c.id===st.combo).name}</text>`;
+  // v2.5 แรงบน Member (แบบ ETABS) + เส้นคลิกเลือก Member เพื่อเปิดหน้าต่างป้อนแรง
+  if(window.SupportLoads) g+=SupportLoads.svg(cfg,md,X,Y,st.combo);
+  g+=`<text x="10" y="18" class="sp-lbl">${SE.TEMPLATES[cfg.tpl].name} — ${(CBS(cfg).find(c=>c.id===st.combo)||{name:st.combo}).name}</text>`;
   svg.innerHTML=g;
 }
 
@@ -474,11 +487,14 @@ function drawModel(cfg,an){
 function stepsHtml(steps){ return steps.map(s=>`<div class="sp-step ${s.ok?'':(s.warnOnly?'warn':'bad')}"><div class="sp-st">${s.ok?'✔':(s.warnOnly?'⚠':'✘')} ${s.t}</div><div class="sp-sb">${s.h}</div></div>`).join(''); }
 function render(cfg,an,mcs,dfs,pcs,jcs,log){
   st.last={cfg,an,mcs,dfs,pcs,jcs};
+  if(!an.res[st.combo]) st.combo=(CBS(cfg).find(c=>c.id==='U2')||ULT(cfg)[0]||CBS(cfg)[0]).id;
+  { const sel=$('sp_combo'), h=opts(CBS(cfg).map(c=>[c.id,'ชุดแรง '+c.name]),st.combo); if(sel&&sel.innerHTML!==h){ sel.innerHTML=h; } if(sel) sel.value=st.combo; }
   drawModel(cfg,an);
+  if(window.SupportLoads) SupportLoads.afterCompute(cfg,an);
   // reactions
   $('spReact').innerHTML=`<h3>แรงปฏิกิริยาที่จุดรองรับ (แรงที่จุดยึดกระทำต่อโครงสร้าง)</h3><div style="overflow-x:auto"><table class="sp-table"><thead><tr><th>ชุดแรง</th>${Object.keys(an.model.supports).map(id=>`<th>${id}: R<sub>x</sub> (kg)</th><th>${id}: R<sub>y</sub> (kg)</th><th>${id}: M (kg-m)</th>`).join('')}</tr></thead><tbody>`+
-    SE.COMBOS.map(c=>`<tr><td>${c.name}</td>${Object.keys(an.model.supports).map(id=>{const R=an.res[c.id].reactions[id];return `<td>${f0(R.Rx)}</td><td>${f0(R.Ry)}</td><td>${(R.Mz/100).toFixed(1)}</td>`;}).join('')}</tr>`).join('')+`</tbody></table></div>
-    <p class="hint">ตรวจสมดุล (${SE.COMBOS.find(c=>c.id===st.combo).name}): ΣF<sub>y</sub> = ${(()=>{const r=an.res[st.combo];const sumR=Object.values(r.reactions).reduce((s,R)=>s+R.Ry,0);return f2(sumR);})()} kg = น้ำหนักลงรวม (รวม Self-weight ถ้าเลือก)</p>`;
+    CBS(cfg).map(c=>`<tr><td>${c.name}</td>${Object.keys(an.model.supports).map(id=>{const R=an.res[c.id].reactions[id];return `<td>${f0(R.Rx)}</td><td>${f0(R.Ry)}</td><td>${(R.Mz/100).toFixed(1)}</td>`;}).join('')}</tr>`).join('')+`</tbody></table></div>
+    <p class="hint">ตรวจสมดุล (${(CBS(cfg).find(c=>c.id===st.combo)||{}).name}): ΣF<sub>y</sub> = ${(()=>{const r=an.res[st.combo];const sumR=Object.values(r.reactions).reduce((s,R)=>s+R.Ry,0);return f2(sumR);})()} kg = น้ำหนักลงรวม (รวม Self-weight ถ้าเลือก)</p>`;
   // summary table
   const rows=[];
   mcs.forEach(x=>rows.push([`ชิ้นส่วน ${x.m.id} — ${SE.TEMPLATES[cfg.tpl].groups[x.m.group]}`,x.m.sec.name+((x.m.sec.type==='H'||x.m.sec.type==='C')&&x.m.sec.axis==='minor'?' (แกนรอง)':''),x.chk.govern+' · '+x.chk.combo,x.chk.ratio]));
@@ -547,7 +563,7 @@ function loadPlate(i){
   anchors.forEach(a=>tb.appendChild(boltRow(+a.x.toFixed(2),+a.y.toFixed(2)))); if(typeof renumberBolts==='function') renumberBolts();
   // load cases: governing + all ultimate combos at this plate
   const lb=document.querySelector('#lcTable tbody'); lb.innerHTML='';
-  SE.COMBOS.filter(c=>c.ult).forEach(c=>{ const R=st.last.an.res[c.id].reactions[p.node], f=SE.plateForces(face,R), pc=SE.plateCheck(pl,f);
+  ULT(cfg).forEach(c=>{ const R=st.last.an.res[c.id].reactions[p.node], f=SE.plateForces(face,R), pc=SE.plateCheck(pl,f);
     const N=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
     lb.appendChild(lcRow({name:c.id+' '+p.node,Nua:Math.round(N),Vua:Math.round(f.V),dir:f.shearDir,eN:+(pc.both?pc.eN:0).toFixed(2),eV:0})); });
   if(typeof renumberLC==='function') renumberLC();

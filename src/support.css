@@ -95,3 +95,44 @@ label .fc-preset{width:auto;margin:0 0 0 4px;}
 .dual-pane[hidden]{display:none!important;}
 .dual-3dbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;}
 .dual-3dbar .dual-sep{font-size:12px;font-weight:700;color:var(--navy2);margin-left:6px;}
+
+/* ===== v2.5 Load Case / Load Combination / แรงบน Member (support-loads.js) ===== */
+.sp-ldcard h2{margin-bottom:6px}
+.ld-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.ld-tabs .ld-undo{margin-left:auto}
+.ld-tabs .ld-undo:disabled{opacity:.4;cursor:default}
+.ld-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ld-t td,.ld-t th{padding:3px 5px;white-space:nowrap}
+.ld-t input,.ld-t select{min-width:0;padding:3px 4px;font:inherit}
+.ld-t input[type=number]{width:72px}
+.ld-t .ld-f{width:58px}
+.ld-t tr.ld-off td{opacity:.45}
+.ld-form{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.ld-ib{border:1px solid #c9d3e0;background:#fff;border-radius:6px;padding:2px 6px;margin:0 1px;cursor:pointer;font-size:14px}
+.ld-ib:hover{background:#fff0f7;border-color:#e0218a}
+.ld-btns span{display:flex;gap:6px;flex-wrap:wrap}
+.ld-act{margin:8px 0 4px;line-height:2}
+.ld-chip{display:inline-block;padding:1px 8px;border-radius:12px;font-size:.86em;border:1px solid #c9d3e0;background:#f5f8fc}
+.ld-chip.u{border-color:#1f6feb;color:#0b3d91}
+.ld-chip.s{border-color:#0f9d58;color:#0b6b3c}
+.ld-mbtn{padding:2px 10px!important}
+.sp-mhit{cursor:pointer}
+.sp-mhit:hover{stroke:rgba(224,33,138,.28)}
+.sp-mid{font-size:11px;fill:#6b7a8f;font-weight:700}
+.sp-mlt{font-size:11px;font-weight:700}
+.ld-pop-back{position:fixed;inset:0;background:rgba(10,20,40,.38);z-index:9000;display:flex;align-items:center;justify-content:center;padding:12px}
+.ld-pop{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.3);width:min(560px,100%);max-height:92vh;overflow:auto;padding:12px 14px}
+.ld-ph{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e3e8ef;padding-bottom:6px;margin-bottom:8px}
+.ld-ph .ld-x{margin-left:auto;border:0;background:none;font-size:18px;cursor:pointer}
+.ld-pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ld-pg label{display:flex;flex-direction:column;font-size:.9em;gap:2px}
+.ld-pg input,.ld-pg select{padding:5px;font:inherit}
+.ld-modes{display:flex;flex-direction:column;gap:3px;margin:10px 0;padding:8px;background:#f5f8fc;border-radius:8px}
+.ld-exist{margin:6px 0;font-size:.92em}
+.ld-pb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+@media (max-width:560px){.ld-pg{grid-template-columns:1fr}}
+/* ===== v2.5 ป้ายคำอธิบายคำสั่ง (ui-tips.js) ===== */
+.ui-tip{position:fixed;z-index:9500;max-width:280px;background:#0b2545;color:#fff;border:1px solid #ff8cc6;border-radius:8px;padding:6px 9px;font-size:12.5px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none}
+.ui-tip b{display:block;color:#ff8cc6;font-size:13px}
+.ui-tip span{display:block;opacity:.92}
+@media print{.sp-ldcard .ld-tabs,.sp-ldcard .action-btn,.ld-ib,.ui-tip,.ld-pop-back{display:none!important}}
