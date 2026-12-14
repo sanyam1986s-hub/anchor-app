@@ -22,7 +22,7 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - 2D↔3D consistency (v2.4): `Anchor3D` scene has `mount:'wall'|'floor'` (wall = concrete face vertical facing viewer via (x,y,z)→(x,−z,y); X right, Y up, N toward viewer = same as 2D plan), `edges{ca1L..}` drawn on the face where 2D draws them, forces from bolt-group centroid with length 0.32·max(W,H), `setView('plan')`. `Anchor3D.memberFootprint(m,cx,cy)` is shared by 2D plan overlay (`AnchorExt.planSteel`) and 3D (axis 'y' = depth along Y; v2.3 bug drew axis y like x). `window.ANCHOR3D_MOUNT` set by Support `loadPlate` (face), saved per point in AnchorPoints. Dual card modes 2d/3d/both/off (`AnchorLayout.setDualMode`, localStorage anchorDualMode).
 - Language (v2.4): `src/i18n.js` `I18N.set('en'|'th')` phrase dictionary (longest first, only when not glued to other Thai letters), keeps original text per node, MutationObserver translates re-rendered content, skips #helpApp/inputs; canvas labels via `I18N.tr` in anchor3d/support3d halo(). Add new UI strings to the dictionary `D`. Flags + status pill `#langBar/#langStatus` in header.
 - `tests/engine.test.js` (node) — statics checks of solver/templates.
-- `tests/v2test.js`, `v21test.js`, `v22test.js`, `v22mp.test.js`, `v22ax.test.js`, `v22conn.test.js`, `v23mobile.test.js`, `v24dual.test.js` + `tests/harness2.js` (jsdom; `load(path,url)` — pass an https url for localStorage/SW logic): `node tests/X.js index.html`. Canvas PNGs via @napi-rs/canvas (/home/user/testenv/node_modules).
+- `tests/v2test.js`, `v21test.js`, `v22test.js`, `v22mp.test.js`, `v22ax.test.js`, `v22conn.test.js`, `v23mobile.test.js`, `v24dual.test.js`, `v241report.test.js` + `tests/harness2.js` (jsdom; `load(path,url)` — pass an https url for localStorage/SW logic): `node tests/X.js index.html`. Canvas PNGs via @napi-rs/canvas (/home/user/testenv/node_modules).
 
 ## Workflow (every change)
 1. Edit `src/*`, never hand-edit inlined blocks in index.html.
@@ -41,3 +41,9 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - SS400 = Fy 2500 / Fu 4080 ksc (changed from 2450/4100 in v2.0).
 - `BOLT_GRADES` add ISO 898-1 4.6/5.6/8.8/10.9, JIS F10T; `ELECTRODES` E60/E70/E4303/E4316/E4916/E80; `CONCRETE_TH` cylinder↔cube (approx.); `ANCHOR_MAT_TH` JIS B1220 ABR/ABM, SS400 rod, 5.6, A193 B7, SR24, SD30/40/50.
 - ACI 17.9.2 minimum geometry in anchor-layout: cast-in s 4da c 6da; mechanical s 6da c 8da; adhesive s 6da c 6da (product ESR may govern).
+
+## v2.4.1 — Anchor check report short/full
+- `#lyCheck` (anchor-layout.js `refresh`): rows stored as `{pass,html}`; module flag `repFull` (default false = short: failed rows + one "✅ ผ่าน N ข้อ (ซ่อนไว้)" line). Toggle button `.ly-rep[data-rep]`. Box has `data-fail/data-pass/data-total` and class `rep-short|rep-full`.
+- Auto-collapse (`repFull=false`) on ✔ นำไปใช้ and at the end of `autoDesign` (also live ⚡ mode). `beforeprint` shows full, `afterprint` restores.
+- Counts for KPI/step/points summary read `lyCheck.dataset.fail` (old ❌ text count over-counted by 1 because of the header). API `AnchorLayout.setReport(full)`, `reportFull()`.
+- Version labels may be x.y.z (v2test regex allows patch).

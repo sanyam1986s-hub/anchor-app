@@ -57,7 +57,7 @@ function summary(A,s){
   const g=A.list[A.governIdx], r=g.res, I=r.inputs, ly=$('lyCheck');
   return { ok:!!A.allOk, dcr:g.dcr, lc:g.lc.name, atype:I.atype, size:I.sizeKey, n:I.n, hef:I.hef, fc:I.fc, W:I.panelW, H:I.panelH, ha:I.ha,
     Nua:I.Nua, Vua:I.Vua, phiNn:r.phiNn, phiVn:r.phiVn, rN:r.ratioN, rV:r.ratioV, rS:r.ratioSum, tm:modeOf(r,true), vm:modeOf(r,false),
-    lyBad:ly?(ly.textContent.match(/❌/g)||[]).length:0, layout:layoutOf(s.bolts), plate:[s.v.p3B,s.v.p3N,s.v.p3T], nLC:A.list.length };
+    lyBad:ly?+(ly.dataset.fail||0):0, layout:layoutOf(s.bolts), plate:[s.v.p3B,s.v.p3N,s.v.p3T], nLC:A.list.length };
 }
 function shortName(n){ const m=String(n).match(/จุด\s*[A-Z0-9]+(\s*\([^)]*\))?/); return m?m[0]:String(n).slice(0,24); }
 function scopeIds(html,p){ const ids=new Set(); html.replace(/\sid="([^"]+)"/g,(m,i)=>{ ids.add(i); return m; }); if(!ids.size) return html;

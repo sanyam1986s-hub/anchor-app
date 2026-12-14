@@ -75,6 +75,12 @@ const LABEL={size:'ขนาด Anchor',hef:'h<sub>ef</sub> ระยะฝั�
 const SHORT={size:'ขนาด',hef:'h<sub>ef</sub>',nx:'n<sub>x</sub>',ny:'n<sub>y</sub>',sx:'s<sub>x</sub>',sy:'s<sub>y</sub>',ox:'o<sub>x</sub>',oy:'o<sub>y</sub>',pe:'e',pt:'t'};
 const DEF_LOCK={size:false,hef:false,nx:false,ny:false,sx:false,sy:false,ox:true,oy:true,pe:false,pt:true};
 let lock=Object.assign({},DEF_LOCK), custom=false, busy=false, timer=null, lastMsg='', fixes=[];
+// v2.4.1 รายงานผลตรวจ: false = ย่อ (แสดงเฉพาะข้อที่ไม่ผ่าน), true = รายงานเต็มทุกข้อ
+let repFull=false;
+function setReport(full){ repFull=!!full; refresh(); }
+// พิมพ์รายงาน: แสดงเต็มทุกข้อชั่วคราว แล้วคืนค่าเดิม
+let repPrint=null;
+if(typeof window!=='undefined'){ window.addEventListener('beforeprint',()=>{ if(!repFull){ repPrint=true; repFull=true; refresh(); } }); window.addEventListener('afterprint',()=>{ if(repPrint){ repPrint=null; repFull=false; refresh(); } }); }
 const PC=()=>window.ANCHOR_PLATE_C||{x:0,y:0};
 
 function lyNum(k){ const e=$('ly_'+k); return e?parseFloat(e.value):NaN; }
@@ -153,7 +159,8 @@ function inject(){
   p.addEventListener('click',e=>{
     const lk=e.target.closest('.ly-lk');
     if(lk){ const k=lk.dataset.k; lock[k]=!lock[k]; paintLocks(); if(!lock[k] && $('lyLive').checked) schedule(); return; }
-    const fx=e.target.closest('[data-fix]'); if(fx){ const f=fixes[+fx.dataset.fix]; if(f){ lastMsg='🛠️ นำไปใช้แล้ว: '+f.text; f.apply(); update(); } return; }
+    const rp=e.target.closest('[data-rep]'); if(rp){ setReport(!repFull); return; }
+    const fx=e.target.closest('[data-fix]'); if(fx){ const f=fixes[+fx.dataset.fix]; if(f){ repFull=false; lastMsg='🛠️ นำไปใช้แล้ว: '+f.text; f.apply(); update(); } return; }
     if(e.target.closest('#lyRun')){ autoDesign({show3d:true}); return; }
     if(e.target.closest('#lyUnlock')){ KEYS.forEach(k=>lock[k]=false); lock.ox=lock.oy=true; paintLocks(); return; }
     if(e.target.closest('#lyLockAll')){ KEYS.forEach(k=>lock[k]=true); paintLocks(); return; }
@@ -251,7 +258,7 @@ function refresh(all){
   if(!bolts.length){ box.innerHTML='ไม่มี Anchor'; box.className='sp-log ng'; return; }
   const g=minGeom(atype,da), rows=[]; let nFail=0;
   const fixBtn=(text,apply)=>{ fixes.push({text,apply}); return `<div class="ly-fix">💡 ${text} <button type="button" class="ly-apply" data-fix="${fixes.length-1}">✔ นำไปใช้</button></div>`; };
-  const row=(t,pass,ref,fx)=>{ rows.push(`<div class="ly-row ${pass?'':'bad'}">${pass?'✅':'❌'} ${t}${ref?` <span class="hint">[${ref}]</span>`:''}${!pass&&fx?fx:''}</div>`); if(!pass) nFail++; };
+  const row=(t,pass,ref,fx)=>{ rows.push({pass,html:`<div class="ly-row ${pass?'':'bad'}">${pass?'✅':'❌'} ${t}${ref?` <span class="hint">[${ref}]</span>`:''}${!pass&&fx?fx:''}</div>`}); if(!pass) nFail++; };
   const L=readL(), canGrid=!custom;
   const relayout=(mod,lockKeys)=>()=>{ const L2=Object.assign(readL(),mod); (lockKeys||[]).forEach(k=>lock[k]=true); paintLocks(); applyL(L2); };
   const autoBtn=()=>fixBtn('ให้โปรแกรมปรับหาค่าที่ 🔓 ใหม่ทั้งหมดจนผ่านทุกข้อ',()=>{ autoDesign({}); });
@@ -324,8 +331,13 @@ function refresh(all){
     row(`กำลัง ACI 17 ทุก Load Case: DCR สูงสุด = ${gv.dcr.toFixed(3)} ${all.allOk?'≤ 1.0':'&gt; 1.0'} (กรณีวิกฤต ${gv.lc.name})${detail}`,all.allOk,'ACI 17.5, 17.8',fx);
   }
   const head=`<b>${nFail?`❌ ไม่ผ่าน ${nFail} รายการ — ดูข้อเสนอแก้ไขด้านล่าง`:'✅ ผ่านทุกข้อ'}</b> — ${size} · ${bolts.length} ดอก${gi?` (${gi.nx}×${gi.ny})`:' (ผังกำหนดเอง)'} · h<sub>ef</sub> ${f1(hef)} cm · คอนกรีต ${f1(W)} × ${f1(H)} × ${f1(ha)} cm`;
-  box.innerHTML=head+rows.join('')+(lastMsg?`<div class="ly-msg">${lastMsg}</div>`:'');
-  box.className='sp-log '+(nFail?'ng':'ok');
+  // v2.4.1 ปุ่มดู/ปิดรายงานเต็ม — ค่าเริ่มต้นแสดงเฉพาะข้อที่ไม่ผ่าน (ย่อ) และย่อกลับเองหลังปรับค่าอัตโนมัติ/นำไปใช้
+  const nAll=rows.length, nOk=nAll-nFail;
+  const tog=`<button type="button" class="ly-rep${repFull?' on':''}" data-rep="1" title="${repFull?'ย่อรายงาน: แสดงเฉพาะข้อที่ไม่ผ่าน':'ดูรายงานผลตรวจเต็มทุกข้อ พร้อมสมการและอ้างอิง ACI'}">${repFull?'🔼 ย่อรายงาน':`📋 ดูรายงานเต็ม (${nAll} ข้อ)`}</button>`;
+  const body=repFull?rows.map(r=>r.html).join(''):rows.filter(r=>!r.pass).map(r=>r.html).join('')+(nOk?`<div class="ly-okline">✅ ผ่าน ${nOk} ข้อ <span class="hint">(ซ่อนไว้ — กด 📋 ดูรายงานเต็ม)</span></div>`:'');
+  box.innerHTML=`<div class="ly-head">${head}${tog}</div>`+body+(lastMsg?`<div class="ly-msg">${lastMsg}</div>`:'');
+  box.className='sp-log '+(nFail?'ng':'ok')+(repFull?' rep-full':' rep-short');
+  box.dataset.fail=nFail; box.dataset.pass=nOk; box.dataset.total=nAll;
 }
 // ข้อเสนอด้านกำลัง: ปรับค่าเดียวโดยคงค่าอื่น (ทดลองคำนวณจริงแล้วคืนค่า)
 function suggestStrength(atype,ha,bolts,W,H){
@@ -481,7 +493,7 @@ function autoDesign(opt){
       (why.size?`<br><span class="hint">${[...why].slice(0,4).join(' · ')}</span>`:'')+
       `<br>แนะนำ: ปลดล็อกค่าเพิ่ม, ขยายขอบคอนกรีต/ความหนา h<sub>a</sub>, เพิ่มขนาดสูงสุดที่พิจารณา หรือลดจำนวนขั้นต่ำ`;
   }
-  lastMsg=msg;
+  lastMsg=msg; repFull=false;
   const ad=$('adResult'); if(ad){ ad.style.display=''; ad.innerHTML=msg; ad.className='sp-log '+(best?'ok':'ng'); }
   busy=false;
   update();
@@ -489,7 +501,7 @@ function autoDesign(opt){
   return best?{size:best.L.size,hef:best.L.hef,nx:best.L.nx,ny:best.L.ny,sx:best.L.sx,sy:best.L.sy,pe:best.L.pe,n:best.n,dcr:best.dcr,evals}:{fail:true,evals,near:bestFail&&bestFail.dcr};
 }
 
-window.AnchorLayout={setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
+window.AnchorLayout={setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
   fixes:()=>fixes, applyFix:i=>{ const f=fixes[i]; if(f){ f.apply(); update(); return f.text; } return null; },
   lock:()=>lock, setLock:(k,v)=>{lock[k]=v;paintLocks();}, isCustom:()=>custom};
 if(typeof document!=='undefined' && document.getElementById('anchorModeCard')){ inject(); update(); }

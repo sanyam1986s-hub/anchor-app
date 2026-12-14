@@ -20,7 +20,7 @@ const D={
 'ลำดับขั้นตอน':'Step by step','อิสระ':'Free','อัตโนมัติ':'Auto','กดคำสั่ง':'Manual run','คำนวณ':'Calculate','ออกแบบอัตโนมัติ':'Auto design','พิมพ์':'Print','คู่มือ':'Manual','ค่าสรุป':'Summary','ธีม':'Theme',
 'สถานะรวม Anchor':'Anchor overall status','Load Case ผ่าน':'Load Cases pass','DCR สูงสุด (วิกฤต)':'Max DCR (governing)','φNn แรงดึง':'φNn tension','φVn แรงเฉือน':'φVn shear','ปฏิสัมพันธ์ N+V':'N+V interaction',
 'ตรวจระยะ/ผัง':'Distance/layout check','กดดูข้อเสนอแก้ไข + ปุ่มนำไปใช้':'Tap for fix suggestions + apply',
-'พร้อมทำงาน':'Ready','โหมดอัตโนมัติ':'auto mode','มุมมองอิสระ':'free view','คำนวณเสร็จ':'Calculated','ไม่ผ่าน':'NG','ผ่าน':'OK','ข้อ':'items','รายการ':'items',
+'ดูรายงานเต็ม':'Full report','ย่อรายงาน':'Collapse report','ซ่อนไว้ — กด':'hidden — tap','ย่อรายงาน: แสดงเฉพาะข้อที่ไม่ผ่าน':'Collapse: show failed items only','ดูรายงานผลตรวจเต็มทุกข้อ พร้อมสมการและอ้างอิง ACI':'Show the full check report with equations and ACI references','พร้อมทำงาน':'Ready','โหมดอัตโนมัติ':'auto mode','มุมมองอิสระ':'free view','คำนวณเสร็จ':'Calculated','ไม่ผ่าน':'NG','ผ่าน':'OK','ข้อ':'items','รายการ':'items',
 'ขั้นตอนที่':'Step','ย้อนกลับ':'Back','ถัดไป':'Next',
 /* ---- print ---- */
 'เลือกส่วนที่ต้องการพิมพ์':'Select sections to print','ข้อมูลนำเข้า':'Inputs','ผังตำแหน่ง/รูปตัด':'Layout/section','ผลตรวจสอบ/DCR':'Check results/DCR','กราฟเปรียบเทียบกำลัง':'Strength comparison chart',

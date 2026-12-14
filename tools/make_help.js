@@ -79,7 +79,7 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
   EX.e1_size=I.sizeKey; EX.e1_n=I.n; EX.e1_hef=f1(I.hef); EX.e1_dcr=f3(G.g.dcr); EX.e1_ok=G.a.allOk?'✅ ผ่านทุก Load Case':'❌ ไม่ผ่าน'; EX.e1_lc=G.g.lc.name;
   EX.e1_phiNn=f0(G.r.phiNn); EX.e1_phiVn=f0(G.r.phiVn); EX.e1_Nua=f0(I.Nua); EX.e1_Vua=f0(I.Vua); EX.e1_tmode=modeOf(G.r,1); EX.e1_vmode=modeOf(G.r,0); EX.e1_rN=f3(G.r.ratioN); EX.e1_rV=f3(G.r.ratioV); EX.e1_rS=f3(G.r.ratioSum);
   EX.e1_panel=`${f1(I.panelW)} × ${f1(I.panelH)} × ${f1(I.ha)} cm`;
-  FIG.e1_check=shot($('lyCheck'));
+  w.AnchorLayout.setReport(true); FIG.e1_check=shot($('lyCheck')); w.AnchorLayout.setReport(false);
   if(w.setView){ w.setView('plan'); } FIG.e1_plan=svgFig('diagram',640);
   if(w.setView){ w.setView('sectionX'); FIG.e1_secX=svgFig('diagram',640); w.setView('plan'); }
   FIG.e1_3d=png3d(G.r,'ภาพ 3D ตัวอย่างที่ 1');
@@ -90,6 +90,10 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
   /* ---------- ตัวอย่างเครื่องมือ: ข้อเสนอแก้ไข (ขอบใกล้) ---------- */
   set('ly_dL',8); await sleep(30); w.update(); await sleep(30);
   FIG.fix_near=shot($('lyCheck'));
+  /* v2.4.1 รายงานย่อ/เต็ม: ค่าจริงจากกรณีขอบซ้าย 8 cm */
+  { const lb=$('lyCheck'); EX.rep_fail=lb.dataset.fail; EX.rep_pass=lb.dataset.pass; EX.rep_total=lb.dataset.total;
+    EX.rep_btn=(lb.querySelector('.ly-rep')||{}).textContent||'';
+    w.AnchorLayout.setReport(true); FIG.rep_full=shot(lb); EX.rep_btn_on=(lb.querySelector('.ly-rep')||{}).textContent||''; w.AnchorLayout.setReport(false); }
   const fx=w.AnchorLayout.fixes(); EX.fix_list=fx.map(f=>'<li>'+String(f.text).replace(/<(?!\/?(sub|b)>)[^>]+>/g,'')+'</li>').join('');
   set('ly_dL',20); await sleep(30);
   /* ================= ตัวอย่างที่ 2: ขาแขวนรางเคเบิล T3 ยึดผนัง → ส่งตรวจ Anchor ================= */
@@ -137,7 +141,7 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
     EX.e2_force=`N<sub>ua</sub> = ${f0(I2.Nua)} kg ⊙ (ตั้งฉากหน้าคอนกรีต) · V<sub>ua</sub> = ${f0(I2.Vua)} kg ${DV[I2.shearDir]||I2.shearDir}`;
     EX.e2_member=w.Anchor3D&&w.ANCHOR3D_MEMBER?w.Anchor3D.memberLabel(w.ANCHOR3D_MEMBER):'-';
     EX.e2_mount=w.ANCHOR3D_MOUNT==='floor'?'⬛ นอน (พื้น/ฐาน)':'🧱 ตั้ง (ผนัง/เสา)'; }
-  FIG.e2_check=shot($('lyCheck'));
+  w.AnchorLayout.setReport(true); FIG.e2_check=shot($('lyCheck')); w.AnchorLayout.setReport(false);
   /* ---------- v2.2: แกนหลัก/แกนรอง (ตัวอย่างที่ 2 ชิ้นแขน) ---------- */
   try{ w.showAppTab('support'); await sleep(150);
     const sel=[...d.querySelectorAll('.sp-ax')].find(e=>{ const wr=$('sp_axw_'+e.dataset.g); return wr&&wr.style.display!=='none'; });

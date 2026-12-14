@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  await sleep(300);
  ok(!!d.getElementById('anchorApp')&&!!d.getElementById('supportApp'),'containers exist');
- const VB=(d.querySelector('.ver-badge')||{textContent:''}).textContent; ok(/^v\d+\.\d+$/.test(VB)&&d.querySelector('h1').textContent.includes(VB),'version label in h1 '+VB);
+ const VB=(d.querySelector('.ver-badge')||{textContent:''}).textContent; ok(/^v\d+\.\d+(\.\d+)?$/.test(VB)&&d.querySelector('h1').textContent.includes(VB),'version label in h1 '+VB);
  ok(d.title.includes(VB),'title version');
  // anchor tab baseline still works
  const all=w.calculateAll(); ok(all&&all.list.length>0,'anchor calculateAll works, DCR '+(all&&all.govern.dcr.toFixed(3)));

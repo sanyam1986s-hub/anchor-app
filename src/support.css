@@ -67,6 +67,12 @@ select.sp-autofill{background:#eefaf0;border-color:#a8d5ae;}
 button.ly-apply{border:none;background:#1F6FEB;color:#fff;border-radius:5px;padding:3px 9px;font-size:11.5px;cursor:pointer;margin-left:6px;font-family:inherit;}
 button.ly-apply:hover{background:#174fb0;}
 .ly-msg{margin-top:6px;padding-top:6px;border-top:1px solid #c9dafb;}
+/* v2.4.1 รายงานผลตรวจ ย่อ/เต็ม */
+.ly-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;flex-wrap:wrap;}
+.ly-rep{flex:none;border:1px solid #1F6FEB;background:#fff;color:#1F6FEB;border-radius:14px;padding:3px 12px;font-size:12.5px;font-weight:700;cursor:pointer;}
+.ly-rep.on{background:#1F6FEB;color:#fff;}
+.ly-okline{padding:4px 0;color:#1a7f37;font-size:12.8px;}
+@media print{.ly-rep{display:none!important;}}
 #dualCard h2{display:flex;align-items:center;}
 .dual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;}
 .dual-pane{min-width:0;}

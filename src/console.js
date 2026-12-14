@@ -99,7 +99,7 @@ function refreshKPI(){
   if(tab==='anchor'&&S.last&&S.last.list.length){
     const A=S.last, g=A.list[A.governIdx], r=g.res, I=r.inputs;
     const tm=r.tensionModes.find(m=>!m.na&&Math.abs(m.val-r.phiNn)<1e-6)||{label:'-'}, sm=r.shearModes.find(m=>!m.na&&Math.abs(m.val-r.phiVn)<1e-6)||{label:'-'};
-    const ly=$('lyCheck'), nBad=ly?(ly.textContent.match(/❌/g)||[]).length:0, nOk=ly?(ly.textContent.match(/✅/g)||[]).length:0;
+    const ly=$('lyCheck'), nBad=ly?+(ly.dataset.fail||0):0, nOk=ly?+(ly.dataset.pass||0):0;
     h+=kpi('สถานะรวม Anchor',A.allOk?'✅ ผ่าน':'❌ ไม่ผ่าน',`${A.list.filter(x=>x.ok).length}/${A.list.length} Load Case ผ่าน`,A.allOk?'ok':'ng','verdictBanner',3);
     h+=kpi('DCR สูงสุด (วิกฤต)',f3(g.dcr),esc(g.lc.name),g.dcr<=1?'ok':'ng','lcSummary',3);
     h+=kpi('φNn แรงดึง',f0(r.phiNn)+' kg',`Nua ${f0(I.Nua)} · ${esc(tm.label)} · ${f3(r.ratioN)}`,r.ratioN<=1?'ok':'ng','modeBars',3);
@@ -162,7 +162,7 @@ function cardsOf(tab){
 function stepInfo(tab,s){
   if(tab==='anchor'&&S.last){ const A=S.last, I=A.list.length?A.list[A.governIdx].res.inputs:null;
     if(s===1) return I?`${I.sizeKey} × ${I.n} · ${A.list.length} LC`:'';
-    if(s===2){ const ly=$('lyCheck'); const n=ly?(ly.textContent.match(/❌/g)||[]).length:0; return n?`❌ ${n} ข้อ`:'✅ ระยะผ่าน'; }
+    if(s===2){ const ly=$('lyCheck'); const n=ly?+(ly.dataset.fail||0):0; return n?`❌ ${n} ข้อ`:'✅ ระยะผ่าน'; }
     if(s===3) return A.allOk?'✅ ผ่าน':'❌ ไม่ผ่าน'; }
   if(tab==='support'&&window.SupportUI&&SupportUI._st&&SupportUI._st.last){ const L=SupportUI._st.last;
     if(s===1) return L.cfg.tpl+' · '+(SupportUI._st.mode==='design'?'ออกแบบ':'ตรวจสอบ');
