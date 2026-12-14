@@ -1,0 +1,94 @@
+/* ==========================================================================
+   MOBILE + APP v2.3 — หน้าจอโทรศัพท์ (≤ 760px) แบบแอป มีมิติ (เงาซ้อนชั้น/ปุ่มนูน)
+   ========================================================================== */
+/* ---- แถบเมนูล่าง / แผ่นติดตั้ง / toast (ใช้ได้ทุกขนาดจอ แต่แถบล่างแสดงเฉพาะมือถือ) ---- */
+.mb-nav{display:none;}
+.mb-ov{position:fixed;inset:0;z-index:2000;background:rgba(6,30,24,0);display:flex;align-items:flex-end;justify-content:center;transition:background .2s;}
+.mb-ov.open{background:rgba(6,30,24,.45);}
+.mb-sheet{width:100%;max-width:520px;background:linear-gradient(180deg,#ffffff,#f3faf6);border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(6,40,30,.35);padding:6px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease;max-height:86vh;overflow:auto;}
+.mb-ov.open .mb-sheet{transform:none;}
+.mb-grab{width:44px;height:5px;border-radius:3px;background:#c9d8cf;margin:6px auto 8px;}
+.mb-head{display:flex;align-items:center;justify-content:space-between;font-size:16px;color:var(--navy);margin-bottom:8px;}
+.mb-x{border:none;background:#e6efe9;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;color:var(--navy);}
+.mb-body{font-size:14.5px;line-height:1.6;color:#23323f;}
+.mb-steps{margin:6px 0 10px;padding-left:0;list-style:none;counter-reset:mbs;}
+.mb-steps li{counter-increment:mbs;position:relative;padding:10px 12px 10px 48px;margin-bottom:8px;background:#fff;border:1px solid #d6e6dc;border-radius:14px;box-shadow:0 2px 0 #d6e6dc,0 6px 14px rgba(11,77,59,.08);}
+.mb-steps li::before{content:counter(mbs);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#2fbf71,#12804a);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 0 #0b5c34;}
+.mb-key{display:inline-block;min-width:24px;text-align:center;padding:0 6px;border:1px solid #b9cdbf;border-radius:7px;background:#f4f8f5;box-shadow:0 2px 0 #b9cdbf;font-weight:700;}
+.mb-note{font-size:12.5px;color:var(--gray);margin:4px 0 0;}
+.mb-ok{font-weight:700;color:#12804a;}
+.mb-url{font:600 13px/1.4 Consolas,monospace;background:#eef6f1;border-radius:10px;padding:8px 10px;word-break:break-all;}
+.mb-act{display:block;width:100%;min-height:48px;margin:8px 0;border:1.5px solid #b9d7c4;border-radius:14px;background:#fff;font:700 15px/1 inherit;font-family:inherit;color:var(--navy);cursor:pointer;box-shadow:0 3px 0 #b9d7c4;}
+.mb-act:active{transform:translateY(2px);box-shadow:0 1px 0 #b9d7c4;}
+.mb-act.mb-pri{background:linear-gradient(180deg,#2fbf71,#12804a);border-color:#0f6e40;color:#fff;box-shadow:0 4px 0 #0b5c34,0 8px 18px rgba(18,128,74,.3);}
+.mb-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2100;background:#0b3d2e;color:#eafff3;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14px;display:flex;gap:12px;align-items:center;max-width:92vw;}
+.mb-toast button{border:none;background:#c69214;color:#fff;font-weight:800;border-radius:10px;padding:7px 12px;font-family:inherit;cursor:pointer;}
+
+@media (max-width:760px){
+  html{-webkit-text-size-adjust:100%;}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom));overscroll-behavior-y:contain;}
+  /* หัวโปรแกรมกะทัดรัด */
+  header{padding:calc(12px + env(safe-area-inset-top)) 14px 12px!important;}
+  header h1{font-size:17px!important;line-height:1.3;}
+  header p{font-size:11.5px!important;}
+  header p:nth-of-type(1){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  header .tag{font-size:10px!important;}
+  header svg{max-width:46px;max-height:46px;}
+  /* แท็บบนซ่อน → ใช้แถบล่างแบบแอป */
+  .app-tabs{display:none!important;}
+  .mb-nav{display:flex;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1500;gap:4px;padding:6px;border-radius:20px;
+    background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(232,245,237,.97));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(160,200,176,.7);box-shadow:0 10px 28px rgba(6,50,34,.28),0 2px 0 rgba(255,255,255,.9) inset;}
+  .mb-tab{flex:1;min-height:52px;border:none;border-radius:15px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;color:#3e5a4c;cursor:pointer;transition:transform .12s,background .15s;}
+  .mb-tab .mb-i{font-size:20px;line-height:1;}
+  .mb-tab .mb-t{font-size:11px;font-weight:700;}
+  .mb-tab.on{background:linear-gradient(180deg,#1f9d5c,#0b6b3d);color:#fff;box-shadow:0 4px 0 #075230,0 8px 16px rgba(11,107,61,.35);transform:translateY(-3px);}
+  .mb-tab:active{transform:translateY(1px);}
+  .mb-tab.mb-more{color:#7a5608;}
+  /* พื้นที่ทำงาน */
+  .wrap{padding:12px 10px!important;}
+  .card{padding:14px 13px!important;border-radius:16px!important;margin-bottom:14px!important;
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(11,37,69,.06),0 10px 22px rgba(11,60,45,.09)!important;}
+  .card h2{font-size:16px!important;}
+  .grid,.two-col-outputs,.ap-grid,.ap-views,.cn-mb,.hp-wrap{grid-template-columns:1fr!important;}
+  /* ช่องป้อนค่า: ตัวอักษร 16px กัน iPhone ซูมอัตโนมัติ + เป้าสัมผัส ≥ 44px */
+  input[type=number],input[type=text],input:not([type]),select,textarea{font-size:16px!important;min-height:44px;border-radius:10px!important;}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;}
+  button,.action-btn,.cmd-btn,.sp-mode,.wz-tab,.kpi{min-height:44px;}
+  .sp-lk{min-width:34px;min-height:30px;font-size:15px;}
+  /* ปุ่มนูนมีมิติ กดแล้วยุบ */
+  .action-btn,.cmd-btn{border-radius:14px!important;box-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 14px rgba(11,37,69,.14)!important;}
+  .action-btn:active,.cmd-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)!important;}
+  .action-toolbar{justify-content:stretch;gap:8px;}
+  .action-toolbar .action-btn{flex:1 1 46%;justify-content:center;font-size:12.5px;padding:10px 8px;}
+  /* แถบคำสั่ง + KPI */
+  .cmdbar{top:0!important;border-radius:0 0 16px 16px!important;padding:8px 10px!important;}
+  .cmd-kpis{grid-template-columns:repeat(2,1fr)!important;gap:6px!important;}
+  .kpi .k-v{font-size:15px!important;}
+  /* ตาราง: เลื่อนซ้าย-ขวาในการ์ด ไม่ล้นจอ */
+  .card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;}
+  .card table th,.card table td{white-space:nowrap;}
+  /* รูป/แคนวาส */
+  svg,canvas,img{max-width:100%;}
+  #a3dWrap canvas,#sp3d,#dualCanvas,#cn3d{height:300px!important;}
+  .sp-3dv,.a3d-bar{flex-wrap:wrap;}
+  /* ขั้นตอน 3 แท็บ */
+  .wz-row{flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;}
+  .wz-tab{flex:0 0 78%!important;scroll-snap-align:start;}
+  .wz-nav{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:40;margin:6px 0 10px!important;padding:8px 10px!important;border-style:solid!important;background:rgba(255,255,255,.95)!important;box-shadow:0 6px 18px rgba(11,60,45,.18);}
+  /* หน้าต่างจุดต่อ: เต็มจอ */
+  .cn-modal{padding:0!important;align-items:stretch!important;}
+  .cn-modal>*{width:100%!important;max-width:none!important;min-height:100%;border-radius:0!important;margin:0!important;padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+  .cn-quick{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;min-width:0!important;}
+  .cn-figs{grid-template-columns:1fr!important;}
+  /* คู่มือ */
+  .hp-toc{max-height:40vh!important;}
+  footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;font-size:11px;}
+}
+@media (max-width:760px) and (orientation:landscape){
+  .mb-tab{min-height:40px;} .mb-tab .mb-t{display:none;}
+  #a3dWrap canvas,#sp3d,#dualCanvas,#cn3d{height:240px!important;}
+}
+/* เปิดเป็นแอป (standalone): ไม่ต้องมีปุ่มติดตั้ง */
+.is-app #installBtn{display:none!important;}
+@media print{.mb-nav,.mb-ov,.mb-toast{display:none!important;}}

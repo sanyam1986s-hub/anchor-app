@@ -1,6 +1,6 @@
 ---
 name: anchor-support-webapp
-description: Use when continuing the Anchor & Support Design web app (repo sanyam1986s-hub/anchor-app) — ACI 318-25 Ch.17 anchors, 3D anchor view, auto anchor design, ETABS reaction import, steel support templates with 2D analysis, AISC 360-22 member/plate/weld/bolt checks, version release.
+description: Use when continuing the Anchor & Support Design web app (repo sanyam1986s-hub/anchor-app, live https://sanyam1986s-hub.github.io/anchor-app/) — ACI 318-25 Ch.17 anchors, auto anchor design, multi-point anchors, steel supports T1–T5 with 2D/3D analysis, major/minor axis, AISC 360-22 checks, connection Auto/locks/library, in-app manual, mobile PWA, version release.
 ---
 # Anchor & Support Design web app
 
@@ -11,15 +11,22 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - `src/anchor3d.js` — reusable Canvas 3D viewer (`Anchor3D.create(canvas).setScene(scene)`).
 - `src/anchor-ext.js` — anchor tab extras: 3D view button, auto anchor design mode, ETABS Joint Reactions import, app tabs.
 - `src/anchor-layout.js` (v2.1) — anchor layout auto-design: grid nx×ny/sx/sy/ox/oy/plate edge with 🔒 locks (`window.AnchorLayout`), per-side concrete edges dL/dR/dT/dB → panelW/H + `window.ANCHOR_PLATE_C`, live re-design (debounced), instant check list with full substitution + fix buttons (`fixes()/applyFix(i)`), dual 2D plan + 3D card (`#dualCard`), Thai materials injected into anchor tab (steelGrade, `#fcPreset`, `#matDetA`).
-- `src/support.css` — styles. `tools/build.py VERSION "DATE_TH"` inlines all src into index.html between markers (idempotent).
+- `src/support.css`, `src/theme.css` (v2.2 sci-green theme, cmdbar, 3-step tabs, gold hover, 3D/connection styles), `src/help.css`, `src/mobile.css` (v2.3). `tools/build.py VERSION "DATE_TH"` inlines all src into index.html between markers (idempotent); JS order: support-engine, anchor3d, support3d, support-ui, support-conn, anchor-ext, anchor-layout, console, anchor-points, help-data, help, mobile.
+- `src/console.js` (v2.2) — command bar, status light, log, KPI cards, ⚡ auto / ▶ command mode (Ctrl+Enter), 3-step tabs (step/free) for Anchor + Support.
+- `src/anchor-points.js` (v2.2) — multi-point anchors from Support (A + D sent together, own spacing each, view one/all).
+- `src/support3d.js` (v2.2) — `Support3D.create(canvas)/buildScene(cfg,an,pcs)`: extruded real sections (major/minor), wall/slab, plates, anchors, loads; mouse + touch (1 finger rotate, 2 finger pinch/pan; `project(p)` for tests).
+- Support engine v2.2: `orientSec(sec,'minor')` for H/C (swaps Ix/Iy, Sx=Iy/c, Zx=Zy via `plasticZyC`, depth=bf); minor flexure AISC F6 (Mp=min(FyZy,1.6FySy), FLB F6-2/3, no LTB), shear G6 (Aw=2bf·tf, kv=1.2, φ0.9); weld/end plate per axis. UI: per-group `sp_ax_<g>` select (H/C only).
+- `src/support-conn.js` (v2.2) — connection card 3: all fields Auto standard values (`SupportUI.STD` ed 5, ed2 5, nut clearance 4, s ≥ 10, B ≥ 20, N ≥ 20 in 5 cm steps; tp/weld from tables, weld ≥ J2.4 min; bolts M12–M24, min 2), typing locks 🔒 (`st.lock`), symbol tags + clickable symbols in SVG (`.cn-sym[data-f]` → quick edit `#cnQuick`), figure click → modal `#cnModal` 2D/3D, library in localStorage `spConnLib` (save/use/delete/export/import, Buddhist dates). `validate(cfg)` marks `.sp-badval` + log warnings.
+- Help (v2.2): `help/manual.html` (template; must contain `data-ver="<VER>"` changelog or build fails), `tools/make_help.js` runs real examples → `src/help-data.js` ({{FIG:x}}/{{EX:x}} placeholders), `src/help.js` renders 📖 tab. Rule (user): every update must update the manual: step-by-step usage with figures, an example for every tool, real worked example with site values.
+- Mobile/PWA (v2.3): `src/mobile.js` (`MobileApp`: bottom nav `#mbNav`, install sheet per platform iOS/Android/LINE in-app/offline file, SW register + update toast, `#anchor/#support/#help` deep links), `src/mobile.css` (≤760px app layout, 16px inputs, 44px targets, safe-area). build.py writes `manifest.webmanifest`, `sw.js` (from `src/sw.template.js`, cache `anchor-design-v<VER>`), embeds `icons/apple-touch-icon.png` + favicon; `tools/make_icons.js icons` draws icons (192, 512, maskable 512, apple 180, favicon 64). GitHub Pages must serve index.html + manifest.webmanifest + sw.js + icons/ from repo root.
 - `tests/engine.test.js` (node) — statics checks of solver/templates.
-- `tests/v2test.js`, `tests/v21test.js` + `tests/harness2.js` (jsdom + canvas stub): `node tests/v21test.js index.html`.
+- `tests/v2test.js`, `v21test.js`, `v22test.js`, `v22mp.test.js`, `v22ax.test.js`, `v22conn.test.js`, `v23mobile.test.js` + `tests/harness2.js` (jsdom; `load(path,url)` — pass an https url for localStorage/SW logic): `node tests/X.js index.html`. Canvas PNGs via @napi-rs/canvas (/home/user/testenv/node_modules).
 
 ## Workflow (every change)
 1. Edit `src/*`, never hand-edit inlined blocks in index.html.
-2. Bump version: `python3 tools/build.py 2.x "วว ดด ปปปป(พ.ศ.)"`; copy to `versions/Anchor_Support_Design_v2.x.html`.
-3. Test: `node tests/engine.test.js`; jsdom UI test with canvas stub (dispatch change events for presets); compare anchor baseline numbers.
-4. Commit + push main (GitHub Pages deploys), back up versioned HTML to Google Drive, report results in Thai.
+2. Update `help/manual.html` (section + figures + example + changelog `data-ver`) and `tools/make_help.js` for new figures.
+3. Release: `bash tools/release.sh 2.x "วว ดด ปปปป(พ.ศ.)"` = build → make_help → build → all tests → copy `versions/Anchor_Support_Design_v2.x.html`. Also compare anchor baseline numbers (default DCR 1.954, castin 0.106, near edge 1.002, mech 0.484, class10.9 0.437).
+4. Commit + push main (GitHub Pages deploys; push.negotiate=true), back up versioned HTML to Google Drive, report results in Thai (version, tests, problems fixed, unverified items, live URL). D:\Claude_Project is not reachable from the cloud.
 
 ## Engineering conventions
 - ACI 318-25 Ch.17 fixes in v1.1 (cNa uses τuncr, ANc/ANa/AVc caps, hef', ca1', ψc, ψcp, blowout corner/group, pullout φ 0.65 PI).

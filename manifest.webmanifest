@@ -1,0 +1,79 @@
+{
+ "id": "./",
+ "name": "Anchor & Support Design — ACI 318-25 + AISC 360-22",
+ "short_name": "Anchor Design",
+ "description": "ออกแบบ/ตรวจสอบ Anchor to Concrete (ACI 318-25 บทที่ 17) และ Support เหล็ก + จุดต่อ (AISC 360-22)",
+ "lang": "th",
+ "dir": "ltr",
+ "start_url": "./?source=pwa",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "any",
+ "background_color": "#eef8f2",
+ "theme_color": "#0b4d3b",
+ "categories": [
+  "productivity",
+  "utilities",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Anchor to Concrete",
+   "short_name": "Anchor",
+   "url": "./#anchor",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Support เหล็ก + จุดต่อ",
+   "short_name": "Support",
+   "url": "./#support",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "คู่มือการใช้งาน",
+   "short_name": "คู่มือ",
+   "url": "./#help",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "version": "2.3"
+}

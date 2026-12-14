@@ -112,20 +112,24 @@ function create(canvas){
     const O=[46,h-34]; [[1,0,0,'X','#c0392b'],[0,1,0,'Y','#1a7f37'],[0,0,1,'Z','#1F6FEB']].forEach(([x,y,z,t,c])=>{ const r=rot([x,y,z]); const e=[O[0]+24*r.sx,O[1]-24*r.sy];
       ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
     if(scene.title) halo(scene.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
-    const hint='ลากหมุน · ล้อซูม · Shift+ลากเลื่อน · ดับเบิลคลิกรีเซ็ต'; ctx.font='11px Sarabun, sans-serif'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif');
+    const hint=(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม/เลื่อน · แตะ 2 ครั้งรีเซ็ต':'ลากหมุน · ล้อซูม · Shift+ลากเลื่อน · ดับเบิลคลิกรีเซ็ต'; ctx.font='11px Sarabun, sans-serif'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif');
   }
   let drag=null; canvas.style.touchAction='none'; canvas.style.cursor='grab';
-  canvas.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2}; canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+  const P2=new Map(); let pinch=null;
+  const pinchStart=()=>{ const a=[...P2.values()]; pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2,zoom:st.zoom}; drag=null; };
+  const pinchMove=()=>{ const a=[...P2.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1, cx=(a[0].x+a[1].x)/2, cy=(a[0].y+a[1].y)/2;
+    st.zoom=Math.max(0.3,Math.min(6,pinch.zoom*d/pinch.d)); st.panX+=cx-pinch.cx; st.panY+=cy-pinch.cy; pinch.cx=cx; pinch.cy=cy; draw(); };
+  canvas.addEventListener('pointerdown',e=>{ P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(P2.size===2){ pinchStart(); canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); return; } if(P2.size>2) return; drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2}; canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove',e=>{ if(P2.has(e.pointerId)) P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pinch&&P2.size>=2){ pinchMove(); return; } if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
     if(drag.pan){ st.panX+=dx; st.panY+=dy; } else { st.yaw-=dx*0.008; st.el=Math.max(-10*DEG,Math.min(90*DEG,st.el+dy*0.008)); } draw(); });
-  const end=()=>{ drag=null; }; canvas.addEventListener('pointerup',end); canvas.addEventListener('pointerleave',end);
+  const end=e=>{ if(e&&e.pointerId!=null) P2.delete(e.pointerId); if(P2.size<2) pinch=null; drag=null; }; canvas.addEventListener('pointerup',end); canvas.addEventListener('pointerleave',end); canvas.addEventListener('pointercancel',end);
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('wheel',e=>{ e.preventDefault(); st.zoom=Math.max(0.3,Math.min(6,st.zoom*(e.deltaY<0?1.12:1/1.12))); draw(); },{passive:false});
   canvas.addEventListener('dblclick',()=>api.setView('iso'));
   const api={
     setScene(s){ scene=s; build(); draw(); }, redraw(){ draw(); },
     setView(v){ const V={iso:[-38,22],front:[0,0],top:[0,90],side:[-90,0],end:[90,8]}[v]||[-38,22]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
-    toDataURL(){ return canvas.toDataURL('image/png'); }, polys:()=>polys, labels:()=>labels,
+    toDataURL(){ return canvas.toDataURL('image/png'); }, polys:()=>polys, labels:()=>labels, project:p=>scr(p).slice(0,2),
   };
   return api;
 }
