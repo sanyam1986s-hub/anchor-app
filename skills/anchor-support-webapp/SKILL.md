@@ -129,3 +129,11 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - `SupportDock.reveal(el)` เปิดแผงที่มีเป้าหมาย; console.js goTo เรียกก่อน SupportLayout.setTab
 - help.css `.hp-shot .sm-dockp` แสดงแบบ static ในคู่มือ · คู่มือ 7.16 (FIG md_bar, md_pane · EX md_case, md_mode, md_hide)
 - tests/v282mdl.test.js (21 checks) · release รวม 22 ชุด
+
+## v2.8.3 — แท็บป้อนค่าเดียว (14 ธ.ค. 2569)
+- คำขอ: ยกเลิกคำสั่งป้อนค่าที่ซ้ำ รวมที่เหลือในแท็บป้อนค่าเดียว
+- support-dock PANE={in} เท่านั้น · แท็บ `📝 ป้อนค่า` แท็บเดียว · open('md')→in+p0, open('as')→in+as · onSelect → open('as')
+- support-layout TABS = p0 · p1 · p1a · p2 · as (+ ปุ่ม 3. จุดต่อ) · `SupportLayout.adopt(el,k)` รับ #spMdlPane (p0) และ #spAssign (as) เข้า #spInBody · #smAsLbl อยู่ในแท็บย่อย as
+- support-model: ตัดปุ่ม 🆕 (data-sm=new) · popup `sm-saveonly` popGo ล็อกขั้น 3 · ไม่มี dblclick การ์ดรูปแบบ → popup · loadModel → เด้งแท็บป้อนค่า p1 · Assign ไม่เลือก = คำแนะนำ (ไม่ mirror ช่องระยะ)
+- ปุ่มแท็บย่อยในแผงเรียก setTab ภายใน (ไม่ผ่าน wrapper) — ใช้ได้เมื่อแผงเปิดอยู่
+- tests ปรับ: v252layout · v27model · v28send · v282mdl

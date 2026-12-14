@@ -351,12 +351,12 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
   try{ const U=w.SupportUI, DK=w.SupportDock, SEd=w.SupportEditor; if(U&&DK&&$('spMdlPane')){
       w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl, mode0=U._st.mode;
       DK.open('md'); await sleep(60);
-      FIG.md_bar=shot($('spMdlBar')); FIG.md_pane=shot($('spMdlPane'));
+      FIG.md_bar=shot($('spMdlBar')); FIG.md_pane=shot($('spInTabs'));
       const T=w.SupportEngine.TEMPLATES, mx=()=>{ const st=SEd.state(); return st.rows.reduce((p,x)=>!p||x.v>p.v?x:p,null); };
       d.querySelector('#spMdlPane .sp-mode[data-mode="design"]').click(); await sleep(300);
       d.querySelector('#spMdlPane .sp-tpl[data-tpl="T3"]').click(); await sleep(300);
       const L=U._st.last, m3=mx();
-      EX.md_case=`กดแท็บ 🏗️ สร้าง/แก้ไข Model → คลิกการ์ด “${T.T3.name}” ในแผง → รูป Model เปลี่ยนทันที: ${L.an.model.members.length} Member (${L.mcs.map(x=>x.m.id+' = '+x.m.sec.name).join(' · ')}) · Ratio สูงสุด ${f3(m3.v)} (${m3.t}) ${m3.v<=1?'✅ ผ่าน':'❌ ไม่ผ่าน'}`;
+      EX.md_case=`กดแท็บ 📝 ป้อนค่า → แท็บย่อย 0. รูปแบบ · โหมด → คลิกการ์ด “${T.T3.name}” ในแผง → รูป Model เปลี่ยนทันที: ${L.an.model.members.length} Member (${L.mcs.map(x=>x.m.id+' = '+x.m.sec.name).join(' · ')}) · Ratio สูงสุด ${f3(m3.v)} (${m3.t}) ${m3.v<=1?'✅ ผ่าน':'❌ ไม่ผ่าน'}`;
       d.querySelector('#spMdlPane .sp-mode[data-mode="check"]').click(); await sleep(300);
       const m4=mx(); EX.md_mode=`กด ✍️ ป้อนค่าเองและตรวจสอบ ในแผงเดียวกัน → คงหน้าตัดที่ป้อนไว้ ตรวจใหม่ได้ Ratio สูงสุด ${f3(m4.v)} (${m4.t}) · ข้อความใต้ปุ่มเปลี่ยนเป็นคำอธิบายโหมดตรวจสอบ`;
       EX.md_hide=`การ์ดหัว “ระบบออกแบบ Support เหล็ก” ${d.querySelector('#supportApp .card.sp-hdrgone')?'ถูกซ่อนจากหน้าหลัก':'ยังแสดง'} · หน้าหลักเหลือ: รูป Model 2D (Direct Stiffness) + การ์ดผลตรวจ + รายการคำนวณ`;
@@ -439,7 +439,7 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       FIG.mp_s2=shot(d.querySelector('#smPop .sm-box'));
       SM.popGo(3); await sleep(80); const rec=SM.saveModel(false); await sleep(80);
       const r=rec&&rec.snap.result;
-      EX.mp_case=`ดับเบิลคลิกการ์ด “แบบ 1” → ② ชื่อ “${rec?rec.name:''}” · L1 ${$('sp_p_L1').value} · L2 ${$('sp_p_L2').value} · H ${$('sp_p_H').value} cm · แรงปลายแขนตามตาราง Load Case`;
+      EX.mp_case=`แท็บ 📝 ป้อนค่า → 0. รูปแบบ คลิก “แบบ 1” → ป้อนค่าในแท็บ 1 → 💾 บันทึก Model ชื่อ “${rec?rec.name:''}” · L1 ${$('sp_p_L1').value} · L2 ${$('sp_p_L2').value} · H ${$('sp_p_H').value} cm · แรงปลายแขนตามตาราง Load Case`;
       EX.mp_save=r?`💾 บันทึกแล้ว → ผลล่าสุด ${r.ok?'✅ ผ่าน':'❌ ไม่ผ่าน'} ${r.n} รายการ · Ratio สูงสุด ${f3(r.max)} · เก็บ ${Object.keys(rec.snap.vals).length} ช่องค่า + ${rec.snap.ld.length} ช่องแรง`:'';
       SM.closePop(); const L1=$('sp_p_L1'), l10=L1.value; L1.value='80'; L1.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(300); U.compute(); await sleep(100);
       SM.loadModel(rec.id,true); await sleep(250);

@@ -14,10 +14,10 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  // 1) layout
  const mc=$('spSvg').closest('.card'), kids=[...mc.children].map(e=>e.id||e.tagName);
  ok(mc.contains($('spInTabs'))&&mc.contains($('spParams'))&&mc.contains($('sp_pB')),'ข้อมูลออกแบบ (ระยะ · หน้าตัด · แผ่นยึด) อยู่ในการ์ดแบบจำลอง 2D');
- ok(kids[0]==='H2'&&kids.indexOf('spMdlBar')===1&&kids.indexOf('spInTabs')===2&&kids.indexOf('spAssign')===3,'ลำดับ: หัวการ์ด → แถบ Model → ข้อมูลออกแบบ → แถบ Assign → รูป');
- ok(/Assign/.test($('spInTabs').querySelector('.sp-intitle').textContent),'หัวข้อ “📝 ข้อมูลออกแบบ (Assign)”');
- ok($('spMdlBar').querySelectorAll('[data-sm]').length===4,'แถบ Model: 🆕 สร้าง · 💾 บันทึก · 📂 Model · 🔩 จุดต่อ');
- ok($('spAssign').querySelectorAll('[data-m]').length===d.querySelectorAll('#spParams input').length,'ยังไม่เลือก: Assign แสดงช่องระยะของรูปแบบ');
+ ok(kids[0]==='H2'&&kids.indexOf('spMdlBar')===1&&kids.indexOf('spInTabs')===2&&$('spInBody').contains($('spAssign')),'ลำดับ: หัวการ์ด → แถบ Model → แท็บป้อนค่าเดียว (🎯 ชิ้นที่เลือก เป็นแท็บย่อย) → รูป');
+ ok(/ป้อนค่า/.test($('spInTabs').querySelector('.sp-intitle').textContent)&&/Assign/.test($('spInTabs').querySelector('[data-in="as"]').textContent),'หัวข้อ “📝 ป้อนค่า” + แท็บย่อย 🎯 ชิ้นที่เลือก (Assign)');
+ ok($('spMdlBar').querySelectorAll('[data-sm]').length===3&&!$('spMdlBar').querySelector('[data-sm="new"]'),'แถบ Model: 💾 บันทึก · 📂 Model · 🔩 จุดต่อ (v2.8.3 ยกเลิก 🆕 ที่ป้อนค่าซ้ำ)');
+ ok(!$('spAssign').querySelector('[data-m]')&&/คลิก Member/.test($('spAssign').textContent),'ยังไม่เลือก: แท็บ 🎯 แสดงคำแนะนำ ไม่ซ้ำช่องระยะของแท็บ 1');
  // 2) click member → assign
  const L0=U._st.last, arm=L0.an.model.members.find(m=>m.group==='arm');
  SEd.select('mem:'+arm.id); await sleep(150);
@@ -65,17 +65,15 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const ap=SM.applyJoint(jr.id); await sleep(200);
  ok(ap==='all'&&$('sp_bn').value==='3'&&U._st.lock.sp_bn===true,'📂 ใช้จุดต่อที่บันทึก → Bolt 3 ตัวกลับมา และ 🔒 ล็อก');
  SEd.select(null); await sleep(80);
- // 6) dblclick template card → popup
+ // 6) v2.8.3: เลือกรูปแบบ/ป้อนค่าในแท็บป้อนค่าเดียว → 💾 popup บันทึก (ไม่มีขั้น ①② ซ้ำ)
  const t3=d.querySelector('.sp-tpl[data-tpl="T3"]'); fire(t3,'click'); fire(t3,'dblclick'); await sleep(300);
- ok($('smPop').classList.contains('open')&&SM.step===2&&U._st.tpl==='T3','ดับเบิลคลิกการ์ดแบบ T3 → popup สร้าง Model ขั้น ②');
- ok(!!$('smName')&&$('smMain').querySelectorAll('[data-m]').length>=5&&!!$('smPrev').querySelector('svg'),'ขั้น ②: ชื่อ + ระยะ/แรง/หน้าตัด + รูป 2D ตัวอย่าง');
- const pL1=[...$('smMain').querySelectorAll('[data-m]')].find(m=>$('smPop').__reg[+m.dataset.m]===$('sp_p_L1'));
- pL1.value='70'; ev(pL1,'input'); await sleep(450);
- ok($('sp_p_L1').value==='70'&&U._st.last.cfg.p.L1===70,'แก้ L1 ใน popup = 70 cm → ช่องเดิมและการคำนวณเปลี่ยน');
+ ok(!($('smPop')&&$('smPop').classList.contains('open'))&&U._st.tpl==='T3','ดับเบิลคลิกการ์ดแบบ T3 = ใช้รูปแบบ (ไม่เปิด popup ป้อนค่าซ้ำ)');
+ $('sp_p_L1').value='70'; ev($('sp_p_L1'),'input'); await sleep(450);
+ ok(U._st.last.cfg.p.L1===70,'แก้ L1 ในแท็บ 1 = 70 cm → คำนวณใหม่');
+ fire($('spMdlBar').querySelector('[data-sm="save"]'),'click'); await sleep(150);
+ ok($('smPop').classList.contains('open')&&SM.step===3&&$('smPop').classList.contains('sm-saveonly'),'💾 บันทึก Model → popup ขั้นบันทึกเท่านั้น');
+ SM.popGo(1); await sleep(60); ok(SM.step===3,'popGo(1) ยังอยู่ขั้นบันทึก (ขั้น ①② ถูกยกเลิก)');
  $('smName').value='ขาแขวน T3 ทดสอบ'; ev($('smName'),'input');
- fire(d.querySelector('[data-smstep="1"]'),'click'); await sleep(100);
- ok(d.querySelectorAll('#smMain .sm-tpl').length===5,'ขั้น ①: การ์ดรูปแบบ 5 แบบ');
- SM.popGo(3); await sleep(100);
  ok(/ผลล่าสุด/.test($('smMain').textContent)&&!!d.querySelector('[data-smsave="cur"]')&&!!d.querySelector('[data-smrun]'),'ขั้น ③: สรุป + 💾 บันทึก + ▶ ส่งไปวิเคราะห์');
  fire(d.querySelector('[data-smsave="cur"]'),'click'); await sleep(250);
  let M=SM.list(); ok(M.length===1&&M[0].name==='ขาแขวน T3 ทดสอบ'&&M[0].tpl==='T3'&&M[0].snap.vals.sp_p_L1==='70'&&M[0].snap.result,'💾 บันทึก Model (ชื่อ รูปแบบ ค่า และผลล่าสุด)');
@@ -89,7 +87,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  SM.openLib('m'); await sleep(100);
  ok($('smLib').classList.contains('open')&&$('smLibBody').querySelectorAll('tbody tr').length===1,'📂 คลัง Model แสดง 1 รายการ');
  fire($('smLibBody').querySelector('[data-sla^="open|"]'),'click'); await sleep(400);
- ok(U._st.tpl==='T3'&&$('sp_p_L1').value==='70'&&U._st.last.cfg.p.L1===70&&$('smPop').classList.contains('open')&&SM.step===2,'📂 เปิดแก้ไข → กลับเป็น T3, L1 70 cm แล้วเปิด popup ขั้น ②');
+ ok(U._st.tpl==='T3'&&$('sp_p_L1').value==='70'&&U._st.last.cfg.p.L1===70&&w.SupportDock.cur==='in'&&w.SupportLayout.tab==='p1','📂 เปิดแก้ไข → กลับเป็น T3, L1 70 cm แล้วเด้งแท็บป้อนค่า 1.');
  SM.closePop();
  // 8) dup / export / import / delete
  SM.dupModel(SM.list()[0].id); ok(SM.list().length===2&&/สำเนา/.test(SM.list()[0].name),'📄 สำเนา Model');

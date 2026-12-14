@@ -17,7 +17,7 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(250);
  d.querySelector('.sp-mode[data-mode="design"]').click(); await sleep(350);
  const btn=$('ssBtn'); ok(!!btn&&$('spMdlBar').contains(btn)&&/ส่งค่าไปออกแบบ Anchor/.test(btn.textContent)&&/🚀/.test(btn.textContent),'ปุ่ม 🚀 ส่งค่าไปออกแบบ Anchor อยู่ในแถบ Model');
- ok($('spMdlBar').querySelectorAll('[data-sm]').length===4,'คำสั่ง Model เดิม 4 ปุ่มยังอยู่');
+ ok($('spMdlBar').querySelectorAll('[data-sm]').length===3,'คำสั่ง Model 💾 · 📂 · 🔩 ยังอยู่ (v2.8.3 ยกเลิก 🆕 ที่ซ้ำ)');
  /* ---------- 3. popup ทุกจุด ---------- */
  const pcs=w.SupportUI._st.last.pcs; ok(pcs.length===2,'T3 มี 2 แผ่นยึด');
  btn.click(); await sleep(60);
@@ -82,7 +82,7 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  /* ---------- 7. 3. จุดต่อ อยู่ในรูป Model ---------- */
  w.showAppTab('support'); await sleep(80);
  const SEd=w.SupportEditor, ib=[...d.querySelectorAll('#spInTabs .sp-intab')];
- ok(ib.filter(b=>b.dataset.in).map(b=>b.dataset.in).join(',')==='p1,p1a,p2'&&!!d.querySelector('#spInTabs [data-injt]'),'แท็บข้อมูลออกแบบเหลือ 1 · 1ก · 2 + ปุ่ม “3. จุดต่อ (ดับเบิลคลิกในรูป)”');
+ ok(ib.filter(b=>b.dataset.in).map(b=>b.dataset.in).join(',')==='p0,p1,p1a,p2,as'&&!!d.querySelector('#spInTabs [data-injt]'),'แท็บป้อนค่า 0 · 1 · 1ก · 2 · 🎯 + ปุ่ม “3. จุดต่อ (ดับเบิลคลิกในรูป)”');
  const p3=$('sp_pB').closest('.sp-inpane'); ok(p3&&p3.classList.contains('sp-jtpane'),'การ์ด 3 จุดต่อ ไม่แสดงในแท็บแล้ว (ค่ายังใช้คำนวณ)');
  const pl=d.querySelector('#spSvg [data-plate]');
  ok(!!pl,'รูป Model มีแผ่นยึดให้ดับเบิลคลิก');
@@ -101,20 +101,20 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  if(jh&&w.SupportJoint){ jh.dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true,cancelable:true})); await sleep(150);
   const jp=d.querySelector('.sj-pop.open,#sjPop.open,[id^="sj"].open'); ok(!!jp,'ดับเบิลคลิก 🔩 จุดต่อ '+jh.dataset.joint+' → popup เลือกรูปแบบ Bolt'); const x=d.querySelector('[data-sj="cancel"]'); if(x) x.click(); await sleep(40); }
  else ok(true,'แบบนี้ไม่มีจุดต่อ Bolt ในรูป (ข้าม)');
- /* ---------- 8. แท็บ 📝 ข้อมูลออกแบบ · 🎯 Assign ในแถบ Model (แผงเด้ง) ---------- */
- const DK=w.SupportDock; ok(!!DK&&!!$('smDockTabs')&&$('spMdlBar').contains($('smDockTabs')),'แถบ Model มีแท็บ 📝 ข้อมูลออกแบบ · 🎯 Assign');
+ /* ---------- 8. v2.8.3 แท็บป้อนค่าเดียวในแถบ Model (แผงเด้ง) ---------- */
+ const DK=w.SupportDock; ok(!!DK&&!!$('smDockTabs')&&$('spMdlBar').contains($('smDockTabs'))&&$('smDockTabs').querySelectorAll('[data-dock]').length===1,'แถบ Model มีแท็บ 📝 ป้อนค่า เพียงแท็บเดียว');
  DK.close(); await sleep(20);
- ok(!$('spInTabs').classList.contains('dock-on')&&!$('spAssign').classList.contains('dock-on')&&$('spInTabs').classList.contains('sm-dockp'),'ปิดอยู่: แผงทั้งสองซ่อน รูป Model เต็มการ์ด');
+ ok(!$('spInTabs').classList.contains('dock-on')&&$('spInTabs').classList.contains('sm-dockp')&&$('spInTabs').contains($('spAssign'))&&!$('spAssign').classList.contains('sm-dockp'),'ปิดอยู่: แผงซ่อน รูป Model เต็มการ์ด · 🎯 อยู่ในแผงเดียวกัน');
  d.querySelector('#smDockTabs [data-dock="in"]').click(); await sleep(30);
- ok($('spInTabs').classList.contains('dock-on')&&!$('spAssign').classList.contains('dock-on')&&d.querySelector('#smDockTabs [data-dock="in"]').classList.contains('active')&&!$('smDockX').hidden,'กด 📝 → เด้งแผงข้อมูลออกแบบ (+ ปุ่ม ✕)');
- d.querySelector('#smDockTabs [data-dock="as"]').click(); await sleep(30);
- ok($('spAssign').classList.contains('dock-on')&&!$('spInTabs').classList.contains('dock-on'),'กด 🎯 → สลับเป็นแผง Assign');
- d.querySelector('#smDockTabs [data-dock="as"]').click(); await sleep(30); ok(!DK.cur,'กดแท็บเดิมซ้ำ → ปิดแผง');
+ ok($('spInTabs').classList.contains('dock-on')&&d.querySelector('#smDockTabs [data-dock="in"]').classList.contains('active')&&!$('smDockX').hidden,'กด 📝 → เด้งแผงป้อนค่า (+ ปุ่ม ✕)');
+ d.querySelector('#spInTabs [data-in="as"]').click(); await sleep(30);
+ ok(w.SupportLayout.tab==='as'&&!$('spAssign').classList.contains('sp-tabhide')&&DK.cur==='in','แท็บย่อย 🎯 → แสดงชิ้นที่เลือกในแผงเดียวกัน');
+ d.querySelector('#smDockTabs [data-dock="in"]').click(); await sleep(30); ok(!DK.cur,'กดแท็บเดิมซ้ำ → ปิดแผง');
  const mm=w.SupportUI._st.last.an.model.members[0]; w.SupportEditor.select('mem:'+mm.id); await sleep(80);
- ok(DK.cur==='as'&&$('spAssign').classList.contains('dock-on')&&$('smAsLbl').textContent.length>0,'คลิก Member '+mm.id+' ในรูป → แผง Assign เด้งเอง ป้าย: '+$('smAsLbl').textContent);
+ ok(DK.cur==='in'&&w.SupportLayout.tab==='as'&&$('smAsLbl').textContent.length>0&&!!$('spAssign').querySelector('[data-m]'),'คลิก Member '+mm.id+' ในรูป → แผงป้อนค่าเด้ง แท็บ 🎯 ป้าย: '+$('smAsLbl').textContent);
  w.SupportEditor.select(null); await sleep(30);
  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await sleep(30); ok(!DK.cur,'Esc → ปิดแผง');
- w.SupportLayout.setTab('p2'); await sleep(30); ok(DK.cur==='in','เลือกแท็บข้อมูล (หรือ goTo ช่องค่า) → เด้งแผงข้อมูลออกแบบ'); DK.close();
+ w.SupportLayout.setTab('p2'); await sleep(30); ok(DK.cur==='in','เลือกแท็บข้อมูล (หรือ goTo ช่องค่า) → เด้งแผงป้อนค่า'); DK.close();
  ok(!errors.length,'ไม่มี error: '+errors.slice(0,3).join(' | '));
  console.log(fails?`${fails} FAIL`:'ALL PASS'); process.exit(fails?1:0);
 })().catch(e=>{ console.log('FAIL exception '+e.stack); process.exit(1); });

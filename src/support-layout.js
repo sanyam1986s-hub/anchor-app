@@ -13,7 +13,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f3=v=>isFinite(v)?(+v).toFixed(3):'—';
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
-const TABS=[['p1','📏','1. ระยะ · จุดยึด · น้ำหนัก'],['p1a','🧮','1ก. Load Case · Combination · แรงบน Member'],['p2','🔩','2. วัสดุ · หน้าตัดเหล็ก']];
+/* v2.8.3: แท็บป้อนค่าเดียว — 0. รูปแบบ·โหมด (เดิมการ์ดหัว) และ 🎯 ชิ้นที่เลือก (เดิมแผง Assign) รวมเข้ามาเป็นแท็บย่อย */
+const TABS=[['p0','🏗️','0. รูปแบบ · โหมด'],['p1','📏','1. ระยะ · จุดยึด · น้ำหนัก'],['p1a','🧮','1ก. Load Case · Combination · แรงบน Member'],['p2','🔩','2. วัสดุ · หน้าตัดเหล็ก'],['as','🎯','ชิ้นที่เลือก (Assign)']];
 /* v2.8: 3. จุดต่อ (แผ่นยึด · รอยเชื่อม · Bolt) ย้ายเข้าไปในรูป Model — ดับเบิลคลิกแผ่นยึด ▭ / 🔩 ในรูป → หน้าแก้ไข + เลือกรูปแบบของจุดนั้น
    การ์ดเดิมยังอยู่ (ซ่อน) เพื่อเก็บค่าที่ใช้คำนวณ — หน้าแก้ไขใช้ช่องสะท้อน (mirror) ของการ์ดนี้ */
 const JT=['p3','🧷','3. จุดต่อ · แผ่นยึด · รอยเชื่อม · Bolt'];
@@ -37,8 +38,8 @@ function build(){
   const cards={p1:cardWith('#spParams'),p1a:$('spLoadDefs'),p2:cardWith('#sp_mat'),p3:cardWith('#sp_pB')};
   if(Object.values(cards).some(c=>!c)) return false;
   const box=document.createElement('div'); box.className='sp-intabs'; box.id='spInTabs';
-  box.innerHTML=`<div class="sp-inhead"><b class="sp-intitle">📝 ข้อมูลออกแบบ (Assign)</b>
-     <div class="sp-inbar" role="tablist">${TABS.map(([k,ic,t])=>`<button type="button" class="sp-intab" role="tab" data-in="${k}" data-tip="${esc(t)}|แสดงเฉพาะการ์ดนี้ — ค่าที่ป้อนในแท็บอื่นยังใช้คำนวณตามเดิม"><span>${ic}</span> ${esc(t)}</button>`).join('')}<button type="button" class="sp-intab sp-injt" data-injt="1" data-tip="3. จุดต่อ อยู่ในรูป Model|ดับเบิลคลิกแผ่นยึด ▭ / รอยเชื่อม หรือสัญลักษณ์ 🔩 ในรูป → หน้าแก้ไข: ① เลือกรูปแบบของจุดนั้น ② ป้อน/แก้ค่า ③ ตรวจ · ใช้ — กดปุ่มนี้เพื่อเปิดแผ่นยึดจุดแรก"><span>${JT[1]}</span> ${esc(JT[2])} <small>(ดับเบิลคลิกในรูป)</small></button></div>
+  box.innerHTML=`<div class="sp-inhead"><b class="sp-intitle">📝 ป้อนค่า</b>
+     <div class="sp-inbar" role="tablist">${TABS.map(([k,ic,t])=>`<button type="button" class="sp-intab" role="tab" data-in="${k}" data-tip="${esc(t)}|แสดงเฉพาะการ์ดนี้ — ค่าที่ป้อนในแท็บอื่นยังใช้คำนวณตามเดิม"><span>${ic}</span> ${esc(t)}${k==='as'?' <small id="smAsLbl"></small>':''}</button>`).join('')}<button type="button" class="sp-intab sp-injt" data-injt="1" data-tip="3. จุดต่อ อยู่ในรูป Model|ดับเบิลคลิกแผ่นยึด ▭ / รอยเชื่อม หรือสัญลักษณ์ 🔩 ในรูป → หน้าแก้ไข: ① เลือกรูปแบบของจุดนั้น ② ป้อน/แก้ค่า ③ ตรวจ · ใช้ — กดปุ่มนี้เพื่อเปิดแผ่นยึดจุดแรก"><span>${JT[1]}</span> ${esc(JT[2])} <small>(ดับเบิลคลิกในรูป)</small></button></div>
      <button type="button" class="sp-intog" data-intog="1" data-tip="ซ่อน / แสดงข้อมูลออกแบบ|ย่อเมนูเพื่อดูแบบจำลองและผลตรวจได้กว้างขึ้น"></button></div>
    <div class="sp-inbody" id="spInBody"></div>`;
   /* v2.7: ข้อมูลออกแบบอยู่ในการ์ดแบบจำลองและผลวิเคราะห์ 2D (ใต้หัวการ์ด) */
@@ -75,6 +76,9 @@ function setTab(k,quiet){ if(k==='p3'){ if(!quiet) openJoint(2); return; } if(!T
   document.querySelectorAll('#spInTabs .sp-intab').forEach(b=>{ const on=b.dataset.in===k; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
   document.querySelectorAll('#spInBody > .sp-inpane').forEach(c=>c.classList.toggle('sp-tabhide',c.dataset.inpane!==k));
   if(!open&&!quiet) setOpen(true); }
+/* v2.8.3: รับแผง (สร้างโดยโมดูลอื่น) เข้าเป็นแท็บย่อยของแท็บป้อนค่าเดียว */
+function adopt(el,k){ const body=$('spInBody'); if(!body||!el) return false; el.dataset.inpane=k; el.classList.add('sp-inpane'); el.classList.remove('sm-dockp','dock-on');
+  if(k==='p0') body.prepend(el); else body.appendChild(el); el.classList.toggle('sp-tabhide',k!==tab); return true; }
 function setOpen(v,quiet){ open=!!v; if(!quiet) LS.set('spInOpen',open?'1':'0'); const b=$('spInTabs'); if(!b) return;
   b.classList.toggle('closed',!open); const t=b.querySelector('.sp-intog'); if(t) t.textContent=open?'▲ ซ่อน':'▼ แสดง'; }
 function setView(v,quiet){ view=v==='full'?'full':'brief'; if(!quiet) LS.set('spResView',view);
@@ -102,5 +106,5 @@ function brief(){
 }
 function init(){ if(!build()){ let n=0; const t=setInterval(()=>{ if(build()||++n>40) clearInterval(t); },100); } }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
-window.SupportLayout={openJoint,setTab,setOpen,setView,brief,get tab(){ return tab; },get open(){ return open; },get view(){ return view; }};
+window.SupportLayout={openJoint,adopt,setTab,setOpen,setView,brief,get tab(){ return tab; },get open(){ return open; },get view(){ return view; }};
 })();

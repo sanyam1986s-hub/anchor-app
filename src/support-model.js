@@ -42,8 +42,7 @@ function build(){
   const c=card(); if(!c||$('spMdlBar')) return !!$('spMdlBar');
   const h=c.querySelector('h2'); if(!h) return false;
   const bar=document.createElement('div'); bar.id='spMdlBar'; bar.className='sm-bar';
-  bar.innerHTML=`<button type="button" class="action-btn" data-sm="new" data-tip="สร้าง Model|popup 3 ขั้น: ① เลือกรูปแบบ ② ตั้งชื่อ + ป้อนระยะ แรง หน้าตัด ③ บันทึก แล้วส่งไปวิเคราะห์ (หรือดับเบิลคลิกการ์ดรูปแบบ)">🆕 สร้าง / แก้ Model</button>
-    <button type="button" class="action-btn" data-sm="save" data-tip="บันทึก Model|บันทึกค่าทั้งหมดของ Model นี้ (ระยะ แรง หน้าตัด แผ่นยึด จุดต่อ ค่าที่ 🔒) ไว้ในเครื่อง">💾 บันทึก Model</button>
+  bar.innerHTML=`<button type="button" class="action-btn" data-sm="save" data-tip="บันทึก Model|บันทึกค่าทั้งหมดของ Model นี้ (ระยะ แรง หน้าตัด แผ่นยึด จุดต่อ ค่าที่ 🔒) ไว้ในเครื่อง">💾 บันทึก Model</button>
     <button type="button" class="action-btn" data-sm="lib" data-tip="Model ที่บันทึกไว้|เลือก Model เก่ามาแก้ไขและออกแบบอีกครั้ง · ทำสำเนา · ลบ · Export / Import ไฟล์">📂 Model ที่บันทึกไว้ <b class="sm-n" id="smN"></b></button>
     <button type="button" class="action-btn" data-sm="jlib" data-tip="จุดต่อที่บันทึกไว้|เรียกรูปแบบ Bolt จุดต่อที่บันทึกไว้มาใช้กับ Model นี้">🔩 จุดต่อที่บันทึกไว้ <b class="sm-n" id="smJN"></b></button>
     <span class="sm-cur" id="smCur"></span>`;
@@ -73,8 +72,8 @@ function assign(){
   const chip=worst?`<span class="sm-r ${worst.v>1+1e-9?'ng':worst.v>0.9?'w':'ok'}">Ratio ${f3(worst.v)} ${worst.v>1+1e-9?'❌':'✅'}</span>`:'';
   const btns=`<button type="button" class="action-btn primary" data-as="full" data-tip="ตั้งค่าเต็มจอ 3 ขั้น|① เลือกรูปแบบ ② ป้อน/แก้ค่า ③ ตรวจสอบ แล้วใช้ในแบบ (หรือดับเบิลคลิกชิ้นส่วน)">⚙️ ตั้งค่า 3 ขั้น (ดับเบิลคลิก)</button>`;
   let body='', title='';
-  if(!sel||!l){ title='🎯 Assign — คลิก Member / แผ่นยึด / 🔩 จุดต่อ ในรูปเพื่อกำหนดค่า';
-    body=`<div class="ae-fs">${[...document.querySelectorAll('#spParams input')].map(i=>mirrorEl(i,null,a.__reg)).join('')}</div>`; }
+  if(!sel||!l){ title='🎯 ยังไม่ได้เลือกชิ้นส่วน';   // v2.8.3: ไม่สะท้อนช่องระยะซ้ำกับแท็บ 1.
+    body=`<p class="hint">คลิก Member / แผ่นยึด / 🔩 จุดต่อ ในรูป Model → แท็บนี้แสดงช่องค่าของชิ้นนั้น · ดับเบิลคลิก = หน้าแก้ไขเต็มจอ 3 ขั้น (เลือกรูปแบบ · หน้าตัดประหยัด ±2 · ตรวจ) · ระยะ แรง วัสดุ ป้อนในแท็บ 1 · 1ก · 2</p>`; }
   else { const [t,id]=sel.split(':'), md=l.an.model;
     if(jn){ const j=jointOf(l,jn); title=`🎯 Assign: 🔩 ${esc(j?j.label:'จุดต่อ '+jn)}`;
       body=`<div class="ae-fs">${['sp_bd','sp_bn','sp_btp','sp_bg','sp_pf'].map(k=>mirror(k,null,a.__reg)).join('')}</div><div class="sm-jrow"><button type="button" class="action-btn" data-sj-open="${esc(jn)}">🔩 รูปแบบ Bolt / พิกัด (popup 2 ขั้น)</button><span class="hint" >${esc((($('sjSum')||{}).textContent)||'')}</span></div>${jointPresetsHtml(j&&j.type)}`; }
@@ -93,8 +92,8 @@ function assign(){
 
 /* ---------- popup สร้าง Model 3 ขั้น ---------- */
 function popEl(){ let p=$('smPop'); if(p) return p;
-  p=document.createElement('div'); p.id='smPop'; p.className='sm-pop'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','สร้าง / แก้ Model');
-  p.innerHTML=`<div class="sm-box"><div class="sm-head"><b>🏗️ สร้าง / แก้ Model Support</b><span class="ae-sp"></span><button type="button" class="action-btn" data-smp="close">✖ ปิด</button></div>
+  p=document.createElement('div'); p.id='smPop'; p.className='sm-pop sm-saveonly'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','สร้าง / แก้ Model');
+  p.innerHTML=`<div class="sm-box"><div class="sm-head"><b>💾 บันทึก Model Support</b><span class="ae-sp"></span><button type="button" class="action-btn" data-smp="close">✖ ปิด</button></div>
     <div class="se-steps">${[[1,'① เลือกรูปแบบ'],[2,'② ตั้งชื่อ + ป้อนค่า'],[3,'③ 💾 บันทึก · ▶ วิเคราะห์']].map(([n,t])=>`<button type="button" class="se-step" data-smstep="${n}">${t}</button>`).join('')}</div>
     <div class="sm-body"><div class="sm-main" id="smMain"></div><div class="sm-prev"><div id="smPrev" class="sm-svg"></div><div id="smVer" class="sm-ver"></div></div></div>
     <div class="se-stnav"><button type="button" class="action-btn" data-smgo="-1">◀ ก่อนหน้า</button><span class="hint" id="smMsg"></span><button type="button" class="action-btn primary" data-smgo="1">ถัดไป ▶</button></div></div>`;
@@ -113,7 +112,8 @@ function popEl(){ let p=$('smPop'); if(p) return p;
   return p; }
 function openPop(n){ const p=popEl(); p.classList.add('open'); document.documentElement.classList.add('ae-lock'); popGo(n||1); }
 function closePop(){ const p=$('smPop'); if(!p) return; p.classList.remove('open'); if(!($('seFull')&&$('seFull').classList.contains('open'))) document.documentElement.classList.remove('ae-lock'); }
-function popGo(n){ popStep=Math.min(3,Math.max(1,n|0)); render(); }
+/* v2.8.3: popup เหลือขั้นบันทึกเท่านั้น — เลือกรูปแบบ/ป้อนค่า ทำในแท็บ 📝 ป้อนค่า (ไม่ซ้ำ) */
+function popGo(n){ popStep=3; render(); }
 function render(){
   const p=$('smPop'); if(!p||!p.classList.contains('open')) return; const u=U(), l=u&&u._st&&u._st.last, SE=window.SupportEngine; p.__reg=[];
   p.querySelectorAll('[data-smstep]').forEach(b=>b.classList.toggle('active',+b.dataset.smstep===popStep));
@@ -167,7 +167,7 @@ function saveModel(asNew){
   paintBar(); render(); return rec; }
 function loadModel(id,stay){ const m=LS.get(KM).find(x=>x.id===id); if(!m) return false;
   const ok=U().restore(m.snap); if(!ok) return false; cur={id:m.id,name:m.name}; msg=`📂 เปิด “${esc(m.name)}” — แก้ค่าแล้วกด ▶ วิเคราะห์ หรือ 💾 บันทึก`;
-  closeLib(); if(!stay) openPop(2); paintBar(); assign(); return true; }
+  closeLib(); if(!stay&&window.SupportDock){ SupportDock.open('in'); if(window.SupportLayout) SupportLayout.setTab('p1',true); } paintBar(); assign(); return true; }
 function dupModel(id){ const M=LS.get(KM), m=M.find(x=>x.id===id); if(!m) return; const c=JSON.parse(JSON.stringify(m)); c.id=uid(); c.name=m.name+' (สำเนา)'; c.t=Date.now(); M.unshift(c); LS.set(KM,M); paintBar(); renderLib(); }
 function delModel(id){ LS.set(KM,LS.get(KM).filter(x=>x.id!==id)); if(cur.id===id) cur={id:null,name:''}; paintBar(); renderLib(); }
 function download(name,obj){ try{ const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); return true; }catch(e){ return false; } }
@@ -232,7 +232,6 @@ function hookCompute(){ if(!window.SupportLoads||SupportLoads.__sm) return; Supp
 function init(){ hookCompute();
   const go=()=>{ if(build()){ if(ED()&&ED().onSelect) ED().onSelect(()=>assign()); return true; } return false; };
   if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>50) clearInterval(t); },100); }
-  document.addEventListener('dblclick',e=>{ const t=e.target.closest&&e.target.closest('#supportApp .sp-tpl'); if(!t) return; e.preventDefault(); setTimeout(()=>openPop(2),0); });
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
 window.SupportModel={openPop,closePop,popGo,openLib,closeLib,saveModel,loadModel,dupModel,delModel,exportAll,importText,saveJoint,applyJoint,delJoint,assign,

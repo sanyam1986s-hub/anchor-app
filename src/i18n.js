@@ -151,6 +151,7 @@ const D={
 'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
 'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
 /* ---- v2.8.2 แท็บสร้าง/แก้ไข Model ---- */
+'📝 ป้อนค่า':'📝 Design input','0. รูปแบบ · โหมด':'0. Type · mode','ชิ้นที่เลือก (Assign)':'Selected part (Assign)','ยังไม่ได้เลือกชิ้นส่วน':'No part selected','บันทึก Model Support':'Save Support Model','รูปแบบโครงสร้าง · โหมดการทำงาน — ระบบออกแบบ Support เหล็ก':'Structure type · working mode — Steel Support design system','คลิก = ใช้รูปแบบนี้และคำนวณใหม่ทันที':'click = use this type and recompute',
 'สร้าง / แก้ไข Model — ระบบออกแบบ Support เหล็ก':'Create / edit Model — Steel Support design system','สร้าง/แก้ไข Model':'Create/edit Model','สร้าง Model 3 ขั้น':'Create Model (3 steps)','โหมดการทำงาน · พิมพ์':'Working mode · print','คลิก = ใช้รูปแบบนี้ · ดับเบิลคลิก = สร้าง Model 3 ขั้น':'click = use this type · double-click = create Model in 3 steps',
 /* ---- v2.8.1 หน้าตัดประหยัด ±2 ---- */
 'ประหยัดสุด':'Most economical','ไม่มีขนาดที่ผ่าน':'No passing size',

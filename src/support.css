@@ -517,3 +517,13 @@ body.ss-lock{overflow:hidden}
 .sm-mdsec h4{margin:8px 0 6px;font-size:13px;color:var(--navy2)}.sm-mdsec h4 small{font-weight:400;color:#6b7785;margin-left:6px}
 .sm-mdlpane .sp-modebar{margin:4px 0 2px}.sm-mdlpane #spModeHint{margin:6px 0 0}
 @media print{#supportApp .card.sp-hdrgone{display:none!important}}
+
+/* ===== v2.8.3 แท็บป้อนค่าเดียว ===== */
+.sp-inbody>.sp-inpane.sp-tabhide{display:none!important}
+#spInTabs.sm-dockp .sp-intog{display:none}
+.sp-inbody>#spAssign{margin:0;border-radius:0 0 10px 10px}
+.sp-inbody>#spMdlPane{border:0;box-shadow:none;margin:0}
+.sp-intab small#smAsLbl{color:#e0218a;font-weight:400;max-width:160px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+.sp-intab.active small#smAsLbl{color:#ffd1ea}
+.sm-pop.sm-saveonly .se-steps,.sm-pop.sm-saveonly [data-smgo]{display:none!important}
+@media print{.sp-inbody>#spMdlPane,.sp-inbody>#spAssign{display:none!important}}
