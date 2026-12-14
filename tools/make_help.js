@@ -347,6 +347,34 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
       w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.5 fig error',e&&e.stack); }
+  /* ---------- v2.6 แผ่นรวม A + D · ดับเบิลคลิกแก้ไขทางเลือก ---------- */
+  try{ const U=w.SupportUI, SEn=w.SupportEngine; if(U&&U.mergeInfo){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;
+      d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(250);
+      const hEl=$('sp_p_H'), h0=hEl.value, g0=U.mergeInfo().gap;
+      hEl.value='20'; hEl.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(300); U.compute(); await sleep(150);
+      const mi=U.mergeInfo(), L=U._st.last, p=L.pcs[0];
+      if(p&&p.merged){ const c=p.w.combo, RA=L.an.res[c.id].reactions.A, RD=L.an.res[c.id].reactions.D, yc=p.pl.yc, pc=p.w.pc;
+        EX.m_case=`T1 แขน ${L.mcs[0].m.sec.name} + Tie · L1 = ${$('sp_p_L1').value} cm · L2 = ${$('sp_p_L2').value} cm · ลด H จาก ${h0} เป็น <b>20 cm</b> · แผ่น A ${L.cfg.plate.B}×${L.cfg.plate.N} cm @ y = 0 · แผ่น D ${L.cfg.plate2.B}×${L.cfg.plate2.N} cm @ y = 20`;
+        EX.m_gap=`เดิม H ${h0} cm: g = ${g0.toFixed(1)} cm (แยกได้) → H 20 cm: g = max(0 − ${L.cfg.plate.N}/2, 20 − ${L.cfg.plate2.N}/2) − min(0 + ${L.cfg.plate.N}/2, 20 + ${L.cfg.plate2.N}/2) = <b>${mi.gap.toFixed(1)} cm</b> → ซ้อนกัน ใช้แผ่นรวมอัตโนมัติ · ชิ้นส่วนครอบ y = ${mi.lo.toFixed(1)} ถึง ${mi.hi.toFixed(1)} cm → y<sub>c</sub> = ${yc.toFixed(2)} cm`;
+        EX.m_combo=c.id+' '+(c.name||'');
+        EX.m_sum=`A: R<sub>x</sub> ${f0(RA.Rx)}, R<sub>y</sub> ${f0(RA.Ry)}, M ${f0(RA.Mz||0)} · D: R<sub>x</sub> ${f0(RD.Rx)}, R<sub>y</sub> ${f0(RD.Ry)}, M ${f0(RD.Mz||0)} → P = ${f0(RA.Rx)} + (${f0(RD.Rx)}) = ${f0(p.w.pf.P)} kg · V = |${f0(RA.Ry)} + ${f0(RD.Ry)}| = ${f0(p.w.pf.V)} kg · M = |${f0((RA.Mz||0)+(RD.Mz||0))} − [(0 − ${yc.toFixed(2)})×${f0(RA.Rx)} + (20 − ${yc.toFixed(2)})×(${f0(RD.Rx)})]| = <b>${f0(p.w.pf.M)} kg·cm</b> (= H×R<sub>x</sub> = 20 × ${f0(Math.abs(RD.Rx))} แรงคู่ Tie–แขน)`;
+        EX.m_res=`${p.pl.B}×${p.pl.N} cm · Anchor ${2*p.pl.nPerRow} ดอก · T<sub>u</sub> แถวดึง ${f0(pc.Tu)} kg → ${f0(p.w.Tanc)} kg/ดอก · t<sub>b</sub> ${pc.tb.toFixed(3)} cm · t<sub>t</sub> ${pc.tt.toFixed(3)} cm → t<sub>req</sub> ${pc.treq.toFixed(3)} cm ≤ ${p.pl.tp} cm (${(p.pl.tp*10).toFixed(0)} มม.) · Ratio แผ่น ${f3(pc.ratio)} · รอยเชื่อม (วิกฤตที่ ${p.w.wc.part}) ${f3(p.w.wc.ratio)} ✅`;
+        const C=U.mergeCompare(); EX.m_cmp=`แยก 2 แผ่น ${C.S.txt} Ratio ${f3(C.S.ratio)} · ${C.S.nA} ดอก · ${C.S.kg.toFixed(2)} kg  |  แผ่นรวม ${C.M.txt} Ratio ${f3(C.M.ratio)} · ${C.M.nA} ดอก · ${C.M.kg.toFixed(2)} kg`;
+        FIG.m_cmp=shot($('spMergeCmp')); FIG.m_plan=svgFig('spSvg',560);
+        $('spMergeCmp').querySelector('[data-spm="0"]').click(); await sleep(250);
+        EX.m_split=`ได้ 2 แผ่นเดิม (${U._st.last.pcs.map(x=>x.node+' '+x.pl.B+'×'+x.pl.N).join(', ')}) แต่มีคำเตือน “ซ้อนกัน ${(-mi.gap).toFixed(1)} cm” ให้ลด N หรือเพิ่ม H`;
+        $('sp_merge').value=''; }
+      hEl.value=h0; hEl.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(200);
+      const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
+      w.showAppTab('anchor'); await sleep(60); }
+    const AL=w.AnchorLayout, AE=w.AnchorEditor; if(AL&&AL.editOption&&AE){ w.update(); AL.designOptions(); await sleep(30); const S=AL.options();
+      if(S&&S.list.length){ const i=Math.max(0,S.list.findIndex(o=>!o.auto)), o=S.list[i];
+        AL.editOption(i); await sleep(60); FIG.o_edit=shot($('aeOptBar'));
+        EX.o_edit=`ดับเบิลคลิกการ์ด “${o.pat} ${o.n}×${o.size} h<sub>ef</sub> ${f1(o.hef)} DCR ${f3(o.dcr)}” → หน้าแก้ไขเปิดด้วย ${o.n} × ${o.size} · ปรับค่าแล้วกด 🔄 ดู DCR ใหม่ · กด ↩ ยกเลิก กลับเป็นแบบเดิม หรือ ✔ ใช้ในแบบ`;
+        const cb=[...$('aeOptBar').querySelectorAll('[data-aeb]')].find(b=>/ยกเลิก/.test(b.textContent)); if(cb) cb.click(); await sleep(40); if(AE.isOpen) AE.close(true);
+        ($('lyOpts').querySelector('[data-opt="close"]')||{click(){}}).click(); } }
+  }catch(e){ console.log('v2.6 fig error',e&&e.stack); }
   /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
   try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */

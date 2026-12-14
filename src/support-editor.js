@@ -16,11 +16,11 @@ let sel=null, ed=null, viewer=null, moved=[], ph=null, dirty=false, lastChk=null
 const L=()=>(window.SupportUI&&SupportUI._st&&SupportUI._st.last)||null;
 function partTH(k){ if(!k) return ''; const [t,id]=k.split(':'); const l=L();
   if(t==='mem'){ const m=l&&l.an.model.members.find(x=>x.id===id); const gl=m&&window.SupportEngine?((SupportEngine.TEMPLATES[l.cfg.tpl]||{}).groups||{})[m.group]:''; return `Member ${id}${gl?' — '+gl:''}${m?' ('+m.sec.name+')':''}`; }
-  if(t==='plate'){ const p=l&&(l.an.model.plates||[]).find(x=>x.node===id); return p?p.label:'แผ่นยึดจุด '+id; }
+  if(t==='plate'){ const m=l&&(l.pcs||[]).find(x=>x.merged&&(x.nodes||[]).includes(id)); if(m) return m.label; const p=l&&(l.an.model.plates||[]).find(x=>x.node===id); return p?p.label:'แผ่นยึดจุด '+id; }
   return k; }
 
 function viewers(){ const v=[]; try{ if(window.SupportUI&&SupportUI._viewer3) v.push(SupportUI._viewer3()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
-function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=k=>select(k); v.onDbl=k=>open(k); }
+function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=k=>select(k); v.onDbl=k=>open(k); v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(); return true; }; }
 function select(k){
   sel=k||null; const svg=$('spSvg'); if(svg) svg.classList.toggle('sp-selon',!!sel);
   if(window.SupportUI&&SupportUI._draw) SupportUI._draw();
@@ -32,13 +32,13 @@ function svgEv(e){
   if(jh){ e.preventDefault(); if(e.type==='dblclick'&&window.SupportJoint) SupportJoint.open(jh.dataset.joint); else { const l=L(), jj=l&&l.an.model.joints.find(x=>x.node===jh.dataset.joint); if(jj) select('mem:'+jj.member); } return; }
   const m=e.target.closest&&e.target.closest('.sp-mhit'), p=e.target.closest&&e.target.closest('.sp-phit');
   const k=m?'mem:'+m.dataset.mem:(p?'plate:'+p.dataset.plate:null);
-  if(e.type==='dblclick'){ if(k){ e.preventDefault(); open(k); } return; }
+  if(e.type==='dblclick'){ e.preventDefault(); if(k) open(k); else if(!(ed&&ed.classList.contains('open'))) open(); return; }
   select(k);
 }
 function wire(){ const s=$('spSvg'); if(s&&!s.dataset.se){ s.dataset.se='1'; s.addEventListener('click',svgEv); s.addEventListener('dblclick',svgEv); }
   const card=s&&s.closest('.card'), h=card&&card.querySelector('h2');
   if(h&&!h.querySelector('.ae-open-btn')) h.insertAdjacentHTML('beforeend','<button type="button" class="ae-open-btn" data-se-open="1" data-tip="เปิดหน้าแก้ไขเต็มจอ|แก้หน้าตัด Member แรงบน Member และแผ่นยึด — ผัง 2D/3D และ Ratio อัปเดตทันที · ปรับอัตโนมัติได้ก่อนปิด">🔍 เปิดหน้าแก้ไขเต็มจอ</button>');
-  if(s&&!document.querySelector('.se-hint')) s.insertAdjacentHTML('beforebegin','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิก = เปิดหน้าแก้ไขเต็มจอ</p>');
+  if(s&&!document.querySelector('.se-hint')) s.insertAdjacentHTML('beforebegin','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นนั้น · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขทั้งโครง</p>');
   viewers().forEach(hook);
 }
 
@@ -65,8 +65,10 @@ function propsHtml(){
      ${joint}<div class="ae-grp"><h4>📏 ระยะ/รูปแบบ</h4><div class="ae-fs">${params}</div></div>`;
   }
   if(t==='plate'){
-    const ids=id==='A'?['sp_pB','sp_pN','sp_ptp','sp_pmat','sp_ped','sp_ped2','sp_pn','sp_w','sp_fexx']:['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'];
-    return `<div class="ae-grp on"><h4>▭ ${esc(partTH(sel))}</h4><div class="ae-fs">${ids.map(k=>mirror(k)).join('')}</div></div>
+    const MG=(l&&l.pcs&&l.pcs[0]&&l.pcs[0].merged)?l.pcs[0]:null;
+    const ids=MG?['sp_mB','sp_mN','sp_mtp','sp_mn','sp_pmat','sp_ped','sp_ped2','sp_w','sp_fexx']:id==='A'?['sp_pB','sp_pN','sp_ptp','sp_pmat','sp_ped','sp_ped2','sp_pn','sp_w','sp_fexx']:['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'];
+    const mb=$('sp_merge')?`<div class="sp-mbtns"><button type="button" class="action-btn" data-spm="1">🔗 รวมเป็นแผ่นเดียว</button><button type="button" class="action-btn" data-spm="0">↔ แยกกลับเป็น 2 แผ่น</button><button type="button" class="action-btn" data-spm="">⚙️ อัตโนมัติ</button></div>`:'';
+    return `<div class="ae-grp on"><h4>▭ ${esc(partTH(sel))}</h4><div class="ae-fs">${ids.map(k=>mirror(k)).join('')}</div>${mb}</div>
       <div class="ae-grp"><h4>🧱 คอนกรีต</h4><div class="ae-fs">${mirror('sp_fc',"f'c คอนกรีต (ksc)")}${['sp_ha','sp_cedge','sp_a2a1'].map(k=>mirror(k)).join('')}</div></div>`;
   }
   return `<p class="hint">คลิก Member หรือแผ่นยึดในผัง 2D / ภาพ 3D เพื่อเลือกชิ้นส่วนที่จะแก้</p><div class="ae-grp"><h4>📏 ระยะ/รูปแบบ</h4><div class="ae-fs">${params}</div></div>`;
@@ -144,7 +146,7 @@ function updTag(flash){ const u=$('seUpd'); if(!u) return;
   u.className='ae-upd '+(c.ok?'ok':'ng')+(flash?' flash':''); u.textContent=`🔄 ตรวจล่าสุด ${hh} · `+(c.ok?`✅ ผ่าน ${c.n}/${c.n} รายการ`:`❌ ไม่ผ่าน ${c.bad}/${c.n} รายการ`)+` · Ratio สูงสุด ${f3(c.max)}`;
   if(flash){ setTimeout(()=>u.classList.remove('flash'),900); } }
 /* ปรับอัตโนมัติ: ปลดล็อก 🔓 เฉพาะช่องของรายการที่ไม่ผ่าน (ค่าที่ผ่านอยู่แล้วคงไว้) แล้วใช้โหมดวิเคราะห์และออกแบบ */
-const LOCK_OF={'plate:A':['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_w'],'plate:D':['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'],joint:['sp_bd','sp_bn','sp_btp','sp_pf']};
+const LOCK_OF={'plate:A':['sp_mB','sp_mN','sp_mtp','sp_mn','sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_w'],'plate:D':['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w'],joint:['sp_bd','sp_bn','sp_btp','sp_pf']};
 const lockKey=k=>/^joint:/.test(k)?'joint':k;
 function auto(){
   const U=window.SupportUI; if(U&&U._st&&U._st.lock){ state().bad.forEach(x=>(LOCK_OF[lockKey(x.k)]||[]).forEach(id=>{ delete U._st.lock[id]; })); if(window.SupportConn&&SupportConn.paintLocks) SupportConn.paintLocks(); }

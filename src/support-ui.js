@@ -152,7 +152,16 @@ function buildTplInputs(){
      <div class="field"><label>B (cm)</label><input type="number" id="sp_qB" value="15" step="1"></div>
      <div class="field"><label>N (cm)</label><input type="number" id="sp_qN" value="20" step="1"></div>
      <div class="field"><label>t<sub>p</sub></label><select id="sp_qtp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.2)}</select></div></div>
-     <div class="row3"><div class="field"><label>Anchor ต่อแถว (2 แถว)</label><select id="sp_qn">${opts([1,2],1)}</select></div></div>`:'';
+     <div class="row3"><div class="field"><label>Anchor ต่อแถว (2 แถว)</label><select id="sp_qn">${opts([1,2],1)}</select></div></div>
+     <div class="sp-merge" id="spMergeIn" data-on="0"><h3>🔗 แผ่นรวม A + D (แผ่นเดียว รับแรง 2 จุด)</h3><input type="hidden" id="sp_merge" value="">
+     <div class="sp-mstat" id="spMergeStat">—</div>
+     <div class="sp-mfs"><div class="row3"><div class="field"><label>B (cm)</label><input type="number" id="sp_mB" value="20" step="1"></div>
+     <div class="field"><label>N (cm)</label><input type="number" id="sp_mN" value="60" step="1"></div>
+     <div class="field"><label>t<sub>p</sub></label><select id="sp_mtp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.6)}</select></div></div>
+     <div class="row3"><div class="field"><label>Anchor ต่อแถว (2 แถว)</label><select id="sp_mn">${opts([1,2,3,4],2)}</select></div></div></div>
+     <div class="sp-mbtns"><button type="button" class="action-btn" data-spm="1" data-tip="รวมเป็นแผ่นเดียว|ใช้แผ่นเหล็กแผ่นเดียวยึดทั้งจุด A และ D — แรงทั้ง 2 จุดตามตำแหน่งจริงรวมเข้าศูนย์กลางแผ่น แล้วออกแบบแผ่น + Anchor ทุก Load Combination">🔗 รวมเป็นแผ่นเดียว</button>
+     <button type="button" class="action-btn" data-spm="0" data-tip="แยกกลับเป็น 2 แผ่น|กลับไปใช้แผ่น A และแผ่น D แยกกัน (ค่าเดิมของแต่ละแผ่นยังอยู่)">↔ แยกกลับเป็น 2 แผ่น</button>
+     <button type="button" class="action-btn" data-spm="" data-tip="อัตโนมัติ|รวมให้อัตโนมัติเมื่อแผ่น A กับ D ซ้อนกัน · ถ้าแค่ชิดกันจะเสนอให้เลือก">⚙️ อัตโนมัติ (รวมเมื่อซ้อน)</button></div></div>`:'';
   const bolts=Object.keys(SE.BOLT_DIA), grades=Object.keys(SE.BOLT_GRADES);
   if(hasP2) $('spJointIn').innerHTML=`<h3>จุดต่อ${st.tpl==='T1'?' Tie':'ค้ำยัน'}–แขน ที่จุด B (Gusset + Bolt รับเฉือน)</h3><div class="row3">
      <div class="field"><label>Bolt</label><select id="sp_bd">${opts(bolts,'M16')}</select></div>
@@ -201,6 +210,7 @@ function readCfg(){
     dlim:num('sp_dlim',180),K:num('sp_k',1),kLb:num('sp_lb',1),Cb:num('sp_cb',1),
     plate:{B:num('sp_pB',20),N:num('sp_pN',30),tp:num('sp_ptp',1.6),ed:num('sp_ped',5),ed2:num('sp_ped2',5),nPerRow:num('sp_pn',2)},
     plate2:{B:num('sp_qB',15),N:num('sp_qN',20),tp:num('sp_qtp',1.2),nPerRow:num('sp_qn',1)},
+    merge:{mode:($('sp_merge')||{}).value||'',B:num('sp_mB',20),N:num('sp_mN',60),tp:num('sp_mtp',1.6),nPerRow:num('sp_mn',2)},
     fc:num('sp_fc',240),A2A1:num('sp_a2a1',1),ha:num('sp_ha',20),cedge:num('sp_cedge',30),
     w:num('sp_w',0.6),FEXX:num('sp_fexx',4920),
     bolt:(()=>{ const b={d:($('sp_bd')||{}).value||'M16',n:num('sp_bn',2),tp:num('sp_btp',0.9),grade:($('sp_bg')||{}).value||'ASTM F3125 A325 / 8.8 (N)',pf:num('sp_pf',4)}, g=readGeo(); if(g){ b.geo=g; b.n=g.pts.length; } return b; })()};
@@ -255,9 +265,83 @@ function plateDefs(cfg,an){
     return Object.assign({},pd,{sec:g.sec,kind:g.kind,pl:{B:P.B,N:P.N,tp:P.tp,ed:P.ed,ed2:P.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,sec:g.sec},idx:i});
   });
 }
-function plateChecks(cfg,an){
+/* ---------------- v2.6 แผ่นรวม A + D (แผ่นยึดผนัง 2 จุดซ้อน/ชิดกัน → แผ่นเดียว) ---------------- */
+const MERGE_GAP=10; // cm ช่องว่างต่ำสุดระหว่างขอบแผ่น (ประแจ/น็อต 2×4 cm + เผื่อ, กรวยแตกร้าว Anchor สองกลุ่มซ้อนกัน)
+function mergeInfo(cfg,md){
+  md=md||SE.buildModel(cfg); const pls=md.plates||[]; if(pls.length<2||pls.some(p=>p.face!=='wall')) return null;
+  const nd=id=>md.nodes.find(n=>n.id===id), A=nd(pls[0].node), D=nd(pls[1].node), fA=plateFootprint(cfg,0), fD=plateFootprint(cfg,1);
+  const gap=SE.plateGap(A.y,cfg.plate.N,D.y,cfg.plate2.N);
+  const parts0=[{id:pls[0].node,member:pls[0].member,y:A.y,dep:fA.dep,wid:fA.wid},{id:pls[1].node,member:pls[1].member,y:D.y,dep:fD.dep,wid:fD.wid}];
+  const lo=Math.min(...parts0.map(p=>p.y-p.dep/2)), hi=Math.max(...parts0.map(p=>p.y+p.dep/2));
+  const mode=(cfg.merge&&cfg.merge.mode)||'';
+  return {gap,overlap:gap<0,close:gap<MERGE_GAP,mode,on:mode==='1'||(mode===''&&gap<0),parts0,lo,hi,yc:(lo+hi)/2};
+}
+function mergedDef(cfg,an,mi){
+  const md=an.model, P=cfg.merge, mem=id=>md.members.find(m=>m.id===id), p0=md.plates[0];
+  const parts=mi.parts0.map(p=>Object.assign({},p,{sec:mem(p.member).sec}));
+  const pl={B:P.B,N:P.N,tp:P.tp,ed:cfg.plate.ed,ed2:cfg.plate.ed2,nPerRow:P.nPerRow,Fy:SE.fyAt(cfg.pmat,P.tp),fc:cfg.fc,A2A1:cfg.A2A1,yc:mi.yc,sec:parts[0].sec};
+  return {node:p0.node,nodes:parts.map(p=>p.id),merged:true,member:p0.member,face:'wall',label:'แผ่นรวม A + D (แผ่นเดียว)',sec:parts[0].sec,kind:mem(p0.member).kind,pl,idx:0,parts,at:{x:0,y:mi.yc},mi};
+}
+function mergedAt(an,d,cid,pl){ return SE.mergedPlateCheck(pl||d.pl,d.parts.map(p=>Object.assign({},p,{R:an.res[cid].reactions[p.id]}))); }
+function weldOf(cfg,sec,R,face,tp){ const pf=SE.plateForces(face,R), LwT=sec.type==='ROD'?Math.PI*sec.dia:2*(sec.b||sec.d)+2*(sec.t||0.5); return SE.weldCheck(sec,cfg.w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},tp,LwT); }
+function mergedEntry(cfg,an,mi){
+  const d=mergedDef(cfg,an,mi); let worst=null, wOk=true;
+  ULT(cfg).forEach(c=>{ const pc=mergedAt(an,d,c.id); let wc=null;
+    d.parts.forEach(p=>{ const w=weldOf(cfg,p.sec,an.res[c.id].reactions[p.id],'wall',d.pl.tp); if(!w.ok) wOk=false; if(!wc||w.ratio>wc.ratio){ wc=w; wc.part=p.id; } });
+    const nRow=d.pl.nPerRow, Tanc=(isFinite(pc.Tu)&&pc.Tu>0)?pc.Tu/nRow:0, Vanc=pc.pf.V/(2*nRow), score=Math.max(pc.ratio,wc.ratio);
+    const rec={combo:c,R:pc.R,pf:pc.pf,pc,wc,Tanc,Vanc,score}; if(!worst||score>worst.score) worst=rec; });
+  return Object.assign(d,{w:worst,wOk});
+}
+function autoMerge(cfg,an,log,mi){
+  const P=cfg.merge, L=id=>isLocked(id), ed=cfg.plate.ed, ed2=cfg.plate.ed2;
+  if(!L('sp_mN')) P.N=Math.max(STD.Nmin,up5(mi.hi-mi.lo+2*(STD.cNut+ed)));
+  if(!L('sp_mB')) P.B=Math.max(STD.Bmin,cfg.plate.B,cfg.plate2.B,up5(Math.max(...mi.parts0.map(p=>p.wid))+5));
+  if(!L('sp_mn')) P.nPerRow=(P.B-2*ed2)>=STD.sMin?(P.B-2*ed2>=45?3:2):1;
+  for(let k=0;k<14;k++){
+    const d=mergedDef(cfg,an,mi), at=t=>ULT(cfg).map(c=>mergedAt(an,d,c.id,Object.assign({},d.pl,{tp:t,Fy:SE.fyAt(cfg.pmat,t)})));
+    if(at(d.pl.tp).some(x=>!isFinite(x.Tu))){ if(!L('sp_mN')){ P.N+=5; continue; } break; }
+    if(L('sp_mtp')) break;
+    const t=SE.PLATE_T.find(x=>Math.max(...at(x).map(y=>y.treq))<=x+1e-9);
+    if(t===undefined){ let g=false; if(!L('sp_mN')){P.N+=5;g=true;} if(!L('sp_mB')){P.B+=5;g=true; if(!L('sp_mn')) P.nPerRow=(P.B-2*ed2)>=STD.sMin?(P.B-2*ed2>=45?3:2):1;} if(!g){ P.tp=SE.PLATE_T[SE.PLATE_T.length-1]; break; } continue; }
+    P.tp=t; break;
+  }
+  if(log) log.push(`แผ่นรวม A + D (แผ่นเดียว): ${P.B}×${P.N} cm หนา <b>${(P.tp*10).toFixed(0)} มม.</b> · Anchor ${2*P.nPerRow} ดอก · ศูนย์กลางแผ่น y<sub>c</sub> = ${mi.yc.toFixed(1)} cm${['sp_mB','sp_mN','sp_mtp','sp_mn'].some(L)?' (มีค่าที่ 🔒)':''}`);
+}
+const plW=p=>p.B*p.N*p.tp*0.00785; // kg (เหล็ก 7.85 t/m³)
+/* เปรียบเทียบ แยก 2 แผ่น vs แผ่นเดียว (ออกแบบทั้งสองแบบด้วยแรงชุดเดียวกัน) */
+function mergeCompare(cfg,an,mi){
+  const sep=plateChecks(cfg,an,true);
+  let mer; if(mi.on) mer=mergedEntry(cfg,an,mi);
+  else { const c2=Object.assign({},cfg,{merge:Object.assign({},cfg.merge)}); autoMerge(c2,an,null,mi); mer=mergedEntry(c2,an,mi); }
+  const R=p=>Math.max(p.w.pc.ratio,p.w.wc.ratio);
+  return {mi,sep,mer,S:{n:2,ratio:Math.max(...sep.map(R)),nA:sep.reduce((s,p)=>s+2*p.pl.nPerRow,0),T:Math.max(...sep.map(p=>p.w.Tanc)),V:Math.max(...sep.map(p=>p.w.Vanc)),kg:sep.reduce((s,p)=>s+plW(p.pl),0),txt:sep.map(p=>`${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)}`).join(' + ')},
+    M:{n:1,ratio:R(mer),nA:2*mer.pl.nPerRow,T:mer.w.Tanc,V:mer.w.Vanc,kg:plW(mer.pl),txt:`${mer.pl.B}×${mer.pl.N}×${(mer.pl.tp*10).toFixed(0)}`}};
+}
+function mergeHtml(C){
+  const mi=C.mi, S=C.S, M=C.M, g=mi.gap, on=mi.on;
+  const st=mi.overlap?`<span class="ng">❌ แผ่น A กับ D ซ้อนกัน ${(-g).toFixed(1)} cm — ติดตั้งแยก 2 แผ่นไม่ได้</span>`:(mi.close?`<span class="ng">⚠ แผ่น A กับ D ชิดกัน ช่องว่าง ${g.toFixed(1)} cm (&lt; ${MERGE_GAP} cm ใส่น็อต/ประแจยาก และกรวยแตกร้าว Anchor สองกลุ่มซ้อนกัน)</span>`:`<span class="ok">✓ แผ่น A กับ D ห่างกัน ${g.toFixed(1)} cm</span>`);
+  const cell=(a,b,lowBetter)=>{ const best=lowBetter?Math.min(a,b):Math.max(a,b); return [a,b].map(v=>Math.abs(v-best)<1e-9&&a!==b?' class="best"':''); };
+  const rows=[['จำนวนแผ่น',S.n,M.n,null],['ขนาด B × N × t (cm × cm × มม.)',S.txt,M.txt,null],['Ratio สูงสุด แผ่น + รอยเชื่อม',S.ratio,M.ratio,true,3],['จำนวน Anchor (ดอก)',S.nA,M.nA,true,0],
+    ['T<sub>u</sub> สูงสุดต่อดอก (kg)',S.T,M.T,true,0],['V<sub>u</sub> สูงสุดต่อดอก (kg)',S.V,M.V,true,0],['น้ำหนักแผ่นเหล็ก (kg)',S.kg,M.kg,true,2]];
+  const fmt=(v,d)=>typeof v==='number'?(d===0?f0(v):d===2?v.toFixed(2):d===3?v.toFixed(3):String(v)):v;
+  return `<div class="sp-mcmp${mi.close&&!on?' warn':''}" id="spMergeCmp"><b>🔗 แผ่นยึดผนัง A + D — เทียบแบบแยก 2 แผ่น กับแบบรวมแผ่นเดียว</b> · ตอนนี้ใช้: <b>${on?'แผ่นรวม (แผ่นเดียว)':'แยก 2 แผ่น'}</b>${mi.mode===''?' (อัตโนมัติ)':''}<div>${st}</div>
+    <table><tr><th>รายการ</th><th class="${on?'':'cur'}">แยก 2 แผ่น (A, D)</th><th class="${on?'cur':''}">แผ่นรวมแผ่นเดียว</th></tr>${rows.map(([t,a,b,lb,d])=>{ const c=lb===null?['','']:cell(a,b,lb); return `<tr><td>${t}</td><td${c[0]}>${fmt(a,d)}</td><td${c[1]}>${fmt(b,d)}</td></tr>`; }).join('')}</table>
+    <div class="sp-mbtns"><button type="button" class="action-btn${on?' on':''}" data-spm="1">🔗 รวมเป็นแผ่นเดียว</button><button type="button" class="action-btn${!on&&mi.mode==='0'?' on':''}" data-spm="0">↔ แยกกลับเป็น 2 แผ่น</button><button type="button" class="action-btn${mi.mode===''?' on':''}" data-spm="">⚙️ อัตโนมัติ</button>${on?'<button type="button" class="action-btn" data-se-plate="A">✏️ แก้ไขแผ่นรวมเต็มจอ</button>':''}</div>
+    <div class="hint">แผ่นรวม: ถือเป็นแผ่นเหล็กแข็งแผ่นเดียว — ย้ายแรงปฏิกิริยาทุกจุดตามตำแหน่งจริงเข้าศูนย์กลางแผ่น (ΣR<sub>x</sub>, ΣR<sub>y</sub>, M = ΣM − Σe·R<sub>x</sub>) แล้วตรวจแรงแบกทาน/แรงดึง Anchor ตาม AISC DG1 · ความหนาคิด Cantilever จากผิวชิ้นส่วนที่ใกล้ขอบ/แถว Anchor ที่สุด · รอยเชื่อมตรวจแยกแต่ละจุดด้วยแรงของจุดนั้น</div></div>`;
+}
+function paintMerge(C,cfg){
+  const box=$('spMergeIn'); if(!box) return; const on=!!(C&&C.mi.on); box.dataset.on=on?'1':'0';
+  const s=$('spMergeStat'); if(s) s.innerHTML=!C?'ใช้ได้เฉพาะแบบที่มีแผ่นยึดผนัง 2 จุด':(C.mi.overlap?`<span class="ng">❌ ซ้อนกัน ${(-C.mi.gap).toFixed(1)} cm</span>`:C.mi.close?`<span class="ng">⚠ ชิดกัน ${C.mi.gap.toFixed(1)} cm</span>`:`<span class="ok">✓ ห่าง ${C.mi.gap.toFixed(1)} cm</span>`)+` · ใช้: <b>${on?'แผ่นรวม':'แยก 2 แผ่น'}</b>${C.mi.mode===''?' (อัตโนมัติ)':''} · แยก Ratio ${f3(C.S.ratio)} ${f2(C.S.kg)} kg / รวม Ratio ${f3(C.M.ratio)} ${f2(C.M.kg)} kg`;
+  box.querySelectorAll('[data-spm]').forEach(b=>b.classList.toggle('on',!!C&&(b.dataset.spm==='1'?on:b.dataset.spm==='0'?(!on&&C.mi.mode==='0'):C.mi.mode==='')));
+  if(C&&!on){ const set=(id,v)=>{ const e=$(id); if(e&&!isLocked(id)) e.value=String(v); }; set('sp_mB',C.mer.pl.B); set('sp_mN',C.mer.pl.N); set('sp_mtp',C.mer.pl.tp); set('sp_mn',C.mer.pl.nPerRow); }
+  void cfg;
+}
+function setMerge(v){ const e=$('sp_merge'); if(!e) return; e.value=v==null?'':String(v); compute(); }
+function plateChecks(cfg,an,forceSep){
+  const mi=forceSep?null:mergeInfo(cfg,an.model);
+  if(mi&&mi.on) return [mergedEntry(cfg,an,mi)];
   return plateDefs(cfg,an).map(pd=>{
-    let worst=null;
+    let worst=null, wOk=true;
     ULT(cfg).forEach(c=>{
       const R=an.res[c.id].reactions[pd.node], pf=SE.plateForces(pd.face,R);
       const pc=SE.plateCheck(pd.pl,pf);
@@ -267,11 +351,11 @@ function plateChecks(cfg,an){
       const nRow=pd.pl.nPerRow, nTot=2*nRow;
       const Tanc = pc.both ? (pc.Tu/nRow) : (isFinite(pc.Tu)&&pc.Tu>0 ? pc.Tu/nRow : 0);
       const Vanc = pf.V/nTot;
-      const score=Math.max(pc.ratio,wc.ratio);
+      const score=Math.max(pc.ratio,wc.ratio); if(!wc.ok) wOk=false;
       const rec={combo:c,R,pf,pc,wc,Tanc,Vanc,score};
       if(!worst||score>worst.score) worst=rec;
     });
-    return Object.assign(pd,{w:worst});
+    return Object.assign(pd,{w:worst,wOk});
   });
 }
 function jointChecks(cfg,an){
@@ -296,7 +380,7 @@ function jointChecks(cfg,an){
 
 /* ---------------- automatic design ---------------- */
 /* ค่าที่โปรแกรมกำหนดอัตโนมัติ (🔓) — แก้ค่าเองในช่องใดจะล็อก 🔒 ช่องนั้นทันที */
-const AUTO_F=['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_qB','sp_qN','sp_qtp','sp_qn','sp_w','sp_bd','sp_bn','sp_btp','sp_pf'];
+const AUTO_F=['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_qB','sp_qN','sp_qtp','sp_qn','sp_mB','sp_mN','sp_mtp','sp_mn','sp_w','sp_bd','sp_bn','sp_btp','sp_pf'];
 const isLocked=id=>!!st.lock[id];
 const up5=x=>Math.ceil(x/5-1e-9)*5, up05=x=>Math.ceil(x*2-1e-9)/2;
 /* มาตรฐานรูปทรง: ระยะขอบ 5 cm (≥ AISC J3.4 สำหรับ M16 = 2.2 cm), ช่องว่างหัวน็อต 4 cm (≈2.5d, ใช้ประแจได้),
@@ -349,7 +433,7 @@ function autoConn(cfg,log){
   const sizePlate=(key,i,c)=>{
     const P=cfg[key], tpL=isLocked('sp_'+c+'tp'), grow=(k)=>{ let g=false; if(!isLocked('sp_'+c+'N')){P.N+=5;g=true;} if(k&&!isLocked('sp_'+c+'B')){P.B+=5;g=true;} return g; };
     for(let k=0;k<12;k++){
-      an=runAll(cfg); const pc=plateChecks(cfg,an)[i]; if(!pc) return;
+      an=runAll(cfg); const pc=plateChecks(cfg,an,true)[i]; if(!pc) return;
       if(!isFinite(pc.w.pc.Tu)){ if(!grow(false)) break; continue; }
       if(tpL) break;
       const treqAt=tt=>Math.max(...ULT(cfg).map(cb=>{ const R=an.res[cb.id].reactions[pc.node]; return SE.plateCheck(Object.assign({},pc.pl,{tp:tt,Fy:SE.fyAt(cfg.pmat,tt)}),SE.plateForces(pc.face,R)).treq; }));
@@ -360,10 +444,11 @@ function autoConn(cfg,log){
     log.push(`${i===0?'แผ่นเหล็กหลัก (A)':'แผ่นเหล็กจุด D'}: ${P.B}×${P.N} cm หนา <b>${(P.tp*10).toFixed(0)} มม.</b>${tpL?' 🔒':''}`);
   };
   sizePlate('plate',0,'p'); if(an.model.plates.length>1) sizePlate('plate2',1,'q');
+  { const mi=mergeInfo(cfg,an.model); if(mi&&mi.on) autoMerge(cfg,an,log,mi); }
   // weld — ขนาดมาตรฐานเล็กสุดที่ผ่าน (≥ ขนาดต่ำสุด AISC Table J2.4 ตามความหนาแผ่น)
   if(!isLocked('sp_w')){
     const tmin=Math.min(cfg.plate.tp,...an.model.members.map(m=>m.sec.tf||m.sec.t||m.sec.tw||1)), wmin=tmin<=0.6?0.3:(tmin<=1.3?0.5:(tmin<=1.9?0.6:0.8));
-    for(const w of SE.WELD_W.filter(x=>x>=wmin)){ cfg.w=w; an=runAll(cfg); if(plateChecks(cfg,an).every(p=>ULT(cfg).every(c=>{ const pf=SE.plateForces(p.face,an.res[c.id].reactions[p.node]); const LwT=p.sec.type==='ROD'?Math.PI*p.sec.dia:2*(p.sec.b||p.sec.d)+2*(p.sec.t||0.5); return SE.weldCheck(p.sec,w,cfg.FEXX,{P:pf.P,M:pf.M,V:pf.V},p.pl.tp,LwT).ok; }))) break; }
+    for(const w of SE.WELD_W.filter(x=>x>=wmin)){ cfg.w=w; an=runAll(cfg); if(plateChecks(cfg,an).every(p=>p.wOk)) break; }
   }
   log.push(`รอยเชื่อม Fillet: <b>${(cfg.w*10).toFixed(0)} มม.</b>${isLocked('sp_w')?' 🔒':''}`);
   // joint bolts — ขนาด/จำนวนมาตรฐาน (M12–M24) น้อยสุดที่ผ่าน
@@ -402,7 +487,13 @@ function validate(cfg){
   if(!(cfg.ha>=10)) bad('sp_ha',`h_a = ${cfg.ha} cm บางเกินไป (≥ 10 cm)`);
   if(!(cfg.K>=0.5&&cfg.K<=2.1)) bad('sp_k','K นอกช่วง 0.5–2.1');
   if(!(cfg.Cb>=1&&cfg.Cb<=3)) bad('sp_cb','Cb ต้องอยู่ระหว่าง 1.0–3.0');
-  [['plate','p',0],['plate2','q',1]].forEach(([key,c,k])=>{ const fp=plateFootprint(cfg,k); if(!fp) return; const P=cfg[key];
+  const MI=mergeInfo(cfg);
+  if(MI&&!MI.on&&MI.overlap) bad('sp_qN',`แผ่น A กับแผ่น D ซ้อนกัน ${(-MI.gap).toFixed(1)} cm — กด 🔗 รวมเป็นแผ่นเดียว หรือลด N / เพิ่มระยะ H`);
+  if(MI&&MI.on){ const P=cfg.merge, top=MI.yc+P.N/2-cfg.plate.ed-MI.hi, bot=MI.lo-(MI.yc-P.N/2+cfg.plate.ed);
+    if(Math.min(top,bot)<2.5) bad('sp_mN',`แผ่นรวม: แถว Anchor ห่างผิวชิ้นส่วนเพียง ${Math.min(top,bot).toFixed(1)} cm (&lt; 2.5 cm ใส่น็อตไม่ได้) — เพิ่ม N เป็น ≥ ${up5(MI.hi-MI.lo+2*(STD.cNut+cfg.plate.ed))} cm`);
+    if(P.B<Math.max(...MI.parts0.map(p=>p.wid))) bad('sp_mB',`แผ่นรวม: B = ${P.B} cm แคบกว่าชิ้นส่วน`);
+    if(P.nPerRow>1&&(P.B-2*cfg.plate.ed2)/(P.nPerRow-1)<6*1.6) bad('sp_mn',`แผ่นรวม: ระยะห่าง Anchor ${((P.B-2*cfg.plate.ed2)/(P.nPerRow-1)).toFixed(1)} cm < 6d (M16 = 9.6 cm)`); }
+  [['plate','p',0],['plate2','q',1]].forEach(([key,c,k])=>{ if(MI&&MI.on) return; const fp=plateFootprint(cfg,k); if(!fp) return; const P=cfg[key];
     const ed=k?Math.min(cfg.plate.ed,P.N/4):P.ed, ed2=k?Math.min(cfg.plate.ed2,P.B/4):P.ed2;
     if(!k&&ed<2.2) bad('sp_ped',`ed = ${ed} cm < ระยะขอบต่ำสุด AISC J3.4 (M16 = 2.2 cm)`);
     if(!k&&ed2<2.2) bad('sp_ped2',`ed2 = ${ed2} cm < ระยะขอบต่ำสุด AISC J3.4 (M16 = 2.2 cm)`);
@@ -419,6 +510,7 @@ function writeBack(cfg,secsToo){
   set('sp_ped',cfg.plate.ed); set('sp_ped2',cfg.plate.ed2); set('sp_pn',cfg.plate.nPerRow); set('sp_qn',cfg.plate2.nPerRow); set('sp_pf',cfg.bolt.pf);
   set('sp_pB',cfg.plate.B); set('sp_pN',cfg.plate.N); set('sp_ptp',cfg.plate.tp);
   set('sp_qB',cfg.plate2.B); set('sp_qN',cfg.plate2.N); set('sp_qtp',cfg.plate2.tp);
+  if(cfg.merge&&$('sp_mB')&&(mergeInfo(cfg)||{}).on){ set('sp_mB',cfg.merge.B); set('sp_mN',cfg.merge.N); set('sp_mtp',cfg.merge.tp); set('sp_mn',cfg.merge.nPerRow); }
   set('sp_w',cfg.w); set('sp_bd',cfg.bolt.d); ensureOpt('sp_bn',cfg.bolt.n); set('sp_bn',cfg.bolt.n); set('sp_btp',cfg.bolt.tp); if(window.SupportJoint&&SupportJoint.summary) SupportJoint.summary();
   updMat();
 }
@@ -526,6 +618,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   vb.innerHTML=allOk?`✅ ผ่านทุกรายการ — อัตราส่วนสูงสุด ${f3(worst[3])} (${worst[0]})`:`❌ ไม่ผ่าน — ${worst[0]} อัตราส่วน ${f3(worst[3])}`;
   $('spSummary').innerHTML=(log&&log.length?`<div class="sp-log"><b>ผลออกแบบอัตโนมัติ</b><br>${log.join('<br>')}</div>`:'')+
     `<table class="sp-table"><thead><tr><th>รายการ</th><th>หน้าตัด/ขนาด</th><th>เกณฑ์/กรณีวิกฤต</th><th>อัตราส่วน</th><th>ผล</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${ratioCls(r[3])}">${f3(r[3])}</td><td>${okTag(r[3]<=1+1e-9)}</td></tr>`).join('')}</tbody></table>`+
+    (st.mcmp?mergeHtml(st.mcmp):'')+
     (pcs.length>1?`<div class="sp-anc sp-anc-all"><div><b>📍 ส่งทุกจุดยึด (${pcs.length} จุด) ไป Anchor พร้อมกัน</b> — แต่ละจุดมีผัง Bolt ระยะ และขนาดของตัวเอง แก้/ออกแบบแยกกันได้ เลือกดูทีละจุดหรือพร้อมกัน</div>
     <button type="button" class="action-btn" onclick="SupportUI.sendToAnchor(0,'all')">📊 ส่งทุกจุด + แสดงพร้อมกัน (ผัง 2D + 3D)</button></div>`:'')+
     pcs.map(p=>anchorBox(cfg,p)).join('');
@@ -562,7 +655,12 @@ function compute(){
     if(st.warn.length) log.unshift('<span class="sp-ng">⚠ ตรวจค่าที่ป้อน:</span> '+st.warn.join(' · '));
     if(window.SupportConn) SupportConn.refresh();
     const an=runAll(cfg);
+    const mi=mergeInfo(cfg,an.model); st.mcmp=null;
+    if(mi){ try{ st.mcmp=mergeCompare(cfg,an,mi); }catch(e){ console.error(e); } }
+    if(mi&&mi.on) log.push(`🔗 ใช้แผ่นรวม A + D ${mi.mode===''?'อัตโนมัติ (แผ่นแยกซ้อนกัน '+(-mi.gap).toFixed(1)+' cm)':'(เลือกเอง)'}`);
+    else if(mi&&mi.close) log.push(`⚠ แผ่น A กับ D ${mi.overlap?'ซ้อนกัน '+(-mi.gap).toFixed(1):'ชิดกัน '+mi.gap.toFixed(1)} cm — ดูตารางเทียบ แยก / รวมแผ่นเดียว ด้านล่าง`);
     render(cfg,an,memberChecks(cfg,an),deflChecks(cfg,an),plateChecks(cfg,an),jointChecks(cfg,an),log);
+    paintMerge(st.mcmp,cfg);
   }catch(e){ $('spVerdict').className='verdict-banner ng'; $('spVerdict').textContent='⚠ '+e.message; console.error(e); }
 }
 let timer=null; const schedule=()=>{ clearTimeout(timer); timer=setTimeout(compute,120); };
@@ -582,9 +680,9 @@ function loadPlate(i){
   anchors.forEach(a=>tb.appendChild(boltRow(+a.x.toFixed(2),+a.y.toFixed(2)))); if(typeof renumberBolts==='function') renumberBolts();
   // load cases: governing + all ultimate combos at this plate
   const lb=document.querySelector('#lcTable tbody'); lb.innerHTML='';
-  ULT(cfg).forEach(c=>{ const R=st.last.an.res[c.id].reactions[p.node], f=SE.plateForces(face,R), pc=SE.plateCheck(pl,f);
+  ULT(cfg).forEach(c=>{ let f, pc; if(p.merged){ pc=mergedAt(st.last.an,p,c.id); f=pc.pf; } else { const R=st.last.an.res[c.id].reactions[p.node]; f=SE.plateForces(face,R); pc=SE.plateCheck(pl,f); }
     const N=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
-    lb.appendChild(lcRow({name:c.id+' '+p.node,Nua:Math.round(N),Vua:Math.round(f.V),dir:f.shearDir,eN:+(pc.both?pc.eN:0).toFixed(2),eV:0})); });
+    lb.appendChild(lcRow({name:c.id+' '+(p.merged?p.nodes.join('+'):p.node),Nua:Math.round(N),Vua:Math.round(f.V),dir:f.shearDir,eN:+(pc.both?pc.eN:0).toFixed(2),eV:0})); });
   if(typeof renumberLC==='function') renumberLC();
   // 3D plate & member stub
   set('p3B',face==='wall'?pl.B:pl.N); set('p3N',face==='wall'?pl.N:pl.B); set('p3T',pl.tp);
@@ -632,11 +730,13 @@ function init(){
     if(st.mode==='design' && e.type==='change' && /^sp_s_/.test(e.target.id)){ st.mode='check'; setModeUI(); }
     schedule(); };
   root.addEventListener('input',onChange); root.addEventListener('change',onChange);
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-spm]'); if(b){ e.preventDefault(); setMerge(b.dataset.spm); return; }
+    const sp=e.target.closest&&e.target.closest('[data-se-plate]'); if(sp&&window.SupportEditor){ SupportEditor.open('plate:'+sp.dataset.sePlate); } });
   document.querySelector('.sp-dg[data-dg="M"]').classList.add('active'); st.diag='M';
   updMat(); compute();
 }
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();

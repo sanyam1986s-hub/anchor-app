@@ -19,12 +19,13 @@ const SYM={
   sp_pB:['B','ความกว้างแผ่น A (แนวนอน)','cm'], sp_pN:['N','ความยาวแผ่น A (แนวแขนดัด)','cm'], sp_ptp:['t<sub>p</sub>','ความหนาแผ่น A','มม.'],
   sp_ped:['e<sub>d</sub>','ระยะขอบแผ่น → แถว Anchor (ตาม N)','cm'], sp_ped2:['e<sub>d2</sub>','ระยะขอบแผ่น → Anchor ริม (ตาม B)','cm'], sp_pn:['n<sub>r</sub>','จำนวน Anchor ต่อแถว (2 แถว)','ดอก'],
   sp_qB:['B<sub>D</sub>','ความกว้างแผ่น D','cm'], sp_qN:['N<sub>D</sub>','ความยาวแผ่น D','cm'], sp_qtp:['t<sub>pD</sub>','ความหนาแผ่น D','มม.'], sp_qn:['n<sub>rD</sub>','Anchor ต่อแถว แผ่น D','ดอก'],
+  sp_mB:['B<sub>m</sub>','ความกว้างแผ่นรวม A+D','cm'], sp_mN:['N<sub>m</sub>','ความยาวแผ่นรวม A+D (แนวดิ่ง)','cm'], sp_mtp:['t<sub>pm</sub>','ความหนาแผ่นรวม A+D','มม.'], sp_mn:['n<sub>rm</sub>','Anchor ต่อแถว แผ่นรวม (2 แถว)','ดอก'],
   sp_w:['w','ขนาดรอยเชื่อม Fillet','มม.'], sp_bd:['d<sub>b</sub>','ขนาด Bolt จุดต่อ B','—'], sp_bn:['n<sub>b</sub>','จำนวน Bolt จุดต่อ B','ตัว'],
   sp_btp:['t<sub>g</sub>','หนา Gusset / End Plate','มม.'], sp_pf:['p<sub>f</sub>','ระยะ Bolt → ผิวปีก (End Plate)','cm'],
   sp_cedge:['c<sub>e</sub>','ระยะขอบคอนกรีตรอบแผ่น (ค่าหน้างาน)','cm'], sp_fc:["f'<sub>c</sub>",'กำลังคอนกรีต (ค่าหน้างาน)','ksc'], sp_ha:['h<sub>a</sub>','ความหนาผนัง/พื้น (ค่าหน้างาน)','cm'],
   sp_p_L:['L','ระยะแขน','cm'], sp_p_L1:['L1','ระยะช่วงแรก','cm'], sp_p_L2:['L2','ระยะช่วงที่สอง','cm'], sp_p_H:['H','ระยะดิ่ง','cm'],
 };
-const PART_F={A:['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_w','sp_cedge','sp_fc','sp_ha'],D:['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w','sp_ped','sp_ped2'],B:['sp_bd','sp_bn','sp_btp','sp_pf']};
+const PART_F={M:['sp_mB','sp_mN','sp_mtp','sp_mn','sp_ped','sp_ped2','sp_w','sp_cedge','sp_fc','sp_ha'],A:['sp_pB','sp_pN','sp_ptp','sp_ped','sp_ped2','sp_pn','sp_w','sp_cedge','sp_fc','sp_ha'],D:['sp_qB','sp_qN','sp_qtp','sp_qn','sp_w','sp_ped','sp_ped2'],B:['sp_bd','sp_bn','sp_btp','sp_pf']};
 const isAuto=id=>(UI().AUTO_F||[]).includes(id);
 const lock=()=>UI()._st.lock;
 const symTxt=id=>(SYM[id]||[id])[0];
@@ -54,7 +55,7 @@ function unlockAll(ids){ const L=lock(); (ids||UI().AUTO_F).forEach(id=>delete L
 function part(k){
   const L=UI()._st.last; if(!L) return null; const cfg=L.cfg;
   if(k==='A'||k==='D'){ const i=k==='A'?0:1, pc=L.pcs[i]; if(!pc) return null;
-    const fp=footprint(cfg,i); return {k,cfg,pc,P:pc.pl,face:pc.face,sec:pc.sec,fp,label:pc.label,c:k==='A'?'p':'q'}; }
+    const fp=footprint(cfg,i); return {k,cfg,pc,P:pc.pl,face:pc.face,sec:pc.sec,fp,label:pc.label,c:pc.merged?'m':(k==='A'?'p':'q'),fk:pc.merged?'M':k}; }
   const j=L.jcs[0]; if(!j) return null; return {k,cfg,j,label:j.label,sec:(L.an.model.members.find(m=>m.id===(j.type==='endplate'?'BC':'AB'))||{}).sec};
 }
 function footprint(cfg,i){ try{ const md=SE().buildModel(cfg), pd=md.plates[i], m=md.members.find(x=>x.id===pd.member), nd=id=>md.nodes.find(n=>n.id===id);
@@ -74,14 +75,16 @@ function plateSVG(pt,big){
   const x0=pad+30, y0=pad, X=u=>x0+(u+P.B/2)*sc, Y=v=>y0+(P.N/2-v)*sc;
   let g=DEFS+`<rect x="${X(-P.B/2)}" y="${Y(P.N/2)}" width="${P.B*sc}" height="${P.N*sc}" class="cn-plate" data-part="${pt.k}"/>`;
   // รอยหน้าตัดชิ้นส่วนบนแผ่น
-  const minor=sec.axis==='minor', base=sec.base||sec;
-  if((sec.type==='H'||sec.type==='C')&&window.Support3D){ Support3D.secRects(base).forEach(([u0,u1,v0,v1])=>{ // u = d, v = bf
+  const minor=sec.axis==='minor', base=sec.base||sec, MG=pt.pc&&pt.pc.merged?pt.pc:null;
+  if(MG){ // v2.6 แผ่นรวม: วาดรอยหน้าตัดทุกจุดยึดตามตำแหน่งจริง (y − y_c)
+    MG.parts.forEach(q=>{ const v=q.y-MG.pl.yc; g+=`<rect x="${X(-q.wid/2)}" y="${Y(v+q.dep/2)}" width="${q.wid*sc}" height="${q.dep*sc}" class="cn-mem"/><rect x="${X(-q.wid/2-(pt.cfg.w||0.6))}" y="${Y(v+q.dep/2+(pt.cfg.w||0.6))}" width="${(q.wid+2*(pt.cfg.w||0.6))*sc}" height="${(q.dep+2*(pt.cfg.w||0.6))*sc}" class="cn-weld"/><text x="${X(q.wid/2)+4}" y="${Y(v)+4}" class="cn-note">${q.id}: ${(q.sec&&q.sec.name)||''}</text>`; });
+  } else if((sec.type==='H'||sec.type==='C')&&window.Support3D){ Support3D.secRects(base).forEach(([u0,u1,v0,v1])=>{ // u = d, v = bf
       let a=minor?[u0,u1,v0,v1]:[v0,v1,u0*fp.stretch,u1*fp.stretch]; if(minor) a=[u0,u1,v0*fp.stretch,v1*fp.stretch];
       g+=`<rect x="${X(a[0])}" y="${Y(a[3])}" width="${(a[1]-a[0])*sc}" height="${(a[3]-a[2])*sc}" class="cn-mem"/>`; });
   } else g+=`<rect x="${X(-fp.wid/2)}" y="${Y(fp.dep*fp.stretch/2)}" width="${fp.wid*sc}" height="${fp.dep*fp.stretch*sc}" class="cn-mem" rx="${sec.type==='ROD'?fp.wid*sc/2:1}"/>`;
   // รอยเชื่อมรอบ (เส้นประ)
   const dw=fp.dep*fp.stretch/2+(pt.cfg.w||0.6), ww=fp.wid/2+(pt.cfg.w||0.6);
-  g+=`<rect x="${X(-ww)}" y="${Y(dw)}" width="${2*ww*sc}" height="${2*dw*sc}" class="cn-weld"/>`;
+  if(!MG) g+=`<rect x="${X(-ww)}" y="${Y(dw)}" width="${2*ww*sc}" height="${2*dw*sc}" class="cn-weld"/>`;
   // anchors
   const rows=[P.N/2-ed,-(P.N/2-ed)], nC=Math.max(1,P.nPerRow|0), sp=P.B/2-ed2, cols=nC===1?[0]:Array.from({length:nC},(_,k)=>-sp+2*sp*k/(nC-1));
   rows.forEach(r=>cols.forEach(cx=>{ g+=`<circle cx="${X(cx)}" cy="${Y(r)}" r="${Math.max(3.5,0.8*sc)}" class="cn-anc"/>`; }));
@@ -205,7 +208,7 @@ function renderModal(full){
         <div class="cn-col"><div class="cn-2d">${svg}</div><p class="hint">คลิกสัญลักษณ์สีน้ำเงินในรูปเพื่อแก้ค่านั้น · ตัวเอียงขีดเส้นใต้ = 🔒 ค่าที่กำหนดเอง</p>
           ${pt.k!=='B'?`<div class="cn-3dw"><canvas id="cn3d" class="cn-3d"></canvas></div>`:''}</div>
         <div class="cn-col"><h3>ค่าที่ใช้ (🔓 = Auto ค่ามาตรฐาน · 🔒 = กำหนดเอง)</h3>
-          <table class="sp-table cn-ftbl"><tr><th>สัญลักษณ์</th><th>รายการ</th><th>ค่า</th><th>หน่วย</th><th></th></tr>${PART_F[pt.k].map(fieldRow).join('')}</table>
+          <table class="sp-table cn-ftbl"><tr><th>สัญลักษณ์</th><th>รายการ</th><th>ค่า</th><th>หน่วย</th><th></th></tr>${PART_F[pt.fk||pt.k].map(fieldRow).join('')}</table>
           <button type="button" class="viewbtn cn-unlock-p">🔓 Auto ทั้งส่วนนี้</button>
           <h3>ผลตรวจ (คำนวณใหม่ทันทีที่แก้)</h3><div id="cnChecks">${checksHtml(pt)}</div>
           <h3>📚 คลังรายละเอียดจุดต่อ</h3>
@@ -271,7 +274,7 @@ function onClick(e){
   if(e.target.closest('.cn-close')){ closeModal(); return; }
   const pb=e.target.closest('.cn-pt'); if(pb){ modal.part=pb.dataset.part; modal.viewer=null; renderModal(true); return; }
   const pt=part(modal.part);
-  if(e.target.closest('.cn-unlock-p')){ unlockAll(PART_F[modal.part].filter(isAuto)); return; }
+  if(e.target.closest('.cn-unlock-p')){ unlockAll(PART_F[((part(modal.part)||{}).fk)||modal.part].filter(isAuto)); return; }
   if(e.target.closest('.cn-save')){ saveLib(pt,($('cnLibName')||{}).value); renderModal(); refresh(); return; }
   const us=e.target.closest('.cn-use'); if(us){ applyLib(+us.dataset.i,modal.part); return; }
   const dl=e.target.closest('.cn-del'); if(dl){ const a=lib(); a.splice(+dl.dataset.i,1); saveLibArr(a); renderModal(); refresh(); return; }

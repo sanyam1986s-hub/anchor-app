@@ -37,7 +37,7 @@ function hitLayer(svg,res){
 }
 function paintHits(){ const r=lastRes(); hitLayer($('diagram'),r); hitLayer($('dualPlan'),r); }
 function viewers(){ const v=[]; try{ if(window.AnchorExt&&AnchorExt.viewer3D) v.push(AnchorExt.viewer3D()); }catch(e){} try{ if(window.AnchorLayout&&AnchorLayout.dualViewer) v.push(AnchorLayout.dualViewer()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
-function hook(v){ if(!v||v.__ae) return; v.__ae=1; v.onPick=k=>select(k); v.onDbl=k=>open(k); }
+function hook(v){ if(!v||v.__ae) return; v.__ae=1; v.onPick=k=>select(k); v.onDbl=k=>open(k); v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(); return true; }; }
 
 function select(k){
   sel=k||null; paintHits();
@@ -47,7 +47,7 @@ function select(k){
 }
 function svgClick(e){
   const svg=e.currentTarget; const h=e.target.closest&&e.target.closest('.ae-hit [data-part]');
-  if(e.type==='dblclick'){ if(h){ e.preventDefault(); open(h.dataset.part); } return; }
+  if(e.type==='dblclick'){ e.preventDefault(); if(h) open(h.dataset.part); else if(!(ed&&ed.classList.contains('open'))) open(); return; }
   select(h?h.dataset.part:null);
 }
 function wire(svg){ if(!svg||svg.dataset.ae) return; svg.dataset.ae='1'; svg.addEventListener('click',svgClick); svg.addEventListener('dblclick',svgClick); }
@@ -58,7 +58,7 @@ function addButtons(){
   const d=$('diagram'); const card=d&&d.closest('.card'); const h=card&&card.querySelector('h2');
   if(h&&!h.querySelector('.ae-open-btn')) h.insertAdjacentHTML('beforeend',BTN);
   const dh=$('dualCard')&&$('dualCard').querySelector('h2'); if(dh&&!dh.querySelector('.ae-open-btn')) dh.insertAdjacentHTML('beforeend',BTN);
-  const hint='<p class="hint ae-hint">🖱️ คลิกชิ้นส่วนในผัง 2D / ภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิก = เปิดหน้าแก้ไขเต็มจอที่ชิ้นส่วนนั้น</p>';
+  const hint='<p class="hint ae-hint">🖱️ คลิกชิ้นส่วนในผัง 2D / ภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นส่วนนั้น · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขเต็มจอ</p>';
   const gs=$('geomSummary'); if(gs&&!document.querySelector('.ae-hint')) gs.insertAdjacentHTML('beforebegin',hint);
 }
 
@@ -102,12 +102,19 @@ function propsHtml(){
     grp('plate','▭ แผ่นเหล็ก',`<div class="ae-fs">${mirror('p3B','B ตามแกน X','cm')}${mirror('p3N','N ตามแกน Y','cm')}${mirror('p3T','ความหนา t','cm')}</div><p class="hint">ว่าง = อัตโนมัติ (ครอบ Anchor + ขอบ 5 cm)</p>`)+
     grp('member','┃ ชิ้นส่วนเหล็กที่ยึด',`<p class="hint">ชิ้นส่วนเหล็กมาจากหน้า Support (ส่งไปตรวจ Anchor) — แก้หน้าตัดที่หน้า Support · แสดงในภาพ 3D เท่านั้น</p>`);
 }
+/* v2.6 แถบงานเฉพาะ (เช่น แก้ไขทางเลือก Auto ±2): banner(html, [{label,fn,primary}], onClose) · banner(null) = ซ่อน */
+let bannerCb=null, bannerClose=null;
+function banner(html,acts,onClose){ if(!ed) build(); const b=$('aeOptBar'); if(!b) return;
+  if(!html){ b.hidden=true; b.innerHTML=''; bannerCb=null; bannerClose=null; return; }
+  b.innerHTML=html+' '+(acts||[]).map((a,i)=>`<button type="button" class="action-btn${a.primary?' primary':''}" data-aeb="${i}">${a.label}</button>`).join('');
+  b.hidden=false; bannerCb=acts||[]; bannerClose=onClose||null; }
 function build(){
   ed=document.createElement('div'); ed.id='aeFull'; ed.className='ae-full'; ed.setAttribute('role','dialog'); ed.setAttribute('aria-label','หน้าแก้ไข Anchor เต็มจอ');
   ed.innerHTML=`<div class="ae-head"><b>🔍 หน้าแก้ไข Anchor เต็มจอ</b><span class="ae-chip" id="aeChip"></span><span class="ae-dcr" id="aeDcr">—</span>
      <span class="ae-sp"></span><button type="button" class="action-btn" data-ae="auto" data-tip="ปรับแก้อัตโนมัติ|ให้โปรแกรมหาค่าที่ไม่ได้ล็อกใหม่จนผ่านทุกข้อ แล้วอัปเดตผัง 2D/3D และ Ratio">⚙️ ปรับแก้อัตโนมัติ</button><span class="ae-upd" id="aeUpd">—</span><button type="button" class="action-btn ae-updbtn" data-ae="upd" data-tip="อัปเดต / ตรวจสอบ|คำนวณใหม่ด้วยค่าที่แก้ แล้วอัปเดตผัง 2D/3D และตาราง Ratio ทันที — หน้าต่างยังเปิดอยู่ แก้ต่อได้ (Ctrl+Enter)">🔄 อัปเดต / ตรวจสอบ</button><button type="button" class="action-btn primary" data-ae="close" data-tip="ปิด|ปิดหน้าแก้ไข — ถ้าแก้ค่าแล้วยังไม่กดอัปเดต/ตรวจสอบ หรือยังมีรายการไม่ผ่าน จะถามก่อน (Esc)">✔ ปิด</button></div>
    <div class="ae-closebar ae-updbar" id="aeUpdBar" hidden><b>✎ แก้ค่าแล้วยังไม่ได้กดอัปเดต / ตรวจสอบ</b>
      <button type="button" class="action-btn primary" data-ae="updclose" data-tip="อัปเดตแล้วปิด|คำนวณและตรวจสอบใหม่ก่อน ถ้าผ่านทุกข้อจะปิดให้ ถ้าไม่ผ่านจะถามต่อ">🔄 อัปเดตแล้วปิด</button><button type="button" class="action-btn" data-ae="force" data-tip="ปิดโดยไม่ตรวจ|ปิดทันที ผลที่แสดงเป็นผลคำนวณล่าสุด">ปิดโดยไม่ตรวจ</button><button type="button" class="action-btn" data-ae="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
+   <div class="ae-closebar ae-optbar" id="aeOptBar" hidden></div>
    <div class="ae-closebar" id="aeCloseBar" hidden><b>⚠️ ยังมีรายการไม่ผ่าน</b> <span id="aeCloseMsg"></span>
      <button type="button" class="action-btn primary" data-ae="autoclose" data-tip="ปรับอัตโนมัติแล้วปิด|ปรับค่าจนผ่าน แล้วปิดหน้าแก้ไข">⚙️ ปรับอัตโนมัติแล้วปิด</button><button type="button" class="action-btn" data-ae="force" data-tip="ปิดโดยไม่ปรับ|เก็บค่าที่แก้ไว้ตามเดิม แม้ยังไม่ผ่าน">ปิดโดยไม่ปรับ</button><button type="button" class="action-btn" data-ae="back" data-tip="กลับไปแก้|ซ่อนแถบเตือนแล้วแก้ค่าต่อ">กลับไปแก้</button></div>
    <div class="ae-body"><div class="ae-main" id="aeMain"></div>
@@ -116,6 +123,7 @@ function build(){
        <div class="ae-ratio" id="aeRatio"></div></div></div>`;
   ($('anchorApp')||document.body).appendChild(ed);
   ed.addEventListener('click',e=>{
+    const bb=e.target.closest('[data-aeb]'); if(bb&&bannerCb){ const a=bannerCb[+bb.dataset.aeb]; if(a&&a.fn) a.fn(); return; }
     const b=e.target.closest('[data-ae]'); if(b){ const a=b.dataset.ae;
       if(a==='auto') auto(); else if(a==='upd') upd(); else if(a==='updclose') upd(()=>close(false)); else if(a==='close') close(false); else if(a==='force') close(true);
       else if(a==='autoclose'){ auto(); const st=state(); if(st.ok) close(true); else { $('aeCloseMsg').innerHTML='ปรับอัตโนมัติแล้วยังไม่ผ่าน — '+esc(st.msg)+' · แก้ค่าที่ 🔒 ล็อกไว้ หรือกดปิดโดยไม่ปรับ'; $('aeCloseBar').hidden=false; } } else if(a==='back'){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; } return; }
@@ -148,6 +156,7 @@ function close(force){
   $('aeUpdBar').hidden=true; dirty=false;
   const pf=$('aeMain').querySelector('.plan-flex'); if(pf&&ph&&ph.parentNode){ ph.parentNode.insertBefore(pf,ph); ph.remove(); } ph=null;
   ed.classList.remove('open'); document.documentElement.classList.remove('ae-lock'); remergeAfterEditor();
+  { const cb=bannerClose; if(bannerCb||cb) banner(null); if(cb) try{ cb(); }catch(e){ console.error(e); } }
   document.removeEventListener('keydown',onKey);
   document.querySelectorAll('#coordTable tr.ae-row').forEach(r=>r.classList.remove('ae-row'));
   if(typeof update==='function') update();
@@ -233,5 +242,5 @@ function init(){ wire($('diagram')); wire($('dualPlan')); addButtons(); merge();
   paintHits(); viewers().forEach(hook);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.AnchorEditor={open,close,select,refresh,state,merge,upd,get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
+window.AnchorEditor={open,close,select,refresh,state,merge,upd,banner,get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
 })();

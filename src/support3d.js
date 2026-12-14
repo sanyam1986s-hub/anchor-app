@@ -33,7 +33,7 @@ function buildScene(cfg,an,pcs){
   const xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y);
   const ext={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...ys),z1:Math.max(...ys)};
   const members=md.members.map(m=>({id:m.id,a:nd(m.i),b:nd(m.j),sec:m.sec,group:m.group,axis:(m.sec&&m.sec.axis)||'major'}));
-  const plates=(pcs||[]).map(p=>({node:nd(p.node),face:p.face,B:p.pl.B,N:p.pl.N,tp:p.pl.tp,ed:p.pl.ed,ed2:p.pl.ed2,nPerRow:p.pl.nPerRow,label:p.node}));
+  const plates=(pcs||[]).map(p=>({node:p.at||nd(p.node),face:p.face,B:p.pl.B,N:p.pl.N,tp:p.pl.tp,ed:p.pl.ed,ed2:p.pl.ed2,nPerRow:p.pl.nPerRow,label:p.node}));
   return {wall,ext,members,plates,loads:md.loadNodes,nodes:md.nodes,title:'ภาพ 3D โครง Support — '+(cfg.tplName||cfg.tpl)};
 }
 
@@ -138,7 +138,7 @@ function create(canvas){
       for(let i=0,j=q.length-1;i<q.length;j=i++){ if(((q[i][1]>y)!==(q[j][1]>y))&&(x<(q[j][0]-q[i][0])*(y-q[i][1])/((q[j][1]-q[i][1])||1e-9)+q[i][0])) c=!c; }
       if(c) return it.p.key; } return null; }
   canvas.addEventListener('click',e=>{ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5) return; const k=pickAt(e.clientX,e.clientY); if(api.onPick) api.onPick(k,e); });
-  canvas.addEventListener('dblclick',e=>{ const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } api.setView('iso'); });
+  canvas.addEventListener('dblclick',e=>{ const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } if(api.onDblEmpty&&api.onDblEmpty(e)) return; api.setView('iso'); });
   const api={
     setScene(s){ scene=s; build(); draw(); }, redraw(){ draw(); },
     select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,

@@ -79,7 +79,10 @@ function svg(cfg,md,X,Y,comboId){
   const SEL=window.SupportEditor?SupportEditor.sel:null, ED=!!window.SupportEditor;
   md.members.forEach(m=>{ if(SEL!=='mem:'+m.id) return; const a=nd(m.i), b=nd(m.j);
     g+=`<line class="sp-hsel" x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="#e0218a" stroke-width="10" stroke-linecap="round"/>`; });
-  (md.plates||[]).forEach(p=>{ const n=nd(p.node); if(!n) return; const wl=p.face==='wall', w=wl?12:44, h=wl?44:12, x=X(n.x)-(wl?w:w/2), y=Y(n.y)-(wl?h/2:0);
+  const LL=window.SupportUI&&SupportUI._st&&SupportUI._st.last, MG=LL&&LL.pcs&&LL.pcs[0]&&LL.pcs[0].merged?LL.pcs[0]:null;
+  if(MG){ const on=SEL==='plate:'+MG.node, y1=Y(MG.pl.yc+MG.pl.N/2), y2=Y(MG.pl.yc-MG.pl.N/2), yt=Math.min(y1,y2), hh=Math.max(20,Math.abs(y2-y1));
+    g+=`<rect class="sp-phit sp-pmerge${on?' sp-hsel':''}" data-plate="${esc(MG.node)}" x="${X(0)-14}" y="${yt}" width="14" height="${hh}" rx="2" fill="${on?'#e0218a':'rgba(111,66,193,.30)'}" stroke="${on?'#8a0f52':'#6f42c1'}" stroke-width="1.4"><title>${esc(MG.label)} ${MG.pl.B}×${MG.pl.N}×${(MG.pl.tp*10).toFixed(0)} มม. — คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ</title></rect><text x="${X(0)-18}" y="${yt+hh/2}" class="sp-mid" text-anchor="end">🔗 แผ่นรวม</text>`; }
+  (md.plates||[]).forEach(p=>{ if(MG) return; const n=nd(p.node); if(!n) return; const wl=p.face==='wall', w=wl?12:44, h=wl?44:12, x=X(n.x)-(wl?w:w/2), y=Y(n.y)-(wl?h/2:0);
     const on=SEL==='plate:'+p.node;
     g+=`<rect class="sp-phit${on?' sp-hsel':''}" data-plate="${esc(p.node)}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${on?'#e0218a':'rgba(96,112,132,.28)'}" stroke="${on?'#8a0f52':'#46586e'}" stroke-width="1.2"><title>${esc(p.label||('แผ่นยึดจุด '+p.node))} — คลิก = เลือก · ดับเบิลคลิก = แก้ไขเต็มจอ</title></rect>`; });
     // v2.5.5 สัญลักษณ์จุดต่อ Bolt — ดับเบิลคลิก = popup รูปแบบ Bolt

@@ -245,7 +245,7 @@ function create(canvas, opts){
       if(c) return it.p.key; } return null; }
   canvas.addEventListener('click',e=>{ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5) return; const k=pickAt(e.clientX,e.clientY); if(api.onPick) api.onPick(k,e); });
   canvas.addEventListener('dblclick',e=>{ { const r=canvas.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; const hit=(api._ovRows||[]).find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h); if(hit&&api.onOverlayDbl){ api.onOverlayDbl(hit,e); return; } }
-    const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } api.setView('iso'); });
+    const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } if(api.onDblEmpty&&api.onDblEmpty(e)) return; api.setView('iso'); });
 
   const api={
     setScene(sc){ scene=sc; if(sc){ const m=sc.mount==='floor'?'floor':'wall'; if(m!==st.mount){ st.mount=m; } } build(); draw(); },

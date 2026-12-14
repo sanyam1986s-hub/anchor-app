@@ -592,6 +592,41 @@ function tensionAnchors(face, pl, tensionSide){
   return all.filter(p=> tensionSide==='left'? p.x<0 : p.x>0);
 }
 
+/* ---------------- v2.6 แผ่นยึดผนัง 2 จุดซ้อน/ชิดกัน → แผ่นเดียว (Rigid plate: สมดุลแรง + AISC DG1) ----------------
+   แกน y = แนวดิ่งบนผนัง (y ของแบบจำลอง) ; แผ่นแยกวางกึ่งกลางที่จุดยึดแต่ละจุด */
+function plateGap(yA,NA,yD,ND){ return Math.max(yA-NA/2,yD-ND/2)-Math.min(yA+NA/2,yD+ND/2); } // + = ช่องว่างระหว่างขอบแผ่น, − = ซ้อนกัน
+/* รวมแรงปฏิกิริยาหลายจุดไปที่ศูนย์กลางแผ่น yc : ΣRx, ΣRy, Mz = ΣMz,i − Σ(y_i − yc)·Rx,i (r × F, ทวนเข็มเป็นบวก) */
+function mergeForces(parts,yc){ let Rx=0,Ry=0,Mz=0; parts.forEach(p=>{ Rx+=p.R.Rx; Ry+=p.R.Ry; Mz+=(p.R.Mz||0)-(p.y-yc)*p.R.Rx; }); return {Rx,Ry,Mz}; }
+/* pl = {B,N,tp,Fy,fc,A2A1,ed,ed2,nPerRow,yc}; parts = [{id,y,R,dep,wid,sec}] (dep = ความลึกรอยหน้าตัดบนแผ่นตามแนว y) */
+function mergedPlateCheck(pl,parts){
+  const yc=pl.yc||0, R=mergeForces(parts,yc), f=plateForces('wall',R), B=pl.B, N=pl.N, Fy=pl.Fy;
+  const f0=v=>Math.round(v).toLocaleString('en-US'), f2=v=>(+v).toFixed(2);
+  const eq={t:'สมดุลแรงของแผ่นรวม (แผ่นเหล็กแข็งแผ่นเดียว) — ย้ายแรงทุกจุดไปศูนย์กลางแผ่น',h:
+    parts.map(p=>`จุด ${p.id} (y = ${f2(p.y)} cm, e = y − y<sub>c</sub> = ${f2(p.y-yc)} cm): R<sub>x</sub> = ${f0(p.R.Rx)} kg, R<sub>y</sub> = ${f0(p.R.Ry)} kg, M = ${f0(p.R.Mz||0)} kg-cm`).join('<br>')+
+    `<br>ΣR<sub>x</sub> = ${f0(R.Rx)} kg → P<sub>u</sub> = ${f0(f.P)} kg ${f.P>=0?'(อัดเข้าคอนกรีต)':'(ถอนออก)'} ; ΣR<sub>y</sub> = V<sub>u</sub> = ${f0(f.V)} kg<br>`+
+    `M<sub>u</sub> = ΣM<sub>i</sub> − Σ e<sub>i</sub>·R<sub>x,i</sub> = ${parts.map(p=>`${f0(p.R.Mz||0)} − (${f2(p.y-yc)})(${f0(p.R.Rx)})`).join(' + ')} = <b>${f0(R.Mz)} kg-cm</b> → ด้านดึง: ${f.tensionSide==='top'?'บน':'ล่าง'}`,ok:true};
+  // ส่วนแรงแบกทาน/แรงดึง Anchor: DG1 กับแผ่น B×N (หน้าตัดสมมุติเล็กมาก ใช้เฉพาะสมดุล ไม่ใช้ส่วนความหนา)
+  const g=plateCheck(Object.assign({},pl,{sec:{type:'PL',d:0.01,bf:0.01,t:0}}),f), steps=[eq].concat(g.steps.slice(0,-1));
+  const top=f.tensionSide==='top', yEdge=top?yc-N/2:yc+N/2, sgn=top?-1:1, rowOff=N/2-pl.ed;
+  const isI=s=>s&&(s.type==='H'||s.type==='C'), tfOf=s=>isI(s)?(s.tf||0):(s.t||0);
+  let tb=0, tt=0, h='';
+  if(g.Y>0&&g.q>0){
+    let best=null; parts.forEach(p=>{ const m=Math.max(0,(yEdge-(p.y+sgn*0.95*p.dep/2))*sgn), n=Math.max(0,isI(p.sec)?(B-0.8*p.wid)/2:(B-0.95*p.wid)/2); if(!best||m<best.m) best={p,m,n}; });
+    const l=Math.max(best.m,best.n,0.1), fp=g.q/B;
+    tb=g.Y>=l?1.5*l*Math.sqrt(fp/Fy):2.11*Math.sqrt(fp*g.Y*(l-g.Y/2)/Fy);
+    h+=`ด้านแบกทาน (ขอบ${top?'ล่าง':'บน'} y = ${f2(yEdge)} cm): ชิ้นส่วนใกล้ขอบที่สุด = จุด ${best.p.id} → m = ระยะขอบ → 0.95d = ${f2(best.m)} cm ; n = ${f2(best.n)} cm → l = ${f2(l)} cm ; f<sub>p</sub> = q/B = ${fp.toFixed(1)} ksc<br>`+
+       (g.Y>=l?`Y ≥ l → t<sub>p,req</sub> = 1.5·l·√(f<sub>p</sub>/F<sub>y</sub>) = 1.5×${f2(l)}×√(${fp.toFixed(1)}/${Fy}) = ${tb.toFixed(2)} cm (DG1 3.3.14a)`:`Y &lt; l → t<sub>p,req</sub> = 2.11√(f<sub>p</sub>Y(l−Y/2)/F<sub>y</sub>) = ${tb.toFixed(2)} cm (DG1 3.4.7b)`);
+  }
+  const rows=g.both?[[yc+rowOff,top?g.Tu:g.Tall-g.Tu],[yc-rowOff,top?g.Tall-g.Tu:g.Tu]]:(isFinite(g.Tu)&&g.Tu>0?[[top?yc+rowOff:yc-rowOff,g.Tu]]:[]);
+  rows.forEach(([yr,T])=>{ if(!(T>0)) return; let b=null; parts.forEach(p=>{ const x=Math.abs(yr-p.y)-p.dep/2+tfOf(p.sec)/2; if(!b||x<b.x) b={p,x}; });
+    if(b.x>0){ const t=2.11*Math.sqrt(T*b.x/(B*Fy)); tt=Math.max(tt,t); h+=`${h?'<br>':''}แถว Anchor ดึงที่ y = ${f2(yr)} cm (T = ${f0(T)} kg): ผิวชิ้นส่วนใกล้สุด = จุด ${b.p.id} → x = |y<sub>แถว</sub> − y<sub>${b.p.id}</sub>| − d/2 + t<sub>f</sub>/2 = ${f2(b.x)} cm → t<sub>p,req</sub> = 2.11√(T·x/(B·F<sub>y</sub>)) = 2.11√(${f0(T)}×${f2(b.x)}/(${B}×${Fy})) = ${t.toFixed(2)} cm (DG1 3.4.8)`; }
+    else h+=`${h?'<br>':''}แถว Anchor ดึงที่ y = ${f2(yr)} cm อยู่ในหน้าตัดจุด ${b.p.id} → ไม่ควบคุม`; });
+  const treq=Math.max(tb,tt);
+  steps.push({t:'ความหนาแผ่นรวม — AISC DG1 (Cantilever จากผิวชิ้นส่วนที่ใกล้ที่สุด)',h:(h||'ไม่มีแรงแบกทาน/แรงดึงที่ควบคุม')+`<br>t<sub>p,req</sub> = ${treq.toFixed(2)} cm ; t<sub>p</sub> = ${pl.tp} cm → <b>${(treq/pl.tp).toFixed(3)}</b>`,ok:pl.tp>=treq-1e-9});
+  const ok=isFinite(g.Tu)&&pl.tp>=treq-1e-9;
+  return Object.assign({},g,{steps,treq,tb,tt,R,pf:f,merged:true,ok,ratio:Math.max(treq/pl.tp,isFinite(g.Tu)?0:9)});
+}
+
 /* ---------------- Fillet weld member→plate — AISC J2.4 (elastic line method) ---------------- */
 const WELD_MIN = t => t<=0.6?0.3:(t<=1.3?0.5:(t<=1.9?0.6:0.8));   // Table J2.4 (cm)
 function weldCheck(sec, w, FEXX, f, tPlate, LwTruss){
@@ -747,7 +782,7 @@ function aciInteraction(rN, rV){
 
 const API={orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
-  weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims};
+  weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;
 if(typeof module!=='undefined' && module.exports) module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);

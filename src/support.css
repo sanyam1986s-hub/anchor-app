@@ -342,3 +342,26 @@ td.r-ok b{color:#1f7a43;} td.r-w b{color:#a67600;} td.r-ng b{color:#c62828;}
 .sj-step{border-left:3px solid #1f9d63;padding:4px 8px;margin:6px 0;background:#fff;font-size:12.5px}.sj-step.ng{border-left-color:#c0392b}
 @media (max-width:980px){.sj-grid{grid-template-columns:1fr}.sj-box{border-radius:0}.sj-pop{padding:0}}
 @media print{.sj-pop,.sj-bar .action-btn{display:none!important}}
+/* ---------- v2.6 แก้ไขทางเลือก Auto ±2 + แผ่นรวม A+D ---------- */
+.ly-opts .opt-edit{margin-top:4px;width:100%;padding:5px 8px;font-size:12px;background:#fff;color:#5b3fb5;border:1px solid #b9a6f0}
+.ly-opts .opt-edit:hover{background:#f3efff}
+.ly-opts .opt-card{cursor:pointer}
+.ly-opts .opt-tbl th[data-i]{cursor:pointer}
+.ae-optbar{background:#f3efff;border-bottom:2px solid #8f6ee6}
+.ae-optbar .hint{margin:0 6px}
+.sp-merge{margin-top:10px;padding:10px 12px;border:1.5px solid #8f6ee6;border-radius:10px;background:#faf8ff}
+.sp-merge h3{margin:0 0 6px;color:#4b2fa6}
+.sp-merge .sp-mstat{font-size:13px;margin:4px 0 8px;line-height:1.5}
+.sp-merge .sp-mstat .ng{color:#b42318;font-weight:600}.sp-merge .sp-mstat .ok{color:#1a7f37;font-weight:600}
+.sp-merge .sp-mbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sp-merge .sp-mbtns .on{outline:2px solid #6f42c1;background:#efe8ff}
+.sp-merge[data-on="0"] .sp-mfs{opacity:.55}
+.sp-mcmp{margin:10px 0;padding:10px 12px;border:1.5px solid #b9a6f0;border-radius:10px;background:#fbfaff}
+.sp-mcmp.warn{border-color:#e0a800;background:#fffaf0}
+.sp-mcmp table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+.sp-mcmp th,.sp-mcmp td{border:1px solid #dcd3f5;padding:4px 6px;text-align:center}
+.sp-mcmp th{background:#efe8ff}
+.sp-mcmp td:first-child{text-align:left}
+.sp-mcmp .best{background:#e3f6e8;font-weight:600}
+.sp-mcmp .cur{outline:2px solid #6f42c1;outline-offset:-2px}
+@media print{.sp-merge .sp-mbtns,.sp-mcmp button{display:none}}

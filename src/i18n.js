@@ -150,6 +150,10 @@ const D={
 'กาว Adhesive ≈ (ml, +20%)':'Adhesive ≈ (ml, +20%)','น้ำหนักเหล็ก Anchor (kg)':'Anchor steel weight (kg)','น้ำหนักแผ่นเหล็ก (kg)':'Plate weight (kg)','น้ำหนักเหล็กรวม (kg)':'Total steel weight (kg)',
 'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
 'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
+/* ---- v2.6 แผ่นรวม + แก้ไขทางเลือก ---- */
+'🔗 รวมเป็นแผ่นเดียว':'🔗 Merge into one plate','↔ แยกกลับเป็น 2 แผ่น':'↔ Split back to 2 plates','⚙️ อัตโนมัติ (รวมเมื่อซ้อน)':'⚙️ Auto (merge when overlapping)','⚙️ อัตโนมัติ':'⚙️ Auto',
+'แยก 2 แผ่น (A, D)':'2 separate plates (A, D)','แผ่นรวมแผ่นเดียว':'Single merged plate','จำนวนแผ่น':'No. of plates','จำนวน Anchor (ดอก)':'No. of anchors','✏️ แก้ไขแผ่นรวมเต็มจอ':'✏️ Edit merged plate full screen',
+'✏️ แก้ไขแล้วใช้':'✏️ Edit & use','✔ ใช้ในแบบ':'✔ Use in design','↩ ยกเลิก (กลับค่าเดิม)':'↩ Cancel (restore)','🔗 แผ่นรวม':'🔗 Merged plate',
 /* ---- v2.5.5 จุดต่อ Bolt + อัปเดต/ตรวจสอบ ---- */
 '🔄 อัปเดต / ตรวจสอบ':'🔄 Update / Check','✔ ปิด':'✔ Close','✖ ยกเลิก':'✖ Cancel','🔄 อัปเดตแล้วปิด':'🔄 Update & close','ปิดโดยไม่ตรวจ':'Close without checking','ปิดโดยไม่บันทึก':'Close without saving',
 '✎ แก้ค่าแล้วยังไม่ได้กดอัปเดต / ตรวจสอบ':'✎ Values edited but not updated / checked yet','✎ แก้ค่าแล้ว — กด 🔄 อัปเดต / ตรวจสอบ':'✎ Edited — press 🔄 Update / Check','ยังไม่ได้กดตรวจสอบ':'Not checked yet','ตรวจล่าสุด':'Last check',

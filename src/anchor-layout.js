@@ -167,7 +167,7 @@ function inject(){
     if(e.target.closest('#lyRun')){ autoDesign({show3d:true}); return; }
     if(e.target.closest('#lyOptRun')){ designOptions(); const ob=$('lyOpts'); if(ob&&ob.scrollIntoView) ob.scrollIntoView({block:'nearest'}); return; }
     const op=e.target.closest('[data-opt]'); if(op){ const a=op.dataset.opt, i=+op.dataset.i;
-      if(a==='close'){ optState=null; paintOptions(); } else if(a==='use') useOption(i); else if(a==='sel'&&optState){ optState.sel=i; paintOptions(); } return; }
+      if(a==='close'){ optState=null; paintOptions(); } else if(a==='use') useOption(i); else if(a==='edit') editOption(i); else if(a==='sel'&&optState){ optState.sel=i; paintOptions(); } return; }
     if(e.target.closest('#lyUnlock')){ KEYS.forEach(k=>lock[k]=false); lock.ox=lock.oy=true; paintLocks(); return; }
     if(e.target.closest('#lyLockAll')){ KEYS.forEach(k=>lock[k]=true); paintLocks(); return; }
     if(e.target.closest('#lyGrid')){ custom=false; applyL(readL()); update(); return; }
@@ -631,6 +631,7 @@ function paintOptions(){
   if(!S.list.length){ box.innerHTML=`<div class="sp-log ng">❌ ไม่พบแบบที่ผ่านทุกข้อภายใต้ค่าที่ 🔒 — ${(S.r.why||[]).slice(0,3).join(' · ')||'ปลดล็อกค่าเพิ่มแล้วลองใหม่'}</div>`; return; }
   const L=S.list, best=(f,min)=>{ const v=L.map(f); const m=min?Math.min(...v):Math.max(...v); return i=>Math.abs(v[i]-m)<1e-9?' class="opt-best"':''; };
   const kg=v=>v.toFixed(2);
+  if(!box.dataset.optDbl){ box.dataset.optDbl='1'; box.addEventListener('dblclick',e=>{ const c=e.target.closest('.opt-card[data-i],.opt-tbl th[data-i]'); if(!c) return; e.preventDefault(); editOption(+c.dataset.i); }); }
   const rows=[
     ['ผัง (แถว X × Y)',o=>o.pat], ['จำนวน Anchor (ดอก)',o=>o.n,best(o=>o.n,true)], ['ขนาด',o=>o.size], ['h<sub>ef</sub> ระยะฝัง (cm)',o=>f1(o.hef),best(o=>o.hef,true)],
     ['ระยะห่าง s<sub>x</sub> / s<sub>y</sub> (cm)',o=>`${f1(o.sx)} / ${f1(o.sy)}`], ['แผ่นเหล็ก B × N × t (cm)',o=>`${f1(o.B)} × ${f1(o.N)} × ${o.t}`],
@@ -644,12 +645,12 @@ function paintOptions(){
   ];
   box.innerHTML=`<div class="opt-head"><b>🔀 ชุดทางเลือกการออกแบบ</b> — Auto (ต้นทุน n·d<sub>a</sub>·h<sub>ef</sub> ต่ำสุด) และทางเลือก ±2 ตามจำนวน Anchor · ผ่าน ACI 17 ทุก Load Case และระยะต่ำสุดทุกข้อ · ค้นหา ${S.r.evals} แบบ ใน ${(S.r.ms/1000).toFixed(1)} วินาที
     <button type="button" class="small-btn" data-opt="close" title="ปิดชุดทางเลือก">✕</button></div>
-    <div class="opt-cards">${L.map((o,i)=>`<div class="opt-card${o.auto?' auto':''}${i===S.sel?' sel':''}" data-opt="sel" data-i="${i}">
+    <div class="opt-cards">${L.map((o,i)=>`<div class="opt-card${o.auto?' auto':''}${i===S.sel?' sel':''}" data-opt="sel" data-i="${i}" title="คลิก = เลือกดู · ดับเบิลคลิก = แก้ไขทางเลือกนี้ในหน้าเต็มจอ แล้วอัปเดตใช้ในแบบ">
       <div class="opt-t">${rankTxt(o)}</div>${optMini(o)}
       <div class="opt-k">${o.pat} · ${o.n} × ${o.size} · h<sub>ef</sub> ${f1(o.hef)}</div>
       <div class="opt-k">แผ่น ${f1(o.B)}×${f1(o.N)}×${o.t} · DCR <b class="${o.dcr<=0.9?'ok':'warn'}">${o.dcr.toFixed(3)}</b></div>
-      <button type="button" class="action-btn opt-use" data-opt="use" data-i="${i}" title="นำค่าชุดนี้ทั้งหมดไปใช้และคำนวณใหม่">✔ ใช้แบบนี้</button></div>`).join('')}</div>
-    <div class="opt-tblwrap"><table class="opt-tbl"><tr><th>รายการ</th>${L.map((o,i)=>`<th class="${i===S.sel?'sel':''}">${rankTxt(o)}</th>`).join('')}</tr>
+      <button type="button" class="action-btn opt-use" data-opt="use" data-i="${i}" title="นำค่าชุดนี้ทั้งหมดไปใช้และคำนวณใหม่">✔ ใช้แบบนี้</button><button type="button" class="action-btn opt-edit" data-opt="edit" data-i="${i}" title="เปิดหน้าแก้ไขเต็มจอด้วยค่าชุดนี้ → ปรับ → 🔄 ตรวจ → ✔ ใช้ในแบบ (ยกเลิก = กลับค่าเดิม)">✏️ แก้ไขแล้วใช้</button></div>`).join('')}</div>
+    <div class="opt-tblwrap"><table class="opt-tbl"><tr><th>รายการ</th>${L.map((o,i)=>`<th class="${i===S.sel?'sel':''}" data-i="${i}" title="ดับเบิลคลิก = แก้ไขทางเลือกนี้">${rankTxt(o)}</th>`).join('')}</tr>
     ${rows.map(([t,f,b])=>`<tr><td>${t}</td>${L.map((o,i)=>`<td${b?b(i):''}${i===S.sel&&!b?' class="sel"':''}>${f(o)}</td>`).join('')}</tr>`).join('')}</table></div>
     <div class="hint">ช่องสีเขียว = ดีที่สุดของแถวนั้น · ความหนาแผ่น: ${L[0].tMember?'ใช้ขนาดหน้าตัด Member จาก Support':'ไม่มีข้อมูล Member → สมมติแรงกระทำที่ศูนย์แผ่น (ปลอดภัยไว้ก่อน)'}, F<sub>y</sub> = ${L[0].Fy} ksc, ${lock.pt?'t 🔒 ตามที่ป้อน':'เลือก t จากตารางความหนามาตรฐาน'} · ความยาว Anchor, รูเจาะ และปริมาณกาวเป็นค่าประมาณ ให้ยืนยันกับเอกสารผลิตภัณฑ์ (ESR)</div>`;
 }
@@ -662,7 +663,24 @@ function useOption(i){
   repFull=false; update(); paintOptions(); return o;
 }
 
-window.AnchorLayout={designOptions,useOption,options:()=>optState,fitPlate,plateReq,boq,plateEdgeNow,dualViewer:()=>dualViewer,setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
+/* v2.6 ดับเบิลคลิกทางเลือก → หน้าแก้ไขเต็มจอ (ขั้น 1 ปรับค่า · ขั้น 2 🔄 อัปเดต/ตรวจสอบ · ขั้น 3 ✔ ใช้ในแบบ / ↩ ยกเลิกกลับค่าเดิม) */
+function editOption(i){
+  const S=optState; if(!S||!S.list[i]) return null;
+  const saved=snapshot(), lk=Object.assign({},lock), custom0=custom, o=useOption(i); if(!o) return null;
+  S.editing={i,saved,lk,custom0}; paintOptions();
+  const finish=keep=>{ const E=S.editing; if(!E) return; S.editing=null;
+    if(!keep){ restore(E.saved); Object.keys(lock).forEach(k=>delete lock[k]); Object.assign(lock,E.lk); custom=E.custom0; paintLocks(); lastMsg=`↩ ยกเลิกการแก้ไข${rankTxt(o)} — กลับเป็นค่าเดิมแล้ว`; }
+    else { const L=readL(), n=getB().length; lastMsg=`✔ ใช้${rankTxt(o)} (แก้ไขแล้ว): ${n} × ${L.size} · h<sub>ef</sub> ${f1(L.hef)} cm · แผ่น ${f1(+$('p3B').value)}×${f1(+$('p3N').value)}×${($('p3T')||{}).value||'-'} cm`; }
+    repFull=false; update(); paintOptions(); };
+  S.finish=finish;
+  if(window.AnchorEditor){ AnchorEditor.open();
+    if(AnchorEditor.banner) AnchorEditor.banner(`<b>✏️ แก้ไข${rankTxt(o)}</b> <span class="hint">① ปรับจำนวน/ระยะ/ขนาด/h<sub>ef</sub>/แผ่น ② กด 🔄 อัปเดต / ตรวจสอบ ③ ✔ ใช้ในแบบ</span>`,
+      [{label:'✔ ใช้ในแบบ',primary:true,fn:()=>AnchorEditor.upd(()=>AnchorEditor.close(false))},
+       {label:'↩ ยกเลิก (กลับค่าเดิม)',fn:()=>{ finish(false); AnchorEditor.close(true); }}],
+      ()=>finish(true)); }
+  return o;
+}
+window.AnchorLayout={designOptions,useOption,editOption,options:()=>optState,fitPlate,plateReq,boq,plateEdgeNow,dualViewer:()=>dualViewer,setReport,reportFull:()=>repFull,setDualMode,dualMode:()=>dualMode,autoDesign,refresh,minGeom,plateEdgeMin,hefLimits,gridPts,spacingRange,inferGrid,minPairSpacing,edgeDists,panelFromEdges,geomOk,farDist,
   fixes:()=>fixes, applyFix:i=>{ const f=fixes[i]; if(f){ f.apply(); update(); return f.text; } return null; },
   lock:()=>lock, setLock:(k,v)=>{lock[k]=v;paintLocks();}, isCustom:()=>custom,
   /* v2.5.1: กลับไปใช้ผังกริดสม่ำเสมอ (ยกเลิกพิกัดที่แก้เอง) — ใช้ในปุ่มปรับอัตโนมัติของหน้าแก้ไข */
