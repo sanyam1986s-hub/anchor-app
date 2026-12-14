@@ -218,6 +218,8 @@ function create(canvas, opts){
     ax.forEach(([x,y,z,t,c])=>{ const r=rot([x,y,z]); const e=[O[0]+26*r.sx,O[1]-26*r.sy]; ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
     if(s.title) halo(s.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
     { const hint=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม · แตะ=เลือก · แตะ 2 ครั้ง=แก้ไข':'ลากหมุน · ล้อซูม · คลิก=เลือก · ดับเบิลคลิก=แก้ไข'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif'); }
+    // v2.5.3: ตารางฝังในภาพ (Design input + ผลตรวจ) — วาดลงบน canvas เป็นส่วนหนึ่งของภาพ
+    try{ if(api.overlay) api._ovRows=api.overlay(ctx,w,h)||[]; }catch(e){ if(!(e instanceof ReferenceError)) console.error(e); }
   }
 
   /* ---------- interaction ---------- */
@@ -242,11 +244,13 @@ function create(canvas, opts){
       for(let i=0,j=q.length-1;i<q.length;j=i++){ if(((q[i][1]>y)!==(q[j][1]>y))&&(x<(q[j][0]-q[i][0])*(y-q[i][1])/((q[j][1]-q[i][1])||1e-9)+q[i][0])) c=!c; }
       if(c) return it.p.key; } return null; }
   canvas.addEventListener('click',e=>{ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5) return; const k=pickAt(e.clientX,e.clientY); if(api.onPick) api.onPick(k,e); });
-  canvas.addEventListener('dblclick',e=>{ const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } api.setView('iso'); });
+  canvas.addEventListener('dblclick',e=>{ { const r=canvas.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; const hit=(api._ovRows||[]).find(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h); if(hit&&api.onOverlayDbl){ api.onOverlayDbl(hit,e); return; } }
+    const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } api.setView('iso'); });
 
   const api={
     setScene(sc){ scene=sc; if(sc){ const m=sc.mount==='floor'?'floor':'wall'; if(m!==st.mount){ st.mount=m; } } build(); draw(); },
     redraw(){ draw(); },
+    overlay:null, onOverlayDbl:null, _ovRows:[],
     select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     // plan = มองตั้งฉากหน้าคอนกรีต (ตรงกับผัง 2D): wall → ด้านหน้า, floor → ด้านบน
     setView(v){ if(v==='plan') v=st.mount==='wall'?'front':'top'; const V={iso:[-35,28],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },

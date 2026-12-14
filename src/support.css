@@ -247,3 +247,15 @@ td.r-ok b{color:#1f7a43;} td.r-w b{color:#a67600;} td.r-ng b{color:#c62828;}
   #spResFull[hidden]{display:block!important;}
   #supportApp .sp-tpls.sp-ttabs{flex-wrap:wrap;overflow:visible;}
 }
+
+/* ===== v2.5.3: ตาราง Design input + ผลตรวจ ฝังในรูป 2D / รูปตัด / 3D ===== */
+.dt-menuwrap{position:relative;display:inline-flex;gap:4px;margin-left:auto;flex-wrap:wrap;}
+.dt-menuwrap .dt-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:330px;padding:8px 10px;background:#fff;border:1px solid #c9d6e6;border-radius:10px;
+  box-shadow:0 8px 22px rgba(16,40,80,.18);display:grid;grid-template-columns:1fr;gap:3px;font-size:12px;color:#13284a;}
+.dt-menuwrap .dt-menu label{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap;}
+.dt-menuwrap .dt-mbar{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+#dualPlan .dt-row:hover rect{fill:#ffe3f1;}
+#dualPlan .dt-row .dt-x{opacity:0;} #dualPlan .dt-row:hover .dt-x{opacity:1;}
+#detailSteps details.dt-flash>summary{animation:dtflash 1.8s ease;}
+@keyframes dtflash{0%,60%{background:#ffd6ea;box-shadow:0 0 0 3px #ff4fa3 inset;}100%{background:inherit;box-shadow:none;}}
+@media print{ .dt-menuwrap{display:none!important;} #dualPlan .dt-x{display:none;} }

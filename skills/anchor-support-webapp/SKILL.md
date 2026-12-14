@@ -70,3 +70,11 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - console.js: cardsOf ให้ spResCard = ขั้น 2 · refreshSteps นับการ์ดใน `.sp-intabs>.sp-inbody>.card` · goTo เปิดแท็บ/มุมมองที่มีเป้าหมาย แล้วสลับขั้นตามการ์ด
 - `SupportEditor.auto` export แล้ว · API: `SupportLayout.{setTab,setOpen,setView,brief,tab,open,view}`
 - ทดสอบ: tests/v252layout.test.js (อยู่ใน release.sh) · คู่มือข้อ 7.8 รูป 8ซ–8ฏ (make_help บล็อก v2.5.2)
+
+## v2.5.3 — φ Table 17.5.3 · A_brg · ตารางผลตรวจฝังในรูป (src/anchor-restable.js)
+- φ มาจาก `phiSet(atype)` เท่านั้น (index.html หลัง PHI): steel เหนียว 0.75/0.65 เปราะ 0.65/0.60 (`STEEL_GRADES[*].duct`, override `#steelDuct`); Cast-in breakout/pullout/blowout 0.70; post-installed Cat 1/2/3 (`#anchorCat`) 0.65/0.55/0.45; breakout V / pryout 0.70. รายงานต้องอ่าน `steps.phi.*` ห้ามเขียนตัวเลข φ ตายตัว.
+- `ANCHOR_SIZES.Abrg = 0.866·sNut² − π·d²/4` (M12 3.06, M16 4.30, M20 5.73, M24 10.0 cm²). Blowout เฉพาะ Cast-in. ψc,P = 1.0 เมื่อ cracked หรือ post-installed.
+- ตารางผลตรวจ: `AnchorResTable.{refresh,goCalc,rowData,setRows,setOn}` วาด `<g id="dtSvg">` ต่อท้าย `#dualPlan` (ขยาย viewBox เก็บค่าเดิมใน `dataset.vb0`) + `api.overlay` ใน anchor3d วาดบน canvas; dblclick → `goCalc(key,lc)` เปิด `#detailSteps details` ตามคำนำหน้า ("4." "5A." "5B." "6." ...). แถวเก็บใน localStorage `dualTblRows2`/`dualTblOn`.
+- autoDesign ตัดกิ่ง "hopeless": ถ้าทุก strategy ที่ (pattern,size,h) แพ้เพราะโหมดที่ไม่ขึ้นกับ hef (steel T/V, breakout V เมื่อ h ≥ 8da) → break วง hef + ใส่เหตุผลใน `why`.
+- ทดสอบ: `tests/v253verify.test.js` (คำนวณมือ psi/in/lb 7 กรณี 63 ค่า + AISC F2/E3/G2/H1 + ตารางฝัง) · `tests/v253auto.test.js` (24 กรณีสุ่ม Anchor + Support T1–T5, limit 30 s/กรณีใน jsdom, `ONLY=` filter).
+- ถัดไป v2.5.4: UI แบบ SA2D (menubar + ribbon `.igrp` + step tabs + dialog ตั้งค่า แทน Design input ในหน้า).

@@ -241,6 +241,30 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       SL.setView('full'); await sleep(30); FIG.sl_react=shot($('spReact')); SL.setView('brief');
       w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.2 fig error',e&&e.stack); }
+  /* ---------- v2.5.3 φ ตาม Table 17.5.3 + ตารางฝังในรูป ---------- */
+  try{ const T=w.AnchorResTable; if(T){ w.showAppTab('anchor'); await sleep(60);
+      const ids=['anchorType','anchorSize','steelGrade','steelDuct','anchorCat','fc','hef','panelW','panelH','ha','concreteCond','abrgInput'], keep={}; ids.forEach(i=>{ if($(i)) keep[i]=$(i).value; });
+      const bx=[...d.querySelectorAll('.bx')].map(e=>e.value), by=[...d.querySelectorAll('.by')].map(e=>e.value);
+      const setv=(i,v,ch)=>{ $(i).value=v; if(ch) fire($(i),'change'); };
+      // ตัวอย่างจริง: Cast-in M20 F1554 Gr.36 ฝังในตอม่อ 40×40 cm (f′c 240 ksc, hef 15 cm, ha 30 cm) แรงจาก LC ในโปรแกรม
+      setv('anchorType','Castin'); setv('anchorSize','M20',1); setv('steelGrade','ASTM F1554 Gr.36',1); setv('steelDuct','auto'); setv('fc',240); setv('hef',15); setv('panelW',40); setv('panelH',40); setv('ha',30); setv('concreteCond','cracked');
+      const B=[[-7.5,-7.5],[7.5,-7.5],[-7.5,7.5],[7.5,7.5]]; d.querySelectorAll('.bx').forEach((e,i)=>{ e.value=i<4?B[i][0]:''; d.querySelectorAll('.by')[i].value=i<4?B[i][1]:''; });
+      w.update(); await sleep(60);
+      const A=w.calculateAll(), G=A.list[A.governIdx].res, S=G.steps;
+      EX.p3_case='Cast-in M20 · F1554 Gr.36 · 4 ดอก @15 cm · ตอม่อ 40×40 cm · f′c 240 ksc · hef 15 cm · ha 30 cm · คอนกรีตแตกร้าว';
+      EX.p3_phi=`เหล็กเหนียว φ ดึง ${S.phi.steelT.toFixed(2)} / เฉือน ${S.phi.steelV.toFixed(2)} · Breakout ดึง ${S.phi.breakoutT.toFixed(2)} · Pullout ${S.phi.pullout.toFixed(2)}`;
+      EX.p3_steel=`φNsa (4 ดอก) = ${S.phi.steelT.toFixed(2)} × ${f0(S.steel.Nsa)} × 4 = ${f0(S.steel.phiNsaGrp)} kg (เดิม φ 0.65 = ${f0(0.65*S.steel.Nsa*4)} kg)`;
+      EX.p3_break=`φNcbg = ${S.phi.breakoutT.toFixed(2)} × ${f0(S.breakoutT.Ncbg)} = ${f0(S.breakoutT.phiNcbg)} kg (เดิม φ 0.65 = ${f0(0.65*S.breakoutT.Ncbg)} kg) · h′ef = ${f1(S.breakoutT.hefUsed)} cm เพราะใกล้ขอบ ${S.breakoutT.nearEdgeCount} ด้าน`;
+      EX.p3_pull=`A_brg M20 = 0.866×3.2² − π×2.0²/4 = ${G.inputs.Abrg} cm² → φNpn = 0.70 × 8 × ${G.inputs.Abrg} × 240 × 4 = ${f0(S.pullout.phiNpn)} kg`;
+      EX.p3_dcr=`กรณีวิกฤต ${A.list[A.governIdx].lc.name}: φNn ${f0(G.phiNn)} · φVn ${f0(G.phiVn)} · DCR ${f3(A.list[A.governIdx].dcr)} → ${A.allOk?'ผ่าน':'ไม่ผ่าน'}`;
+      FIG.p3_phi=shot($('phiFields'))+shot($('phiHint'));
+      T.setOn(true); T.setRows(T.GROUPS.map(g=>g[0])); await sleep(30);
+      FIG.p3_plan=svgFig('dualPlan',560);
+      EX.p3_rows=d.querySelectorAll('#dualPlan .dt-row').length;
+      const mb=d.querySelector('#dtMenu [data-dt="menu"]'); if(mb){ mb.click(); await sleep(20); FIG.p3_menu=shot($('dtMenu')); mb.click(); }
+      ids.forEach(i=>{ if(keep[i]!=null) $(i).value=keep[i]; }); d.querySelectorAll('.bx').forEach((e,i)=>{ e.value=bx[i]; d.querySelectorAll('.by')[i].value=by[i]; });
+      w.update(); await sleep(40); }
+  }catch(e){ console.log('v2.5.3 fig error',e&&e.stack); }
   /* ---------- v2.5 ป้ายคำอธิบายคำสั่ง ---------- */
   try{ const pb=[...d.querySelectorAll('button')].find(b=>/พิมพ์รายการคำนวณ Support/.test(b.textContent)); if(w.UITips&&pb){ w.UITips.scan(d); w.UITips.show(pb); const tb=$('uiTip'); FIG.tip=tb?`<div class="hp-shot" inert><div class="ui-tip" style="position:static;display:inline-block">${tb.innerHTML}</div></div>`:''; EX.tip_n=d.querySelectorAll('[data-tip]').length; w.UITips.hide(); } }catch(e){}
   /* ---------- figure: dual card / materials ---------- */

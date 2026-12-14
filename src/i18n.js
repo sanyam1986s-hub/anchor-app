@@ -128,7 +128,19 @@ const D={
 'เส้นรับเฉือน (เอว)':'shear line (web)','แกนอ่อน':'weak axis','ระยะ':'Distances','แรง':'Loads',
 /* ---- mobile / misc ---- */
 'เมนู':'Menu','มีเวอร์ชันใหม่ของโปรแกรม':'A new version is available','อัปเดต':'Update','ปิด':'Close','บันทึก':'Save','ยกเลิก':'Cancel','ลบ':'Delete','แก้ไข':'Edit','เปิด':'Open',
-'ภาษา':'Language','ภาษาไทย':'Thai'
+'ภาษา':'Language','ภาษาไทย':'Thai',
+/* ---- v2.5.3 φ Table 17.5.3 + ตารางผลตรวจในรูป ---- */
+'ความเหนียวเหล็ก Anchor (φ เหล็ก — ACI 2.3, Table 17.5.3)':'Anchor steel ductility (steel φ — ACI 2.3, Table 17.5.3)','อัตโนมัติตามเกรด':'Auto by grade',
+'เหล็กเหนียว (Ductile) φ = 0.75 ดึง / 0.65 เฉือน':'Ductile steel φ = 0.75 tension / 0.65 shear','เหล็กเปราะ (Brittle) φ = 0.65 ดึง / 0.60 เฉือน':'Brittle steel φ = 0.65 tension / 0.60 shear',
+'Anchor Category (Post-installed — จาก ESR ผลิตภัณฑ์)':'Anchor Category (post-installed — from product ESR)','φ คอนกรีต':'concrete φ',
+'φ ที่ใช้: เหล็ก':'φ used: steel','ยืดตัว':'elongation','เหนียว':'ductile','เปราะ':'brittle','φ เหล็ก':'steel φ','Breakout เฉือน / Pryout':'Breakout shear / Pryout','Breakout ดึง':'Breakout tension',
+'📋 ตารางในรูป':'📋 Table in figure','แสดง/ซ่อน ตารางในรูป':'Show/hide table in figure','☰ แถว':'☰ Rows','เพิ่ม / ลด แถวในตาราง':'Add / remove table rows',
+'Input + GOVERN/ไม่ผ่าน':'Input + GOVERN/NG','ค่าเริ่มต้น':'Default',
+'Input: Anchor · ขนาด · เกรดเหล็ก':'Input: Anchor · size · steel grade','Input: คอนกรีต f′c · hef · ha · สภาพ':'Input: concrete f′c · hef · ha · condition','Input: แผง · จำนวน · ระยะขอบ':'Input: panel · count · edge distance',
+'สรุป φNn · φVn · DCR':'Summary φNn · φVn · DCR','ผลแต่ละ Load Case':'Each Load Case','สรุป · Governing':'Summary · Governing',
+'เหล็ก ดึง (Steel T)':'Steel tension (Steel T)','ยึดเหนี่ยว (Bond T)':'Bond (Bond T)','ถอนตัว (Pullout T)':'Pullout (Pullout T)','กรวยคอนกรีต ดึง (Breakout T)':'Concrete breakout tension (Breakout T)',
+'ระเบิดด้านข้าง (Blowout T)':'Side-face blowout (Blowout T)','เหล็ก เฉือน (Steel V)':'Steel shear (Steel V)','กรวยคอนกรีต เฉือน (Breakout V)':'Concrete breakout shear (Breakout V)','ง้างคอนกรีต (Pryout V)':'Pryout (Pryout V)',
+'ไม่แตกร้าว-แห้ง':'uncracked-dry','ไม่แตกร้าว-เปียก':'uncracked-wet','ดับเบิลคลิกแถว → รายการคำนวณ':'Double-click a row → calculation',
 };
 const TH=/[฀-๿]/;
 let KEYS=null, RX=null;

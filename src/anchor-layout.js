@@ -463,7 +463,7 @@ function autoDesign(opt){
           strat=[...new Set(['min',1.5,2,3,'max'].map(k=>pick(rx,pat[0],k)+'|'+pick(ry,pat[1],k)))];
           void fd;
         }
-        let foundHere=false;
+        let foundHere=false, hopeless=true;   // v2.5.3: ตัดการค้นหาเมื่อโหมดที่ไม่ขึ้นกับ hef (เหล็ก · Breakout เฉือนเมื่อ hef ≥ 8da) ไม่ผ่านทุกระยะห่าง → hef ที่ลึกขึ้นไม่ช่วย
         for(const st of strat){
           const L=Object.assign({},cur,{size:sz,hef:+h.toFixed(1),pe});
           if(pat){ const [a,b]=st.split('|').map(Number); Object.assign(L,{nx:pat[0],ny:pat[1],sx:a,sy:b}); }
@@ -476,8 +476,12 @@ function autoDesign(opt){
             if(!best||cost<best.cost-1e-9||(Math.abs(cost-best.cost)<1e-9&&(area<best.area-1e-9||(Math.abs(area-best.area)<1e-9&&dcr<best.dcr))))
               best={L,cost,dcr,area,gov:all.list[all.governIdx].lc.name,n}; }
           else if(!bestFail||dcr<bestFail.dcr) bestFail={L,dcr,n};
+          if(!(all.allOk&&gok)){ const fixedNG=all.list.some(x=>{ const T=x.res.tensionModes, V=x.res.shearModes, sT=T[0].val, sV=V[0].val, bV=V[1].val;
+              return (sT>0&&x.lc.Nua>sT)||(sV>0&&x.lc.Vua>sV)||(h>=8*da-1e-9&&bV>0&&x.lc.Vua>bV); });
+            if(!fixedNG) hopeless=false; } else hopeless=false;
         }
         if(foundHere) break;
+        if(hopeless&&!lock.hef){ why.add(`${pat?pat[0]+'×'+pat[1]+' ':''}${sz}: เหล็ก Anchor หรือ Breakout เฉือน ไม่ผ่าน — เพิ่ม h<sub>ef</sub> ไม่ช่วย`); break; }
       }
     }
   }
