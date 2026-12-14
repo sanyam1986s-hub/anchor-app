@@ -67,8 +67,8 @@ const PE=(el,t,o)=>el.dispatchEvent(new w.MouseEvent(t,Object.assign({bubbles:tr
  PE($('anInTabs').querySelector('input,select,button')||$('anInTabs'),'pointerdown'); await sleep(30); ok(AD.cur==='in','คลิกในแผง → ยังเปิด');
  const fc=$('fc'), v0=fc.value; fc.value='300'; fc.dispatchEvent(new w.Event('input',{bubbles:true}));
  PE(hit('bolt:0'),'pointerdown',{clientX:1,clientY:1}); PE(sv,'pointerup',{clientX:1,clientY:1}); PE(hit('bolt:0'),'click'); await sleep(80);
- ok(AD.cur===''&&$('fc').value==='300','คลิกนอกแผง (ที่ Bolt) → แผงซ่อนทันที · ค่า f\'c = 300 ยังอยู่');
- ok(AD.cur==='','เลือกชิ้นส่วนด้วยคลิกเดียวกันไม่เปิดแผงกลับ'); fc.value=v0; fc.dispatchEvent(new w.Event('input',{bubbles:true})); AE.select(null);
+ ok(AD.cur==='in'&&AD.tab==='as'&&$('fc').value==='300','v2.9.9 คลิกชิ้นส่วน (Bolt) ขณะแผงเปิด → สลับไปแท็บ 🎯 แก้ค่าชิ้นส่วน · ค่า f\'c = 300 ยังอยู่');
+ PE(sv,'pointerdown',{clientX:2,clientY:2}); await sleep(40); ok(AD.cur==='','คลิกพื้นที่ว่างในรูป → แผงซ่อนทันที'); fc.value=v0; fc.dispatchEvent(new w.Event('input',{bubbles:true})); AE.select(null);
  /* ⑨ Support: Ctrl+คลิกหลาย Member · ใช้หน้าตัดเดียวกัน · คลิกนอกแผง */
  w.showAppTab('support'); await sleep(250); $('spTpls').querySelector('[data-tpl="T6"]').click(); await sleep(400);
  const mh=[...$('spSvg').querySelectorAll('.sp-mhit')]; ok(mh.length>=2,'Support T6 มี Member '+mh.length+' ชิ้น');

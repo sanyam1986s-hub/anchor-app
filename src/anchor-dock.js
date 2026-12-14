@@ -15,7 +15,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
 const TABS=[['a1','⚓','1. ชนิด Anchor · วัสดุ'],['a2','🧱','2. ผัง Anchor · ขอบคอนกรีต · โหมด'],['a3','➡️','3. แรงกระทำ · Load Case'],['as','🎯','ชิ้นที่เลือก']];
-let cur=LS.get('anDock',''), tab=LS.get('anInTab','a1'), quiet=0;
+let cur=LS.get('anDock',''), tab=LS.get('anInTab','a1'), quiet=0, pend=0;
 /* ส่วนที่คลิกได้โดยไม่ซ่อนแผง: ปุ่มเปิดแผง · หน้าต่าง/popup ที่ลอยอยู่ · tooltip */
 function outsideOk(t){ return !!t.closest('[data-adock],[data-adock-x],[data-dock],[data-dock-x],[role="dialog"],.rb-dlg,.ce-dlg,#ceDlg,.ae-full,.ap-pop,#ldPop,.spm-pop,.sw-pop,.oj-pop,.ss-pop,.sm-pop,.sj-pop,.ui-tip,.tip-pop'); }
 const DUP=['anchorSize','hef'];   // ช่องซ้ำในการ์ด 1 → ป้อนที่ผัง Anchor (ly_size · ly_hef มี 🔒)
@@ -70,8 +70,8 @@ function build(){
   bar.addEventListener('click',e=>{ if(e.target.closest('[data-adock]')){ toggle(); return; } if(e.target.closest('[data-adock-x]')) close(); });
   as.addEventListener('click',onAssignClick); as.addEventListener('input',onMir); as.addEventListener('change',onMir);
   /* v2.9.8 คลิกนอกแผงป้อนค่า = ซ่อนแผงทันที (ค่าที่ป้อนยังอยู่) · คลิกเลือกชิ้นส่วนในครั้งเดียวกันจะไม่เปิดแผงกลับ */
-  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('anInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; quiet=Date.now()+700; close(); },true);
-  document.addEventListener('ae-select',e=>{ if(e.detail){ if(Date.now()<quiet){ paint(); return; } open('as'); } else { paint(); if(tab==='as') assign(); } });
+  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('anInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; clearTimeout(pend); pend=0; if(t.closest('.ae-hit [data-part]')) return; if(t.closest('canvas')){ pend=1; close(); return; } quiet=Date.now()+700; close(); },true);  // v2.9.9 กดในรูป: ถ้าเป็นการคลิกเลือกชิ้นส่วน → สลับไปแท็บ 🎯 แทนการปิด · คลิกที่ว่างในรูป → ปิดตามเดิม
+  document.addEventListener('ae-select',e=>{ if(e.detail){ if(pend){ clearTimeout(pend); pend=0; open('as'); return; } if(Date.now()<quiet){ paint(); return; } open('as'); } else { paint(); if(tab==='as') assign(); } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&cur&&!(window.AnchorEditor&&AnchorEditor.isOpen)&&!(window.AnchorEditor&&AnchorEditor.sel)&&!document.querySelector('.rb-dlg.open,#ldPop')) close(); });
   let tm=0; const resync=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(cur&&tab==='as') sync(); },60); };
   document.addEventListener('input',resync); document.addEventListener('change',resync);

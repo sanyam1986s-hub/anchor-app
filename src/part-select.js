@@ -142,12 +142,12 @@ function down(e){ if(e.button>0) return; const svg=e.currentTarget, app=appOf(sv
   D={svg,app,k,add:add_,p0:toUser(svg,e),c0:{x:e.clientX,y:e.clientY},mode:null,pts:[],lasso:e.altKey?G.mode!=='lasso':G.mode==='lasso',held:false};
   if(k&&C.move(k)&&(has(k,app)||!C.bg(k))) D.canMove=true;
   D.t=setTimeout(()=>{ if(!D||D.mode) return; D.held=true; if(k){ if(D.add){ if(!has(k,app)) add([k],app); } else if(!has(k,app)) set([k],app); eatUntil=Date.now()+700; svg.classList.add('ps-hold'); } },450);
-  if(svg.setPointerCapture&&e.pointerId!=null){ try{ svg.setPointerCapture(e.pointerId); }catch(_){} } }
+  D.pid=e.pointerId; }   // v2.9.9 ไม่จับ pointer ตอนกด (Chrome จะส่ง click ไปที่ svg แทนชิ้นส่วน → คลิกเลือกไม่ติด) — จับเมื่อเริ่มลากเท่านั้น
 function move(e){ if(!D||D.svg!==e.currentTarget) return; const p=toUser(D.svg,e);
   if(!D.mode){ if(Math.hypot(e.clientX-D.c0.x,e.clientY-D.c0.y)<5) return; clearTimeout(D.t);
     if(D.canMove){ D.mode='drag'; if(!has(D.k,D.app)){ if(D.add) add([D.k],D.app); else set([D.k],D.app); } }
     else { D.mode=D.lasso?'lasso':'box'; D.el=document.createElementNS(NS,D.lasso?'polygon':'rect'); D.el.setAttribute('class','ps-band'); D.svg.appendChild(D.el); }
-    D.svg.classList.add('ps-busy'); }
+    D.svg.classList.add('ps-busy'); if(D.svg.setPointerCapture&&D.pid!=null){ try{ D.svg.setPointerCapture(D.pid); }catch(_){} } }
   e.preventDefault&&e.preventDefault();
   if(D.mode==='drag'){ const m=D.svg.__aeMap; if(!m) return; const p0=posOf(D.k); if(!p0) return;
     const s=snap(p0.x+(p.x-D.p0.x)/m.sc,p0.y-(p.y-D.p0.y)/m.sc,D.k); D.to=s; const du=(s.x-p0.x)*m.sc, dv=-(s.y-p0.y)*m.sc;

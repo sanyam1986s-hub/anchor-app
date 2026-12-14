@@ -254,3 +254,9 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - คลิกจุดยึดใน 2D (`[data-spm-dbl]`) / 3D (key `mount:k`) → select `plate:<node>` → ฟอร์ม `.sp-mte` (`SupportUI.mountForm/mountEdit`) แก้แล้ว compute ทันที
 - Traceability: `ancEnv(worst,ub)` → `p.w.Tanc/Vanc` = สูงสุดของทุกชุด UB แยก T/V, `cT/cV` = ชุดที่ควบคุม, `ancT` = record ชุดแรงดึงสูงสุด (loadPlate / support-send ใช้ ancT ก่อน anc)
 - ทดสอบ: tests/v299.test.js (ค่า 0, จุดยึด, คลิกแก้), tests/v299t.test.js (ผลวิเคราะห์ → ค่าออกแบบ T1–T6 × ASD89/LRFD + NFPA) · Help หัวข้อ 9ง.
+
+## v2.9.10 (15 ธ.ค. 2569)
+- part-select.js: อย่า setPointerCapture ตอน pointerdown (Chrome ส่ง click ไปที่ svg แทนชิ้นส่วน → คลิกเลือกใน 2D ไม่ติด). เก็บ D.pid แล้วค่อย capture เมื่อเริ่มลาก/กรอบเลือก
+- support-dock.js / anchor-dock.js: pointerdown นอกแผง — ถ้าโดน hit ของชิ้นส่วน (#spSvg .sp-mhit/.sp-phit/[data-spm-dbl]/.sp-jhit · .ae-hit [data-part]) ไม่ปิดแผง → onSelect เปิด 🎯; canvas 3D = ปิดทันทีแต่ pend=1 ให้ pick เปิด 🎯; ที่ว่าง/แถบคำสั่ง = ปิดทันที (quiet 700 ms)
+- AnchorDock.cur เป็น 'in' เสมอเมื่อเปิด แท็บอยู่ที่ AnchorDock.tab ('as' = 🎯)
+- test v298 ⑧ แก้ให้คาดหวัง 🎯 (S2 แทนพฤติกรรม H เดิม); v299 ㉑ ครอบคลุมคลิกแผ่น/คอนกรีต/ที่ว่าง

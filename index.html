@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.9.9 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.9.10 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1726,7 +1726,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.9.9</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.9.10</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -1968,7 +1968,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.9.9 (15 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.9.10 (15 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4564,6 +4564,7 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 <div class="hp-step"><span class="hp-n">1</span>2D: คลิก 1 ครั้งที่แผ่นยึด/แผงคอนกรีต/เสา/คาน (สีเทา) · 3D: คลิกกล่องคอนกรีต → แผงคุณสมบัติด้านซ้ายแสดงฟอร์ม <b>🎯 จุดยึด</b></div>
 <div class="hp-step"><span class="hp-n">2</span>เลือกชนิด (ผนัง / คาน / เสา คสล. / คาน-เสาเหล็ก) แล้วแก้ t, c หรือ b, h, y<sub>t</sub> หรือหน้าตัด/Bolt และ f'c → โปรแกรมคำนวณใหม่และวาดรูปใหม่ทันที (ไม่ต้องกดตกลง)</div>
 <div class="hp-step"><span class="hp-n">3</span>ปุ่ม 🧱 เปิดหน้าตั้งค่าแบบเต็ม (ตำแหน่ง ตัวอย่างรูป) ได้เหมือนเดิม</div>
+<div class="hp-step"><span class="hp-n">4</span>ขณะแผง 📝 ป้อนค่าเปิดอยู่: คลิกชิ้นส่วนในรูป (แผ่น คอนกรีต Member Bolt) → แผงไม่ปิด แต่สลับไปแท็บ <b>🎯 ชิ้นส่วน</b> ของชิ้นที่คลิกทันที · คลิกพื้นที่ว่างในรูป แถบคำสั่ง หรือพื้นหน้าเว็บ → แผงซ่อนทันที (ใช้ได้ทั้งโหมด Anchor to Concrete และ Support ทั้งมุมมองลำดับขั้นตอน/อิสระ)</div>
 <figure class="hp-fig">{{FIG:mte}}<figcaption>รูปที่ 39 — ฟอร์ม 🎯 จุดยึด ในแผงคุณสมบัติ (จุด A = เสา คสล. 30×30)</figcaption></figure>
 <figure class="hp-fig">{{FIG:mt2d}}<figcaption>รูปที่ 40 — 2D หลังตั้งจุด A เป็นเสา คสล. · คลิกที่จุดยึดในรูปเพื่อแก้ค่า</figcaption></figure>
 <h4>9ง.4 การดึงแรงออกแบบจากผลวิเคราะห์ (Traceability)</h4>
@@ -4635,6 +4636,10 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.9.10"><b>v2.9.10 — 15 ธ.ค. 2569</b><ul>
+<li>แก้: คลิกแผ่นยึด/คอนกรีต/Member ในรูป 2D บน Chrome ไม่เลือกชิ้นส่วน (เบราว์เซอร์ส่งคลิกไปที่พื้นรูปแทน) — จับ pointer เฉพาะตอนเริ่มลากเลือกแล้ว</li>
+<li>คลิกชิ้นส่วนในรูปขณะแผงป้อนค่าเปิด → สลับไปแท็บ 🎯 แก้ค่าชิ้นส่วนนั้นทันที (เดิมแผงปิด) · คลิกที่ว่าง → แผงซ่อนทันทีเหมือนเดิม</li>
+</ul></div>
 <div class="hp-ver" data-ver="2.9.9"><b>v2.9.9 — 15 ธ.ค. 2569</b><ul>
 <li>แรงที่ป้อน (D, L, H ของ Support และ N<sub>ua</sub>, V<sub>ua</sub> ของ Anchor) ค่าเริ่มต้น = 0 ทุกแบบ — ป้อนแรงจริงเอง (ชนิดท่อดับเพลิงยังคำนวณน้ำหนักจากขนาดท่อ/ระยะแขวนเหมือนเดิม)</li>
 <li>จุดยึดเสา/คาน คสล.: แก้ค่าเสา/คานไปเขียนทับช่อง h<sub>a</sub> และระยะขอบรอบแผ่นของผนัง (จุดยึดผนังจุดอื่นได้ระยะขอบ 0 ผิด) · แสดงระยะศูนย์ Anchor → ผิวคอนกรีต c<sub>a,x</sub>, c<sub>a,บน</sub>, c<sub>a,ล่าง</sub>, c<sub>a,min</sub> ที่ใช้ตรวจ ACI 17 จริง · รูป 3D จุดต่อใช้คอนกรีตตามชนิดจุดยึด</li>
@@ -11781,7 +11786,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 'use strict';
 const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
-let cur='', quiet=0;   // '' | 'md' | 'in' | 'as'
+let cur='', quiet=0, pend=0;   // '' | 'md' | 'in' | 'as'
 function outsideOk(t){ return !!t.closest('[data-adock],[data-adock-x],[data-dock],[data-dock-x],[role="dialog"],.rb-dlg,.ce-dlg,#ceDlg,.ae-full,.se-full,.ap-pop,#ldPop,.spm-pop,.sw-pop,.oj-pop,.ss-pop,.sm-pop,.sj-pop,.ui-tip,.tip-pop,#spMountPop,#swPop,#ojPop'); }
 const PANE={in:'spInTabs'};  // v2.8.3: แท็บป้อนค่าเดียว — 0. รูปแบบ·โหมด และ 🎯 ชิ้นที่เลือก เป็นแท็บย่อยในแผงนี้
 function card(){ const s=$('spSvg'); return s&&s.closest('.card'); }
@@ -11811,8 +11816,8 @@ function build(){
   g.addEventListener('click',e=>{ const b=e.target.closest('[data-dock]'); if(b){ toggle(b.dataset.dock); return; } if(e.target.closest('[data-dock-x]')) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&cur&&!(window.SupportEditor&&SupportEditor.isOpen)&&!document.querySelector('.ss-pop.open,.sm-pop.open,.sj-pop.open')) close(); });
   /* v2.9.8 คลิกนอกแผงป้อนค่า = ซ่อนแผงทันที (ค่าที่ป้อนยังอยู่) */
-  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('spInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; quiet=Date.now()+700; close(); },true);
-  if(window.SupportEditor&&SupportEditor.onSelect) SupportEditor.onSelect(s=>{ if(s&&Date.now()>=quiet) open('as'); else paint(); });  // คลิกชิ้นส่วน → แท็บป้อนค่า · 🎯 ชิ้นที่เลือก
+  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('spInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; clearTimeout(pend); pend=0; if(t.closest('#spSvg .sp-mhit,#spSvg .sp-phit,#spSvg [data-spm-dbl],#spSvg .sp-jhit')) return; if(t.closest('canvas')){ pend=1; close(); return; } quiet=Date.now()+700; close(); },true);  // v2.9.9 กดในรูป: ถ้าเป็นการคลิกเลือกชิ้นส่วน → สลับไปแท็บ 🎯 แทนการปิด · คลิกที่ว่างในรูป → ปิดตามเดิม
+  if(window.SupportEditor&&SupportEditor.onSelect) SupportEditor.onSelect(s=>{ if(s&&pend){ clearTimeout(pend); pend=0; open('as'); return; } if(s&&Date.now()>=quiet) open('as'); else paint(); });  // คลิกชิ้นส่วน → แท็บป้อนค่า · 🎯 ชิ้นที่เลือก
   if(window.SupportLayout&&!SupportLayout.__dk){ SupportLayout.__dk=1; const st=SupportLayout.setTab;
     SupportLayout.setTab=function(k,quiet){ const r=st.apply(this,arguments); if(!quiet&&k!=='p3') open('in'); return r; }; }
   window.addEventListener('resize',place);
@@ -11869,7 +11874,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
 const TABS=[['a1','⚓','1. ชนิด Anchor · วัสดุ'],['a2','🧱','2. ผัง Anchor · ขอบคอนกรีต · โหมด'],['a3','➡️','3. แรงกระทำ · Load Case'],['as','🎯','ชิ้นที่เลือก']];
-let cur=LS.get('anDock',''), tab=LS.get('anInTab','a1'), quiet=0;
+let cur=LS.get('anDock',''), tab=LS.get('anInTab','a1'), quiet=0, pend=0;
 /* ส่วนที่คลิกได้โดยไม่ซ่อนแผง: ปุ่มเปิดแผง · หน้าต่าง/popup ที่ลอยอยู่ · tooltip */
 function outsideOk(t){ return !!t.closest('[data-adock],[data-adock-x],[data-dock],[data-dock-x],[role="dialog"],.rb-dlg,.ce-dlg,#ceDlg,.ae-full,.ap-pop,#ldPop,.spm-pop,.sw-pop,.oj-pop,.ss-pop,.sm-pop,.sj-pop,.ui-tip,.tip-pop'); }
 const DUP=['anchorSize','hef'];   // ช่องซ้ำในการ์ด 1 → ป้อนที่ผัง Anchor (ly_size · ly_hef มี 🔒)
@@ -11924,8 +11929,8 @@ function build(){
   bar.addEventListener('click',e=>{ if(e.target.closest('[data-adock]')){ toggle(); return; } if(e.target.closest('[data-adock-x]')) close(); });
   as.addEventListener('click',onAssignClick); as.addEventListener('input',onMir); as.addEventListener('change',onMir);
   /* v2.9.8 คลิกนอกแผงป้อนค่า = ซ่อนแผงทันที (ค่าที่ป้อนยังอยู่) · คลิกเลือกชิ้นส่วนในครั้งเดียวกันจะไม่เปิดแผงกลับ */
-  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('anInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; quiet=Date.now()+700; close(); },true);
-  document.addEventListener('ae-select',e=>{ if(e.detail){ if(Date.now()<quiet){ paint(); return; } open('as'); } else { paint(); if(tab==='as') assign(); } });
+  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('anInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; clearTimeout(pend); pend=0; if(t.closest('.ae-hit [data-part]')) return; if(t.closest('canvas')){ pend=1; close(); return; } quiet=Date.now()+700; close(); },true);  // v2.9.9 กดในรูป: ถ้าเป็นการคลิกเลือกชิ้นส่วน → สลับไปแท็บ 🎯 แทนการปิด · คลิกที่ว่างในรูป → ปิดตามเดิม
+  document.addEventListener('ae-select',e=>{ if(e.detail){ if(pend){ clearTimeout(pend); pend=0; open('as'); return; } if(Date.now()<quiet){ paint(); return; } open('as'); } else { paint(); if(tab==='as') assign(); } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&cur&&!(window.AnchorEditor&&AnchorEditor.isOpen)&&!(window.AnchorEditor&&AnchorEditor.sel)&&!document.querySelector('.rb-dlg.open,#ldPop')) close(); });
   let tm=0; const resync=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(cur&&tab==='as') sync(); },60); };
   document.addEventListener('input',resync); document.addEventListener('change',resync);
@@ -13187,12 +13192,12 @@ function down(e){ if(e.button>0) return; const svg=e.currentTarget, app=appOf(sv
   D={svg,app,k,add:add_,p0:toUser(svg,e),c0:{x:e.clientX,y:e.clientY},mode:null,pts:[],lasso:e.altKey?G.mode!=='lasso':G.mode==='lasso',held:false};
   if(k&&C.move(k)&&(has(k,app)||!C.bg(k))) D.canMove=true;
   D.t=setTimeout(()=>{ if(!D||D.mode) return; D.held=true; if(k){ if(D.add){ if(!has(k,app)) add([k],app); } else if(!has(k,app)) set([k],app); eatUntil=Date.now()+700; svg.classList.add('ps-hold'); } },450);
-  if(svg.setPointerCapture&&e.pointerId!=null){ try{ svg.setPointerCapture(e.pointerId); }catch(_){} } }
+  D.pid=e.pointerId; }   // v2.9.9 ไม่จับ pointer ตอนกด (Chrome จะส่ง click ไปที่ svg แทนชิ้นส่วน → คลิกเลือกไม่ติด) — จับเมื่อเริ่มลากเท่านั้น
 function move(e){ if(!D||D.svg!==e.currentTarget) return; const p=toUser(D.svg,e);
   if(!D.mode){ if(Math.hypot(e.clientX-D.c0.x,e.clientY-D.c0.y)<5) return; clearTimeout(D.t);
     if(D.canMove){ D.mode='drag'; if(!has(D.k,D.app)){ if(D.add) add([D.k],D.app); else set([D.k],D.app); } }
     else { D.mode=D.lasso?'lasso':'box'; D.el=document.createElementNS(NS,D.lasso?'polygon':'rect'); D.el.setAttribute('class','ps-band'); D.svg.appendChild(D.el); }
-    D.svg.classList.add('ps-busy'); }
+    D.svg.classList.add('ps-busy'); if(D.svg.setPointerCapture&&D.pid!=null){ try{ D.svg.setPointerCapture(D.pid); }catch(_){} } }
   e.preventDefault&&e.preventDefault();
   if(D.mode==='drag'){ const m=D.svg.__aeMap; if(!m) return; const p0=posOf(D.k); if(!p0) return;
     const s=snap(p0.x+(p.x-D.p0.x)/m.sc,p0.y-(p.y-D.p0.y)/m.sc,D.k); D.to=s; const du=(s.x-p0.x)*m.sc, dv=-(s.y-p0.y)*m.sc;

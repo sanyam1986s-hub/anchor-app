@@ -13,7 +13,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
-let cur='', quiet=0;   // '' | 'md' | 'in' | 'as'
+let cur='', quiet=0, pend=0;   // '' | 'md' | 'in' | 'as'
 function outsideOk(t){ return !!t.closest('[data-adock],[data-adock-x],[data-dock],[data-dock-x],[role="dialog"],.rb-dlg,.ce-dlg,#ceDlg,.ae-full,.se-full,.ap-pop,#ldPop,.spm-pop,.sw-pop,.oj-pop,.ss-pop,.sm-pop,.sj-pop,.ui-tip,.tip-pop,#spMountPop,#swPop,#ojPop'); }
 const PANE={in:'spInTabs'};  // v2.8.3: แท็บป้อนค่าเดียว — 0. รูปแบบ·โหมด และ 🎯 ชิ้นที่เลือก เป็นแท็บย่อยในแผงนี้
 function card(){ const s=$('spSvg'); return s&&s.closest('.card'); }
@@ -43,8 +43,8 @@ function build(){
   g.addEventListener('click',e=>{ const b=e.target.closest('[data-dock]'); if(b){ toggle(b.dataset.dock); return; } if(e.target.closest('[data-dock-x]')) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&cur&&!(window.SupportEditor&&SupportEditor.isOpen)&&!document.querySelector('.ss-pop.open,.sm-pop.open,.sj-pop.open')) close(); });
   /* v2.9.8 คลิกนอกแผงป้อนค่า = ซ่อนแผงทันที (ค่าที่ป้อนยังอยู่) */
-  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('spInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; quiet=Date.now()+700; close(); },true);
-  if(window.SupportEditor&&SupportEditor.onSelect) SupportEditor.onSelect(s=>{ if(s&&Date.now()>=quiet) open('as'); else paint(); });  // คลิกชิ้นส่วน → แท็บป้อนค่า · 🎯 ชิ้นที่เลือก
+  document.addEventListener('pointerdown',e=>{ if(!cur) return; const p=$('spInTabs'), t=e.target; if(!p||!t||!t.closest) return; if(p.contains(t)||outsideOk(t)) return; clearTimeout(pend); pend=0; if(t.closest('#spSvg .sp-mhit,#spSvg .sp-phit,#spSvg [data-spm-dbl],#spSvg .sp-jhit')) return; if(t.closest('canvas')){ pend=1; close(); return; } quiet=Date.now()+700; close(); },true);  // v2.9.9 กดในรูป: ถ้าเป็นการคลิกเลือกชิ้นส่วน → สลับไปแท็บ 🎯 แทนการปิด · คลิกที่ว่างในรูป → ปิดตามเดิม
+  if(window.SupportEditor&&SupportEditor.onSelect) SupportEditor.onSelect(s=>{ if(s&&pend){ clearTimeout(pend); pend=0; open('as'); return; } if(s&&Date.now()>=quiet) open('as'); else paint(); });  // คลิกชิ้นส่วน → แท็บป้อนค่า · 🎯 ชิ้นที่เลือก
   if(window.SupportLayout&&!SupportLayout.__dk){ SupportLayout.__dk=1; const st=SupportLayout.setTab;
     SupportLayout.setTab=function(k,quiet){ const r=st.apply(this,arguments); if(!quiet&&k!=='p3') open('in'); return r; }; }
   window.addEventListener('resize',place);

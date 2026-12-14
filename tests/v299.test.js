@@ -59,5 +59,16 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(v3.polys().some(p=>p.key==='mount:0'),'3D คอนกรีตมีคีย์ mount:0 ให้คลิกเลือก');
  d.querySelector('.sp-dg[data-dg="M"]').click(); U.mountEdit(0,{type:'rcWall'}); await sleep(200);
  ok(errors.length===0,'ไม่มี JS error '+errors.slice(0,3).join(' | '));
+ /* ㉑ คลิกชิ้นส่วนในรูปขณะแผงป้อนค่าเปิด → แผงไม่ปิด แต่สลับไป 🎯 พร้อมฟอร์มจุดยึด · คลิกที่ว่างในรูป → ปิด */
+ { w.showAppTab('support'); await sleep(200); d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(300);
+   const fire=(el,t)=>{ const E=/pointer/.test(t)?(w.PointerEvent||w.MouseEvent):w.MouseEvent; el.dispatchEvent(new E(t,{bubbles:true,cancelable:true,button:0,clientX:5,clientY:5})); };
+   const clk=async el=>{ fire(el,'pointerdown'); fire(el,'mousedown'); await sleep(30); fire(el,'pointerup'); fire(el,'mouseup'); fire(el,'click'); await sleep(600); };
+   const on=()=>$('spInTabs').classList.contains('dock-on');
+   if(w.SupportDock) w.SupportDock.open('in'); await sleep(100);
+   await clk(d.querySelector('#spSvg .sp-phit'));
+   ok(on()&&!!d.querySelector('#spAssign .sp-mte')&&/plate:/.test(String(w.SupportEditor.sel)),'แผงเปิดอยู่ → คลิกแผ่นยึดในรูป: แผงยังเปิด สลับเป็น 🎯 '+w.SupportEditor.sel+' พร้อมฟอร์มจุดยึด');
+   const mk=d.querySelector('#spSvg [data-spm-dbl]'); if(mk){ await clk(mk); ok(on()&&!!d.querySelector('#spAssign .sp-mte'),'คลิกคอนกรีต/ชิ้นส่วนรองรับในรูป: แผงยังเปิด + ฟอร์มจุดยึด'); }
+   await clk($('spSvg')); ok(!on(),'คลิกที่ว่างในรูป → แผงป้อนค่าปิด');
+   const ps=String(w.PartSelect?w.PartSelect.toString():''); }
  console.log(fails?fails+' FAILED':'ALL PASS'); process.exit(fails?1:0);
 })();
