@@ -4,7 +4,7 @@ let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) fails++
 const fire=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(id);
 (async()=>{
- await sleep(300); const C=w.AppConsole;
+ await sleep(300); w.showAppTab('anchor'); await sleep(120); const C=w.AppConsole; // v2.8: หน้าแรก = Support
  ok(d.body.classList.contains('theme-sci'),'Sci-Green theme default');
  ok(!!$('cmdBar')&&d.querySelectorAll('.wz-tab').length===3,'command bar + 3 step tabs');
  let k=d.querySelectorAll('#cmdKpis .kpi'); ok(k.length===8,'anchor KPI cards: '+k.length);

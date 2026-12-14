@@ -21,7 +21,7 @@ const vis=el=>{ for(let e=el;e&&e!==d.body;e=e.parentElement){ if(e.hidden||/\b(
  click([...tp.querySelectorAll('.sp-tpl')].find(b=>b.dataset.tpl===tpl0)); await sleep(250);
  /* (b) เมนูแท็บข้อมูลออกแบบ */
  const box=$('spInTabs'), tabs=box?[...box.querySelectorAll('.sp-intab')]:[], panes=[...d.querySelectorAll('#spInBody > .sp-inpane')];
- ok(tabs.length===4&&panes.length===4,'input menu: 4 tabs + 4 panes');
+ ok(tabs.length===4&&panes.length===4&&tabs[3].dataset.injt==='1','input menu: 3 tabs + ปุ่ม 3. จุดต่อ (ดับเบิลคลิกในรูป) + 4 panes');
  ok(['spParams','spLoadDefs','sp_mat','sp_pB'].every((id,i)=>d.querySelectorAll('#'+id).length===1&&panes[i].contains($(id))),'card 1 · 1ก · 2 · 3 moved in order, ids unique');
  ok(box.parentElement.classList.length===0||box.closest('.grid'),'menu sits in the left grid column');
  click(tabs[2]); await sleep(30);
@@ -29,8 +29,11 @@ const vis=el=>{ for(let e=el;e&&e!==d.body;e=e.parentElement){ if(e.hidden||/\b(
  ok(w.localStorage.getItem('spInTab')==='p2','active tab remembered');
  click(box.querySelector('[data-intog]')); await sleep(20);
  ok(box.classList.contains('closed')&&/แสดง/.test(box.querySelector('[data-intog]').textContent),'▲ ซ่อน collapses the menu');
- click(tabs[3]); await sleep(20);
- ok(!box.classList.contains('closed')&&!panes[3].classList.contains('sp-tabhide'),'clicking a tab while hidden re-opens on that tab');
+ click(tabs[1]); await sleep(20);
+ ok(!box.classList.contains('closed')&&!panes[1].classList.contains('sp-tabhide'),'clicking a tab while hidden re-opens on that tab');
+ click(tabs[3]); await sleep(120);
+ ok(w.SupportEditor.isOpen&&/^plate:/.test(w.SupportEditor.sel)&&w.SupportEditor.step===1&&panes[3].classList.contains('sp-tabhide'),'v2.8: ปุ่ม 3. จุดต่อ → หน้าแก้ไขแผ่นยึดในรูป ขั้น ① (การ์ด 3 ไม่แสดงในแท็บ)');
+ w.SupportEditor.close(true); await sleep(30);
  // ค่าในแท็บที่ซ่อนยังใช้คำนวณ: แก้ความหนาแผ่น A (แท็บ 3) ขณะดูแท็บ 1
  SL.setTab('p1'); const pB=$('sp_pB'), b0=pB.value; ok(panes[3].classList.contains('sp-tabhide'),'card 3 hidden while tab 1 shown');
  /* (d) ผลตรวจใต้แบบจำลอง */
@@ -69,7 +72,7 @@ const vis=el=>{ for(let e=el;e&&e!==d.body;e=e.parentElement){ if(e.hidden||/\b(
  ok(!model.classList.contains('wz-hide')&&!rc.classList.contains('wz-hide')&&dc.classList.contains('wz-hide'),'step 2 = model + result card');
  const leftCol=d.querySelector('#supportApp .grid>.sp-emptycol'); ok(box.closest('.card')===model&&!!leftCol&&w.getComputedStyle(leftCol).display==='none'&&leftCol.parentElement.classList.contains('sp-onecol'),'v2.7: input column moved into the model card; empty column hidden, model full width');
  C.setStep('support',1,true); await sleep(30); ok(!leftCol.classList.contains('wz-hide')&&rc.classList.contains('wz-hide'),'step 1 = input menu');
- C.goTo('sp_pB'); await sleep(30); ok(SL.tab==='p3'&&!panes[3].classList.contains('sp-tabhide'),'goTo field in hidden tab opens that tab');
+ C.goTo('sp_pB'); await sleep(60); ok(w.SupportEditor.isOpen&&/^plate:/.test(w.SupportEditor.sel)&&!!d.querySelector('#seFull [data-mir="sp_pB"]'),'v2.8: goTo ช่องแผ่นยึด → เปิดหน้าแก้ไขแผ่นยึดในรูป (มีช่อง B)'); w.SupportEditor.close(true); await sleep(30);
  C.goTo('spReact'); await sleep(30); ok(SL.view==='full'&&!rc.classList.contains('wz-hide'),'goTo reactions → detailed view + step 2');
  C.setStepView('all'); await sleep(20);
  /* ภาษาอังกฤษ */

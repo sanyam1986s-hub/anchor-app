@@ -107,3 +107,12 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-editor.js: หน้าแก้ไข 3 ขั้น `.se-step` / `.se-st[data-st]` · ดับเบิลคลิก → `open(k,1)` · `pickOpt('type|g|T|SEC' | 'pn|id|n' | 'tpl|Tk')` · `selJoint`, `onSelect`, `step`.
 - ทดสอบ tests/v27model.test.js (release.sh) · คู่มือ 7.12 `hp-assign`, 7.13 `hp-model` (FIG a_bar, a_mem, a_step1, mp_s2, mp_lib).
 - ถัดไป: หน้าตาแบบ SA2D (เมนูบน + ribbon).
+
+## v2.8 — Support ขึ้นก่อน · 🚀 ส่งค่าไป Anchor · จุดต่อในรูป · แผงเด้ง · Anchor 2D/3D
+- build.py: แท็บ Support อยู่ก่อน Anchor · anchor-ext.js init เปิด Support เมื่อยังไม่เคยเลือก (`anchorAppTab`) · mobile.js TABS Support ก่อน · เทสต์ที่เริ่มจากหน้า Anchor ต้องเรียก `showAppTab('anchor')` ก่อน.
+- src/support-send.js ใหม่ (หลัง support-model.js): ปุ่ม `#ssBtn` ในแถบ Model · popup `#ssPop` (วงหมุน `.ss-portal`, ขั้น `#ssStages [data-sg]`, ชิป `data-ssp` i/all, ตาราง `.ss-tbl`, ตรวจ 6 ข้อ `.ss-ci` ok/warn/ng, `data-ss` ok/back) · ✔ ตกลง → `SupportUI.sendToAnchor(i,view)` · ปุ่มลอย `#ssBack` ↩ ใน Anchor · ปุ่มส่งเดิมใน support-ui/support-conn เรียก `SupportSend.open` · `SupportSend.step/delay` = 0 ในเทสต์.
+- support-layout.js: แท็บ p3 (จุดต่อ) ออกจากแถบ → ปุ่ม `data-injt` เปิด `SupportEditor` แผ่นยึดแรก · การ์ด 3 ซ่อน (`sp-jtpane`) แต่ค่ายังใช้คำนวณ · `setTab('p3')` → `openJoint(2)`.
+- src/support-dock.js ใหม่: แท็บ `#smDockTabs [data-dock=in|as]` ในแถบ Model · `#spInTabs`/`#spAssign` เป็นแผงเด้ง `.sm-dockp.dock-on` (ยังเป็นลูกของการ์ด) · เลือกชิ้น → เด้ง Assign · setTab → เด้งข้อมูลออกแบบ · `SupportDock.open/close/cur`.
+- anchor-layout.js: แถบ `.dual-layers [data-dl]` (dims/forces/xray/cone/labels) · dims sync `showDims` · มุมมองเริ่มต้น plan (`anchorDualView`) · anchor-ext.js `planSteel` วาด `.plan-tot` กว้าง/ยาวคอนกรีต.
+- ทดสอบ tests/v28send.test.js · คู่มือ 5.11 `hp-dual2`, 7.14 `hp-send` (FIG ss_btn, ss_pop, ss_plate, d8_bar, d8_plan).
+- ถัดไป: หน้าตาแบบ SA2D (เมนูบน + ribbon).

@@ -95,6 +95,16 @@ function planSteel(res){
       g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="#7a4a00" stroke-width="1.2" stroke-dasharray="7,2,2,2"/>`; }
     g+=`<text x="${X(pl.cx+pl.B/2)+4}" y="${Y(pl.cy+pl.N/2)+10}" font-size="9.5" font-weight="700" fill="#46586e">${Anchor3D.memberLabel(m)}</text>`;
   }
+  /* v2.8: ขนาดคอนกรีตรวม กว้าง W (X) × ยาว H (Y) แบบเดียวกับภาพ 3D */
+  if(typeof showDims==='undefined'||showDims){
+    const L=X(-W/2), R=X(W/2), T=Y(H/2), B=Y(-H/2), yd=T-50, xd=L-34, C='#5a6472';
+    g+=`<g class="plan-tot"><line x1="${L}" y1="${yd}" x2="${R}" y2="${yd}" stroke="${C}" stroke-width="1.1" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>`
+      +`<line x1="${L}" y1="${yd-6}" x2="${L}" y2="${T-4}" stroke="${C}" stroke-width=".8" stroke-dasharray="2,2"/><line x1="${R}" y1="${yd-6}" x2="${R}" y2="${T-4}" stroke="${C}" stroke-width=".8" stroke-dasharray="2,2"/>`
+      +`<rect x="${L+(R-L)*0.22-44}" y="${yd-14}" width="88" height="13" fill="#fff" opacity=".92" rx="2"/><text x="${L+(R-L)*0.22}" y="${yd-4}" font-size="10" font-weight="700" fill="${C}" text-anchor="middle">กว้าง ${W} cm (X)</text>`
+      +`<line x1="${xd}" y1="${T}" x2="${xd}" y2="${B}" stroke="${C}" stroke-width="1.1" marker-start="url(#dimArrow)" marker-end="url(#dimArrow)"/>`
+      +`<line x1="${xd-6}" y1="${T}" x2="${L-4}" y2="${T}" stroke="${C}" stroke-width=".8" stroke-dasharray="2,2"/><line x1="${xd-6}" y1="${B}" x2="${L-4}" y2="${B}" stroke="${C}" stroke-width=".8" stroke-dasharray="2,2"/>`
+      +`<text transform="translate(${xd-5},${T+(B-T)*0.25}) rotate(-90)" font-size="10" font-weight="700" fill="${C}" text-anchor="middle">ยาว ${H} cm (Y)</text></g>`;
+  }
   const el=document.createElementNS('http://www.w3.org/2000/svg','g'); el.setAttribute('class','plan-steel'); el.innerHTML=g;
   const first=[...svg.children].find(c=>c.tagName.toLowerCase()==='circle'&&c.getAttribute('r')==='9');
   if(first) svg.insertBefore(el,first); else svg.appendChild(el);
@@ -222,8 +232,8 @@ window.AnchorExt={viewer3D:()=>viewer,parseEtabs,importEtabs,autoDesignAnchor,sc
 function init(){
   inject3D(); injectMode();
   if(window.SupportUI) SupportUI.init();
-  let tab='anchor'; try{ tab=localStorage.getItem('anchorAppTab')||'anchor'; }catch(e){}
-  showAppTab(tab==='support'?'support':'anchor');
+  let tab='support'; try{ tab=localStorage.getItem('anchorAppTab')||'support'; }catch(e){}  /* v2.8: Support เป็นหน้าแรก */
+  showAppTab(tab==='anchor'?'anchor':'support');
   update();
 }
 init();

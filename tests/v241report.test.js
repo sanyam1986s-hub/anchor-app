@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
 const fire=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 const set=(id,v)=>{ const e=$(id); e.value=v; fire(e,'input'); fire(e,'change'); };
 (async()=>{
- await sleep(400);
+ await sleep(400); w.showAppTab('anchor'); await sleep(60); // v2.8: หน้าแรก = Support
  const box=$('lyCheck'), AL=w.AnchorLayout;
  set('ly_dL',3); await sleep(40); w.update(); await sleep(60);
  const tot=+box.dataset.total, nf=+box.dataset.fail, np=+box.dataset.pass;

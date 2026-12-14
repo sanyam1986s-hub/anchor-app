@@ -371,6 +371,19 @@ window.renderTitleBlock=function(){ const r=origTB?origTB.apply(this,arguments):
 let dualViewer=null, dualOn=true, dualMode='both';
 /* v2.4: เลือกโหมดแสดง 2D / 3D / 2D+3D / ซ่อน — ปุ่มแบบเดียวกับหน้าวิเคราะห์ Support (viewbar) */
 /* v2.5.1: รวมการ์ด "ผังตำแหน่ง Bolt / รูปตัด" เข้ามาเป็นหน้าแสดงเดียว — เลือก ผัง 2D / รูปตัด X-X / รูปตัด Y-Y / 3D / 2D+3D */
+/* v2.8: เลือกชั้นการแสดง (ใช้ร่วม 2D + 3D) และมุมมอง 3D เริ่มต้น = ตรงผัง 2D */
+const DUAL_LAYERS=[['dims','📏 ระยะ / ขนาด','ขนาดคอนกรีต กว้าง × ยาว, ca1L ca1R ca2T ca2B, h_a, h_ef — แสดง/ซ่อนทั้งผัง 2D และภาพ 3D'],['forces','➡️ แรง N / V','ลูกศรแรงในภาพ 3D (ทิศเดียวกับผัง 2D)'],['xray','🧊 คอนกรีตโปร่งใส','มองทะลุคอนกรีตเห็น Anchor และกรวยแตกหัก'],['cone','🔺 กรวยแตกหัก','กรวยแตกหัก 1.5 h_ef'],['labels','🔢 เลข Anchor · แกน','เลขดอก Anchor และเส้นแกน X-X / Y-Y']];
+let dualV='plan';
+function paintDual(){ const sh=dualViewer?dualViewer.show:{};
+  document.querySelectorAll('#dualCard [data-dl]').forEach(b=>b.classList.toggle('active',b.dataset.dl==='dims'?(typeof showDims==='undefined'||!!showDims):!!sh[b.dataset.dl]));
+  document.querySelectorAll('#dualCard [data-dv]').forEach(b=>b.classList.toggle('active',b.dataset.dv===dualV)); }
+function setDualView(v){ dualV=v||'plan'; try{ localStorage.setItem('anchorDualView',dualV); }catch(e){} if(dualViewer) dualViewer.setView(dualV); paintDual(); }
+function dualLayer(k){
+  if(k==='dims'){ const on=typeof showDims==='undefined'||!!showDims; if(dualViewer&&!!dualViewer.show.dims===on) dualViewer.toggle('dims');
+    if(typeof toggleDims==='function') toggleDims(); else if(dualViewer) dualViewer.toggle('dims'); }
+  else if(dualViewer) dualViewer.toggle(k);
+  try{ localStorage.setItem('anchorDualLayers',JSON.stringify(Object.assign(dualViewer?dualViewer.show:{},{dims:typeof showDims==='undefined'||!!showDims}))); }catch(e){}
+  paintDual(); }
 const DUAL_MODES=[['2d','📐 ผังแปลน 2D'],['secX','✂️ รูปตัด X-X'],['secY','✂️ รูปตัด Y-Y'],['3d','🧊 ภาพ 3D'],['both','📐+🧊 2D + 3D'],['off','✕ ซ่อน']];
 const DUAL_CAP={plan:'ผังแปลน (Plan View) · X → ขวา, Y ↑ ขึ้น · N ⊙ พุ่งออกจากหน้าคอนกรีต',sectionX:'รูปตัด X-X — ตัดตามแนวแกน X (ตรงกับเส้นตัด X-X ในผังแปลน)',sectionY:'รูปตัด Y-Y — ตัดตามแนวแกน Y (ตรงกับเส้นตัด Y-Y ในผังแปลน)'};
 function dualView(){ return dualMode==='secX'?'sectionX':dualMode==='secY'?'sectionY':'plan'; }
@@ -396,18 +409,21 @@ function injectDual(){
      <div class="dual-pane" id="dualP3"><canvas id="dualCanvas"></canvas>
         <div class="sp-3dbar dual-3dbar"><button type="button" class="viewbtn" data-dv="plan" title="มองตั้งฉากหน้าคอนกรีต = ผัง 2D">📐 ตรงผัง 2D</button><button type="button" class="viewbtn" data-dv="iso">ไอโซเมตริก</button><button type="button" class="viewbtn" data-dv="top">ด้านบน</button><button type="button" class="viewbtn" data-dv="side">ด้านข้าง</button>
         <span class="dual-sep">หน้าคอนกรีต:</span><button type="button" class="viewbtn" data-mount="wall">🧱 ตั้ง</button><button type="button" class="viewbtn" data-mount="floor">⬛ นอน</button>
-        <span class="hint">ลากหมุน · ล้อ/2 นิ้วซูม · ดับเบิลคลิกรีเซ็ต</span></div></div>
+        <span class="hint">ลากหมุน · ล้อ/2 นิ้วซูม · ดับเบิลคลิกรีเซ็ต</span></div>
+        <div class="sp-3dbar dual-layers"><span class="dual-sep">แสดง:</span>${DUAL_LAYERS.map(([k,t,tip])=>`<button type="button" class="viewbtn dual-lay" data-dl="${k}" data-tip="${t}|${tip}">${t}</button>`).join('')}</div></div>
    </div>`;
   mc.after(c);
   dualViewer=Anchor3D.create($('dualCanvas'));
   c.addEventListener('click',e=>{
     const m=e.target.closest('[data-dm]'); if(m){ setDualMode(m.dataset.dm); return; }
     const mt=e.target.closest('[data-mount]'); if(mt&&window.AnchorExt&&AnchorExt.setMount){ AnchorExt.setMount(mt.dataset.mount); return; }
-    const v=e.target.closest('[data-dv]'); if(v){ dualViewer.setView(v.dataset.dv); return; }
+    const v=e.target.closest('[data-dv]'); if(v){ setDualView(v.dataset.dv); return; }
+    const l=e.target.closest('[data-dl]'); if(l){ dualLayer(l.dataset.dl); return; }
   });
   window.addEventListener('resize',()=>{ if(dualOn&&dualViewer) dualViewer.redraw(); });
-  let m0='both'; try{ m0=localStorage.getItem('anchorDualMode')||'both'; }catch(e){}
-  setDualMode(m0);
+  let m0='both'; try{ m0=localStorage.getItem('anchorDualMode')||'both'; dualV=localStorage.getItem('anchorDualView')||'plan';
+    const L=JSON.parse(localStorage.getItem('anchorDualLayers')||'null'); if(L&&dualViewer) Object.keys(L).forEach(k=>{ if(k!=='dims'&&k in dualViewer.show&&!!dualViewer.show[k]!==!!L[k]) dualViewer.toggle(k); }); }catch(e){}
+  setDualMode(m0); if(dualViewer) dualViewer.setView(dualV); paintDual();
 }
 const prevRender=window.renderDiagram;
 window.renderDiagram=function(res){
@@ -419,6 +435,8 @@ window.renderDiagram=function(res){
       else copyPlan();
       if(dualViewer && window.AnchorExt && AnchorExt.scene3D) dualViewer.setScene(res?AnchorExt.scene3D(res):null);
       document.querySelectorAll('#dualCard [data-mount]').forEach(b=>b.classList.toggle('active',b.dataset.mount===(window.ANCHOR3D_MOUNT==='floor'?'floor':'wall')));
+      if(dualViewer){ const dOn=typeof showDims==='undefined'||!!showDims; if(!!dualViewer.show.dims!==dOn) dualViewer.toggle('dims');
+        const mt=window.ANCHOR3D_MOUNT==='floor'?'floor':'wall'; if(dualV==='plan'&&dualViewer.mount!==dualViewer.__m){ dualViewer.__m=dualViewer.mount; dualViewer.setView('plan'); } paintDual(); }
     }catch(e){ console.error(e); }
   }
   return r;

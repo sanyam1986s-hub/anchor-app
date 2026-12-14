@@ -12,7 +12,10 @@ const bolts=()=>[...d.querySelectorAll('#coordTable tbody tr')].map(tr=>tr.query
  d.querySelector('.sp-mode[data-mode="design"]').click(); await sleep(250);
  const pcs=w.SupportUI._st.last.pcs; ok(pcs.length===2,'T3 has 2 anchor plates: '+pcs.map(p=>p.label).join(' | '));
  ok(!!d.querySelector('.sp-anc-all button'),'support shows "send all points" button');
- d.querySelector('.sp-anc-all button').click(); await sleep(300);
+ w.SupportSend.step=0; w.SupportSend.delay=0;
+ d.querySelector('.sp-anc-all button').click(); await sleep(60);
+ ok(w.SupportSend.isOpen&&w.SupportSend.state.view==='all','v2.8: ปุ่มส่งทุกจุด → popup ตรวจค่าก่อนส่ง');
+ d.querySelector('#ssPop [data-ss="ok"]').click(); await sleep(300);
  const P=AP.state;
  ok(P.list.length===2&&P.view==='all','2 points loaded, view = all');
  ok($('anchorApp').style.display===''&&$('anchorApp').classList.contains('ap-all'),'anchor tab in all-points view');
@@ -40,7 +43,7 @@ const bolts=()=>[...d.querySelectorAll('#coordTable tbody tr')].map(tr=>tr.query
  ok(P.list.every(p=>p.sum.ok),'all points pass after auto');
  // single send button still sends all, opens that point
  w.showAppTab('support'); await sleep(50);
- d.querySelectorAll('.sp-anc:not(.sp-anc-all) button')[1].click(); await sleep(300);
+ d.querySelectorAll('.sp-anc:not(.sp-anc-all) button')[1].click(); await sleep(60); d.querySelector('#ssPop [data-ss="ok"]').click(); await sleep(300);
  ok(P.list.length===2&&P.view==='one'&&P.active===1,'per-plate button sends all, opens point D');
  // close multi
  d.querySelector('#apClose').click(); await sleep(100); ok(!P.list.length&&$('apBar').style.display==='none','close multi-point mode');

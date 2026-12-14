@@ -150,6 +150,12 @@ const D={
 'กาว Adhesive ≈ (ml, +20%)':'Adhesive ≈ (ml, +20%)','น้ำหนักเหล็ก Anchor (kg)':'Anchor steel weight (kg)','น้ำหนักแผ่นเหล็ก (kg)':'Plate weight (kg)','น้ำหนักเหล็กรวม (kg)':'Total steel weight (kg)',
 'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
 'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
+/* ---- v2.8 ส่งค่าไป Anchor · แท็บแผงเด้ง · ชั้นการแสดง 2D/3D ---- */
+'ส่งค่าไปออกแบบ Anchor':'Send values to Anchor design','🚀 ส่งค่าไปออกแบบ Anchor to Concrete':'🚀 Send values to Anchor to Concrete design','① รวบรวมแรงที่จุดยึด':'① Collect support forces','② ตรวจค่ารายละเอียด':'② Check details','③ ทะลุมิติไป Anchor':'③ Warp to Anchor',
+'↩ ย้อนกลับ':'↩ Back','✔ ตกลง ส่งไปออกแบบ':'✔ OK, send to design','↩ ย้อนกลับไป Support':'↩ Back to Support','ส่งจุดยึด:':'Send point:','ค่าที่ส่งไป':'Values sent','ตรวจค่ารายละเอียดก่อนส่ง':'Detail check before sending',
+'รูปแบบ Support':'Support type','การติดตั้ง':'Mounting','หน้าตัดที่ยึด':'Attached section','จำนวน Anchor':'Number of anchors','Load Case วิกฤต':'Governing load case','คอนกรีต กว้าง × ยาว':'Concrete width × length',
+'📝 ข้อมูลออกแบบ':'📝 Design input','🎯 Assign':'🎯 Assign','(ดับเบิลคลิกในรูป)':'(double-click in model)','3. จุดต่อ · แผ่นยึด · รอยเชื่อม · Bolt':'3. Connections · plates · welds · bolts',
+'แสดง:':'Show:','📏 ระยะ / ขนาด':'📏 Dimensions','➡️ แรง N / V':'➡️ Forces N / V','🧊 คอนกรีตโปร่งใส':'🧊 X-ray concrete','🔺 กรวยแตกหัก':'🔺 Breakout cone','🔢 เลข Anchor · แกน':'🔢 Anchor no. · axes',
 /* ---- v2.7 Assign · หน้าแก้ไข 3 ขั้น · Model ---- */
 '📝 ข้อมูลออกแบบ (Assign)':'📝 Design input (Assign)','🆕 สร้าง / แก้ Model':'🆕 New / edit model','💾 บันทึก Model':'💾 Save model','📂 Model ที่บันทึกไว้':'📂 Saved models','🔩 จุดต่อที่บันทึกไว้':'🔩 Saved joints',
 'Model ยังไม่ได้บันทึก':'Model not saved yet','⚙️ ตั้งค่า 3 ขั้น (ดับเบิลคลิก)':'⚙️ 3-step setup (double-click)','✖ ยกเลิกเลือก':'✖ Clear selection','💾 บันทึกจุดต่อนี้':'💾 Save this joint','📂 ใช้จุดต่อที่เลือก':'📂 Use selected joint',

@@ -620,7 +620,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
     `<table class="sp-table"><thead><tr><th>รายการ</th><th>หน้าตัด/ขนาด</th><th>เกณฑ์/กรณีวิกฤต</th><th>อัตราส่วน</th><th>ผล</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${ratioCls(r[3])}">${f3(r[3])}</td><td>${okTag(r[3]<=1+1e-9)}</td></tr>`).join('')}</tbody></table>`+
     (st.mcmp?mergeHtml(st.mcmp):'')+
     (pcs.length>1?`<div class="sp-anc sp-anc-all"><div><b>📍 ส่งทุกจุดยึด (${pcs.length} จุด) ไป Anchor พร้อมกัน</b> — แต่ละจุดมีผัง Bolt ระยะ และขนาดของตัวเอง แก้/ออกแบบแยกกันได้ เลือกดูทีละจุดหรือพร้อมกัน</div>
-    <button type="button" class="action-btn" onclick="SupportUI.sendToAnchor(0,'all')">📊 ส่งทุกจุด + แสดงพร้อมกัน (ผัง 2D + 3D)</button></div>`:'')+
+    <button type="button" class="action-btn" onclick="window.SupportSend?SupportSend.open(0,'all'):SupportUI.sendToAnchor(0,'all')">🚀 ส่งทุกจุด + แสดงพร้อมกัน (ผัง 2D + 3D)</button></div>`:'')+
     pcs.map(p=>anchorBox(cfg,p)).join('');
   // detail
   let d='';
@@ -641,7 +641,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
 }
 function anchorBox(cfg,p){
   return `<div class="sp-anc"><div><b>${p.label}</b> — Anchor ${2*p.pl.nPerRow} ดอก: T<sub>u</sub> = <b>${f0(p.w.Tanc)}</b> kg/ดอก, V<sub>u</sub> = <b>${f0(p.w.Vanc)}</b> kg/ดอก (${p.w.combo.name})</div>
-    <button type="button" class="action-btn" onclick="SupportUI.sendToAnchor(${p.idx})">⚓ ส่งไปตรวจ/ออกแบบ Anchor (ACI 17) + ดู 3D</button></div>`;
+    <button type="button" class="action-btn" onclick="window.SupportSend?SupportSend.open(${p.idx}):SupportUI.sendToAnchor(${p.idx})">🚀 ส่งไปตรวจ/ออกแบบ Anchor (ACI 17) + ดู 3D</button></div>`;
 }
 
 /* ---------------- main compute ---------------- */

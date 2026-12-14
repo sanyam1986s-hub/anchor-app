@@ -193,7 +193,7 @@ function checksHtml(pt){
     <tr><td>แผ่นเหล็กรับดัด (DG1) · ${w.combo.name}</td><td class="${w.pc.ratio<=1?'sp-r-good':'sp-r-bad'}">${f3(w.pc.ratio)}</td></tr>
     <tr><td>รอยเชื่อม Fillet (AISC J2.4)</td><td class="${w.wc.ratio<=1?'sp-r-good':'sp-r-bad'}">${f3(w.wc.ratio)}</td></tr>
     <tr><td>แรงต่อ Anchor → ตรวจ ACI 17</td><td>T<sub>u</sub> ${f0(w.Tanc)} · V<sub>u</sub> ${f0(w.Vanc)} kg/ดอก</td></tr></table>
-    <button type="button" class="action-btn" onclick="SupportUI.sendToAnchor(${pt.k==='A'?0:1})">⚓ ส่งไปตรวจ Anchor (ACI 17)</button>`;
+    <button type="button" class="action-btn" onclick="window.SupportSend?SupportSend.open(${pt.k==='A'?0:1}):SupportUI.sendToAnchor(${pt.k==='A'?0:1})">⚓ ส่งไปตรวจ Anchor (ACI 17)</button>`;
 }
 function renderModal(full){
   const m=$('cnModal'); if(!m||!modal.open) return; const pt=part(modal.part); if(!pt){ closeModal(); return; }

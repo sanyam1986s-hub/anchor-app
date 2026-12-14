@@ -28,7 +28,7 @@ function isStandalone(){
 const isWeb=()=>/^https?:$/.test(location.protocol);
 
 /* ---------- Bottom navigation ---------- */
-const TABS=[['anchor','⚓','Anchor'],['support','🏗️','Support'],['help','📖','คู่มือ']];
+const TABS=[['support','🏗️','Support'],['anchor','⚓','Anchor'],['help','📖','คู่มือ']];
 function buildNav(){
   if($('mbNav')) return;
   const nav=document.createElement('nav'); nav.id='mbNav'; nav.className='mb-nav'; nav.setAttribute('aria-label','เมนูหลัก');

@@ -13,7 +13,12 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f3=v=>isFinite(v)?(+v).toFixed(3):'—';
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
-const TABS=[['p1','📏','1. ระยะ · จุดยึด · น้ำหนัก'],['p1a','🧮','1ก. Load Case · Combination · แรงบน Member'],['p2','🔩','2. วัสดุ · หน้าตัดเหล็ก'],['p3','🧷','3. จุดต่อ · แผ่นยึด · รอยเชื่อม']];
+const TABS=[['p1','📏','1. ระยะ · จุดยึด · น้ำหนัก'],['p1a','🧮','1ก. Load Case · Combination · แรงบน Member'],['p2','🔩','2. วัสดุ · หน้าตัดเหล็ก']];
+/* v2.8: 3. จุดต่อ (แผ่นยึด · รอยเชื่อม · Bolt) ย้ายเข้าไปในรูป Model — ดับเบิลคลิกแผ่นยึด ▭ / 🔩 ในรูป → หน้าแก้ไข + เลือกรูปแบบของจุดนั้น
+   การ์ดเดิมยังอยู่ (ซ่อน) เพื่อเก็บค่าที่ใช้คำนวณ — หน้าแก้ไขใช้ช่องสะท้อน (mirror) ของการ์ดนี้ */
+const JT=['p3','🧷','3. จุดต่อ · แผ่นยึด · รอยเชื่อม · Bolt'];
+function firstPlate(){ const U=window.SupportUI, l=U&&U._st&&U._st.last; const p=l&&l.pcs&&l.pcs[0]; return p?'plate:'+(p.node||(p.nodes||[])[0]||'A'):'plate:A'; }
+function openJoint(st0){ if(window.SupportEditor) SupportEditor.open(firstPlate(),st0||1); }
 let tab=LS.get('spInTab','p1'), open=LS.get('spInOpen','1')!=='0', view=LS.get('spResView','brief');
 
 function cardWith(sel){ const el=document.querySelector('#supportApp '+sel); return el&&el.closest('.card'); }
@@ -33,16 +38,16 @@ function build(){
   if(Object.values(cards).some(c=>!c)) return false;
   const box=document.createElement('div'); box.className='sp-intabs'; box.id='spInTabs';
   box.innerHTML=`<div class="sp-inhead"><b class="sp-intitle">📝 ข้อมูลออกแบบ (Assign)</b>
-     <div class="sp-inbar" role="tablist">${TABS.map(([k,ic,t])=>`<button type="button" class="sp-intab" role="tab" data-in="${k}" data-tip="${esc(t)}|แสดงเฉพาะการ์ดนี้ — ค่าที่ป้อนในแท็บอื่นยังใช้คำนวณตามเดิม"><span>${ic}</span> ${esc(t)}</button>`).join('')}</div>
+     <div class="sp-inbar" role="tablist">${TABS.map(([k,ic,t])=>`<button type="button" class="sp-intab" role="tab" data-in="${k}" data-tip="${esc(t)}|แสดงเฉพาะการ์ดนี้ — ค่าที่ป้อนในแท็บอื่นยังใช้คำนวณตามเดิม"><span>${ic}</span> ${esc(t)}</button>`).join('')}<button type="button" class="sp-intab sp-injt" data-injt="1" data-tip="3. จุดต่อ อยู่ในรูป Model|ดับเบิลคลิกแผ่นยึด ▭ / รอยเชื่อม หรือสัญลักษณ์ 🔩 ในรูป → หน้าแก้ไข: ① เลือกรูปแบบของจุดนั้น ② ป้อน/แก้ค่า ③ ตรวจ · ใช้ — กดปุ่มนี้เพื่อเปิดแผ่นยึดจุดแรก"><span>${JT[1]}</span> ${esc(JT[2])} <small>(ดับเบิลคลิกในรูป)</small></button></div>
      <button type="button" class="sp-intog" data-intog="1" data-tip="ซ่อน / แสดงข้อมูลออกแบบ|ย่อเมนูเพื่อดูแบบจำลองและผลตรวจได้กว้างขึ้น"></button></div>
    <div class="sp-inbody" id="spInBody"></div>`;
   /* v2.7: ข้อมูลออกแบบอยู่ในการ์ดแบบจำลองและผลวิเคราะห์ 2D (ใต้หัวการ์ด) */
   const mc=cardWith('#spSvg'), mh=mc&&mc.querySelector('h2'), oldCol=cards.p1.parentElement;
   if(mh) mh.after(box); else cards.p1.before(box); const body=$('spInBody');
-  Object.entries(cards).forEach(([k,c])=>{ c.dataset.inpane=k; c.classList.add('sp-inpane'); body.appendChild(c); });
+  Object.entries(cards).forEach(([k,c])=>{ c.dataset.inpane=k; c.classList.add('sp-inpane'); if(k==='p3') c.classList.add('sp-jtpane'); body.appendChild(c); });
   /* คอลัมน์ซ้ายเดิมว่างแล้ว → ซ่อน และให้การ์ดแบบจำลองเต็มความกว้าง */
   if(oldCol&&oldCol!==mc&&!oldCol.children.length&&oldCol.parentElement&&oldCol.parentElement.classList.contains('grid')){ oldCol.classList.add('sp-emptycol'); oldCol.parentElement.classList.add('sp-onecol'); }
-  box.addEventListener('click',e=>{ const t=e.target.closest('[data-in]'); if(t){ setTab(t.dataset.in); return; } if(e.target.closest('[data-intog]')) setOpen(!open); });
+  box.addEventListener('click',e=>{ if(e.target.closest('[data-injt]')){ openJoint(1); return; } const t=e.target.closest('[data-in]'); if(t){ setTab(t.dataset.in); return; } if(e.target.closest('[data-intog]')) setOpen(!open); });
   /* ---- การ์ดผลตรวจใต้แบบจำลอง: ย่อ / ละเอียด ---- */
   const model=cardWith('#spSvg'), verdict=cardWith('#spVerdict');
   const rc=document.createElement('div'); rc.className='card'; rc.id='spResCard';
@@ -66,7 +71,7 @@ function paintNav(){ const tp=$('spTpls'); if(!tp) return; const w=tp.parentNode
   const over=tp.scrollWidth>tp.clientWidth+2; w.classList.toggle('over',over);
   const [l,r]=w.querySelectorAll('.sp-tnav'); if(l) l.disabled=!over||tp.scrollLeft<=1; if(r) r.disabled=!over||tp.scrollLeft+tp.clientWidth>=tp.scrollWidth-1;
   const a=tp.querySelector('.sp-tpl.active'); if(a&&over&&!tp._ae){ tp._ae=1; a.scrollIntoView&&a.scrollIntoView({block:'nearest',inline:'center'}); } }
-function setTab(k,quiet){ if(!TABS.some(t=>t[0]===k)) k='p1'; tab=k; if(!quiet) LS.set('spInTab',k);
+function setTab(k,quiet){ if(k==='p3'){ if(!quiet) openJoint(2); return; } if(!TABS.some(t=>t[0]===k)) k='p1'; tab=k; if(!quiet) LS.set('spInTab',k);
   document.querySelectorAll('#spInTabs .sp-intab').forEach(b=>{ const on=b.dataset.in===k; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
   document.querySelectorAll('#spInBody > .sp-inpane').forEach(c=>c.classList.toggle('sp-tabhide',c.dataset.inpane!==k));
   if(!open&&!quiet) setOpen(true); }
@@ -97,5 +102,5 @@ function brief(){
 }
 function init(){ if(!build()){ let n=0; const t=setInterval(()=>{ if(build()||++n>40) clearInterval(t); },100); } }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
-window.SupportLayout={setTab,setOpen,setView,brief,get tab(){ return tab; },get open(){ return open; },get view(){ return view; }};
+window.SupportLayout={openJoint,setTab,setOpen,setView,brief,get tab(){ return tab; },get open(){ return open; },get view(){ return view; }};
 })();

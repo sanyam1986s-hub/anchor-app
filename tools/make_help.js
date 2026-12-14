@@ -347,6 +347,39 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
       w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.5 fig error',e&&e.stack); }
+  /* ---------- v2.8 ส่งค่าไปออกแบบ Anchor · จุดต่อในรูป · ผัง 2D/3D ---------- */
+  try{ const U=w.SupportUI, SS=w.SupportSend, SEd=w.SupportEditor; if(U&&SS){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl; SS.step=0; SS.delay=0;
+      d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(250);
+      const md=d.querySelector('.sp-mode[data-mode="design"]'); if(md) md.click(); await sleep(300);
+      FIG.ss_btn=shot($('spMdlBar'));
+      const G=SS.gather(), cfg=G.cfg;
+      EX.ss_case=`แบบ T3 ค่าเริ่มต้น โหมดออกแบบอัตโนมัติ · แผ่นยึด ${G.list.length} จุด: ${G.list.map(x=>x.label).join(' และ ')} · คอนกรีต f'c ${f0(cfg.fc)} ksc · h<sub>a</sub> ${f1(cfg.ha)} cm · ระยะขอบแผ่นถึงขอบคอนกรีต ${f1(cfg.cedge)} cm`;
+      SS.open(0,'all'); await sleep(80);
+      FIG.ss_pop=shot(d.querySelector('#ssPop .ss-box'));
+      EX.ss_vals=G.list.map(x=>`${x.label}: แผ่น ${x.B} × ${x.N} cm × ${f0(x.tp*10)} มม. · Anchor ${x.nAll} ดอก (รับดึง ${x.nT}) · N<sub>ua</sub> = ${f0(x.Nua)} kg · V<sub>ua</sub> = ${f0(x.Vua)} kg ${SS.dirTH(x.dir)} · ต่อดอก T<sub>u</sub> ${f0(x.Tanc)} / V<sub>u</sub> ${f0(x.Vanc)} kg (${x.combo}) · คอนกรีต ${f1(x.W)} × ${f1(x.H)} cm = (${x.face==='wall'?x.B:x.N} + 2 × ${f1(x.ce)}) × (${x.face==='wall'?x.N:x.B} + 2 × ${f1(x.ce)})`).join('<br>');
+      const C=SS.checks(); EX.ss_chk=C.map(c=>(c.st==='ok'?'✅ ':c.st==='warn'?'⚠️ ':'❌ ')+c.t).join(' · ');
+      SS.ok(); await sleep(300);
+      const AP=w.AnchorPoints&&w.AnchorPoints.state;
+      EX.ss_after=`เปิดหน้า Anchor แบบทุกจุดพร้อมกัน (${AP?AP.list.length:G.list.length} จุด) · คอนกรีตกว้าง ${$('panelW').value} cm × ยาว ${$('panelH').value} cm · f'c ${$('fc').value} ksc · Load Case ${d.querySelectorAll('#lcTable tbody tr').length} ชุด · มีปุ่มลอย ↩ ย้อนกลับไป Support`;
+      /* ผัง 2D/3D */
+      if(w.AnchorPoints&&AP&&AP.list.length) w.AnchorPoints.select(0); await sleep(150); if(w.update) w.update(); await sleep(120);
+      const dl=d.querySelector('#dualCard .dual-layers'); if(dl) FIG.d8_bar=shot(dl);
+      if($('dualPlan')) FIG.d8_plan=shot($('dualPlan'));
+      const res=w.calculateAll().list[w.calculateAll().governIdx].res, g=res.geom, I=res.inputs;
+      EX.d8_case=`ส่งแผ่น ${G.list[0].label} มา → ผัง 2D: กว้าง ${I.panelW} cm (X) · ยาว ${I.panelH} cm (Y) · ca1L ${f1(g.ca1L)} · ca1R ${f1(g.ca1R)} · ca2T ${f1(g.ca2T)} · ca2B ${f1(g.ca2B)} cm · N<sub>ua</sub> ${f0(I.Nua)} kg (⊙ ออกหาผู้ดู) · V<sub>ua</sub> ${f0(I.Vua)} kg ทิศ ${SS.dirTH(I.shearDir)} — ภาพ 3D มุมมอง 📐 ตรงผัง 2D แสดงขนาดและทิศแรงเดียวกัน`;
+      const bk=$('ssBack'); if(bk){ const b=bk.querySelector('[data-ssb="back"]'); if(b) b.click(); await sleep(150); }
+      /* จุดต่อในรูป */
+      const pl=d.querySelector('#spSvg [data-plate]');
+      if(pl&&SEd){ SEd.open('plate:'+pl.dataset.plate,1); await sleep(150); const n1=d.querySelectorAll('#seFull .se-st[data-st="1"] .se-opt').length;
+        SEd.showStep(2); await sleep(60); FIG.ss_plate=shot(d.querySelector('#seFull .se-st[data-st="2"]'));
+        const v=k=>{ const e=$(k); return e?e.value:'–'; };
+        EX.ss_joint=`ดับเบิลคลิกแผ่นยึด ${pl.dataset.plate} → ① การ์ดรูปแบบ ${n1} แบบ (จำนวน Anchor ต่อแถว / แผ่นแยก-รวม) → ② B ${v('sp_pB')} × N ${v('sp_pN')} cm · t ${f0(+v('sp_ptp')*10)} มม. · รอยเชื่อม w ${f0(+v('sp_w')*10)} มม. · F<sub>EXX</sub> ${v('sp_fexx')} · f'c ${v('sp_fc')} ksc · h<sub>a</sub> ${v('sp_ha')} cm → ③ 🔄 ตรวจ · ✔ ใช้ · ดับเบิลคลิก 🔩 → popup รูปแบบ Bolt`;
+        SEd.close(true); await sleep(60); }
+      const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
+      if(w.AnchorPoints&&w.AnchorPoints.state.list.length) w.AnchorPoints.clear();
+      w.showAppTab('anchor'); await sleep(60); SS.step=170; SS.delay=900; }
+  }catch(e){ console.log('v2.8 fig error',e&&e.stack); }
   /* ---------- v2.7 Assign ในแท็บแบบจำลอง · หน้าแก้ไข 3 ขั้น · Model ---------- */
   try{ const U=w.SupportUI, SEd=w.SupportEditor, SM=w.SupportModel; if(U&&SM&&SEd&&U.typeOptions){
       w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;
