@@ -67,7 +67,7 @@ const vis=el=>{ for(let e=el;e&&e!==d.body;e=e.parentElement){ if(e.hidden||/\b(
  /* ขั้นตอน 3 แท็บ + goTo */
  const C=w.AppConsole; C.setStepView('step'); C.setStep('support',2,true); await sleep(30);
  ok(!model.classList.contains('wz-hide')&&!rc.classList.contains('wz-hide')&&dc.classList.contains('wz-hide'),'step 2 = model + result card');
- const leftCol=box.parentElement; ok(leftCol.classList.contains('wz-hide'),'step 2 hides the empty input column');
+ const leftCol=d.querySelector('#supportApp .grid>.sp-emptycol'); ok(box.closest('.card')===model&&!!leftCol&&w.getComputedStyle(leftCol).display==='none'&&leftCol.parentElement.classList.contains('sp-onecol'),'v2.7: input column moved into the model card; empty column hidden, model full width');
  C.setStep('support',1,true); await sleep(30); ok(!leftCol.classList.contains('wz-hide')&&rc.classList.contains('wz-hide'),'step 1 = input menu');
  C.goTo('sp_pB'); await sleep(30); ok(SL.tab==='p3'&&!panes[3].classList.contains('sp-tabhide'),'goTo field in hidden tab opens that tab');
  C.goTo('spReact'); await sleep(30); ok(SL.view==='full'&&!rc.classList.contains('wz-hide'),'goTo reactions → detailed view + step 2');

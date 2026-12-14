@@ -99,4 +99,11 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - anchor-layout: `editOption(i)` snapshot → useOption → AnchorEditor + `AnchorEditor.banner(html,acts,onClose)` (`#aeOptBar`) ✔ ใช้ในแบบ = upd แล้ว close · ↩ ยกเลิก = restore ค่า + lock + custom; dblclick `.opt-card[data-i]`/`.opt-tbl th[data-i]` และปุ่ม `data-opt="edit"`.
 - ดับเบิลคลิกที่ว่าง: viewer 3D เรียก `api.onDblEmpty(e)` (คืน true = จัดการแล้ว) ก่อน setView('iso'); SVG 2D (spSvg/dualPlan/diagram) dblclick ที่ว่าง → `open()`.
 - ทดสอบ `tests/v26merge.test.js` (มือ: M = H·Rx แรงคู่ pin, P/V รวม, treq = max(tb,tt), น้ำหนัก, ปุ่ม, editOption ยกเลิก/ใช้, dblclick ที่ว่าง).
-- ถัดไป v2.7: ย้ายข้อมูลออกแบบเข้าแท็บแบบจำลอง 2D (คลิก Assign / ดับเบิลคลิกตั้งค่า 3 สเต็ป) · ดับเบิลคลิกการ์ดแบบ → popup สร้าง Model · 💾 บันทึก/📂 เรียก Model + จุดต่อ (localStorage + Export/Import) · หน้าตาแบบ SA2D.
+
+## v2.7 — ข้อมูลออกแบบในแท็บแบบจำลอง 2D · Assign · หน้าแก้ไข 3 ขั้น · Model
+- support-layout.js: `#spInTabs` ย้ายไปอยู่ในการ์ดแบบจำลอง (`cardWith('#spSvg')`) หลัง h2 · หัวข้อ “📝 ข้อมูลออกแบบ (Assign)”.
+- src/support-model.js ใหม่ (build.py ใส่หลัง support-layout.js): แถบ `#spMdlBar` (data-sm new/save/lib/jlib) · แถบ `#spAssign` (mirror `data-m` → index ใน `box.__reg`, dispatch event เดิม) refresh ผ่าน `SupportEditor.onSelect` + wrap `SupportLoads.afterCompute` · popup `#smPop` 3 ขั้น (`openPop(n)/popGo/closePop`, dblclick `.sp-tpl`) · คลัง `#smLib` (Model | จุดต่อ) · localStorage `spModels.v1` / `spJoints.v1` · `window.SupportModel` = openPop, saveModel, loadModel, dupModel, delModel, exportAll, importText, saveJoint, applyJoint, list, joints.
+- support-ui.js: `typeOptions(g)` (ขนาดเบาสุดที่ผ่านต่อชนิด, `sec` เป็น object), `applyType`, `plateOptions(node)` (sp_qn สูงสุด 2), `setPlateN`, `snapshot()` / `restore(s)` (ตั้ง sp_t_ ก่อน แล้วค่าอื่น, lock เป็น object เดิม).
+- support-editor.js: หน้าแก้ไข 3 ขั้น `.se-step` / `.se-st[data-st]` · ดับเบิลคลิก → `open(k,1)` · `pickOpt('type|g|T|SEC' | 'pn|id|n' | 'tpl|Tk')` · `selJoint`, `onSelect`, `step`.
+- ทดสอบ tests/v27model.test.js (release.sh) · คู่มือ 7.12 `hp-assign`, 7.13 `hp-model` (FIG a_bar, a_mem, a_step1, mp_s2, mp_lib).
+- ถัดไป: หน้าตาแบบ SA2D (เมนูบน + ribbon).

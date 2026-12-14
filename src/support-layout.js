@@ -32,12 +32,16 @@ function build(){
   const cards={p1:cardWith('#spParams'),p1a:$('spLoadDefs'),p2:cardWith('#sp_mat'),p3:cardWith('#sp_pB')};
   if(Object.values(cards).some(c=>!c)) return false;
   const box=document.createElement('div'); box.className='sp-intabs'; box.id='spInTabs';
-  box.innerHTML=`<div class="sp-inhead"><b class="sp-intitle">📝 ข้อมูลออกแบบ</b>
+  box.innerHTML=`<div class="sp-inhead"><b class="sp-intitle">📝 ข้อมูลออกแบบ (Assign)</b>
      <div class="sp-inbar" role="tablist">${TABS.map(([k,ic,t])=>`<button type="button" class="sp-intab" role="tab" data-in="${k}" data-tip="${esc(t)}|แสดงเฉพาะการ์ดนี้ — ค่าที่ป้อนในแท็บอื่นยังใช้คำนวณตามเดิม"><span>${ic}</span> ${esc(t)}</button>`).join('')}</div>
      <button type="button" class="sp-intog" data-intog="1" data-tip="ซ่อน / แสดงข้อมูลออกแบบ|ย่อเมนูเพื่อดูแบบจำลองและผลตรวจได้กว้างขึ้น"></button></div>
    <div class="sp-inbody" id="spInBody"></div>`;
-  cards.p1.before(box); const body=$('spInBody');
+  /* v2.7: ข้อมูลออกแบบอยู่ในการ์ดแบบจำลองและผลวิเคราะห์ 2D (ใต้หัวการ์ด) */
+  const mc=cardWith('#spSvg'), mh=mc&&mc.querySelector('h2'), oldCol=cards.p1.parentElement;
+  if(mh) mh.after(box); else cards.p1.before(box); const body=$('spInBody');
   Object.entries(cards).forEach(([k,c])=>{ c.dataset.inpane=k; c.classList.add('sp-inpane'); body.appendChild(c); });
+  /* คอลัมน์ซ้ายเดิมว่างแล้ว → ซ่อน และให้การ์ดแบบจำลองเต็มความกว้าง */
+  if(oldCol&&oldCol!==mc&&!oldCol.children.length&&oldCol.parentElement&&oldCol.parentElement.classList.contains('grid')){ oldCol.classList.add('sp-emptycol'); oldCol.parentElement.classList.add('sp-onecol'); }
   box.addEventListener('click',e=>{ const t=e.target.closest('[data-in]'); if(t){ setTab(t.dataset.in); return; } if(e.target.closest('[data-intog]')) setOpen(!open); });
   /* ---- การ์ดผลตรวจใต้แบบจำลอง: ย่อ / ละเอียด ---- */
   const model=cardWith('#spSvg'), verdict=cardWith('#spVerdict');

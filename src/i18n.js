@@ -150,6 +150,14 @@ const D={
 'กาว Adhesive ≈ (ml, +20%)':'Adhesive ≈ (ml, +20%)','น้ำหนักเหล็ก Anchor (kg)':'Anchor steel weight (kg)','น้ำหนักแผ่นเหล็ก (kg)':'Plate weight (kg)','น้ำหนักเหล็กรวม (kg)':'Total steel weight (kg)',
 'ดัชนีต้นทุน':'Cost index','ช่องสีเขียว = ดีที่สุดของแถวนั้น':'Green cell = best in row','ผังเดิม':'existing layout','รายการ':'Item',
 'จัดแผ่นให้อยู่กึ่งกลางกลุ่ม Bolt และครอบทุกดอก':'Center the plate on the bolt group and cover all bolts','ขยายแผ่นสมมาตรรอบ Member ให้ครอบ Bolt ทุกดอก':'Enlarge the plate symmetrically about the member to cover all bolts',
+/* ---- v2.7 Assign · หน้าแก้ไข 3 ขั้น · Model ---- */
+'📝 ข้อมูลออกแบบ (Assign)':'📝 Design input (Assign)','🆕 สร้าง / แก้ Model':'🆕 New / edit model','💾 บันทึก Model':'💾 Save model','📂 Model ที่บันทึกไว้':'📂 Saved models','🔩 จุดต่อที่บันทึกไว้':'🔩 Saved joints',
+'Model ยังไม่ได้บันทึก':'Model not saved yet','⚙️ ตั้งค่า 3 ขั้น (ดับเบิลคลิก)':'⚙️ 3-step setup (double-click)','✖ ยกเลิกเลือก':'✖ Clear selection','💾 บันทึกจุดต่อนี้':'💾 Save this joint','📂 ใช้จุดต่อที่เลือก':'📂 Use selected joint',
+'① เลือกรูปแบบ':'① Choose type','② ป้อน / แก้ค่า':'② Enter / edit values','③ 🔄 ตรวจสอบ · ✔ ใช้':'③ 🔄 Check · ✔ Use','② ตั้งชื่อ + ป้อนค่า':'② Name + values','③ 💾 บันทึก · ▶ วิเคราะห์':'③ 💾 Save · ▶ Analyze',
+'◀ ก่อนหน้า':'◀ Back','ถัดไป ▶':'Next ▶','✖ ปิด':'✖ Close','ชื่อ Model':'Model name','💾 บันทึกเป็นชื่อใหม่':'💾 Save as new','▶ ส่งไปวิเคราะห์ / ออกแบบ':'▶ Send to analysis / design','💾 บันทึกทับ':'💾 Overwrite',
+'📂 เปิดแก้ไข':'📂 Open & edit','📄 สำเนา':'📄 Copy','🗑 ลบ':'🗑 Delete','ยืนยันลบ?':'Confirm delete?','⬇ Export ทั้งหมด (.json)':'⬇ Export all (.json)','⬆ Import':'⬆ Import','📂 ใช้กับ Model นี้':'📂 Use with this model',
+'🏗️ สร้าง / แก้ Model Support':'🏗️ New / edit support model','📂 ที่บันทึกไว้ในเครื่อง':'📂 Saved on this device','🔧 ออกแบบอัตโนมัติ (เลือกหน้าตัดให้)':'🔧 Auto design (pick sections)','✍ ตรวจตามค่าที่ป้อน':'✍ Check as entered',
+'ใช้อยู่':'In use','ชนิดหน้าตัด':'Section type','ขนาด':'Size','เกรดเหล็ก':'Steel grade','การวางหน้าตัด':'Orientation',
 /* ---- v2.6 แผ่นรวม + แก้ไขทางเลือก ---- */
 '🔗 รวมเป็นแผ่นเดียว':'🔗 Merge into one plate','↔ แยกกลับเป็น 2 แผ่น':'↔ Split back to 2 plates','⚙️ อัตโนมัติ (รวมเมื่อซ้อน)':'⚙️ Auto (merge when overlapping)','⚙️ อัตโนมัติ':'⚙️ Auto',
 'แยก 2 แผ่น (A, D)':'2 separate plates (A, D)','แผ่นรวมแผ่นเดียว':'Single merged plate','จำนวนแผ่น':'No. of plates','จำนวน Anchor (ดอก)':'No. of anchors','✏️ แก้ไขแผ่นรวมเต็มจอ':'✏️ Edit merged plate full screen',

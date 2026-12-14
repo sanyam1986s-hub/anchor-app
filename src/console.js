@@ -158,7 +158,8 @@ function cardsOf(tab){
     const root=$('supportApp'); if(!root) return out;
     root.querySelectorAll('.card').forEach(c=>{
       let s=1;
-      if(c.querySelector('#spSvg')||c.id==='spResCard') s=2; // v2.5.2: ผลตรวจรวมอยู่ใต้แบบจำลอง 2D
+      if(c.querySelector('#spSvg')){ c.dataset.wzAlso='2'; } // v2.7: ข้อมูลออกแบบอยู่ในการ์ดแบบจำลอง → แสดงทั้งขั้น 1 และ 2
+      else if(c.id==='spResCard') s=2; // v2.5.2: ผลตรวจรวมอยู่ใต้แบบจำลอง 2D
       else if(c.querySelector('#spVerdict,#spDetail')) s=3;
       out[s].push(c); });
   }
@@ -181,7 +182,7 @@ function refreshSteps(){
   const cur=S.step[tab]||1;
   bar.querySelectorAll('.wz-tab').forEach(b=>{ const s=+b.dataset.s; b.classList.toggle('on',s===cur&&S.view==='step'); b.querySelector('.wz-i').textContent=stepInfo(tab,s); });
   const groups=cardsOf(tab);
-  [1,2,3].forEach(s=>groups[s].forEach(c=>{ c.classList.toggle('wz-hide',S.view==='step'&&s!==cur); c.dataset.wzStep=s; }));
+  [1,2,3].forEach(s=>groups[s].forEach(c=>{ c.classList.toggle('wz-hide',S.view==='step'&&s!==cur&&+(c.dataset.wzAlso||0)!==cur); c.dataset.wzStep=s; }));
   // hide empty grid columns in step view
   document.querySelectorAll('#anchorApp .grid>div,#supportApp .grid>div').forEach(col=>{ const cs=[...col.querySelectorAll(':scope>.card,:scope>.sp-intabs>.sp-inbody>.card')]; col.classList.toggle('wz-hide',S.view==='step'&&cs.length>0&&cs.every(c=>c.classList.contains('wz-hide'))); });
   document.querySelectorAll('#anchorApp .grid,#supportApp .grid').forEach(g=>{ const vis=[...g.children].filter(c=>!c.classList.contains('wz-hide')).length; g.classList.toggle('wz-one',S.view==='step'&&vis===1); });

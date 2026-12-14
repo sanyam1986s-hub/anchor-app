@@ -365,3 +365,47 @@ td.r-ok b{color:#1f7a43;} td.r-w b{color:#a67600;} td.r-ng b{color:#c62828;}
 .sp-mcmp .best{background:#e3f6e8;font-weight:600}
 .sp-mcmp .cur{outline:2px solid #6f42c1;outline-offset:-2px}
 @media print{.sp-merge .sp-mbtns,.sp-mcmp button{display:none}}
+
+/* ===== v2.7 หน้าแก้ไข 3 ขั้น + Assign + Model ===== */
+.se-steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.se-step{flex:1 1 150px;padding:8px 10px;border:1.5px solid #c7d0db;border-radius:9px;background:#f6f8fb;font:inherit;font-weight:700;font-size:13px;color:#3d4b5c;cursor:pointer;text-align:left}
+.se-step.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.se-st[hidden]{display:none!important}
+.se-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:6px 0}
+.se-opt{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:9px 10px;border:1.5px solid #d6dde6;border-radius:10px;background:#fff;font:inherit;font-size:12.5px;cursor:pointer;text-align:left;position:relative}
+.se-opt:hover{border-color:var(--accent);box-shadow:var(--shadow-sm)}
+.se-opt.cur{border-color:var(--green);background:#f1fbf4}
+.se-opt.ng{opacity:.72;border-style:dashed}
+.se-opt i{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;color:var(--green);font-weight:700}
+.se-r{font-weight:700}.se-r.ok{color:#1a7f37}.se-r.w{color:#b7791f}.se-r.ng{color:#c0392b}
+.se-stnav{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.se-stnav .hint{flex:1;text-align:center}
+.se-st3btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sm-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#fbfdff,#f1f5fa)}
+.sm-bar .action-btn{font-size:12.5px;padding:6px 10px}
+.sm-n{font-weight:700;color:var(--blue)}.sm-cur{margin-left:auto;font-size:12.5px}
+.sm-assign{border:1.5px dashed #c7d0db;border-radius:10px;padding:6px 10px;margin:0 0 10px;background:#fbfcfe}
+.sm-assign.on{border-style:solid;border-color:#e0218a;background:#fff7fb}
+.sm-ahead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;font-size:13px}
+.sm-ahead .action-btn{font-size:12px;padding:5px 9px}
+.sm-r{padding:2px 8px;border-radius:20px;font-size:12px;font-weight:700}.sm-r.ok{background:#dff3e0;color:#1a7f37}.sm-r.w{background:#fff3cf;color:#8a5a00}.sm-r.ng{background:#fbe1de;color:#c0392b}
+.sm-jrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.sm-jrow select{max-width:320px;padding:5px;border:1px solid #c7d0db;border-radius:6px;font:inherit;font-size:12.5px}
+.sm-pop{position:fixed;inset:0;z-index:9200;background:rgba(10,20,35,.45);display:none;align-items:center;justify-content:center;padding:14px}
+.sm-pop.open{display:flex}
+.sm-box{background:#fff;border-radius:14px;box-shadow:var(--shadow-lg);width:min(1180px,100%);max-height:94vh;overflow:auto;padding:12px 16px}
+.sm-lib .sm-box{width:min(980px,100%)}
+.sm-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sm-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px}
+.sm-main h4{margin:8px 0 6px}
+.sm-prev{position:sticky;top:0;align-self:start}
+.sm-svg{border:1px solid var(--line);border-radius:10px;background:#fff;min-height:200px}.sm-svg svg{width:100%;height:auto;display:block}
+.sm-ver{margin-top:8px;padding:6px 10px;border-radius:8px;font-size:13px;background:#dff3e0}.sm-ver.ng{background:#fbe1de}
+.sm-name{max-width:460px;margin:4px 0 8px}.sm-name input{font-size:14px}
+.sm-ld input{width:90px;padding:4px 6px;border:1px solid #c7d0db;border-radius:6px}
+.sm-mode{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sm-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}td.sm-acts{margin:0}
+.sm-libt tr.cur td{background:#f1fbf4}.sm-libbody{max-height:62vh;overflow:auto}
+.sm-imp{cursor:pointer}.action-btn.danger{background:#c0392b;color:#fff;border-color:#c0392b}
+.sm-tpl svg{max-width:100%;height:auto}
+@media (max-width:760px){.sm-body{grid-template-columns:1fr}.sm-prev{position:static}.sm-cur{margin-left:0}}
+
+.sp-emptycol{display:none!important}.grid.sp-onecol{grid-template-columns:1fr!important}

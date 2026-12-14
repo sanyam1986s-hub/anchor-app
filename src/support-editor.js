@@ -12,7 +12,8 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f3=v=>isFinite(v)?(+v).toFixed(3):'—';
-let sel=null, ed=null, viewer=null, moved=[], ph=null, dirty=false, lastChk=null;
+let sel=null, ed=null, viewer=null, moved=[], ph=null, dirty=false, lastChk=null, step=2, selJoint=null, optCache={};
+const selCbs=[]; // v2.7: ผู้ฟังการเลือก (แถบ Assign)
 const L=()=>(window.SupportUI&&SupportUI._st&&SupportUI._st.last)||null;
 function partTH(k){ if(!k) return ''; const [t,id]=k.split(':'); const l=L();
   if(t==='mem'){ const m=l&&l.an.model.members.find(x=>x.id===id); const gl=m&&window.SupportEngine?((SupportEngine.TEMPLATES[l.cfg.tpl]||{}).groups||{})[m.group]:''; return `Member ${id}${gl?' — '+gl:''}${m?' ('+m.sec.name+')':''}`; }
@@ -20,19 +21,20 @@ function partTH(k){ if(!k) return ''; const [t,id]=k.split(':'); const l=L();
   return k; }
 
 function viewers(){ const v=[]; try{ if(window.SupportUI&&SupportUI._viewer3) v.push(SupportUI._viewer3()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
-function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=k=>select(k); v.onDbl=k=>open(k); v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(); return true; }; }
-function select(k){
-  sel=k||null; const svg=$('spSvg'); if(svg) svg.classList.toggle('sp-selon',!!sel);
+function hook(v){ if(!v||v.__se) return; v.__se=1; v.onPick=k=>select(k); v.onDbl=k=>open(k,1); v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(undefined,1); return true; }; }
+function select(k,jt){
+  sel=k||null; selJoint=jt||null; const svg=$('spSvg'); if(svg) svg.classList.toggle('sp-selon',!!sel);
   if(window.SupportUI&&SupportUI._draw) SupportUI._draw();
   viewers().forEach(v=>{ hook(v); if(v.select) v.select(sel); });
   if(ed&&ed.classList.contains('open')) refresh();
+  selCbs.forEach(f=>{ try{ f(sel,selJoint); }catch(e){ console.error(e); } });
 }
 function svgEv(e){
   const jh=e.target.closest&&e.target.closest('.sp-jhit');
-  if(jh){ e.preventDefault(); if(e.type==='dblclick'&&window.SupportJoint) SupportJoint.open(jh.dataset.joint); else { const l=L(), jj=l&&l.an.model.joints.find(x=>x.node===jh.dataset.joint); if(jj) select('mem:'+jj.member); } return; }
+  if(jh){ e.preventDefault(); if(e.type==='dblclick'&&window.SupportJoint) SupportJoint.open(jh.dataset.joint); else { const l=L(), jj=l&&l.an.model.joints.find(x=>x.node===jh.dataset.joint); if(jj) select('mem:'+jj.member,jh.dataset.joint); } return; }
   const m=e.target.closest&&e.target.closest('.sp-mhit'), p=e.target.closest&&e.target.closest('.sp-phit');
   const k=m?'mem:'+m.dataset.mem:(p?'plate:'+p.dataset.plate:null);
-  if(e.type==='dblclick'){ e.preventDefault(); if(k) open(k); else if(!(ed&&ed.classList.contains('open'))) open(); return; }
+  if(e.type==='dblclick'){ e.preventDefault(); if(k) open(k,1); else if(!(ed&&ed.classList.contains('open'))) open(undefined,1); return; }
   select(k);
 }
 function wire(){ const s=$('spSvg'); if(s&&!s.dataset.se){ s.dataset.se='1'; s.addEventListener('click',svgEv); s.addEventListener('dblclick',svgEv); }
@@ -73,6 +75,45 @@ function propsHtml(){
   }
   return `<p class="hint">คลิก Member หรือแผ่นยึดในผัง 2D / ภาพ 3D เพื่อเลือกชิ้นส่วนที่จะแก้</p><div class="ae-grp"><h4>📏 ระยะ/รูปแบบ</h4><div class="ae-fs">${params}</div></div>`;
 }
+/* ---------- v2.7 หน้าแก้ไข 3 ขั้น: ① รูปแบบ ② ค่า ③ ตรวจ / ใช้ ---------- */
+const STEPS=[[1,'① เลือกรูปแบบ'],[2,'② ป้อน / แก้ค่า'],[3,'③ 🔄 ตรวจสอบ · ✔ ใช้']];
+const rc=v=>v>1+1e-9?'ng':v>0.9?'w':'ok';
+function optsHtml(){
+  const l=L(), U=window.SupportUI; if(!l||!U) return '<p class="hint">กดคำนวณก่อน</p>';
+  const [t,id]=(sel||'').split(':'), md=l.an.model, key=sel+'|'+JSON.stringify(U.snapshot?U.snapshot().vals:'');
+  if(optCache.k===key) return optCache.h;
+  let h='';
+  if(t==='mem'){ const m=md.members.find(x=>x.id===id); if(!m) return '';
+    const T=SupportEngine.TEMPLATES[l.cfg.tpl], gl=(T.groups||{})[m.group]||m.group, op=U.typeOptions(m.group);
+    h=`<h4>┃ ชนิดหน้าตัด ${esc(gl)} — หน้าตัดเบาสุดที่ผ่านของแต่ละชนิด <span class="hint">(Member กลุ่มเดียวกันใช้หน้าตัดเดียวกัน)</span></h4><div class="se-opts">${op.map(o=>`<button type="button" class="se-opt${o.cur?' cur':''}${o.ok?'':' ng'}" data-se-opt="type|${esc(o.g)}|${esc(o.type)}|${esc(o.sec?o.sec.name:'')}"><b>${esc(o.label)}</b><span>${o.sec?esc(o.sec.name):'—'}</span><span>${o.sec?o.sec.w.toFixed(1)+' kg/m':''}</span><span class="se-r ${rc(o.ratio)}">Ratio ${f3(o.ratio)} ${o.ok?'✅':'❌'}</span>${o.cur?'<i>ใช้อยู่</i>':''}</button>`).join('')}</div>`;
+    const j=(md.joints||[]).find(x=>x.member===id||x.node===m.j||x.node===m.i);
+    if(j&&window.SupportJoint) h+=`<h4>🔩 จุดต่อ ${esc(j.node)}</h4><button type="button" class="action-btn" data-sj-open="${esc(j.node)}">🔩 เลือกรูปแบบ Bolt จุดต่อ ${esc(j.node)} (popup 2 ขั้น)</button>`;
+  } else if(t==='plate'){
+    const op=U.plateOptions(id), C=U.mergeCompare&&U.mergeCompare();
+    if(C) h+=`<h4>🔗 แผ่นยึดผนัง A + D</h4><div class="se-opts"><button type="button" class="se-opt${C.mi.on?'':' cur'}" data-spm="0"><b>แยก 2 แผ่น</b><span>${esc(C.S.txt)}</span><span>${C.S.nA} ดอก · ${C.S.kg.toFixed(2)} kg</span><span class="se-r ${rc(C.S.ratio)}">Ratio ${f3(C.S.ratio)}</span>${C.mi.overlap?'<span class="se-r ng">ซ้อนกัน</span>':''}</button><button type="button" class="se-opt${C.mi.on?' cur':''}" data-spm="1"><b>แผ่นรวมแผ่นเดียว</b><span>${esc(C.M.txt)}</span><span>${C.M.nA} ดอก · ${C.M.kg.toFixed(2)} kg</span><span class="se-r ${rc(C.M.ratio)}">Ratio ${f3(C.M.ratio)}</span></button><button type="button" class="se-opt${C.mi.mode===''?' cur':''}" data-spm=""><b>⚙️ อัตโนมัติ</b><span>รวมเมื่อแผ่นซ้อนกัน</span></button></div>`;
+    h+=`<h4>⚓ จำนวน Anchor ต่อแถว (2 แถว)</h4><div class="se-opts">${op.map(o=>`<button type="button" class="se-opt${o.cur?' cur':''}${o.sOk?'':' ng'}" data-se-opt="pn|${o.id}|${o.n}"><b>${2*o.n} ดอก (${o.n}/แถว)</b><span>T<sub>u</sub> ${Math.round(o.Tanc).toLocaleString('en-US')} kg/ดอก</span><span>V<sub>u</sub> ${Math.round(o.Vanc).toLocaleString('en-US')} kg/ดอก</span><span>${o.s==null?'—':'ระยะห่าง '+o.s.toFixed(1)+' cm'+(o.sOk?'':' &lt; 6d')}</span><span class="se-r ${rc(o.ratio)}">Ratio แผ่น ${f3(o.ratio)}</span>${o.cur?'<i>ใช้อยู่</i>':''}</button>`).join('')}</div>`;
+  } else {
+    const T=SupportEngine.TEMPLATES;
+    h=`<h4>🏗️ รูปแบบโครงสร้าง (Model)</h4><div class="se-opts">${Object.entries(T).map(([k,x])=>`<button type="button" class="se-opt${l.cfg.tpl===k?' cur':''}" data-se-opt="tpl|${k}"><b>${esc(k)}</b><span>${esc(String(x.name).replace(/^แบบ\s*\d+\s*—\s*/,''))}</span>${l.cfg.tpl===k?'<i>ใช้อยู่</i>':''}</button>`).join('')}</div><p class="hint">หรือคลิก Member / แผ่นยึด ในรูปเพื่อเลือกรูปแบบของชิ้นนั้น</p>`;
+  }
+  optCache={k:key,h}; return h;
+}
+function step3Html(){
+  const st=state(), mine=st.rows.filter(x=>sel&&x.k===sel), show=mine.length?mine:st.rows;
+  return `<h4>${mine.length?'ผลของชิ้นที่เลือก':'ผลทุกรายการ'}</h4><table class="sp-table ae-rt"><tbody>${show.map(x=>`<tr class="${x.v>1+1e-9?'bad':''}"><td style="text-align:left">${esc(x.t)}</td><td>${esc(x.c)}</td><td class="se-r ${rc(x.v)}">${f3(x.v)}</td></tr>`).join('')}</tbody></table>
+   <p class="${st.ok?'ae-okmsg':'ae-bad'}">${st.ok?'✅ ผ่านทุกรายการ':'❌ ไม่ผ่าน '+st.bad.length+' รายการ'}</p>
+   <div class="se-st3btn"><button type="button" class="action-btn" data-se="upd">🔄 อัปเดต / ตรวจสอบ</button><button type="button" class="action-btn" data-se="auto">⚙️ ปรับอัตโนมัติให้ผ่าน</button><button type="button" class="action-btn primary" data-se="close">✔ ใช้ในแบบและปิด</button></div>`;
+}
+function wrapSteps(){ return `<div class="se-steps" role="tablist">${STEPS.map(([n,t])=>`<button type="button" class="se-step" data-se-step="${n}">${t}</button>`).join('')}</div>
+   <div class="se-st" data-st="1"></div><div class="se-st" data-st="2">${propsHtml()}</div><div class="se-st" data-st="3"></div>
+   <div class="se-stnav"><button type="button" class="action-btn" data-se-go="-1">◀ ก่อนหน้า</button><span class="hint" id="seStHint"></span><button type="button" class="action-btn primary" data-se-go="1">ถัดไป ▶</button></div>`; }
+function showStep(n){ step=Math.min(3,Math.max(1,n|0)); const pr=$('seProps'); if(!pr) return;
+  pr.querySelectorAll('.se-step').forEach(b=>b.classList.toggle('active',+b.dataset.seStep===step));
+  pr.querySelectorAll('.se-st').forEach(s=>{ s.hidden=+s.dataset.st!==step; });
+  if(step===1){ const b=pr.querySelector('.se-st[data-st="1"]'); try{ b.innerHTML=optsHtml(); }catch(e){ console.error(e); b.innerHTML='<p class="hint">คำนวณทางเลือกไม่ได้</p>'; } }
+  if(step===3){ pr.querySelector('.se-st[data-st="3"]').innerHTML=step3Html(); }
+  const h=$('seStHint'); if(h) h.textContent=step===1?'เลือกการ์ดรูปแบบ แล้วกด ถัดไป':step===2?'แก้ค่า แล้วกด 🔄 หรือ ถัดไป':'กด 🔄 ตรวจ แล้ว ✔ ใช้ในแบบ';
+  pr.querySelectorAll('[data-se-go]').forEach(b=>{ b.disabled=(+b.dataset.seGo<0&&step===1)||(+b.dataset.seGo>0&&step===3); }); }
 function rows(){
   const l=L(); if(!l) return []; const r=[]; const [t,id]=(sel||'').split(':');
   l.mcs.forEach(x=>r.push({k:'mem:'+x.m.id,t:`Member ${x.m.id} — ${x.m.sec.name}`,c:x.chk.govern+' · '+x.chk.combo,v:x.chk.ratio}));
@@ -101,6 +142,10 @@ function build(){
       else if(a==='updclose') upd(()=>close(false));
       else if(a==='autoclose'){ auto(); close(true); } else if(a==='back'){ $('seCloseBar').hidden=true; $('seUpdBar').hidden=true; } return; }
     const v=e.target.closest('[data-sev]'); if(v&&viewer){ viewer.setView(v.dataset.sev); return; }
+    const sb=e.target.closest('[data-se-step]'); if(sb){ showStep(+sb.dataset.seStep); return; }
+    const gb=e.target.closest('[data-se-go]'); if(gb){ showStep(step+(+gb.dataset.seGo)); return; }
+    const ob=e.target.closest('[data-se-opt]'); if(ob){ pickOpt(ob.dataset.seOpt); return; }
+    if(e.target.closest('.se-opt[data-spm]')){ optCache={}; setTimeout(()=>{ refresh(); showStep(2); },0); }
     if(e.target.closest('[data-se-load]')&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1]); return; }
     const ee=e.target.closest('[data-se-edit]'); if(ee&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1],+ee.dataset.seEdit); return; }
     const rr=e.target.closest('[data-se-row]'); if(rr&&/^(mem|plate):/.test(rr.dataset.seRow)) select(rr.dataset.seRow);
@@ -111,11 +156,12 @@ function build(){
   ed.addEventListener('input',onMirror,true); ed.addEventListener('change',onMirror,true);
   viewer=Support3D.create($('se3d')); hook(viewer);
 }
-function open(part){
+function open(part,st0){
   if(!window.Support3D||!$('spSvg')) return;
   if(!ed) build();
-  if(ed.classList.contains('open')){ if(part!==undefined) select(part); return; }
-  const svg=$('spSvg'), card=svg.closest('.card'); moved=[...card.children].filter(c=>c.tagName!=='H2'&&c.id!=='spReact'&&!c.classList.contains('se-hint'));
+  if(st0) step=st0; else step=2;
+  if(ed.classList.contains('open')){ if(part!==undefined) select(part); showStep(step); return; }
+  const svg=$('spSvg'), card=svg.closest('.card'); moved=[...card.children].filter(c=>c.tagName!=='H2'&&c.id!=='spReact'&&!c.classList.contains('se-hint')&&!['spInTabs','spAssign','spMdlBar'].includes(c.id));
   ph=document.createComment('se-placeholder'); card.insertBefore(ph,moved[0]||null); moved.forEach(c=>$('seMain').appendChild(c));
   ed.classList.add('open'); document.documentElement.classList.add('ae-lock'); $('seCloseBar').hidden=true; $('seUpdBar').hidden=true; dirty=false; lastChk=null; updTag();
   document.addEventListener('keydown',onKey);
@@ -155,7 +201,7 @@ function refresh(){
   if(!ed||!ed.classList.contains('open')) return;
   const l=L(); $('seChip').textContent=sel?'เลือก: '+partTH(sel):'ยังไม่ได้เลือกชิ้นส่วน — คลิกที่ผัง/ภาพ 3D';
   const pr=$('seProps'), key=sel+'|'+(l?l.cfg.tpl:'')+'|'+JSON.stringify(((window.SupportLoads&&l&&SupportLoads._state().ml[l.cfg.tpl])||[]));
-  if(pr.dataset.k!==key||!pr.innerHTML){ pr.innerHTML=propsHtml(); pr.dataset.k=key; } syncMirrors();
+  if(pr.dataset.k!==key||!pr.innerHTML){ pr.innerHTML=wrapSteps(); pr.dataset.k=key; showStep(step); } else if(step!==2) showStep(step); syncMirrors();
   const st=state(), worst=st.rows.reduce((a,b)=>!a||b.v>a.v?b:a,null);
   const d=$('seDcr'); d.className='ae-dcr '+(st.ok?'ok':'ng'); d.textContent=worst?(st.ok?'✅ ':'❌ ')+'Ratio สูงสุด '+f3(worst.v):'—';
   $('seRatio').innerHTML=`<h4>📊 Ratio สด ทุกรายการ <span class="hint">(แถวสีชมพู = ชิ้นส่วนที่เลือก · คลิกแถวเพื่อเลือก)</span></h4>
@@ -163,6 +209,11 @@ function refresh(){
    ${st.ok?'<p class="ae-okmsg">✅ ผ่านทุกรายการ</p>':`<div class="ae-bad"><b>❌ รายการที่ไม่ผ่าน ${st.bad.length} รายการ</b><ul>${st.bad.map(x=>`<li>${esc(x.t)}: ${f3(x.v)} &gt; 1.0</li>`).join('')}</ul><p class="hint">กด ⚙️ ปรับแก้อัตโนมัติ = โหมดวิเคราะห์และออกแบบ เลือกหน้าตัดและแผ่นยึดที่ผ่านให้</p></div>`}`;
   try{ if(viewer&&l) viewer.setScene(Support3D.buildScene(l.cfg,l.an,l.pcs||[])); if(viewer) viewer.select(sel); }catch(e){ console.error(e); }
 }
+function pickOpt(s){ const a=s.split('|'), U=window.SupportUI; optCache={};
+  if(a[0]==='type'&&U) U.applyType(a[1],a[2],a[3]);
+  else if(a[0]==='pn'&&U) U.setPlateN(a[1],+a[2]);
+  else if(a[0]==='tpl'){ const b=document.querySelector(`#supportApp .sp-tpl[data-tpl="${a[1]}"]`); if(b) b.click(); sel=null; }
+  dirty=false; lastChk=null; updTag(); const pr=$('seProps'); if(pr) pr.dataset.k=''; refresh(); showStep(2); }
 /* หลังคำนวณใหม่ทุกครั้ง */
 function hookCompute(){
   if(!window.SupportLoads||SupportLoads.__se) return; SupportLoads.__se=1;
@@ -178,5 +229,5 @@ function init(){ hookCompute(); wire();
 }
 hookCompute();
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.SupportEditor={open,close,select,refresh,state,partTH,auto,upd,get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
+window.SupportEditor={open,close,select,refresh,state,partTH,auto,upd,showStep,pickOpt,onSelect:f=>selCbs.push(f),get selJoint(){ return selJoint; },get step(){ return step; },mirror:(id,lab)=>mirror(id,lab),get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
 })();

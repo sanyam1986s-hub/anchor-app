@@ -347,6 +347,42 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
       w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.5 fig error',e&&e.stack); }
+  /* ---------- v2.7 Assign ในแท็บแบบจำลอง · หน้าแก้ไข 3 ขั้น · Model ---------- */
+  try{ const U=w.SupportUI, SEd=w.SupportEditor, SM=w.SupportModel; if(U&&SM&&SEd&&U.typeOptions){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;
+      try{ w.localStorage.removeItem('spModels.v1'); w.localStorage.removeItem('spJoints.v1'); }catch(e){}
+      d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(250); U.compute(); await sleep(150);
+      let L=U._st.last; const arm=L.an.model.members.find(m=>m.group==='arm')||L.an.model.members[0];
+      EX.a_case=`แบบ T1 ค่าเริ่มต้น L1 = ${$('sp_p_L1').value} cm · L2 = ${$('sp_p_L2').value} cm · H = ${$('sp_p_H').value} cm · โหมดออกแบบอัตโนมัติ · หน้าตัดแขน ${arm.sec.name}`;
+      FIG.a_bar=shot($('spMdlBar'));
+      SEd.select('mem:'+arm.id); await sleep(120);
+      const row=SEd.state().rows.filter(x=>x.k==='mem:'+arm.id).reduce((p,x)=>!p||x.v>p.v?x:p,null);
+      FIG.a_mem=shot($('spAssign'));
+      EX.a_mem=`แถบ Assign “Member ${arm.id} — แขน” แสดง ชนิด ${$('sp_t_arm').value} · ขนาด ${$('sp_s_arm').value} · ${$('sp_mat').value} · Ratio วิกฤตของ Member = ${row?f3(row.v):'—'} ${row&&row.v<=1?'✅':'❌'}`;
+      const TO=U.typeOptions('arm'); EX.a_types=TO.map(o=>`${o.label}: ${o.sec?o.sec.name+' '+o.sec.w.toFixed(1)+' kg/m Ratio '+f3(o.ratio)+(o.ok?' ✅':' ❌'):'ไม่มีขนาดที่ผ่าน'}${o.cur?' (ใช้อยู่)':''}`).join(' · ');
+      SEd.open('mem:'+arm.id,1); await sleep(150); const p1=d.querySelector('#seFull .se-st[data-st="1"]'); FIG.a_step1=shot(p1); SEd.close(true); await sleep(60);
+      const PN=L.an.model.plates.map(p=>p.node), PS=PN.map(n=>U.plateOptions(n)), PI=PS.reduce((b,P,i)=>Math.max(...P.map(o=>o.Tanc))>Math.max(...PS[b].map(o=>o.Tanc))?i:b,0), PO=PS[PI];
+      EX.a_plate=`แผ่น ${PN[PI]}: `+PO.map(o=>`${o.n} ดอก/แถว → T ${f0(o.Tanc)} kg/ดอก, V ${f0(o.Vanc)} kg/ดอก${o.s!=null?', s = '+f1(o.s)+' cm'+(o.sOk?'':' ❌ < 6d'):''}, Ratio แผ่น ${f3(o.ratio)}${o.cur?' (ใช้อยู่)':''}`).join(' · ');
+      SEd.select(null); await sleep(60);
+      /* popup Model */
+      SM.openPop(2); await sleep(150); const nm=$('smName'); nm.value='ขาแขวนรางเคเบิล ชั้น 2 แนว A'; nm.dispatchEvent(new w.Event('input',{bubbles:true}));
+      FIG.mp_s2=shot(d.querySelector('#smPop .sm-box'));
+      SM.popGo(3); await sleep(80); const rec=SM.saveModel(false); await sleep(80);
+      const r=rec&&rec.snap.result;
+      EX.mp_case=`ดับเบิลคลิกการ์ด “แบบ 1” → ② ชื่อ “${rec?rec.name:''}” · L1 ${$('sp_p_L1').value} · L2 ${$('sp_p_L2').value} · H ${$('sp_p_H').value} cm · แรงปลายแขนตามตาราง Load Case`;
+      EX.mp_save=r?`💾 บันทึกแล้ว → ผลล่าสุด ${r.ok?'✅ ผ่าน':'❌ ไม่ผ่าน'} ${r.n} รายการ · Ratio สูงสุด ${f3(r.max)} · เก็บ ${Object.keys(rec.snap.vals).length} ช่องค่า + ${rec.snap.ld.length} ช่องแรง`:'';
+      SM.closePop(); const L1=$('sp_p_L1'), l10=L1.value; L1.value='80'; L1.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(300); U.compute(); await sleep(100);
+      SM.loadModel(rec.id,true); await sleep(250);
+      EX.mp_load=`แก้ L1 เป็น 80 cm (ยังไม่บันทึก) → 📂 Model ที่บันทึกไว้ → 📂 เปิดแก้ไข “${rec.name}” → L1 กลับเป็น ${$('sp_p_L1').value} cm และค่าอื่น ๆ ตามที่บันทึก`;
+      SM.openLib('m'); await sleep(80); FIG.mp_lib=shot(d.querySelector('#smLib .sm-box')); SM.closeLib();
+      L=U._st.last; const jt=L.an.model.joints[0]; if(jt){ SEd.select('mem:'+jt.member,jt.node); await sleep(80); const jr=SM.saveJoint('Gusset ขาแขวน T1 มาตรฐาน');
+        EX.mp_joint=jr?`คลิก 🔩 ${jt.label} → 💾 บันทึกจุดต่อนี้ “${jr.name}” (${jr.sum}) → เปิด Model แบบ T3 แล้ว 📂 ใช้กับ Model นี้ → ได้ Bolt ${jr.vals.sp_bn}-${jr.vals.sp_bd} หนา ${(jr.vals.sp_btp*10).toFixed(0)} มม. 🔒`:'';
+        SEd.select(null); }
+      try{ w.localStorage.removeItem('spModels.v1'); w.localStorage.removeItem('spJoints.v1'); }catch(e){}
+      L1.value=l10; L1.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(150);
+      const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
+      w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.7 fig error',e&&e.stack); }
   /* ---------- v2.6 แผ่นรวม A + D · ดับเบิลคลิกแก้ไขทางเลือก ---------- */
   try{ const U=w.SupportUI, SEn=w.SupportEngine; if(U&&U.mergeInfo){
       w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;

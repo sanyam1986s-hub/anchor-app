@@ -665,6 +665,59 @@ function compute(){
 }
 let timer=null; const schedule=()=>{ clearTimeout(timer); timer=setTimeout(compute,120); };
 
+/* ---------------- v2.7 ทางเลือกขั้น ① (หน้าแก้ไข 3 ขั้น) + บันทึก/เรียก Model ---------------- */
+/* ชนิดหน้าตัดของกลุ่ม g: หาหน้าตัดเบาสุดของแต่ละชนิดที่ผ่าน (กลุ่มอื่นคงค่าปัจจุบัน) */
+function typeOptions(g){
+  const T=SE.TEMPLATES[st.tpl]; if(!T||!T.groups[g]) return [];
+  const cfg0=readCfg(), kind=g==='brace'?braceKind(st.tpl):g, cur=($('sp_t_'+g)||{}).value;
+  return TYPE_OPTS[kind].map(([type,label])=>{
+    const ax=(type==='H'||type==='C')?axOf(g):'major', list=SE.sectionsOfTypes([type]).map(x=>SE.orientSec(x,ax));
+    let best=null;
+    for(const s of list){ const cfg=Object.assign({},cfg0,{secs:Object.assign({},cfg0.secs,{[g]:s})}), an=runAll(cfg);
+      const mc=memberChecks(cfg,an).filter(x=>x.m.group===g), df=deflChecks(cfg,an);
+      const r=Math.max(...mc.map(x=>x.chk.ratio),...df.map(d=>d.val/d.lim)), ok=mc.every(x=>x.chk.ok)&&df.every(d=>d.ok);
+      best={sec:s,ratio:r,ok,govern:(mc.reduce((a,b)=>!a||b.chk.ratio>a.chk.ratio?b:a,null)||{chk:{}}).chk.govern||''}; if(ok) break; }
+    return Object.assign({type,label,cur:type===cur,g},best||{sec:null,ratio:Infinity,ok:false});
+  });
+}
+function applyType(g,type,secName){ const t=$('sp_t_'+g); if(!t) return false; t.value=type; fillSecSel(g); axVis(g);
+  if(secName&&$('sp_s_'+g)){ $('sp_s_'+g).value=secName; if(st.mode==='design'){ st.mode='check'; setModeUI(); } }
+  compute(); return true; }
+/* จำนวน Anchor ต่อแถวของแผ่นยึด (แผ่นรวมใช้ sp_mn) */
+function plateOptions(node){
+  const L=st.last; if(!L) return []; const cfg=L.cfg, an=L.an, p=(L.pcs||[]).find(x=>x.node===node||(x.nodes||[]).includes(node))||L.pcs[0]; if(!p) return [];
+  const first=an.model.plates[0]&&an.model.plates[0].node, id=p.merged?'sp_mn':(p.node===first?'sp_pn':'sp_qn'), max=id==='sp_qn'?2:4;
+  return Array.from({length:max},(_,i)=>i+1).map(n=>{ const pl=Object.assign({},p.pl,{nPerRow:n}); let ratio=0, Tanc=0, Vanc=0;
+    ULT(cfg).forEach(c=>{ const r=p.merged?mergedAt(an,p,c.id,pl):SE.plateCheck(pl,SE.plateForces(p.face,an.res[c.id].reactions[p.node]));
+      ratio=Math.max(ratio,r.ratio); if(isFinite(r.Tu)&&r.Tu>0) Tanc=Math.max(Tanc,r.Tu/n); Vanc=Math.max(Vanc,(r.pf||SE.plateForces(p.face,an.res[c.id].reactions[p.node])).V/(2*n)); });
+    const s=n>1?(pl.B-2*cfg.plate.ed2)/(n-1):null;
+    return {n,id,ratio,Tanc,Vanc,s,sOk:s==null||s>=6*1.6,cur:n===p.pl.nPerRow,B:pl.B}; });
+}
+function setPlateN(id,n){ const e=$(id); if(!e) return false; e.value=String(n); st.lock[id]=true; if(window.SupportConn) SupportConn.paintLocks(); compute(); return true; }
+/* สถานะทั้งหมดของ Model (ทุกช่องใน Support + แรง + 🔒) สำหรับบันทึก/เรียกกลับ */
+function snapshot(){
+  const vals={}; document.querySelectorAll('#supportApp input[id], #supportApp select[id]').forEach(e=>{ if(e.type==='file'||e.closest('#smPop,#smLib,.ae-full')) return; vals[e.id]=e.value; });
+  const ld=[...document.querySelectorAll('#supportApp .sp-ld')].map(i=>[i.dataset.k,i.dataset.c,i.value]);
+  let loads=null; if(window.SupportLoads){ const S=SupportLoads._state(); loads=JSON.parse(JSON.stringify({set:S.set,rev:S.rev,cases:S.cases,combos:S.combos,ml:{[st.tpl]:(S.ml||{})[st.tpl]||[]}})); }
+  const L=st.last, sum=L&&window.SupportEditor?SupportEditor.state():null;
+  return {v:'2.7',tpl:st.tpl,tplName:SE.TEMPLATES[st.tpl].name,mode:st.mode,vals,ld,lock:Object.assign({},st.lock),pvals:Object.assign({},st.pvals),axes:Object.assign({},st.axes),loads,
+    result:sum?{ok:sum.ok,n:sum.rows.length,bad:sum.bad.length,max:sum.rows.reduce((a,b)=>Math.max(a,b.v),0)}:null};
+}
+function restore(s){
+  if(!s||!SE.TEMPLATES[s.tpl]) return false;
+  Object.assign(st.pvals,s.pvals||{}); Object.assign(st.axes,s.axes||{}); st.tpl=s.tpl;
+  if(window.SupportLoads&&s.loads){ const S=SupportLoads._state(); SupportLoads._set(Object.assign({},S,{set:s.loads.set,rev:s.loads.rev,cases:s.loads.cases,combos:s.loads.combos,ml:Object.assign({},S.ml||{},s.loads.ml||{})})); }
+  buildTplInputs(); st.mode=s.mode==='check'?'check':'design';
+  const V=s.vals||{};
+  Object.keys(V).filter(k=>/^sp_t_/.test(k)).forEach(k=>{ const e=$(k); if(e){ e.value=V[k]; fillSecSel(k.slice(5)); axVis(k.slice(5)); } });
+  Object.keys(V).forEach(k=>{ if(/^sp_t_/.test(k)) return; const e=$(k); if(e&&e.type!=='file'&&!e.closest('#smPop,#smLib,.ae-full')) e.value=V[k]; });
+  (s.ld||[]).forEach(([k,c,val])=>{ const i=document.querySelector(`#supportApp .sp-ld[data-k="${k}"][data-c="${c}"]`); if(i) i.value=val; });
+  Object.keys(st.lock).forEach(k=>delete st.lock[k]); Object.assign(st.lock,s.lock||{});
+  setModeUI(); updMat(); if(window.SupportConn&&SupportConn.paintLocks) SupportConn.paintLocks();
+  if(window.SupportLoads&&SupportLoads.render) try{ SupportLoads.render(); }catch(e){}
+  compute(); return true;
+}
+
 /* ---------------- link to ACI 17 anchor module ---------------- */
 /* ตั้งค่าหน้า Anchor ให้เป็นแผ่นยึดจุดที่ i (ไม่เปลี่ยนแท็บ ไม่คำนวณ) */
 function loadPlate(i){
@@ -738,5 +791,5 @@ function init(){
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();
