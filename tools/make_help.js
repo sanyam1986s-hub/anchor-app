@@ -347,6 +347,26 @@ function kpis(){ const k=$('cmdKpis'); return k?shot(k):''; }
       const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
       w.showAppTab('anchor'); await sleep(60); }
   }catch(e){ console.log('v2.5.5 fig error',e&&e.stack); }
+  /* ---------- v2.8.1 หน้าตัดประหยัด ±2 ทุกชนิดเหล็ก ---------- */
+  try{ const U=w.SupportUI, SEd=w.SupportEditor; if(U&&U.sectionList&&SEd&&SEd.useSec){
+      w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl;
+      d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(250);
+      const md=d.querySelector('.sp-mode[data-mode="design"]'); if(md) md.click(); await sleep(300);
+      const L=U._st.last, arm=L.an.model.members.find(m=>m.group==='arm'), t0=$('sp_t_arm').value, s0=$('sp_s_arm').value;
+      SEd.open('mem:'+arm.id,1); await sleep(250);
+      FIG.sl_list=shot(d.querySelector('#seFull .se-st[data-st="1"] .se-sl'));
+      const SL=U.sectionList('arm',2);
+      EX.sl_case=`แบบ T1 ค่าเริ่มต้น โหมดออกแบบอัตโนมัติ · ดับเบิลคลิก Member ${arm.id} (แขนยื่น) · หน้าตัดที่ใช้อยู่ ${s0}`;
+      EX.sl_rows=SL.map(t=>`<b>${t.label}</b>: `+t.items.map(o=>`${o.sec.name} ${o.sec.w.toFixed(1)} kg/m Ratio ${f3(o.ratio)} ${o.ok?'✅':'❌'}${o.best?' (ประหยัดสุด)':''}`).join(' · ')).join('<br>');
+      const T=SL.find(t=>t.type!==t0&&!t.none)||SL[0], pick=T.items.find(o=>o.best)||T.items[0];
+      SEd.useSec(`arm|${T.type}|${pick.sec.name}`); await sleep(250);
+      const msg=d.querySelector('#seFull .se-slmsg'); FIG.sl_msg=shot(msg);
+      const mc=U._st.last.mcs.filter(x=>x.m.group==='arm'), gv=mc.reduce((a,b)=>!a||b.chk.ratio>a.chk.ratio?b:a,null);
+      EX.sl_after=`ดับเบิลคลิก ${pick.sec.name} (${T.label}) → ใช้ทันที (เปลี่ยนเป็นโหมดตรวจตามค่าที่เลือก) · น้ำหนัก ${pick.sec.w.toFixed(1)} kg/m เทียบเดิม ${s0} · Ratio สูงสุดของกลุ่มแขน = ${f3(gv.chk.ratio)} (${gv.chk.govern}, ${gv.chk.combo}) ${gv.chk.ratio<=1?'≤ 1.0 ✅ ผ่าน':'&gt; 1.0 ❌ ไม่ผ่าน'}`;
+      SEd.close(true); await sleep(60); U.applyType('arm',t0,s0); if(md) md.click(); await sleep(200);
+      const tb=d.querySelector(`.sp-tpl[data-tpl="${tpl0}"]`); if(tb) tb.click(); await sleep(200);
+      w.showAppTab('anchor'); await sleep(60); }
+  }catch(e){ console.log('v2.8.1 fig error',e&&e.stack); }
   /* ---------- v2.8 ส่งค่าไปออกแบบ Anchor · จุดต่อในรูป · ผัง 2D/3D ---------- */
   try{ const U=w.SupportUI, SS=w.SupportSend, SEd=w.SupportEditor; if(U&&SS){
       w.showAppTab('support'); await sleep(150); const tpl0=U._st.tpl; SS.step=0; SS.delay=0;

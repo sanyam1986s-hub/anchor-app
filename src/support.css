@@ -487,3 +487,25 @@ body.ss-lock{overflow:hidden}
 @keyframes smDrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (max-width:760px){.sm-dockp{left:4px;right:4px;max-height:70vh}.sm-dtab{padding:6px 8px}}
 @media print{.sm-dockp{display:none!important}}
+
+/* ===== v2.8.1 รายการหน้าตัดประหยัด ±2 ===== */
+.se-sl{margin:10px 0 4px}
+.se-slgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.se-slt{border:1px solid #d8dee9;border-radius:8px;padding:6px 8px;background:#fff}
+.se-slt.cur{border-color:#1a7f37;box-shadow:0 0 0 1px #1a7f3733}
+.se-slt>b{font-size:13px}
+.se-sltbl{width:100%;margin-top:4px;font-size:12px}
+.se-sltbl td,.se-sltbl th{padding:3px 5px}
+.se-slr{cursor:pointer;user-select:none}
+.se-slr:hover{background:#eef4ff}
+.se-slr.pick{outline:2px solid #1F6FEB;outline-offset:-2px}
+.se-slr.cur{background:#e8f6ec;font-weight:700}
+.se-slr.best td:first-child{color:#0b5d2a}
+.se-slr.ng td{color:#8a1c1c}
+.se-slr:focus-visible{outline:2px solid #1F6FEB;outline-offset:-2px}
+.se-tag{font-style:normal;font-size:10px;padding:1px 5px;border-radius:8px;margin-left:3px;white-space:nowrap}
+.se-tag.b{background:#d9f2e1;color:#0b5d2a}
+.se-tag.c{background:#1a7f37;color:#fff}
+.se-slmsg{margin:4px 0 6px;padding:5px 8px;border-radius:6px;font-size:12.5px}
+.se-slmsg.ok{background:#e8f6ec;color:#0b5d2a}
+.se-slmsg.ng{background:#fde8e8;color:#8a1c1c}

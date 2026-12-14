@@ -78,6 +78,21 @@ function propsHtml(){
 /* ---------- v2.7 หน้าแก้ไข 3 ขั้น: ① รูปแบบ ② ค่า ③ ตรวจ / ใช้ ---------- */
 const STEPS=[[1,'① เลือกรูปแบบ'],[2,'② ป้อน / แก้ค่า'],[3,'③ 🔄 ตรวจสอบ · ✔ ใช้']];
 const rc=v=>v>1+1e-9?'ng':v>0.9?'w':'ok';
+/* v2.8.1 รายการหน้าตัดประหยัด ±2 ทุกชนิดเหล็ก · เรียงใหญ่ → เล็ก · ดับเบิลคลิก = ใช้ + ตรวจทันที */
+let secMsg=null;
+function secListHtml(g,gl){
+  const U=window.SupportUI; if(!U||!U.sectionList) return '';
+  const L=U.sectionList(g,2); if(!L.length) return '';
+  return `<div class="se-sl" data-sl-g="${esc(g)}"><h4>📋 หน้าตัดประหยัด ±2 ขนาด ทุกชนิดเหล็ก — ${esc(gl)} <span class="hint">(เรียงหน้าตัดใหญ่ → เล็ก · ดับเบิลคลิกแถว = ใช้หน้าตัดนั้นและตรวจสอบทันที)</span></h4>
+   ${secMsg&&secMsg.g===g?`<p class="se-slmsg ${secMsg.ok?'ok':'ng'}" role="status">${secMsg.h}</p>`:''}
+   <div class="se-slgrid">${L.map(t=>`<div class="se-slt${t.cur?' cur':''}"><b>${esc(t.label)}</b>${t.none?' <span class="se-r ng">ไม่มีขนาดที่ผ่าน</span>':''}
+     <table class="sp-table se-sltbl"><thead><tr><th>หน้าตัด</th><th>kg/m</th><th>Ratio</th><th></th></tr></thead><tbody>${t.items.map(o=>`<tr tabindex="0" class="se-slr${o.cur?' cur':''}${o.best?' best':''}${o.ok?'':' ng'}" data-se-sec="${esc(g)}|${esc(t.type)}|${esc(o.sec.name)}" title="ดับเบิลคลิกเพื่อใช้ ${esc(o.sec.name)} แล้วตรวจสอบทันที${o.govern?' · วิกฤต: '+esc(o.govern):''}"><td style="text-align:left">${esc(o.sec.name)}${o.best?' <i class="se-tag b">ประหยัดสุด</i>':''}${o.cur?' <i class="se-tag c">ใช้อยู่</i>':''}</td><td>${o.sec.w.toFixed(1)}</td><td class="se-r ${rc(o.ratio)}">${f3(o.ratio)}</td><td>${o.ok?'✅':'❌'}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div></div>`;
+}
+function useSec(s){ const a=s.split('|'), U=window.SupportUI; if(!U||!U.applyType) return false;
+  U.applyType(a[0],a[1],a[2]); optCache={}; const l=L();
+  const mc=l?l.mcs.filter(x=>x.m.group===a[0]):[], r=mc.length?Math.max(...mc.map(x=>x.chk.ratio)):NaN, ok=mc.length&&mc.every(x=>x.chk.ok);
+  secMsg={g:a[0],ok,h:`✔ เปลี่ยนเป็น <b>${esc(a[2])}</b> แล้วตรวจใหม่ทันที → Ratio สูงสุดของกลุ่ม = ${f3(r)} ${ok?'≤ 1.0 ✅ ผ่าน':'&gt; 1.0 ❌ ไม่ผ่าน'}`};
+  dirty=false; lastChk=null; updTag(); const pr=$('seProps'); if(pr) pr.dataset.k=''; refresh(); showStep(1); return ok; }
 function optsHtml(){
   const l=L(), U=window.SupportUI; if(!l||!U) return '<p class="hint">กดคำนวณก่อน</p>';
   const [t,id]=(sel||'').split(':'), md=l.an.model, key=sel+'|'+JSON.stringify(U.snapshot?U.snapshot().vals:'');
@@ -86,6 +101,7 @@ function optsHtml(){
   if(t==='mem'){ const m=md.members.find(x=>x.id===id); if(!m) return '';
     const T=SupportEngine.TEMPLATES[l.cfg.tpl], gl=(T.groups||{})[m.group]||m.group, op=U.typeOptions(m.group);
     h=`<h4>┃ ชนิดหน้าตัด ${esc(gl)} — หน้าตัดเบาสุดที่ผ่านของแต่ละชนิด <span class="hint">(Member กลุ่มเดียวกันใช้หน้าตัดเดียวกัน)</span></h4><div class="se-opts">${op.map(o=>`<button type="button" class="se-opt${o.cur?' cur':''}${o.ok?'':' ng'}" data-se-opt="type|${esc(o.g)}|${esc(o.type)}|${esc(o.sec?o.sec.name:'')}"><b>${esc(o.label)}</b><span>${o.sec?esc(o.sec.name):'—'}</span><span>${o.sec?o.sec.w.toFixed(1)+' kg/m':''}</span><span class="se-r ${rc(o.ratio)}">Ratio ${f3(o.ratio)} ${o.ok?'✅':'❌'}</span>${o.cur?'<i>ใช้อยู่</i>':''}</button>`).join('')}</div>`;
+    h+=secListHtml(m.group,gl);
     const j=(md.joints||[]).find(x=>x.member===id||x.node===m.j||x.node===m.i);
     if(j&&window.SupportJoint) h+=`<h4>🔩 จุดต่อ ${esc(j.node)}</h4><button type="button" class="action-btn" data-sj-open="${esc(j.node)}">🔩 เลือกรูปแบบ Bolt จุดต่อ ${esc(j.node)} (popup 2 ขั้น)</button>`;
   } else if(t==='plate'){
@@ -95,6 +111,7 @@ function optsHtml(){
   } else {
     const T=SupportEngine.TEMPLATES;
     h=`<h4>🏗️ รูปแบบโครงสร้าง (Model)</h4><div class="se-opts">${Object.entries(T).map(([k,x])=>`<button type="button" class="se-opt${l.cfg.tpl===k?' cur':''}" data-se-opt="tpl|${k}"><b>${esc(k)}</b><span>${esc(String(x.name).replace(/^แบบ\s*\d+\s*—\s*/,''))}</span>${l.cfg.tpl===k?'<i>ใช้อยู่</i>':''}</button>`).join('')}</div><p class="hint">หรือคลิก Member / แผ่นยึด ในรูปเพื่อเลือกรูปแบบของชิ้นนั้น</p>`;
+    const GR=(T[l.cfg.tpl]||{}).groups||{}; Object.keys(GR).forEach(g=>{ h+=secListHtml(g,GR[g]); });
   }
   optCache={k:key,h}; return h;
 }
@@ -136,6 +153,8 @@ function build(){
      <div class="ae-side"><div class="ae-3d"><canvas id="se3d"></canvas><div class="ae-3dbar">${[['iso','ไอโซ'],['front','ด้านหน้า'],['top','ด้านบน'],['end','ตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn" data-sev="${k}">${t}</button>`).join('')}</div></div>
        <div class="ae-props" id="seProps"></div><div class="ae-ratio" id="seRatio"></div></div></div>`;
   ($('supportApp')||document.body).appendChild(ed);
+  ed.addEventListener('dblclick',e=>{ const sr=e.target.closest('[data-se-sec]'); if(sr){ e.preventDefault(); useSec(sr.dataset.seSec); } });
+  ed.addEventListener('keydown',e=>{ const sr=e.target.closest&&e.target.closest('[data-se-sec]'); if(sr&&e.key==='Enter'){ e.preventDefault(); useSec(sr.dataset.seSec); } });
   ed.addEventListener('click',e=>{
     const b=e.target.closest('[data-se]'); if(b){ const a=b.dataset.se;
       if(a==='auto') auto(); else if(a==='upd') upd(); else if(a==='close') close(false); else if(a==='force') close(true);
@@ -145,6 +164,7 @@ function build(){
     const sb=e.target.closest('[data-se-step]'); if(sb){ showStep(+sb.dataset.seStep); return; }
     const gb=e.target.closest('[data-se-go]'); if(gb){ showStep(step+(+gb.dataset.seGo)); return; }
     const ob=e.target.closest('[data-se-opt]'); if(ob){ pickOpt(ob.dataset.seOpt); return; }
+    const sr=e.target.closest('[data-se-sec]'); if(sr){ ed.querySelectorAll('.se-slr.pick').forEach(x=>x.classList.remove('pick')); sr.classList.add('pick'); const h=$('seStHint'); if(h) h.textContent='ดับเบิลคลิก (หรือกด Enter) เพื่อใช้หน้าตัดนี้และตรวจสอบทันที'; return; }
     if(e.target.closest('.se-opt[data-spm]')){ optCache={}; setTimeout(()=>{ refresh(); showStep(2); },0); }
     if(e.target.closest('[data-se-load]')&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1]); return; }
     const ee=e.target.closest('[data-se-edit]'); if(ee&&window.SupportLoads){ SupportLoads.openPop(sel.split(':')[1],+ee.dataset.seEdit); return; }
@@ -156,7 +176,7 @@ function build(){
   ed.addEventListener('input',onMirror,true); ed.addEventListener('change',onMirror,true);
   viewer=Support3D.create($('se3d')); hook(viewer);
 }
-function open(part,st0){
+function open(part,st0){ secMsg=null;
   if(!window.Support3D||!$('spSvg')) return;
   if(!ed) build();
   if(st0) step=st0; else step=2;
@@ -229,5 +249,5 @@ function init(){ hookCompute(); wire();
 }
 hookCompute();
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.SupportEditor={open,close,select,refresh,state,partTH,auto,upd,showStep,pickOpt,onSelect:f=>selCbs.push(f),get selJoint(){ return selJoint; },get step(){ return step; },mirror:(id,lab)=>mirror(id,lab),get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
+window.SupportEditor={open,close,select,refresh,state,partTH,auto,upd,showStep,pickOpt,useSec,onSelect:f=>selCbs.push(f),get selJoint(){ return selJoint; },get step(){ return step; },mirror:(id,lab)=>mirror(id,lab),get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); }};
 })();

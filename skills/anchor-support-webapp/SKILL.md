@@ -116,3 +116,9 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - anchor-layout.js: แถบ `.dual-layers [data-dl]` (dims/forces/xray/cone/labels) · dims sync `showDims` · มุมมองเริ่มต้น plan (`anchorDualView`) · anchor-ext.js `planSteel` วาด `.plan-tot` กว้าง/ยาวคอนกรีต.
 - ทดสอบ tests/v28send.test.js · คู่มือ 5.11 `hp-dual2`, 7.14 `hp-send` (FIG ss_btn, ss_pop, ss_plate, d8_bar, d8_plan).
 - ถัดไป: หน้าตาแบบ SA2D (เมนูบน + ribbon).
+
+## v2.8.1 — หน้าตัดประหยัด ±2 ทุกชนิดเหล็ก
+- support-ui.js `sectionList(g,n=2)`: ต่อชนิดใน TYPE_OPTS หาหน้าตัดเบาสุดที่ผ่าน (best) แล้วตรวจ best−n…best+n (+ หน้าตัดที่ใช้อยู่) เรียง w มาก → น้อย · `{g,type,label,cur,best,none,items:[{sec,ratio,ok,govern,best,cur}]}`.
+- support-editor.js `secListHtml(g,gl)` ในขั้น ① (Member = กลุ่มนั้น, ไม่เลือก = ทุกกลุ่ม) · แถว `.se-slr[data-se-sec="g|type|name"]` คลิก=pick, ดับเบิลคลิก/Enter = `SupportEditor.useSec` → `applyType` (โหมด check) + ข้อความ `.se-slmsg` ok/ng · อยู่ขั้น ① ต่อ.
+- เทสต์ tests/v281sec.test.js · คู่มือ 7.15 `hp-sec2` (FIG sl_list, sl_msg).
+- ถัดไป v2.9: หน้า Anchor แบบ Support (แท็บข้อมูลออกแบบ/Assign เด้ง, คลิกชิ้นส่วน, หน้าแก้ไข 3 ขั้น, หน้าหลักเหลือรูป+รายงาน) + ribbon แบบ sa2d3d (Project Information อยู่ใน ribbon).

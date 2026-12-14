@@ -680,6 +680,27 @@ function typeOptions(g){
     return Object.assign({type,label,cur:type===cur,g},best||{sec:null,ratio:Infinity,ok:false});
   });
 }
+/* v2.8.1 รายการหน้าตัดประหยัด ±n ของทุกชนิดเหล็กในกลุ่ม g (เรียงหน้าตัดใหญ่ → เล็ก)
+   หาหน้าตัดเบาสุดที่ผ่านของแต่ละชนิด (best) แล้วเอาขนาดรอบข้าง best−n … best+n มาตรวจทุกตัว
+   กลุ่มอื่นคงค่าปัจจุบัน · ใช้แรงทุก Load Combination เหมือนการตรวจจริง */
+function sectionList(g,n){
+  n=n==null?2:n; const T=SE.TEMPLATES[st.tpl]; if(!T||!T.groups[g]) return [];
+  const cfg0=readCfg(), kind=g==='brace'?braceKind(st.tpl):g, curT=($('sp_t_'+g)||{}).value, curS=($('sp_s_'+g)||{}).value;
+  const evalSec=s=>{ const cfg=Object.assign({},cfg0,{secs:Object.assign({},cfg0.secs,{[g]:s})}), an=runAll(cfg);
+    const mc=memberChecks(cfg,an).filter(x=>x.m.group===g), df=deflChecks(cfg,an);
+    const gv=mc.reduce((a,b)=>!a||b.chk.ratio>a.chk.ratio?b:a,null);
+    return {sec:s,ratio:Math.max(...mc.map(x=>x.chk.ratio),...df.map(d=>d.val/d.lim)),ok:mc.every(x=>x.chk.ok)&&df.every(d=>d.ok),govern:gv?gv.chk.govern||'':''}; };
+  return TYPE_OPTS[kind].map(([type,label])=>{
+    const ax=(type==='H'||type==='C')?axOf(g):'major', list=SE.sectionsOfTypes([type]).map(x=>SE.orientSec(x,ax)), memo={};
+    const at=i=>memo[i]||(memo[i]=evalSec(list[i]));
+    let b=-1; for(let i=0;i<list.length;i++){ if(at(i).ok){ b=i; break; } }
+    const nb=b<0, c=nb?list.length-1:b, idx=new Set();
+    for(let i=Math.max(0,c-n);i<=Math.min(list.length-1,c+n);i++) idx.add(i);
+    if(type===curT){ const ci=list.findIndex(x=>x.name===curS); if(ci>=0) idx.add(ci); }
+    const items=[...idx].map(i=>Object.assign({i,best:i===b,cur:type===curT&&list[i].name===curS,d:i-c},at(i))).sort((x,y)=>y.sec.w-x.sec.w||y.i-x.i);
+    return {g,type,label,cur:type===curT,best:nb?null:list[b].name,none:nb,items};
+  });
+}
 function applyType(g,type,secName){ const t=$('sp_t_'+g); if(!t) return false; t.value=type; fillSecSel(g); axVis(g);
   if(secName&&$('sp_s_'+g)){ $('sp_s_'+g).value=secName; if(st.mode==='design'){ st.mode='check'; setModeUI(); } }
   compute(); return true; }
@@ -791,5 +812,5 @@ function init(){
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={init,compute,sendToAnchor,print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();
