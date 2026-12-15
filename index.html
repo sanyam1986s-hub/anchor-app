@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.9.12 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.10.0 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1767,7 +1767,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.9.12</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.10.0</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2009,7 +2009,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.9.12 (15 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.10.0 (15 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4687,6 +4687,86 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 <div class="hp-tip">ตัวอย่างจริง T6 (ท่อดับเพลิง เสาสั้นยึดข้างคานคอนกรีต): ภาพ 3D แสดงคาน คสล. 25 × 50 cm → ดับเบิลคลิกคาน → เปลี่ยน b = 30 · h = 60 → ✔ → แท่นคอนกรีตใน 3D เป็น 30 × 60 cm และค่าที่ส่งไปหน้า Anchor (h<sub>a</sub> = b = 30 cm, ระยะขอบบน/ล่างตาม y<sub>t</sub>) เปลี่ยนตามทันที</div>
 </section>
 
+<section class="hp-sec" id="hp-v2100" data-title="v2.10.0 Support ท่อดับเพลิง/ท่อสตีม · อุปกรณ์รับท่อ · หน้าเลือกแบบ">
+<h2>9ฉ. เครื่องมือใหม่ v2.10.0 — Support ท่อดับเพลิง (NFPA 13) และท่อสตีม (MSS SP-58) แบบ 7–9 · อุปกรณ์รับท่อ · หน้าเลือกแบบ Support</h2>
+<p>แบบที่เพิ่ม: <b>แบบ 7 Trapeze hanger</b> (แขวนใต้พื้น/ท้องคาน) · <b>แบบ 8 Sway brace</b> (เหล็กแขวน + ค้ำยันเฉียงต้านแผ่นดินไหว) · <b>แบบ 9 Pipe rack รูป ∏</b> (เสา 2 ต้น + คาน บนพื้น สำหรับท่อสตีม/ท่อร้อน) และ <b>อุปกรณ์รับท่อ 9 ชนิด</b> ที่เลือกใช้ได้กับทุกแบบ (T1–T9): ไม่มี · Clevis hanger · U-bolt · Pipe shoe วางเลื่อน · PTFE slide · Roller · Guide · Line stop · Variable spring hanger</p>
+
+<h3>9ฉ.1 หน้าเลือกแบบ Support (เปิดโปรแกรมแล้วแสดงทันที)</h3>
+<div class="hp-step"><span class="hp-n">1</span>เปิดโปรแกรม → หน้า <b>🖼️ เลือกรูปแบบ Support</b> ขึ้นอัตโนมัติ · <b>ขั้นที่ 1/2</b> คลิกการ์ดกลุ่มงาน: 🏗️ งานทั่วไป (แบบ 1–5) · 🧯 งานท่อดับเพลิง NFPA 13 (แบบ 6–8) · ♨️ งานท่อสตีม/ท่อร้อน MSS SP-58 (แบบ 9)</div>
+<div class="hp-step"><span class="hp-n">2</span><b>ขั้นที่ 2/2</b> การ์ดแบบย่อยของกลุ่ม พร้อมรูปและการใช้งาน → <b>คลิก</b> = เลือก (กรอบเข้ม) แล้วกด <b>เข้าออกแบบ ➜</b> หรือ <b>ดับเบิลคลิกการ์ด</b> = เข้าหน้าออกแบบ Support แบบนั้นทันที</div>
+<div class="hp-step"><span class="hp-n">3</span>ปุ่ม <b>← กลับไปเลือกกลุ่ม</b> · <b>⚓ ไปหน้า Anchor</b> · <b>✕</b> (หรือ Esc) ปิด · ติ๊ก <b>ไม่ต้องแสดงหน้านี้อัตโนมัติ</b> ถ้าไม่ต้องการให้ขึ้นทุกครั้ง</div>
+<div class="hp-step"><span class="hp-n">4</span>เปิดซ้ำได้ตลอดจากปุ่ม <b>🖼️ เลือกแบบ Support</b> ในแถบแท็บด้านบน (ถัดจากแท็บ Support)</div>
+<figure class="hp-fig"><svg viewBox="0 0 520 170" width="100%" style="max-width:620px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="4" y="4" width="512" height="162" rx="10" fill="#fff" stroke="#0B2545"/><text x="16" y="24" font-size="14" font-weight="bold" fill="#0B2545">🖼️ เลือกรูปแบบ Support</text>
+<text x="16" y="42" fill="#5a6472">ขั้นที่ 2/2 — 🧯 งานท่อดับเพลิง: คลิกเลือก หรือ ดับเบิลคลิกเข้าออกแบบทันที</text>
+<rect x="16" y="52" width="150" height="100" rx="8" fill="#f8fafc" stroke="#d6dde6" stroke-width="2"/><text x="24" y="142">แบบ 6 เสาสั้นข้างคาน</text>
+<rect x="184" y="52" width="150" height="100" rx="8" fill="#eef4fb" stroke="#0B2545" stroke-width="2"/><g transform="translate(200,58) scale(1.1)"><line x1="4" y1="6" x2="96" y2="6" stroke="#5a6472" stroke-width="3"/><line x1="6" y1="6" x2="11" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="13" y1="6" x2="18" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="20" y1="6" x2="25" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="27" y1="6" x2="32" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="34" y1="6" x2="39" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="41" y1="6" x2="46" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="48" y1="6" x2="53" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="55" y1="6" x2="60" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="62" y1="6" x2="67" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="69" y1="6" x2="74" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="76" y1="6" x2="81" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="83" y1="6" x2="88" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="90" y1="6" x2="95" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="16" y1="6" x2="16" y2="48" stroke="#5a6472" stroke-width="2"/><line x1="84" y1="6" x2="84" y2="48" stroke="#5a6472" stroke-width="2"/><line x1="10" y1="48" x2="90" y2="48" stroke="#0B2545" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="40" r="6" fill="#fff" stroke="#c0392b" stroke-width="2"/><circle cx="62" cy="40" r="6" fill="#fff" stroke="#c0392b" stroke-width="2"/></g><text x="192" y="142">แบบ 7 Trapeze ✔ เลือก</text>
+<rect x="352" y="52" width="150" height="100" rx="8" fill="#f8fafc" stroke="#d6dde6" stroke-width="2"/><g transform="translate(368,58) scale(1.1)"><line x1="4" y1="6" x2="96" y2="6" stroke="#5a6472" stroke-width="3"/><line x1="6" y1="6" x2="11" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="13" y1="6" x2="18" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="20" y1="6" x2="25" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="27" y1="6" x2="32" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="34" y1="6" x2="39" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="41" y1="6" x2="46" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="48" y1="6" x2="53" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="55" y1="6" x2="60" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="62" y1="6" x2="67" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="69" y1="6" x2="74" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="76" y1="6" x2="81" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="83" y1="6" x2="88" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="90" y1="6" x2="95" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="30" y1="6" x2="30" y2="44" stroke="#5a6472" stroke-width="2"/><line x1="76" y1="6" x2="32" y2="44" stroke="#C69214" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="52" r="7" fill="#fff" stroke="#c0392b" stroke-width="2"/></g><text x="360" y="142">แบบ 8 Sway brace 🖱️×2</text>
+</svg><figcaption>รูปที่ 44 — หน้าเลือกแบบ Support: ขั้นที่ 2 กลุ่มท่อดับเพลิง (คลิก = เลือก · ดับเบิลคลิก = เข้าหน้าออกแบบ)</figcaption></figure>
+
+<h3>9ฉ.2 แบบ 7 — Trapeze hanger (แขวนใต้พื้น/ท้องคาน คสล.) · NFPA 13 §17.1.4 / §17.4</h3>
+<div class="hp-step"><span class="hp-n">1</span>เลือกแบบ 7 → ป้อนขนาด: <b>S</b> ระยะห่างเหล็กแขวน · <b>H</b> ระยะท้องพื้นถึงคาน Trapeze · <b>a1, a2</b> ตำแหน่งท่อจากเหล็กแขวนซ้าย (จุด P, P2)</div>
+<div class="hp-step"><span class="hp-n">2</span>ช่องแรงแต่ละท่อ: ใช้ <b>🚿 ตัวช่วยน้ำหนักท่อ</b> (ขนาดท่อ · SCH · ระยะช่วงแขวน) → เติม D ให้ทุกจุดรับท่อ หรือพิมพ์เอง</div>
+<div class="hp-step"><span class="hp-n">3</span>การ์ด <b>🔩 อุปกรณ์รับท่อ</b>: ค่าเริ่มต้นจุดท่อ = U-bolt (MSS Type 24) · เลือกวัสดุเกลียวแขวน (A36 · A307 · SS400 · ISO 4.6 · A193 B7 · F593 SS304) และขนาด M10–M24 · หน้าตัดเหล็กแขวน: เกลียว RB · เหล็กฉาก L (Rigid hanger) · RHS</div>
+<div class="hp-step"><span class="hp-n">4</span>จุดยึดเป็น <b>ใต้พื้น (ceil)</b>: แรงบนแผ่นยึด = แรงดึงถอน (P &lt; 0) → ตรวจ Anchor แรงดึงในหน้า Anchor · ดับเบิลคลิกแผ่นพื้นในรูปเพื่อแก้ความหนา/f'c ได้เหมือนจุดยึดแบบอื่น</div>
+<div class="hp-step"><span class="hp-n">5</span>ผลตรวจเพิ่ม: <b>Trapeze — S ต้องการ</b> (NFPA 13) · U-bolt เฉือน/ดึง (AISC J3.7) · เหล็กแขวนตามตาราง Member · แผ่นยึด/Anchor</div>
+<figure class="hp-fig"><svg viewBox="0 0 360 150" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="20" y="10" width="320" height="16" fill="#cfd5dc" stroke="#888"/><text x="140" y="22">ท้องพื้น คสล.</text>
+<line x1="60" y1="26" x2="60" y2="106" stroke="#0B2545" stroke-width="3"/><line x1="300" y1="26" x2="300" y2="106" stroke="#0B2545" stroke-width="3"/>
+<line x1="50" y1="106" x2="310" y2="106" stroke="#0B2545" stroke-width="6"/><circle cx="135" cy="94" r="12" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><circle cx="225" cy="94" r="12" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/>
+<text x="64" y="66">A–B เกลียว RB-12</text><text x="232" y="66">D–C</text><text x="120" y="128">C-75×40×5×7 (B–P–P2–C)</text>
+<line x1="60" y1="140" x2="300" y2="140" stroke="#5a6472"/><text x="170" y="148">S = 80</text><text x="128" y="86">P</text><text x="218" y="86">P2</text></svg>
+<figcaption>รูปที่ 45 — แบบ 7 Trapeze hanger: เหล็กแขวน 2 เส้นยึดใต้พื้น คาน C รับท่อ 2 เส้นที่ a1 = 25, a2 = 55 cm</figcaption></figure>
+<div class="hp-tip"><b>ตัวอย่างจริง (ค่าจากโปรแกรม):</b> ท่อดับเพลิง 2 เส้น D = 87 kg/จุด · S = 80 · H = 60 · a1 = 25 · a2 = 55 cm · คาน C-75×40×5×7 · เหล็กแขวน RB-12 A36<br>
+NFPA 13: W = 87 + 87 = 174.0 kg → P = W + 250 lb = 174.0 + 113.4 = 287.4 kg · M = P·S/4 = 287.4 × 80/4 = 5,748 kg-cm · F<sub>b</sub> = 15 ksi = 1,055 ksc → S<sub>req</sub> = 5,748/1,055 = 5.45 cm³ ≤ S<sub>x</sub> 19.85 cm³ → <b>0.275 ผ่าน</b><br>
+เหล็กแขวน RB-12: Ratio 0.059 · คาน C: 0.075 · แผ่นยึดใต้พื้น A, D: P = −90 kg (แรงดึงถอน) · ผลรวม <b>✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.297</b></div>
+
+<h3>9ฉ.3 แบบ 8 — Sway brace ต้านแผ่นดินไหว · NFPA 13 §18.5</h3>
+<div class="hp-step"><span class="hp-n">1</span>เลือกแบบ 8 → ป้อน <b>H</b> ความสูงเหล็กแขวน · <b>Lb</b> ระยะราบของค้ำยัน (มุม θ = atan(Lb/H) แสดงในรูป 2D พร้อมธง ≥ 30°)</div>
+<div class="hp-step"><span class="hp-n">2</span>การ์ด 🔩: <b>Sway brace = ใช้</b> · ค่า <b>C<sub>p</sub></b> (NFPA 13 Table 18.5.9.3 ตาม S<sub>s</sub> ของพื้นที่) · <b>L<sub>z</sub></b> ระยะโซนรับแรง (ทางขวาง ≤ 12.2 m) · <b>W ในโซน</b> (0 = ใช้ D ของจุด หรือน้ำหนักท่อ/m × L<sub>z</sub>)</div>
+<div class="hp-step"><span class="hp-n">3</span>โปรแกรมสร้าง Load case <b>E = F<sub>pw</sub>/0.7</b> และชุด Combo ที่มี E ทั้งสองทิศ (TS4, TS4−, … / T4, T4− …) อัตโนมัติ</div>
+<div class="hp-step"><span class="hp-n">4</span>ผลตรวจ: F<sub>pw</sub> · มุม ≥ 30° · l/r ≤ 300 · แรงยกที่เหล็กแขวน (E·H/Lb เทียบ D) · แรงในค้ำยัน · ระยะห่าง Sway brace · Clevis hanger (5W + 250 lb, ขนาดเกลียวขั้นต่ำ)</div>
+<figure class="hp-fig"><svg viewBox="0 0 300 140" width="100%" style="max-width:420px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="10" y="10" width="280" height="14" fill="#cfd5dc" stroke="#888"/><line x1="60" y1="24" x2="60" y2="110" stroke="#0B2545" stroke-width="3"/><line x1="160" y1="24" x2="62" y2="108" stroke="#C69214" stroke-width="4"/>
+<circle cx="60" cy="116" r="10" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><text x="66" y="70">H = 60</text><text x="110" y="40">L-40×40×4</text><text x="100" y="134">Lb = 60 · θ = 45°</text>
+<line x1="20" y1="116" x2="44" y2="116" stroke="#c0392b" stroke-width="2"/><text x="6" y="104" fill="#c0392b">Fpw</text></svg>
+<figcaption>รูปที่ 46 — แบบ 8 Sway brace: เหล็กแขวน A–P + ค้ำยันเฉียง D–P ยึดใต้พื้น</figcaption></figure>
+<div class="hp-tip"><b>ตัวอย่างจริง:</b> D = 87 kg · H = 60 · Lb = 60 cm · C<sub>p</sub> = 0.5 · เหล็กแขวน RB-12 · ค้ำยัน L-40×40×4<br>
+W<sub>p</sub> = 1.15 × 87.0 = 100.0 kg → F<sub>pw</sub> = 0.5 × 100.0 = 50.0 kg (ASD) → E = 50.0/0.7 = 71.5 kg · θ = atan(60/60) = 45.0° ≥ 30° ✔<br>
+l = √(60² + 60²) = 84.9 cm · r<sub>min</sub> = 0.79 cm → l/r = 108 ≤ 300 → <b>0.360</b> · แรงยก E·H/Lb = 71.5 kg &lt; D 87.0 kg → เหล็กแขวนยังรับแรงดึง ✔ · แรงค้ำยัน = 50.0/sin 45° = 70.7 kg<br>
+Clevis: 5W + 113.4 = 548.4 kg ≤ R<sub>n</sub> 3,461 kg → 0.158 · ผล <b>✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.360</b></div>
+
+<h3>9ฉ.4 แบบ 9 — Pipe rack รูป ∏ (ท่อสตีม/ท่อร้อน) · MSS SP-58 + AISC</h3>
+<div class="hp-step"><span class="hp-n">1</span>เลือกแบบ 9 → ป้อน <b>H</b> ความสูงเสา · <b>S</b> ระยะเสา · <b>a1–a3</b> ตำแหน่งท่อ 3 จุด (P, P2, P3) · จุดต่อคาน–เสาเป็น End plate</div>
+<div class="hp-step"><span class="hp-n">2</span>การ์ด 🔩 ค่าเริ่มต้น: P = Pipe shoe วางเลื่อน · P2 = Guide · P3 = Line stop · เลือกผิวสัมผัส μ (CS–CS 0.30 · CS–PTFE 0.20 · SS–PTFE 0.10 · PTFE–PTFE 0.12 · Graphite 0.10 · Roller 0.05 · CS–คอนกรีต 0.60) และชนิด PTFE (virgin 70 · glass-filled 25% 140 · bonded 105 ksc)</div>
+<div class="hp-step"><span class="hp-n">3</span>แรงตามแนวท่อ F<sub>z</sub> = μN (Stop ใช้ max(F<sub>a</sub>, μN)) รวมทุกจุด → ตรวจ <b>เสารับแรงนอกระนาบ</b> (ฐานยึดแน่น: เสาคานยื่น K = 2.1 · ฐานยึดหมุด: ต้องมีค้ำยันตามยาว) · ตั้ง "ไม่ตรวจ" ได้ถ้ามีค้ำยันตามยาวจริง</div>
+<div class="hp-step"><span class="hp-n">4</span>ถ้าเสาไม่ผ่านนอกระนาบ โหมดออกแบบจะขยายหน้าตัดเสาให้อัตโนมัติ (เสา H-150×75 ในตัวอย่าง)</div>
+<figure class="hp-fig"><svg viewBox="0 0 320 160" width="100%" style="max-width:460px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<line x1="10" y1="140" x2="310" y2="140" stroke="#5a6472" stroke-width="3"/><line x1="60" y1="140" x2="60" y2="40" stroke="#0B2545" stroke-width="5"/><line x1="260" y1="140" x2="260" y2="40" stroke="#0B2545" stroke-width="5"/><line x1="56" y1="40" x2="264" y2="40" stroke="#0B2545" stroke-width="5"/>
+<circle cx="100" cy="26" r="11" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><circle cx="160" cy="26" r="11" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><circle cx="220" cy="26" r="11" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/>
+<text x="84" y="58">Shoe</text><text x="146" y="58">Guide</text><text x="206" y="58">Stop</text><text x="66" y="100">H = 150</text><text x="140" y="156">S = 120</text></svg>
+<figcaption>รูปที่ 47 — แบบ 9 Pipe rack: ท่อ 3 เส้นบน Shoe / Guide / Stop</figcaption></figure>
+<div class="hp-tip"><b>ตัวอย่างจริง:</b> ท่อสตีม 3 เส้น D = 240 kg/จุด · H = 150 · S = 120 · a = 30/60/90 cm · วิธี ASD 89 · μ = 0.30 (CS–CS)<br>
+Shoe จุด P: F<sub>z</sub> = 0.3 × 240 = 72.0 kg · รอยเชื่อม web–ท่อ f = √(5.6² + 4.3² + 0²) = 7.1 kg/cm ≤ 939.2 → 0.008<br>
+Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm · Z = 15 × 0.6²/4 = 1.35 cm³ · φM<sub>n</sub> = 0.9 × 2,500 × 1.35 = 3,037 → <b>0.332</b><br>
+เสานอกระนาบ: ΣF<sub>z</sub> = 72 + 72 + 72 = 216 kg → V = 108 kg/เสา · M<sub>y</sub> = 108 × 150 = 16,200 kg-cm · R = 0.114 + 16,200/24,680 = <b>0.771</b> ผ่าน<br>
+แผ่นฐานเสา A/D: P = 325 / 446 kg · ผลรวม <b>✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.954 (แผ่นฐานเสาจุด D)</b> · ส่ง V<sub>z</sub> = 108 kg + M<sub>y</sub> ไปตรวจ Anchor ต่อในหน้า Anchor</div>
+
+<h3>9ฉ.5 อุปกรณ์รับท่อและวัสดุ (เลือกได้ทุกแบบ T1–T9)</h3>
+<table class="hp-tbl"><thead><tr><th>อุปกรณ์ (MSS SP-58)</th><th>รายการตรวจ</th><th>วัสดุ/ค่าที่เลือก</th></tr></thead><tbody>
+<tr><td>Clevis hanger (Type 1)</td><td>เกลียวแขวน φR<sub>n</sub> = 0.75 × 0.75F<sub>u</sub>A<sub>b</sub> · NFPA 5W + 250 lb · ขนาดขั้นต่ำ 10/12/16 mm · พิกัดผู้ผลิต</td><td>เกรดเกลียว · M10–M24 · พิกัด (kg)</td></tr>
+<tr><td>U-bolt (Type 24)</td><td>เฉือนต่อขา · ดึง + แรงรวม AISC J3.7</td><td>เกรด · M10–M24 · แรงยก</td></tr>
+<tr><td>Pipe shoe / PTFE / Roller</td><td>web ดัด F11 · รอยเชื่อม J2.4 · แรงกด PTFE ≤ f<sub>b</sub> · พิกัด Roller</td><td>สูง h<sub>s</sub> · ยาว L<sub>s</sub> · หนา t<sub>w</sub> · ขาเชื่อม w · μ · PTFE B × N</td></tr>
+<tr><td>Guide / Line stop</td><td>ขาเหล็กฉากดัด · รอยเชื่อม · F<sub>z</sub> ส่งเสา</td><td>h<sub>g</sub> · L<sub>g</sub> · t · ระยะ b · ตัวคูณ · F<sub>a</sub></td></tr>
+<tr><td>Variable spring</td><td>W<sub>c</sub> = W<sub>h</sub> + kΔ · variability ≤ 25% · ช่วงใช้งาน</td><td>k (kg/cm) · Δ (cm) · ช่วง min–max</td></tr></tbody></table>
+<div class="hp-tip"><b>ตัวอย่างจริง Spring hanger:</b> W<sub>hot</sub> = 500 kg · k = 50 kg/cm · Δ = 1.5 cm (เย็น → ร้อน) → W<sub>cold</sub> = 500 + 50 × 1.5 = 575 kg · variability = 75/500 = 15% ≤ 25% ✔ (ถ้า k = 100: 150/500 = 30% → ✘ ต้องเลือก spring ที่ k ต่ำลง หรือ Constant support)</div>
+
+<h3>9ฉ.6 รายการคำนวณ · แบบก่อสร้าง · BOQ (📑 จัดทำเอกสาร)</h3>
+<div class="hp-step"><span class="hp-n">1</span>รายการคำนวณ: หัวข้อ <b>ผลการออกแบบ Support → อุปกรณ์รับท่อ · เกณฑ์ NFPA 13 / MSS SP-58</b> — ตารางสรุป Ratio + ขั้นตอนสมการแทนค่าครบ (แบบละเอียด) · ตารางสรุปท้ายเล่มรวมรายการอุปกรณ์</div>
+<div class="hp-step"><span class="hp-n">2</span>BOQ: หมวด <b>9. อุปกรณ์รับท่อ</b> — Clevis/Spring + เกลียวแขวน · U-bolt · Pipe shoe · แผ่น PTFE + สแตนเลส · Roller · เหล็กฉาก Guide/Stop · รอยเชื่อม (m) · แก้ราคาต่อหน่วยได้ในตาราง</div>
+<div class="hp-step"><span class="hp-n">3</span>แบบก่อสร้าง: รูปด้าน/รูปจุดยึดของแบบ 7–8 วาดแผ่นยึดใต้ท้องพื้น คสล. · แบบ 9 แผ่นฐานเสาบนพื้น</div>
+</section>
+
 <section class="hp-sec" id="hp-cmd" data-title="รวมคำสั่งและปุ่มลัด">
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
@@ -4745,6 +4825,12 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.10.0"><b>v2.10.0 — 15 ธ.ค. 2569</b><ul>
+<li>เพิ่มแบบ 7 Trapeze hanger · แบบ 8 Sway brace (NFPA 13 §18.5 แรงแผ่นดินไหว E อัตโนมัติ) · แบบ 9 Pipe rack รูป ∏ ท่อสตีม (MSS SP-58) พร้อมจุดยึดใต้พื้น (ceil) แรงดึงถอน</li>
+<li>อุปกรณ์รับท่อ 9 ชนิด เลือกใช้ได้ทุกแบบ: Clevis · U-bolt · Shoe · PTFE · Roller · Guide · Stop · Spring hanger — ตรวจครบพร้อมสมการแทนค่า · วัสดุเลือกได้ (เกรดเกลียว 6 ชนิด · M10–M24 · μ 7 ชนิด · PTFE 3 ชนิด · เหล็ก Shoe)</li>
+<li>เสา Pipe rack ตรวจแรงตามแนวท่อนอกระนาบ + ขยายหน้าตัดอัตโนมัติ</li>
+<li>หน้าเลือกแบบ Support (Gallery) แสดงเมื่อเปิดโปรแกรม: กลุ่ม → การ์ดแบบ → ดับเบิลคลิกเข้าออกแบบทันที · ปุ่ม 🖼️ เปิดซ้ำ</li>
+<li>📑 รายการคำนวณหัวข้ออุปกรณ์รับท่อ · BOQ หมวด 9 อุปกรณ์รับท่อ · คู่มือหัวข้อ 9ฉ พร้อมตัวอย่างจริง</li></ul></div>
 <div class="hp-ver" data-ver="2.9.12"><b>v2.9.12 — 15 ธ.ค. 2569</b><ul>
 <li>ใหม่: f'c ตามชนิดคอนกรีตของแต่ละจุดยึด — เลือกชั้นคุณภาพคอนกรีต (ตาราง) หรือป้อน f'c จุดนี้ ใน popup/แผง 🎯 · ค่าในการ์ด 3 เป็นค่าตั้งต้นของจุดที่ไม่ได้กำหนด</li>
 <li>แก้: f'c ตารางจุดต่อ (เดิมใช้ค่า Support) กับตารางวัสดุ (เดิมใช้ค่าหน้า Anchor) ไม่ตรงกัน — ทุกที่ใช้ค่าเดียวกันของจุดนั้น: ตรวจแผ่น · หน้า Anchor · ส่งรอยต่อกลับ · ตารางจุดต่อ · ตารางวัสดุ · หมายเหตุแบบ</li>
@@ -5268,28 +5354,55 @@ function analyze(model, lc){
 
 /* ---------------- Templates (geometry from user sketch) ---------------- */
 const TEMPLATES = {
-  T1:{name:'แบบ 1 — แขนยื่นยึดผนัง + เหล็กยึดรั้ง (Tie) ด้านบน', mount:'wall',
+  T1:{grp:'gen',name:'แบบ 1 — แขนยื่นยึดผนัง + เหล็กยึดรั้ง (Tie) ด้านบน', mount:'wall',
       params:[['L1','ระยะผนัง → จุดต่อ Tie (L1)',60],['L2','ระยะจุดต่อ Tie → จุดรับแรง (L2)',30],['H','ระยะดิ่งระหว่างจุดยึดบน–ล่าง (H)',50]],
       groups:{arm:'แขน (Arm)',brace:'เหล็กยึดรั้ง (Tie)'}, rootOpt:true, rootDefault:'pin'},
-  T2:{name:'แบบ 2 — แขนยื่นยึดผนัง (Cantilever)', mount:'wall',
+  T2:{grp:'gen',name:'แบบ 2 — แขนยื่นยึดผนัง (Cantilever)', mount:'wall',
       params:[['L','ความยาวแขนยื่น (L)',60]], groups:{arm:'แขน (Arm)'}, rootOpt:false, rootDefault:'fix'},
-  T3:{name:'แบบ 3 — แขนยื่น + ค้ำยัน (Knee Brace) ด้านล่าง', mount:'wall',
+  T3:{grp:'gen',name:'แบบ 3 — แขนยื่น + ค้ำยัน (Knee Brace) ด้านล่าง', mount:'wall',
       params:[['L1','ระยะผนัง → จุดต่อค้ำยัน (L1)',50],['L2','ระยะจุดต่อค้ำยัน → จุดรับแรง (L2)',30],['H','ระยะดิ่งจุดยึดค้ำยันใต้แขน (H)',50]],
       groups:{arm:'แขน (Arm)',brace:'ค้ำยัน (Strut)'}, rootOpt:true, rootDefault:'fix'},
-  T4:{name:'แบบ 4 — เสาตั้งพื้น + แขนยื่น (รูป Γ)', mount:'floor',
+  T4:{grp:'gen',name:'แบบ 4 — เสาตั้งพื้น + แขนยื่น (รูป Γ)', mount:'floor',
       params:[['H','ความสูงเสา (H)',150],['L','ความยาวแขนยื่น (L)',60]], groups:{post:'เสา (Post)',arm:'แขน (Arm)'}, rootOpt:true, rootDefault:'fix'},
-  T5:{name:'แบบ 5 — เสาตั้งพื้นรูปตัว T (แขนสองข้าง)', mount:'floor',
+  T5:{grp:'gen',name:'แบบ 5 — เสาตั้งพื้นรูปตัว T (แขนสองข้าง)', mount:'floor',
       params:[['H','ความสูงเสา (H)',150],['L1','แขนซ้าย (L1)',50],['L2','แขนขวา (L2)',50]], groups:{post:'เสา (Post)',arm:'แขน (Arm)'}, rootOpt:true, rootDefault:'fix'},
   /* v2.9.3 แบบ 6 ตามสเก็ตช์ผู้ใช้ "Support ท่อดับเพลิงหลังโครงหลังคา" — ผู้ใช้ยืนยันว่ายึดกับคานคอนกรีต (คานปูน):
      แผ่นยึดข้างคาน คสล. ด้วย Anchor (ตรวจ ACI 318-25 บทที่ 17) (A) → แขนบนสั้น AB → เสาสั้น BC (ลึก H) → แขนล่าง C–E–P–T (P = จุดแขวนท่อ, ระยะจากผนัง L ปรับได้)
      + ค้ำยันเฉียง BE · เชื่อมในโรงงานทุกจุด (โครงแข็ง) · หน้าตัดตั้งต้นเหล็กรางน้ำ C-100×50×5×7.5 · แผ่น 15×15×0.6 cm */
   /* v2.9.4 ผู้ใช้สั่งตัดแขนบน AB → แผ่นยึดเชื่อมติดเสา BC โดยตรง (เสาวางชิดผิวคาน) และกำหนดตำแหน่งแผ่นบนเสาได้ (a = ยอดเสา B → กึ่งกลางแผ่น A) */
-  T6:{name:'แบบ 6 — ท่อดับเพลิง: เสาสั้นยึดข้างคานคอนกรีต + แขนยื่น + ค้ำยัน', mount:'wall',
+  T6:{grp:'fire',name:'แบบ 6 — ท่อดับเพลิง: เสาสั้นยึดข้างคานคอนกรีต + แขนยื่น + ค้ำยัน', mount:'wall',
       params:[['a','ตำแหน่งแผ่นยึด: ยอดเสา B → กึ่งกลางแผ่น A (a)',10,0],['H','ความลึกเสาสั้น (H)',30],['Lb','ระยะเสาสั้น → ปลายค้ำยัน (Lb)',36],['L','ระยะผิวคาน → จุดแขวนท่อ = ปลายแขน (L)',70]],
       groups:{arm:'แขนยื่นถึงจุดแขวน P (หน้าตัด/วัสดุเดียวกันตลอด)',post:'เสาสั้น (Post)',brace:'ค้ำยันเฉียง (Brace)'}, rootOpt:false, rootDefault:'fix',
       defSec:{arm:'C-100x50x5x7.5',post:'C-100x50x5x7.5',brace:'C-100x50x5x7.5'},
       plateDef:{sp_pB:25,sp_pN:20,sp_ptp:0.9,sp_pn:2,sp_ha:20,sp_cedge:10}, pipe:true, mountPos:true, mountDef:[{type:'rcBeam',b:20,h:40}]},
+  /* v2.10.0 แบบ 7 — Trapeze hanger ท่อดับเพลิง/ท่อทั่วไป (NFPA 13 · MSS SP-58): เหล็กเส้นเกลียว 2 เส้นแขวนจากใต้พื้น/คาน คสล. (แผ่นยึดใต้พื้น face 'ceil' → Anchor รับแรงดึง)
+     + คานเหล็ก C/L/H รับท่อ 1–2 ท่อ · เหล็กแขวนรับแรงดึงอย่างเดียว (truss) · จุด B มีจุดค้ำกันโยกด้านข้าง (ระบบ sway brace แบบ 8) */
+  T7:{grp:'fire',name:'แบบ 7 — Trapeze hanger: เหล็กแขวน 2 เส้นจากใต้พื้น + คานรับท่อ', mount:'ceil',
+      params:[['S','ระยะห่างเหล็กแขวน ซ้าย–ขวา (S)',80],['H','ความยาวเหล็กแขวน ใต้พื้น → คาน (H)',60],['a1','เหล็กแขวนซ้าย → ท่อ 1 (a1)',25],['a2','เหล็กแขวนซ้าย → ท่อ 2 (a2)',55]],
+      groups:{arm:'คาน Trapeze (รับท่อ)',rod:'เหล็กแขวน (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{arm:'C-100x50x5x7.5',rod:'RB-12'}, loadKeys:[['P','P1 (ท่อ 1, จุด P)'],['P2','P2 (ท่อ 2, จุด Q)']],
+      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, nfTrap:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* v2.10.0 แบบ 8 — Seismic sway brace (NFPA 13 บทค้ำยันแผ่นดินไหว): เหล็กแขวนดิ่ง A–P + ค้ำยันเฉียง D–P ขึ้นไปยึดใต้พื้น
+     แรงราบ F_pw = C_p·W_p (W_p = 1.15 × ท่อเต็มน้ำในระยะอิทธิพล) · มุมค้ำยันจากแนวดิ่ง ≥ 30° · l/r ≤ 300 */
+  T8:{grp:'fire',name:'แบบ 8 — Sway brace: เหล็กแขวน + ค้ำยันเฉียงกันแผ่นดินไหว (NFPA 13)', mount:'ceil',
+      params:[['H','ความยาวเหล็กแขวน ใต้พื้น → ท่อ (H)',60],['Lb','ระยะราบ เหล็กแขวน → จุดยึดค้ำยัน (Lb)',60]],
+      groups:{rod:'เหล็กแขวน (Hanger rod)',brace:'ค้ำยันเฉียง (Sway brace)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{rod:'RB-12',brace:'L-50x50x5'}, loadKeys:[['P','P (จุดยึดท่อ, จุด P)']],
+      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, sway:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* v2.10.0 แบบ 9 — Pipe rack โครงรูป ∏ (ท่อสตีม/ท่อร้อน): เสา 2 ต้น + คาน · ท่อวางบนคาน 3 ตำแหน่ง · แรงราบในระนาบ = แรงกันข้าง (guide)/แรงเสียดทาน
+     แรงตามแนวท่อ (นอกระนาบ) ตรวจเสาดัดแกนรองแยก (support-pipe.js) */
+  T9:{grp:'steam',name:'แบบ 9 — Pipe rack รูป ∏: เสา 2 ต้น + คาน (ท่อสตีม/ท่อร้อน)', mount:'floor',
+      params:[['H','ความสูงเสา (H)',150],['S','ระยะห่างเสา (S)',120],['a1','เสาซ้าย → ท่อ 1 (a1)',30],['a2','เสาซ้าย → ท่อ 2 (a2)',60],['a3','เสาซ้าย → ท่อ 3 (a3)',90]],
+      groups:{post:'เสา (Post)',arm:'คาน (Beam)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'H-150x150x7x10',arm:'H-150x75x5x7'}, loadKeys:[['P','P1 (ท่อ 1)'],['P2','P2 (ท่อ 2)'],['P3','P3 (ท่อ 3)']],
+      steam:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
 };
+/* v2.10.0 กลุ่มรูปแบบ (หน้ารวมรูปแบบตอนเปิดโปรแกรม) */
+const TPL_GROUPS=[{k:'gen',n:'งานทั่วไป — แขนยื่น / เสาตั้ง',ic:'🏗️'},{k:'fire',n:'งานท่อดับเพลิง (NFPA 13)',ic:'🧯'},{k:'steam',n:'งานท่อสตีม / ท่อร้อน (MSS SP-58)',ic:'♨️'}];
+/* แผ่นยึดแนวนอน (พื้น/ใต้พื้น) — 'ceil' ใช้เรขาคณิตเหมือน 'floor' แต่แรงอัด/ดึงกลับทิศ */
+const faceH=f=>f==='floor'||f==='ceil';
+function t7Geo(p){ const S=Math.max(10,p.S), H=Math.max(5,p.H); let a1=Math.min(Math.max(1,p.a1),S-2), a2=Math.min(Math.max(a1+1,p.a2),S-1); return {S,H,a1,a2}; }
+function t9Geo(p){ const S=Math.max(20,p.S), H=Math.max(20,p.H); const a=[p.a1,p.a2,p.a3].map(v=>Math.min(Math.max(1,+v||1),S-1)).sort((x,y)=>x-y); for(let i=1;i<3;i++) if(a[i]<a[i-1]+1) a[i]=Math.min(a[i-1]+1,S-1); return {S,H,a}; }
 /* v2.9.3 ระยะจริงของแบบ 6 (บังคับให้ a < E < P : ค้ำยันลงก่อนจุดแขวน) */
 function t6Geo(p,top){ const a=Math.max(1,p.a);
   if(top){ const L=Math.max(p.L,4), xE=Math.min(Math.max(1,p.Lb),L-2); return {a,H:Math.max(1,p.H),L,xE,e:0}; }
@@ -5373,6 +5486,30 @@ function buildModel(cfg){
     if(g.e>0){ nodes.push({id:'T',x:g.L+g.e,y:-g.H}); members.push({id:'PT',i:'P',j:'T',sec:S.arm,kind:'frame',group:'arm'}); }
     supports={A:[1,1,1]}; loadNodes={P:'P'};
     plates=[{node:'A',member:dn?'AC':'BA',face:'wall',par:true,label:'แผ่นยึดข้างคานคอนกรีต (Anchor) ที่จุด A'}];
+  } else if(t==='T7'){
+    /* v2.10.0 Trapeze: A, D = จุดยึดใต้พื้น · B–P–Q–C = คานรับท่อ (โครงแข็ง) · AB, DC = เหล็กแขวน (รับดึง) · B ค้ำกันโยกด้านข้าง (ux) */
+    const g=t7Geo(p);
+    nodes=[{id:'A',x:0,y:0},{id:'D',x:g.S,y:0},{id:'B',x:0,y:-g.H},{id:'P',x:g.a1,y:-g.H},{id:'Q',x:g.a2,y:-g.H},{id:'C',x:g.S,y:-g.H}];
+    members=[{id:'AB',i:'A',j:'B',sec:S.rod,kind:'truss',group:'rod'},{id:'DC',i:'D',j:'C',sec:S.rod,kind:'truss',group:'rod'},
+      {id:'BP',i:'B',j:'P',sec:S.arm,kind:'frame',group:'arm'},{id:'PQ',i:'P',j:'Q',sec:S.arm,kind:'frame',group:'arm'},{id:'QC',i:'Q',j:'C',sec:S.arm,kind:'frame',group:'arm'}];
+    supports={A:[1,1,0],D:[1,1,0],B:[1,0,0]}; loadNodes={P:'P',P2:'Q'};
+    plates=[{node:'A',member:'AB',face:'ceil',label:'แผ่นยึดใต้พื้น (เหล็กแขวนซ้าย) ที่จุด A'},{node:'D',member:'DC',face:'ceil',label:'แผ่นยึดใต้พื้น (เหล็กแขวนขวา) ที่จุด D'}];
+  } else if(t==='T8'){
+    /* v2.10.0 Sway brace: A = ยึดเหล็กแขวน, D = ยึดค้ำยัน (ใต้พื้น) · P = จุดยึดท่อ */
+    const H=Math.max(5,p.H), Lb=Math.max(2,p.Lb);
+    nodes=[{id:'A',x:0,y:0},{id:'D',x:Lb,y:0},{id:'P',x:0,y:-H}];
+    members=[{id:'AP',i:'A',j:'P',sec:S.rod,kind:'truss',group:'rod'},{id:'DP',i:'D',j:'P',sec:S.brace,kind:'truss',group:'brace'}];
+    supports={A:[1,1,0],D:[1,1,0]}; loadNodes={P:'P'};
+    plates=[{node:'A',member:'AP',face:'ceil',label:'แผ่นยึดใต้พื้น (เหล็กแขวน) ที่จุด A'},{node:'D',member:'DP',face:'ceil',label:'แผ่นยึดใต้พื้น (ค้ำยัน) ที่จุด D'}];
+  } else if(t==='T9'){
+    /* v2.10.0 Pipe rack ∏: เสา AB, DC + คาน B–P–Q–R–C · ฐานเสา A, D */
+    const g=t9Geo(p), y=g.H, [x1,x2,x3]=g.a;
+    nodes=[{id:'A',x:0,y:0},{id:'B',x:0,y},{id:'P',x:x1,y},{id:'Q',x:x2,y},{id:'R',x:x3,y},{id:'C',x:g.S,y},{id:'D',x:g.S,y:0}];
+    members=[{id:'AB',i:'A',j:'B',sec:S.post,kind:'frame',group:'post'},{id:'DC',i:'D',j:'C',sec:S.post,kind:'frame',group:'post'},
+      {id:'BP',i:'B',j:'P',sec:S.arm,kind:'frame',group:'arm'},{id:'PQ',i:'P',j:'Q',sec:S.arm,kind:'frame',group:'arm'},{id:'QR',i:'Q',j:'R',sec:S.arm,kind:'frame',group:'arm'},{id:'RC',i:'R',j:'C',sec:S.arm,kind:'frame',group:'arm'}];
+    supports={A:R,D:R}; loadNodes={P:'P',P2:'Q',P3:'R'};
+    plates=[{node:'A',member:'AB',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด A'},{node:'D',member:'DC',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด D'}];
+    joints=[{type:'endplate',node:'B',member:'BP',label:'จุดต่อคาน–เสา (End Plate) ที่ B'}];
   }
   plates.forEach((pl,k)=>{ const m=mountOf(cfg,k); pl.mnt=m; pl.label=mountLabel(pl.label,m,pl.face,pl.node); });
   return {tpl:t,nodes,members,supports,loadNodes,plates,joints,root};
@@ -5384,17 +5521,17 @@ function buildModel(cfg){
 const MOUNT_TYPES={rcWall:{n:'ผนังคอนกรีต',nTop:'พื้นคอนกรีต',rc:true,ic:'🧱'},rcBeam:{n:'คานคอนกรีต',rc:true,ic:'▭'},rcCol:{n:'เสาคอนกรีต',rc:true,ic:'▯'},
   stBeam:{n:'คานเหล็ก',rc:false,ic:'Ⅰ'},stCol:{n:'เสาเหล็ก',rc:false,ic:'Ⅰ'}};
 const MOUNT_DEF={rcWall:{},rcBeam:{b:20,h:40},rcCol:{b:40,h:40},stBeam:{sec:'H-200x100x5.5x8',bd:'M16',bg:'ASTM F3125 A325 / 8.8 (N)'},stCol:{sec:'H-150x150x7x10',bd:'M16',bg:'ASTM F3125 A325 / 8.8 (N)'}};
-function defaultMount(t,k,face){ const T=TEMPLATES[t]||{}; const d=T.mountDef&&T.mountDef[k]; return Object.assign({type:'rcWall',pos:face==='floor'?'top':'side'},d||{}); }
-function mountOf(cfg,k){ const T=TEMPLATES[cfg.tpl]||{}, face=k===0?T.mount:'wall'; const d=defaultMount(cfg.tpl,k,face==='floor'?'floor':'wall'), u=(cfg.mounts||[])[k]||{}, ty=u.type||d.type, m=Object.assign({},MOUNT_DEF[ty]||{},ty===d.type?d:{pos:d.pos},u,{type:ty});
-  if(!T.mountPos) m.pos=(face==='floor')?'top':'side'; if(!MOUNT_TYPES[m.type]) m.type='rcWall'; return m; }
+function defaultMount(t,k,face){ const T=TEMPLATES[t]||{}; const d=T.mountDef&&T.mountDef[k]; return Object.assign({type:'rcWall',pos:faceH(face)?'top':'side'},d||{}); }
+function mountOf(cfg,k){ const T=TEMPLATES[cfg.tpl]||{}, face=(k===0||T.mount!=='wall')?T.mount:'wall'; const d=defaultMount(cfg.tpl,k,face), u=(cfg.mounts||[])[k]||{}, ty=u.type||d.type, m=Object.assign({},MOUNT_DEF[ty]||{},ty===d.type?d:{pos:d.pos},u,{type:ty});
+  if(!T.mountPos) m.pos=faceH(face)?'top':'side'; if(face==='ceil') m.ceil=true; if(!MOUNT_TYPES[m.type]) m.type='rcWall'; return m; }
 /* v2.9.12 f'c ของจุดยึดคอนกรีตแต่ละจุด (ตามชนิดคอนกรีตที่ป้อนในจุดยึด) — ว่าง = ค่าตั้งต้นการ์ด 3 (sp_fc) · ใช้ค่าเดียวนี้ทั้งตรวจแผ่น หน้า Anchor ตารางจุดต่อ และตารางวัสดุ */
 function fcOf(m,cfg){ const v=+((m||{}).fc); return v>0?v:+((cfg||{}).fc||240); }
-function mountName(m){ const T=MOUNT_TYPES[m.type]||MOUNT_TYPES.rcWall; return m.pos==='top'&&m.type==='rcWall'?T.nTop:T.n; }
+function mountName(m){ const T=MOUNT_TYPES[m.type]||MOUNT_TYPES.rcWall; return m.pos==='top'&&m.type==='rcWall'?(m.ceil?'ใต้พื้นคอนกรีต':T.nTop):T.n; }
 function mountLabel(label,m,face,node){
   if(!m||(m.type==='rcWall'&&!/คาน|เสา/.test(label))) return label;
   const rc=(MOUNT_TYPES[m.type]||{}).rc, nm=mountName(m), tag=rc?' (Anchor)':' (Bolt)', suf=(label.match(/\s(\([^()]*\))$/)||[])[1]||'';
   if(/^แผ่นฐานเสา/.test(label)) return 'แผ่นฐานเสา (Base Plate) บน'+nm+tag+' ที่จุด '+node;
-  return 'แผ่นยึด'+(m.pos==='top'?'บน':'ข้าง')+nm+tag+' ที่จุด '+node+(suf&&!/Anchor|Bolt/.test(suf)?' '+suf:'');
+  return 'แผ่นยึด'+(face==='ceil'?(m.type==='rcWall'?'':'ใต้'):(m.pos==='top'?'บน':'ข้าง'))+nm+tag+' ที่จุด '+node+(suf&&!/Anchor|Bolt/.test(suf)?' '+suf:'');
 }
 /* แผ่นยึด → คอนกรีตที่ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17): h_a, ขนาดคอนกรีตรอบแผ่น W (ทิศ X ของหน้า Anchor) × H (ทิศ Y), ระยะขอบ c
    pl = {B,N} ; face 'wall' → X = B, Y = N ; 'floor' → X = N, Y = B ; base = {ha, cedge} ค่าจากช่องผนัง/พื้น */
@@ -5413,7 +5550,7 @@ function mountConcrete(m,face,pl,base){
 }
 function mountConcrete0(m,face,pl,base){
   const X=face==='wall'?pl.B:pl.N, Y=face==='wall'?pl.N:pl.B, ce=base.cedge, r=v=>+(+v).toFixed(1);
-  if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${face==='floor'?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
+  if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${faceH(face)?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
   const b=+m.b||20, h=+m.h||40;
   if(m.type==='rcBeam'&&m.pos!=='top'){ /* v2.9.7 y_t = ระยะกลางแผ่น A → หลังคาน (ป้อน/แก้ได้) · ค่าตั้งต้น h/2 = แผ่นอยู่กึ่งกลางความลึกคาน */
     const yt=beamYt(m,Y), cT=Math.max(0,yt-Y/2), cB=Math.max(0,h-yt-Y/2), c=Math.min(cT,cB), L=Math.max(c,h), cy=+(h/2-yt).toFixed(2);
@@ -5487,7 +5624,8 @@ function mloadToAnalysis(model,ml,k){
 function makeLoadCase(model, loads, combo, selfWeight, ext){
   const nodal=[], udl=[], mload=[]; const fD=comboFactor(combo,'D'), fL=comboFactor(combo,'L');
   Object.entries(model.loadNodes).forEach(([key,node])=>{ const q=loads[key]||{D:0,L:0,H:0};
-    nodal.push({node, Fx:fL*(q.H||0), Fy:-(fD*(q.D||0)+fL*(q.L||0)), Mz:0}); });
+    /* v2.10.0 HF = แรงราบจากอุปกรณ์รับท่อ (แรงเสียดทาน μN / แรงกันข้าง guide) คูณตัวคูณ D (แปรตามน้ำหนักใช้งาน) · HE = แรงแผ่นดินไหวท่อ F_pw (Load Case E) · HW = ลม (W) */
+    nodal.push({node, Fx:fL*(q.H||0)+fD*(q.HF||0)+comboFactor(combo,'E')*(q.HE||0)+comboFactor(combo,'W')*(q.HW||0), Fy:-(fD*(q.D||0)+fL*(q.L||0)), Mz:0}); });
   if(selfWeight) model.members.forEach(m=>udl.push({member:m.id, wy:-fD*m.sec.w/100}));
   ((ext&&ext.mloads)||[]).forEach(ml=>{ const k=comboFactor(combo,ml.case); if(!k) return; const x=mloadToAnalysis(model,ml,k); if(x) mload.push(x); });
   return {nodal,udl,mload};
@@ -5803,6 +5941,9 @@ function plateForces(face, R){
   if(face==='wall'){   // ผนังอยู่ซ้าย (x=0) โครงสร้างอยู่ทางขวา ; แกนแผ่น = แนวดิ่ง
     return {P:R.Rx, M:Math.abs(R.Mz), V:Math.abs(R.Ry), Vsign:R.Ry, tensionSide:(R.Mz>=0?'top':'bottom'), shearDir:(R.Ry>=0?'down':'up')};
   }
+  if(face==='ceil'){   // v2.10.0 แผ่นยึดใต้พื้น/ใต้คาน: โครงห้อยลง → R<sub>y</sub> ขึ้น = ดึงถอน Anchor (P < 0) · โมเมนต์กลับด้าน (สะท้อนแกนดิ่ง)
+    return {P:-R.Ry, M:Math.abs(R.Mz), V:Math.abs(R.Rx), Vsign:R.Rx, tensionSide:(R.Mz>=0?'right':'left'), shearDir:(R.Rx>=0?'left':'right'), ceil:true};
+  }
   return {P:R.Ry, M:Math.abs(R.Mz), V:Math.abs(R.Rx), Vsign:R.Rx, tensionSide:(R.Mz>=0?'left':'right'), shearDir:(R.Rx>=0?'left':'right')};
 }
 
@@ -6036,12 +6177,211 @@ function pipeWeight(name,span,sch){
   const ws=r[2][sc][1], ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
   return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
-const API={fcOf,mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={TPL_GROUPS,faceH,t7Geo,t9Geo,fcOf,mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   DESIGN_METHODS,ANCHOR_SETS,methodCombos,methodSetKey,methodOf,memberCheckASD89,memberDesign,plateMeth,analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;
 if(typeof module!=='undefined' && module.exports) module.exports=API;
 })(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+/* ==========================================================================
+   SUPPORT PIPE v1.0 (v2.10.0) — อุปกรณ์รับท่อ · วัสดุที่เลือกได้ · Spring hanger · NFPA 13 Trapeze/Sway · Pipe rack นอกระนาบ
+   ส่วนคำนวณล้วน (ไม่มี DOM) → ใช้ร่วมกับ support-ui.js (UI) และ doc-center.js (รายงาน/BOQ)
+   หน่วย: kg, cm, ksc · ขนาดเกลียว/U-bolt เป็น มม.
+   อ้างอิง (ค่าเริ่มต้นทั้งหมดแก้ได้ — ตรวจเทียบฉบับมาตรฐานที่ใช้จริง):
+   - AISC 360-22 J3.6/J3.7 (เกลียว/Bolt), J2.4 (รอยเชื่อม), F11 (แผ่นดัด), H1 (แรงรวม)
+   - NFPA 13 §17.1 ชิ้นส่วนแขวน ≥ 5W + 250 lb · Trapeze S ต้องการ (15 ksi, W + 250 lb กลางช่วง) · §18.5 Sway brace Fpw = Cp·Wp, Wp = 1.15W
+   - MSS SP-58 ชนิดอุปกรณ์ / Spring: variability ≤ 25 %
+   - สัมประสิทธิ์แรงเสียดทาน: CS–CS 0.3, CS–PTFE 0.2, SS–PTFE 0.1, PTFE–PTFE 0.1–0.15, Roller 0.05, Graphite 0.1, CS–คอนกรีต 0.6
+   ========================================================================== */
+(function(){
+'use strict';
+const SE=()=>window.SupportEngine;
+const f0=v=>(+v).toFixed(0), f1=v=>(+v).toFixed(1), f2=v=>(+v).toFixed(2), f3=v=>(+v).toFixed(3);
+const KSI=70.307, LB=0.45359;
+
+/* ---------------- ตารางวัสดุ (เลือกได้ทุกตัว) ---------------- */
+const ROD_GRADES={
+  'ASTM A36 (เหล็กเส้นกลึงเกลียว)':{Fy:2530,Fu:4080,note:'Fu 58 ksi'},
+  'ASTM A307 Gr.A (เกลียวตลอด)':{Fy:0,Fu:4220,note:'Fu 60 ksi'},
+  'SS400 (มอก. 1227 / JIS G3101)':{Fy:2450,Fu:4100,note:'Fu 400 MPa'},
+  'ISO 898-1 Class 4.6':{Fy:2450,Fu:4080,note:'Fu 400 MPa'},
+  'ASTM A193 B7 (ท่อร้อน ≤ 400 °C)':{Fy:7380,Fu:8790,note:'Fu 125 ksi'},
+  'ASTM F593 SS304 (สแตนเลส)':{Fy:4220,Fu:6330,note:'Fu 90 ksi'}
+};
+const ROD_DIA=[10,12,16,20,24];   // มม. (M10 ≈ 3/8", M12 ≈ 1/2", M16 ≈ 5/8", M20 ≈ 3/4", M24 ≈ 7/8")
+const FRICTION={
+  'CS-CS':{mu:0.30,n:'เหล็กบนเหล็ก (CS–CS)'},
+  'CS-PTFE':{mu:0.20,n:'เหล็กบน PTFE (CS–PTFE)'},
+  'SS-PTFE':{mu:0.10,n:'สแตนเลสขัดเงาบน PTFE (SS–PTFE)'},
+  'PTFE-PTFE':{mu:0.12,n:'PTFE บน PTFE'},
+  'GRAPHITE':{mu:0.10,n:'แผ่น Graphite'},
+  'ROLLER':{mu:0.05,n:'ลูกกลิ้ง (Roller)'},
+  'CS-CONC':{mu:0.60,n:'เหล็กบนคอนกรีต'}
+};
+const PTFE_TYPES={
+  'virgin':{n:'PTFE บริสุทธิ์ (Virgin)',fb:70},
+  'gf25':{n:'PTFE ผสมใยแก้ว 25 % (Glass-filled)',fb:140},
+  'bonded':{n:'PTFE บนแผ่นเหล็ก (Bonded, ผลิตภัณฑ์)',fb:105}
+};
+const DEVICES=[
+  ['none','— ไม่ใช้อุปกรณ์ (แรงตามตาราง)'],
+  ['hanger','Clevis hanger + เกลียวแขวน (MSS Type 1)'],
+  ['ubolt','U-bolt ยึดท่อบนคาน (MSS Type 24)'],
+  ['rest','Pipe shoe วางเลื่อน (T-shoe / Rest)'],
+  ['ptfe','Pipe shoe + แผ่น PTFE เลื่อน (Slide plate)'],
+  ['roller','Pipe roller (MSS Type 41/44)'],
+  ['guide','Guide — กันข้าง (เหล็กฉาก 2 ข้าง)'],
+  ['stop','Line stop / Anchor — กันตามแนวท่อ'],
+  ['spring','Variable spring hanger (MSS Type 51)']
+];
+const DEV_NAME=k=>(DEVICES.find(d=>d[0]===k)||DEVICES[0])[1];
+
+/* ค่าเริ่มต้นต่อจุด/ต่อแบบ — แบบ 1–6 = none (ผลเดิมไม่เปลี่ยน) */
+const PT_DEF={t:'none',fr:'CS-CS',ptfe:'gf25',pB:10,pN:15,gf:0.3,Fa:0,hs:10,Ls:30,tw:0.9,w:0.6,hg:10,Lg:15,gt:0.6,gb:5,rate:0,up:0,uD:12,sk:50,sD:1.5,smin:0,smax:0};
+function defaults(tpl){
+  const T=(SE().TEMPLATES||{})[tpl]||{}, pts={};
+  const keys=(T.loadKeys||[['P']]).map(x=>x[0]);
+  keys.forEach((k,i)=>{ let t='none';
+    if(tpl==='T7') t='ubolt'; else if(tpl==='T8') t='hanger'; else if(tpl==='T9') t=['rest','guide','stop'][i]||'rest';
+    pts[k]=Object.assign({},PT_DEF,{t}); });
+  return {rg:'ASTM A36 (เหล็กเส้นกลึงเกลียว)',rd:12,ug:'ASTM A36 (เหล็กเส้นกลึงเกลียว)',pm:'SS400 (มอก.1227 / JIS G3101)',
+    sway:tpl==='T8',Cp:0.5,Lz:12.2,wz:0,dz:0,oop:tpl==='T9',pts};
+}
+function merge(tpl,o){ const d=defaults(tpl), r=Object.assign({},d,o||{}); r.pts={};
+  Object.keys(d.pts).forEach(k=>{ r.pts[k]=Object.assign({},d.pts[k],((o||{}).pts||{})[k]||{}); }); return r; }
+
+/* ---------------- กำลังเกลียว (AISC J3.6, Table J3.2) ---------------- */
+function rodCap(dmm,grade){ const g=ROD_GRADES[grade]||ROD_GRADES['ASTM A36 (เหล็กเส้นกลึงเกลียว)'], Ab=Math.PI/4*Math.pow(dmm/10,2);
+  return {Ab,Fu:g.Fu,Fnt:0.75*g.Fu,Fnv:0.45*g.Fu,Rn:0.75*g.Fu*Ab,phiRn:0.75*0.75*g.Fu*Ab,phiRv:0.75*0.45*g.Fu*Ab}; }
+/* NFPA 13 ขนาดเกลียวแขวนขั้นต่ำตามขนาดท่อ (นิ้ว): ≤ 4" → 3/8" · 5–8" → 1/2" · 10–12" → 5/8" */
+function nfpaRodMin(inch){ return inch<=4?10:(inch<=8?12:16); }   // NFPA 13 Table 17.4 (หน่วยเมตริก 10/12/16 มม. = 3/8", 1/2", 5/8")
+const inchOf=p=>{ const m=String(p||'').match(/([\d.]+)(?:\s*-\s*(\d)\/(\d))?/); if(!m) return 4; let v=parseFloat(m[1]); if(/1-1\/4|1¼/.test(p)) v=1.25; if(/1-1\/2|1½/.test(p)) v=1.5; if(/2-1\/2|2½/.test(p)) v=2.5; return v; };
+
+/* ---------------- แรงต่อจุด (ประลัย) จากชุดแรง ----------------
+   pt: {D,L,H,HF,HE}  combos: รายการชุดที่ใช้ตรวจ (กำลังประลัย) · คืนค่ามากสุดของ N (ลง) และ H (ราบ) */
+function ptForces(q,combos,cf){ let best=null;
+  (combos||[]).forEach(c=>{ const fD=cf(c,'D'), fL=cf(c,'L'), fE=cf(c,'E');
+    const N=fD*(q.D||0)+fL*(q.L||0), H=Math.abs(fL*(q.H||0)+fD*(q.HF||0)+fE*(q.HE||0)), E=Math.abs(fE*(q.HE||0));
+    if(!best||N+H>best.N+best.H) best={N,H,E,c}; });
+  return best||{N:0,H:0,E:0,c:{name:'—'}}; }
+
+/* ---------------- Spring hanger (MSS SP-58 / ผู้ผลิต) ----------------
+   W_cold = W_hot + k·Δ (Δ = ระยะเคลื่อนตัวจากเย็น→ร้อน, + ขึ้น) · variability = k|Δ|/W_hot ≤ 25 % */
+function springCalc(Wh,o){ const k=+o.sk||0, dl=+o.sD||0, Wc=Wh+k*dl, varb=Wh>0?Math.abs(k*dl)/Wh:0, lo=Math.min(Wc,Wh), hi=Math.max(Wc,Wh);
+  const inR=!(+o.smax>0)||(lo>=(+o.smin||0)&&hi<=+o.smax);
+  return {k,dl,Wh,Wc,varb,inR,Wd:hi,ok:varb<=0.25&&inR}; }
+
+/* ---------------- แรงเพิ่มจากอุปกรณ์ (ใส่ใน loads ก่อนวิเคราะห์) ----------------
+   HF = แรงกันข้างของ Guide (ในระนาบ) = gf × N_D (คูณตัวคูณ D) · HE = Fpw (แผ่นดินไหว Sway) ระดับกำลัง = Fpw/0.7
+   Fz (นอกระนาบ ตามแนวท่อ) = μN (rest/ptfe/roller/guide) หรือ แรง Anchor Fa (stop) → ใช้ตรวจเสา Pipe rack นอกระนาบ */
+function swayCalc(dev,q,pw){ const W=(+dev.wz>0)?+dev.wz:((pw&&pw.w)?pw.w*(+dev.Lz||0):(q.D||0)), Wp=1.15*W, Fpw=(+dev.Cp||0)*Wp;
+  return {W,Wp,Fpw,Fe:Fpw/0.7,src:(+dev.wz>0)?'ป้อนเอง':((pw&&pw.w)?`${f2(pw.w)} kg/m × ${dev.Lz} m`:'D ที่จุด')}; }
+function applyDevices(tpl,dev,loads,pwOf){
+  const out=JSON.parse(JSON.stringify(loads||{})), info={};
+  Object.entries(dev.pts||{}).forEach(([k,o],i)=>{ const q=out[k]=out[k]||{D:0,L:0,H:0}; const t=o.t; const r={t};
+    if(t==='spring'){ const s=springCalc(q.D||0,o); r.spring=s; if(s.Wd>(q.D||0)){ r.Dorig=q.D; q.D=+s.Wd.toFixed(2); } }
+    const mu=t==='roller'?FRICTION.ROLLER.mu:(t==='ptfe'?FRICTION[o.fr==='SS-PTFE'||o.fr==='PTFE-PTFE'?o.fr:'CS-PTFE'].mu:((FRICTION[o.fr]||FRICTION['CS-CS']).mu));
+    if(t==='rest'||t==='ptfe'||t==='roller'||t==='guide') r.Fz=mu*(q.D||0), r.mu=mu;
+    if(t==='stop') r.Fz=Math.max(+o.Fa||0,((FRICTION[o.fr]||FRICTION['CS-CS']).mu)*(q.D||0)), r.mu=(FRICTION[o.fr]||FRICTION['CS-CS']).mu;
+    if(t==='guide'||t==='stop'){ q.HF=(q.HF||0)+(+o.gf||0)*(q.D||0); r.HF=(+o.gf||0)*(q.D||0); }
+    info[k]=r; });
+  let sway=null;
+  if(dev.sway){ const kk=Object.keys(out)[0]; if(kk){ const pw=pwOf?pwOf(kk):null; sway=swayCalc(dev,out[kk],pw); out[kk].HE=(out[kk].HE||0)+sway.Fe; } }
+  return {loads:out,info,sway}; }
+
+/* ---------------- ตรวจอุปกรณ์ต่อจุด ---------------- */
+function devChecks(cfg,an,ctx){
+  const dev=cfg.dev, out=[]; if(!dev) return out;
+  const E=SE(), cf=E.comboFactor, combos=ctx.ult, nfOn=cfg.fp&&cfg.fp.on;
+  const pm=E.STEEL_MAT[dev.pm]||cfg.mat, FEXX=cfg.FEXX||4920;
+  Object.entries(dev.pts||{}).forEach(([k,o])=>{ if(!o||o.t==='none') return;
+    const q=cfg.loads[k]||{D:0,L:0,H:0}, F=ptForces(q,combos,cf), Nu=F.N, Hu=F.H, inf=(cfg.devInfo||{})[k]||{};
+    const nfp=nfOn?(cfg.fp.pts||[]).find(x=>x.k===k):null, W=nfp?nfp.W:(q.D||0), Pnf=5*W+113.4;
+    const Fz=inf.Fz||0, Fzu=1.2*Fz, steps=[]; let ratio=0; const add=(t,h,r,warn)=>{ steps.push({t,h,ok:r<=1+1e-9,r,warn}); if(!warn) ratio=Math.max(ratio,r); };
+    const lab=`${DEV_NAME(o.t)} — จุด ${k}`;
+    const pin=ctx.pipeOf?ctx.pipeOf(k):null, inch=pin?inchOf(pin):null;
+    if(o.t==='hanger'||o.t==='spring'){
+      const rc=rodCap(+dev.rd,dev.rg); const Pd=o.t==='spring'&&inf.spring?Math.max(Nu,1.2*inf.spring.Wd):Nu;
+      add('เกลียวแขวน — แรงดึงประลัย (AISC J3.6)',`A<sub>b</sub> = π/4·(${f1(dev.rd/10)})² = ${f3(rc.Ab)} cm² · ${dev.rg} F<sub>u</sub> = ${rc.Fu} ksc<br>φR<sub>n</sub> = 0.75 × 0.75F<sub>u</sub>·A<sub>b</sub> = 0.75 × 0.75 × ${rc.Fu} × ${f3(rc.Ab)} = ${f0(rc.phiRn)} kg<br>T<sub>u</sub> = ${f1(Pd)} kg (${F.c.name}) → T<sub>u</sub>/φR<sub>n</sub> = ${f1(Pd)}/${f0(rc.phiRn)} = <b>${f3(Pd/rc.phiRn)}</b>`,Pd/rc.phiRn);
+      add('NFPA 13 — ชิ้นส่วนแขวน ≥ 5W + 250 lb (เทียบกำลังประลัยระบุ R<sub>n</sub>)',`5W + 113.4 = 5 × ${f1(W)} + 113.4 = ${f1(Pnf)} kg ; R<sub>n</sub> = 0.75F<sub>u</sub>A<sub>b</sub> = ${f0(rc.Rn)} kg → <b>${f3(Pnf/rc.Rn)}</b>`,Pnf/rc.Rn);
+      if(inch){ const dmin=nfpaRodMin(inch); add('NFPA 13 — ขนาดเกลียวขั้นต่ำตามขนาดท่อ',`ท่อ ${inch}" → เกลียว ≥ M${dmin} (≤ 4" = 3/8" · 5–8" = 1/2" · 10–12" = 5/8") ; ใช้ M${dev.rd} → ${dev.rd>=dmin?'ผ่าน':'ไม่ผ่าน — เพิ่มขนาดเกลียว'}`,dev.rd>=dmin?0:2); }
+      if(+o.rate>0) add('พิกัดรับน้ำหนัก Clevis/Spring จากผู้ผลิต',`W<sub>ใช้งาน</sub> = D + L = ${f1((q.D||0)+(q.L||0))} kg ≤ พิกัด ${o.rate} kg → <b>${f3(((q.D||0)+(q.L||0))/o.rate)}</b>`,((q.D||0)+(q.L||0))/o.rate);
+    }
+    if(o.t==='spring'&&inf.spring){ const s=inf.spring;
+      add('Spring — ค่าแปรผันน้ำหนัก (MSS SP-58 ≤ 25 %)',`W<sub>hot</sub> = ${f1(s.Wh)} kg · k = ${s.k} kg/cm · Δ = ${s.dl} cm (เย็น→ร้อน, + ขึ้น)<br>W<sub>cold</sub> = W<sub>hot</sub> + k·Δ = ${f1(s.Wh)} + ${s.k} × ${s.dl} = <b>${f1(s.Wc)} kg</b><br>Variability = k|Δ|/W<sub>hot</sub> = ${f1(Math.abs(s.k*s.dl))}/${f1(s.Wh)} = <b>${(s.varb*100).toFixed(1)} %</b> ${s.varb<=0.25?'≤ 25 % ✔':'> 25 % → แนะนำ Constant spring hanger'}<br>แรงออกแบบโครง = max(W<sub>cold</sub>, W<sub>hot</sub>) = ${f1(s.Wd)} kg (ใช้แทน D ที่จุด ${k})`,s.varb/0.25);
+      if(+o.smax>0) add('Spring — อยู่ในช่วงทำงานของสปริง',`ช่วงทำงาน ${o.smin}–${o.smax} kg ; W<sub>cold</sub> ${f1(s.Wc)} · W<sub>hot</sub> ${f1(s.Wh)} → ${s.inR?'อยู่ในช่วง ✔':'นอกช่วง ✘ เลือกเบอร์สปริงใหม่'}`,s.inR?0:2); }
+    if(o.t==='ubolt'){ const rc=rodCap(+o.uD,dev.ug), up=Math.max(0,+o.up||0)*1.6, T=up/2, V=Hu/2, frv=V/rc.phiRv;
+      const Fnt2=Math.min(rc.Fnt,1.3*rc.Fnt-(rc.Fnt/(0.75*rc.Fnv))*(V/rc.Ab)), phiRt=0.75*Math.max(0,Fnt2)*rc.Ab, frt=T>0?T/Math.max(1e-9,phiRt):0;
+      add('U-bolt — เฉือนต่อขา (กันท่อเลื่อนข้าง)',`V = H<sub>u</sub>/2 = ${f1(Hu)}/2 = ${f1(V)} kg · M${o.uD} ${dev.ug}: φR<sub>nv</sub> = 0.75 × 0.45F<sub>u</sub>·A<sub>b</sub> = 0.75 × ${f0(0.45*rc.Fu)} × ${f3(rc.Ab)} = ${f0(rc.phiRv)} kg → <b>${f3(frv)}</b>`,frv);
+      add('U-bolt — แรงดึงต่อขา + แรงรวม (AISC J3.7)',`แรงยก (ป้อน) × 1.6 = ${f1(up)} kg → T = ${f1(T)} kg/ขา · F'<sub>nt</sub> = 1.3F<sub>nt</sub> − F<sub>nt</sub>/(φF<sub>nv</sub>)·f<sub>rv</sub> ≤ F<sub>nt</sub> = ${f0(Fnt2)} ksc · φR<sub>n</sub> = ${f0(phiRt)} kg → <b>${f3(frt)}</b>`,frt);
+      if(nfOn) add('NFPA 13 — U-bolt ที่รับน้ำหนักท่อ ≥ 5W + 250 lb',`5W + 113.4 = ${f1(Pnf)} kg ; 2 ขา R<sub>n</sub> = 2 × 0.75F<sub>u</sub>A<sub>b</sub> = ${f0(2*rc.Rn)} kg → <b>${f3(Pnf/(2*rc.Rn))}</b>`,Pnf/(2*rc.Rn)); }
+    if(o.t==='rest'||o.t==='ptfe'||o.t==='roller'||o.t==='guide'||o.t==='stop'){
+      const Fx=o.t==='stop'?Math.max(1.2*(+o.Fa||0),Fzu):Fzu, hs=+o.hs, Ls=+o.Ls, tw=+o.tw, w=+o.w;
+      const Fy=E.fyAt?E.fyAt(dev.pm,tw):pm.Fy;
+      /* Shoe web: แรงราบตามแนวท่อ Fx ที่ฐานแผ่น → ดัดในระนาบ web ; แรงกันข้าง Hu → ดัดนอกระนาบ web (แผ่น Ls × tw) */
+      const Zw=Ls*tw*tw/4, Mw=Hu*hs, rw=Mw/(0.9*Fy*Zw);
+      add('Pipe shoe — web ดัดจากแรงกันข้าง (AISC F11)',`M = H<sub>u</sub>·h<sub>s</sub> = ${f1(Hu)} × ${hs} = ${f0(Mw)} kg-cm · Z = L<sub>s</sub>t<sub>w</sub>²/4 = ${Ls}×${tw}²/4 = ${f2(Zw)} cm³<br>φM<sub>n</sub> = 0.9F<sub>y</sub>Z = 0.9 × ${Fy} × ${f2(Zw)} = ${f0(0.9*Fy*Zw)} kg-cm → <b>${f3(rw)}</b>`,rw);
+      const Lw=2*Ls, Sw=Ls*Ls/3, Mx=Fx*hs, fw=Math.sqrt(Math.pow(Nu/Lw,2)+Math.pow(Fx/Lw+Mx/Sw,2)+Math.pow(Hu/Lw,2)), Rw=0.75*0.6*FEXX*0.707*w, rwd=fw/Rw;
+      add('Pipe shoe — รอยเชื่อม web กับท่อ (AISC J2.4)',`L<sub>w</sub> = 2L<sub>s</sub> = ${Lw} cm · S<sub>w</sub> = L<sub>s</sub>²/3 = ${f1(Sw)} cm² · F<sub>ตามท่อ</sub> = ${f1(Fx)} kg (1.2μN${o.t==='stop'?' หรือ 1.2F<sub>a</sub>':''}) · M = F·h<sub>s</sub> = ${f0(Mx)} kg-cm<br>f = √[(N/L<sub>w</sub>)² + (F/L<sub>w</sub> + M/S<sub>w</sub>)² + (H/L<sub>w</sub>)²] = √[(${f1(Nu/Lw)})² + (${f1(Fx/Lw+Mx/Sw)})² + (${f1(Hu/Lw)})²] = ${f1(fw)} kg/cm<br>φR<sub>n</sub> = 0.75 × 0.6F<sub>EXX</sub> × 0.707w = 0.75 × 0.6 × ${FEXX} × 0.707 × ${w} = ${f1(Rw)} kg/cm → <b>${f3(rwd)}</b>`,rwd);
+      if(o.t==='ptfe'){ const P=PTFE_TYPES[o.ptfe]||PTFE_TYPES.gf25, A=(+o.pB)*(+o.pN), sb=((q.D||0)+(q.L||0))/A;
+        add('แผ่น PTFE — หน่วยแรงแบกทาน (ใช้งาน)',`A = ${o.pB} × ${o.pN} = ${A} cm² · σ = (D + L)/A = ${f1((q.D||0)+(q.L||0))}/${A} = ${f2(sb)} ksc ≤ ${P.n} ${P.fb} ksc → <b>${f3(sb/P.fb)}</b>`,sb/P.fb); }
+      if(o.t==='roller'&&+o.rate>0) add('Roller — พิกัดรับน้ำหนักจากผู้ผลิต',`D + L = ${f1((q.D||0)+(q.L||0))} kg ≤ ${o.rate} kg → <b>${f3(((q.D||0)+(q.L||0))/o.rate)}</b>`,((q.D||0)+(q.L||0))/o.rate);
+      if(o.t==='guide'||o.t==='stop'){ const hg=+o.hg, Lg=+o.Lg, tg=+o.gt, bg=+o.gb, Fg=Hu, Fyg=E.fyAt?E.fyAt(dev.pm,tg):pm.Fy;
+        const Zg=Lg*tg*tg/4, Mg=Fg*hg, rg=Mg/(0.9*Fyg*Zg), fwg=Math.sqrt(Math.pow(Fg/(2*Lg),2)+Math.pow(Mg/(bg*Lg),2)), rwg=fwg/Rw;
+        add(`${o.t==='guide'?'Guide':'Stop'} — ขาเหล็กฉากดัด (กว้าง L<sub>g</sub> ${Lg} cm หนา ${(tg*10).toFixed(0)} มม.)`,`F<sub>g</sub> = ${f1(Fg)} kg (= ตัวคูณ × ${o.gf} × D ในระนาบ) · M = F<sub>g</sub>·h<sub>g</sub> = ${f1(Fg)} × ${hg} = ${f0(Mg)} kg-cm<br>Z = L<sub>g</sub>t²/4 = ${f2(Zg)} cm³ · φM<sub>n</sub> = 0.9 × ${Fyg} × ${f2(Zg)} = ${f0(0.9*Fyg*Zg)} kg-cm → <b>${f3(rg)}</b>`,rg);
+        add(`${o.t==='guide'?'Guide':'Stop'} — รอยเชื่อมขาฉากกับปีกคาน (2 แนวห่าง b = ${bg} cm)`,`f = √[(F/2L<sub>g</sub>)² + (M/(b·L<sub>g</sub>))²] = √[(${f1(Fg/(2*Lg))})² + (${f1(Mg/(bg*Lg))})²] = ${f1(fwg)} kg/cm ≤ φR<sub>n</sub> ${f1(Rw)} kg/cm → <b>${f3(rwg)}</b>`,rwg); }
+      add('แรงตามแนวท่อ (นอกระนาบ) ส่งต่อโครง',`${o.t==='stop'?`F<sub>a</sub> (ป้อน) = ${o.Fa} kg · `:''}μ = ${inf.mu??'—'} (${(FRICTION[o.fr]||{}).n||'—'}) → F<sub>z</sub> = ${o.t==='stop'?'max(F<sub>a</sub>, μN)':'μ·N'} = ${f1(Fz)} kg (ใช้งาน) · ประลัย 1.2F<sub>z</sub> = ${f1(Fzu)} kg`,0,true);
+    }
+    out.push({k,t:o.t,label:lab,ratio,ok:ratio<=1+1e-9,steps,N:Nu,H:Hu,combo:F.c.name,Fz});
+  });
+  return out;
+}
+
+/* ---------------- ตรวจเฉพาะแบบ: NFPA Trapeze (แบบ 7) · Sway (แบบ 8) · Pipe rack นอกระนาบ (แบบ 9) ---------------- */
+function tplChecks(cfg,an,ctx){
+  const E=SE(), out=[], t=cfg.tpl, p=cfg.p, dev=cfg.dev||{};
+  if(t==='T7'){ const sec=cfg.secs.arm, nfp=(cfg.fp&&cfg.fp.on)?cfg.fp.pts:null, W=nfp&&nfp.length?nfp.reduce((s,x)=>s+x.W,0):Object.values(cfg.loads).reduce((s,q)=>s+(q.D||0),0);
+    const P=W+113.4, M=P*p.S/4, Fb=15*KSI, Sreq=M/Fb, Sx=sec.Sx||(sec.Ix/(sec.d/2)), r=Sreq/Sx;
+    out.push({label:'Trapeze — S ต้องการตาม NFPA 13 §17.1.4',ratio:r,ok:r<=1,steps:[{t:'NFPA 13 Trapeze hanger',h:`W (ท่อเต็มน้ำรวมทุกท่อ) = ${f1(W)} kg · P = W + 250 lb = ${f1(W)} + 113.4 = ${f1(P)} kg ที่กลางช่วง<br>M = P·S/4 = ${f1(P)} × ${p.S}/4 = ${f0(M)} kg-cm · F<sub>b</sub> = 15 ksi = ${f0(Fb)} ksc<br>S<sub>req</sub> = M/F<sub>b</sub> = ${f0(M)}/${f0(Fb)} = ${f2(Sreq)} cm³ ≤ S<sub>x</sub> ${esc(sec.name)} = ${f2(Sx)} cm³ → <b>${f3(r)}</b>`,ok:r<=1}]}); }
+  if(t==='T8'||(t==='T7'&&dev.sway)){ const sw=cfg.sway||{}; const H=p.H, Lb=t==='T8'?p.Lb:p.S, th=Math.atan(Lb/H)*180/Math.PI;
+    const st=[{t:'แรงแผ่นดินไหวท่อ NFPA 13 §18.5.9',h:`W (ท่อเต็มน้ำในโซนรับแรง ${sw.src||''}) = ${f1(sw.W||0)} kg · W<sub>p</sub> = 1.15W = ${f1(sw.Wp||0)} kg<br>F<sub>pw</sub> = C<sub>p</sub>·W<sub>p</sub> = ${dev.Cp} × ${f1(sw.Wp||0)} = <b>${f1(sw.Fpw||0)} kg</b> (ระดับ ASD) → Load case E = F<sub>pw</sub>/0.7 = ${f1(sw.Fe||0)} kg (ชุด LRFD 1.0E · ASD 0.7E)`,ok:true}];
+    const ang=t==='T8'?th:90, rA=ang>=30?0:2; st.push({t:'มุมค้ำยันจากแนวดิ่ง ≥ 30°',h:`θ = atan(L<sub>b</sub>/H) = atan(${Lb}/${H}) = ${f1(th)}° ${th>=30?'≥ 30° ✔':'< 30° ✘ เพิ่ม L<sub>b</sub>'}`,ok:th>=30});
+    let rl=0; if(t==='T8'){ const sec=cfg.secs.brace, L=Math.hypot(H,Lb), rr=sec.rmin||sec.ry||sec.rx||1, s=L/rr; rl=s/300; st.push({t:'ความชะลูดค้ำยัน l/r ≤ 300 (NFPA 13 Table 18.5.11.9)',h:`l = √(H² + L<sub>b</sub>²) = ${f1(L)} cm · r<sub>min</sub> ${esc(sec.name)} = ${f2(rr)} cm → l/r = ${f0(s)} ≤ 300 → <b>${f3(rl)}</b>`,ok:rl<=1});
+      const up=(sw.Fe||0)*H/Lb, Dn=((cfg.loads||{}).P||{}).D||0; st.push({t:'แรงยกที่เหล็กแขวนจากค้ำยัน (กรณี E ทิศกลับ)',h:`แรงดิ่งจากค้ำยัน = E·H/L<sub>b</sub> = ${f1(sw.Fe||0)} × ${H}/${Lb} = ${f1(up)} kg เทียบน้ำหนักลง D = ${f1(Dn)} kg → ${up>0.9*Dn?'⚠ เหล็กแขวนอาจรับแรงอัด: ใช้ Rod stiffener หรือเปลี่ยนเหล็กแขวนเป็นเหล็กฉาก (Rigid hanger) — ตารางชิ้นส่วนตรวจให้แล้ว':'เหล็กแขวนยังรับแรงดึง ✔'}`,ok:true});
+      st.push({t:'แรงในค้ำยัน',h:`F<sub>brace</sub> = F<sub>pw</sub>/sin θ = ${f1(sw.Fpw||0)}/sin ${f1(th)}° = ${f1((sw.Fpw||0)/Math.sin(th*Math.PI/180))} kg (ASD) — ตรวจหน้าตัดในตารางชิ้นส่วน (ชุดที่มี E)`,ok:true});
+      st.push({t:'ระยะห่าง Sway brace (NFPA 13 §18.5.5/§18.5.6)',h:`ค้ำยันทางขวาง ≤ 40 ft (12.2 m) · ทางยาว ≤ 80 ft (24.4 m) · โซนรับแรงที่ใช้ L<sub>z</sub> = ${dev.Lz} m ${dev.Lz>12.2?'⚠ เกิน 12.2 m (ทางขวาง)':'✔'}`,ok:dev.Lz<=12.2}); }
+    const r=Math.max(rA,rl,t==='T8'&&dev.Lz>12.2?1.01:0); out.push({label:'Sway brace — NFPA 13 (มุม · l/r · ระยะ)',ratio:r,ok:r<=1,steps:st}); }
+  if(t==='T9'&&dev.oop){ const Fz=Object.values(cfg.devInfo||{}).reduce((s,x)=>s+(x.Fz||0),0), asd=cfg.method&&cfg.method!=='LRFD', Fzu=(asd?1:1.2)*Fz, H=p.H, fix=cfg.root==='fix';
+    const sec=E.orientSec(cfg.secs.post,'minor'), mat=cfg.mat, mc=ctx.mcs.filter(x=>x.m.group==='post'), Nc=Math.max(0,...mc.map(x=>(x.chk&&x.chk.F&&x.chk.F.Nc)||0)), V=Fzu/2, M=V*H;
+    const st=[{t:'แรงตามแนวท่อรวม (นอกระนาบ 2D)',h:`ΣF<sub>z</sub> = ${Object.entries(cfg.devInfo||{}).map(([k,x])=>k+' '+f1(x.Fz||0)).join(' + ')||'0'} = ${f1(Fz)} kg (ใช้งาน) → ${asd?'ASD ใช้ค่าใช้งาน':'ประลัย 1.2ΣF<sub>z</sub>'} = ${f1(Fzu)} kg แบ่ง 2 เสา: V = ${f1(V)} kg/เสา`,ok:true}];
+    let r=0; if(!fix){ r=Fzu>0.5?9.99:0; st.push({t:'ฐานเสายึดหมุน — ต้องมีค้ำยันตามยาว',h:Fzu>0.5?'ฐานเสาเป็น Pin: เสารับแรงนอกระนาบไม่ได้ → ต้องใส่ค้ำยันตามยาว (Longitudinal bracing) หรือเปลี่ยนฐานเป็นยึดแน่น':'ไม่มีแรงนอกระนาบ',ok:!(Fzu>0.5)}); }
+    else { const k=E.memberDesign(cfg.method||'LRFD',sec,Object.assign({},mat,{Fy:E.fyAt(cfg.matKey,Math.max(sec.tf||0,sec.tw||0,sec.t||0))}),{Nt:0,Nc,M,V,L:H},{kind:'frame',K:2.1,kLb:1,Cb:1}); r=k.ratio;
+      st.push({t:'เสาคานยื่นนอกระนาบ (แกนรอง, K = 2.1)',h:`M<sub>y</sub> = V·H = ${f1(V)} × ${H} = ${f0(M)} kg-cm · P<sub>c</sub> (จากระนาบ) = ${f0(Nc)} kg<br>${(k.steps||[]).map(s=>'<b>'+s.t+'</b>: '+s.h).join('<br>')}<br>อัตราส่วน (${k.govern}) = <b>${f3(r)}</b> · หมายเหตุ: รวมกับแรงในระนาบแบบ H1 ด้วยผลรวมอัตราส่วนดัดสองแกน (ด้านล่าง)`,ok:r<=1});
+      const inR=Math.max(0,...mc.map(x=>x.chk.ratio)), tot=inR+(k.phiMn?M/k.phiMn:0); st.push({t:'แรงรวมสองแกน (อนุรักษ์)',h:`R<sub>ในระนาบ</sub> + M<sub>y</sub>/φM<sub>ny</sub> = ${f3(inR)} + ${f0(M)}/${f0(k.phiMn||1)} = <b>${f3(tot)}</b>`,ok:tot<=1}); r=Math.max(r,tot);
+      st.push({t:'แรงเฉือนเพิ่มที่ฐาน/Anchor',h:`V<sub>z</sub> = ${f1(V)} kg/ฐาน และ M<sub>y</sub> = ${f0(M)} kg-cm (แกนตั้งฉาก) — รวมกับ V<sub>x</sub> ในระนาบ: V = √(V<sub>x</sub>² + V<sub>z</sub>²) ตรวจต่อในหน้า Anchor`,ok:true}); }
+    out.push({label:'Pipe rack — เสารับแรงตามแนวท่อ (นอกระนาบ)',ratio:r,ok:r<=1,steps:st}); }
+  return out;
+}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- BOQ อุปกรณ์ ---------------- */
+function boq(cfg){ const dev=cfg.dev, rows=[]; if(!dev) return rows;
+  Object.entries(dev.pts||{}).forEach(([k,o])=>{ if(!o||o.t==='none') return;
+    if(o.t==='hanger'||o.t==='spring') rows.push({item:(o.t==='spring'?'Variable spring hanger + ':'Clevis hanger + ')+`เกลียวแขวน M${dev.rd} (${dev.rg.split(' (')[0]})`,pt:k,qty:1,unit:'ชุด'});
+    if(o.t==='ubolt') rows.push({item:`U-bolt M${o.uD} (${dev.ug.split(' (')[0]}) + น็อต 4 ตัว`,pt:k,qty:1,unit:'ชุด'});
+    if(['rest','ptfe','roller','guide','stop'].indexOf(o.t)>=0){ rows.push({item:`Pipe shoe สูง ${o.hs} cm ยาว ${o.Ls} cm web ${(o.tw*10).toFixed(0)} มม. (${dev.pm.split(' (')[0]})`,pt:k,qty:1,unit:'ชุด',kg:+(2*o.Ls*o.hs*o.tw*0.00785).toFixed(2)});
+      if(o.t==='ptfe') rows.push({item:`แผ่น PTFE ${o.pB}×${o.pN} cm (${(PTFE_TYPES[o.ptfe]||{}).n||''}) + แผ่นสแตนเลส`,pt:k,qty:1,unit:'ชุด'});
+      if(o.t==='roller') rows.push({item:'Pipe roller ตามพิกัดผู้ผลิต',pt:k,qty:1,unit:'ชุด'});
+      if(o.t==='guide'||o.t==='stop') rows.push({item:`เหล็กฉาก ${o.t==='guide'?'Guide':'Stop'} สูง ${o.hg} cm ยาว ${o.Lg} cm หนา ${(o.gt*10).toFixed(0)} มม.`,pt:k,qty:2,unit:'ชิ้น',kg:+(2*o.Lg*(o.hg+o.gb)*o.gt*0.00785).toFixed(2)}); }
+    rows.push({item:`รอยเชื่อม Fillet ${(o.w*10).toFixed(0)} มม. (อุปกรณ์)`,pt:k,qty:+(o.t==='ubolt'||o.t==='hanger'||o.t==='spring'?0:2*o.Ls+(o.t==='guide'||o.t==='stop'?4*o.Lg:0)).toFixed(0),unit:'cm'});
+  });
+  return rows.filter(r=>r.qty>0); }
+
+window.SupportPipe={ROD_GRADES,ROD_DIA,FRICTION,PTFE_TYPES,DEVICES,DEV_NAME,PT_DEF,defaults,merge,rodCap,nfpaRodMin,inchOf,springCalc,swayCalc,applyDevices,devChecks,tplChecks,boq,ptForces};
+})();
 
 </script>
 <script>
@@ -6555,7 +6895,7 @@ function create(canvas){
   function build(){
     polys=[]; labels=[]; if(!scene) return;
     const s=scene, E=s.ext, span=Math.max(40,E.x1-E.x0,E.z1-E.z0), Wy=Math.max(60,span*0.55);
-    const conc=[180,186,192], steel={arm:[38,70,110],post:[30,58,96],brace:[198,146,20]};
+    const conc=[180,186,192], steel={arm:[38,70,110],post:[30,58,96],brace:[198,146,20],rod:[92,100,112]};
     // ผนัง / พื้น
     let cb=null; const grow=(x0,x1,y0,y1,z0,z1)=>{ cb=cb?{x0:Math.min(cb.x0,x0),x1:Math.max(cb.x1,x1),y0:Math.min(cb.y0,y0),y1:Math.max(cb.y1,y1),z0:Math.min(cb.z0,z0),z1:Math.max(cb.z1,z1)}:{x0,x1,y0,y1,z0,z1}; };
     const bx=(x0,x1,y0,y1,z0,z1,rgb,al)=>{ obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],x0,x1,y0,y1,z0,z1,rgb,al,'conc'); grow(x0,x1,y0,y1,z0,z1); };
@@ -6563,6 +6903,11 @@ function create(canvas){
       if(s.wall) bx(-18,0,-Wy/2,Wy/2,E.z0-25,E.z1+25,conc,0.55); else bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,-15,0,conc,0.55); }
     else { let slab=false; const stl=[150,162,178], zlo=E.z0-30, zhi=E.z1+30;
       s.mounts.forEach(q=>{ K='mount:'+q.k; const n=q.node; if(!n) return; const top=q.face!=='wall', b=q.b, h=q.h, S=q.sec||{d:20,bf:10,tw:0.6,tf:0.9}; let lab='', lp=null;
+        /* v2.10.0 ยึดใต้พื้น/ใต้คาน (แบบ 7, 8): คอนกรีตอยู่เหนือจุดยึด */
+        if(q.face==='ceil'){ if(q.type==='rcBeam'){ bx(n.x-b/2,n.x+b/2,-Wy/2,Wy/2,n.y,n.y+h,conc,0.55); lp=[n.x+b/2,-Wy/2,n.y+h]; lab=`คาน คสล. ${b}×${h} cm (ยึดใต้ท้องคาน)`; }
+          else if(q.type==='stBeam'){ bx(n.x-S.bf/2,n.x+S.bf/2,-Wy/2,Wy/2,n.y,n.y+S.tf,stl,0.85); bx(n.x-S.bf/2,n.x+S.bf/2,-Wy/2,Wy/2,n.y+S.d-S.tf,n.y+S.d,stl,0.85); bx(n.x-S.tw/2,n.x+S.tw/2,-Wy/2,Wy/2,n.y+S.tf,n.y+S.d-S.tf,stl,0.85); lp=[n.x+S.bf/2,-Wy/2,n.y+S.d]; lab=`คานเหล็ก ${S.name||''} (แขวนใต้ปีก)`; }
+          else { if(slab) return; slab=true; const t=Math.min(Math.max(q.t,8),80); bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,n.y,n.y+t,conc,0.55); lp=[E.x0-35,-Wy/2,n.y+t]; lab=`ท้องพื้น คสล. หนา ${q.t} cm`; }
+          if(lab&&lp) labels.push({p:lp,t:lab+(q.type.startsWith('rc')||q.type==='rcWall'?` · f'c ${q.fc} ksc`:'')+' (ดับเบิลคลิกแก้)',c:'#5a6472'}); return; }
         if(q.type==='rcWall'){ if(slab) return; slab=true; const t=Math.min(Math.max(q.t,8),80);
           if(!top){ bx(n.x-t,n.x,-Wy/2,Wy/2,zlo,zhi,conc,0.55); lp=[n.x-t/2,-Wy/2,zhi]; lab=`${q.name} หนา ${q.t} cm`; } else { bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,n.y-t,n.y,conc,0.55); lp=[E.x0-35,-Wy/2,n.y]; lab=`${q.name} หนา ${q.t} cm`; } }
         else if(q.type==='rcBeam'){ if(!top){ const zT=n.y+q.yt; bx(n.x-b,n.x,-Wy/2,Wy/2,zT-h,zT,conc,0.55); lp=[n.x-b/2,-Wy/2,zT-h]; } else { bx(n.x-b/2,n.x+b/2,-Wy/2,Wy/2,n.y-h,n.y,conc,0.55); lp=[n.x+b/2,-Wy/2,n.y-h]; } lab=`คาน คสล. ${b}×${h} cm`; }
@@ -6582,6 +6927,11 @@ function create(canvas){
         pts(p).forEach(([y,z])=>{
           obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],-(p.hef||12),p.tp+1.6,-0.6,0.6,-0.6,0.6,[31,111,235],1,'anc');
           obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],p.tp,p.tp+0.9,-1.4,1.4,-1.4,1.4,[110,118,130],1,'nut'); });
+      } else if(p.face==='ceil'){ // v2.10.0 แผ่นยึดใต้ท้องพื้น z=−tp..0 · Anchor ฝังขึ้นในพื้น
+        obox(polys,O,[1,0,0],[0,1,0],[0,0,1],-p.N/2,p.N/2,-p.B/2,p.B/2,-p.tp,0,[120,132,148],1,'plate');
+        pts(p).forEach(([y,x])=>{
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-0.6,0.6,-0.6,0.6,-p.tp-1.6,(p.hef||12),[31,111,235],1,'anc');
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-1.4,1.4,-1.4,1.4,-p.tp-0.9,-p.tp,[110,118,130],1,'nut'); });
       } else { // แผ่นฐานบนพื้น z=0..tp, N ตาม X, B ตาม Y
         obox(polys,O,[1,0,0],[0,1,0],[0,0,1],-p.N/2,p.N/2,-p.B/2,p.B/2,0,p.tp,[120,132,148],1,'plate');
         pts(p).forEach(([y,x])=>{
@@ -6711,8 +7061,9 @@ const TYPE_OPTS={
   post:[['H','H-Beam (JIS)'],['RHS','ท่อเหลี่ยม □ (STKR)']],
   braceT:[['L','เหล็กฉาก L'],['ROD','เหล็กเส้น/Tie Rod (รับดึงเท่านั้น)'],['RHS','ท่อเหลี่ยม □'],['C','Channel [']],
   braceC:[['L','เหล็กฉาก L'],['RHS','ท่อเหลี่ยม □'],['C','Channel ['],['H','H-Beam']],
+  rod:[['ROD','เหล็กเส้นเกลียว (Threaded rod — รับดึงเท่านั้น)'],['L','เหล็กฉาก L (Rigid hanger — รับแรงยกได้)'],['RHS','ท่อเหลี่ยม □ (Rigid hanger)']],
 };
-const DEF_SEC={arm:'H-150x75x5x7',post:'H-150x150x7x10',brace:'L-65x65x6'};
+const DEF_SEC={arm:'H-150x75x5x7',post:'H-150x150x7x10',brace:'L-65x65x6',rod:'RB-12'};
 /* v2.9.3 หน้าตัดตั้งต้นตามแบบ (แบบ 6 = เหล็กรางน้ำ C-100×50×5×7.5 ทุกชิ้น) */
 const defSec=g=>((SE.TEMPLATES[st.tpl]||{}).defSec||{})[g]||DEF_SEC[g];
 /* v2.5 ชุดผสมแรงที่ใช้จริง (มาจาก SupportLoads — Load Case/Combination แบบ ETABS) */
@@ -6742,6 +7093,12 @@ function icon(t){
   if(t==='T3') g=W+`<line x1="8" y1="18" x2="90" y2="18" ${m}/><line x1="8" y1="52" x2="56" y2="18" ${b}/>`+P(90,18);
   if(t==='T4') g=F+`<line x1="20" y1="58" x2="20" y2="16" ${m}/><line x1="20" y1="16" x2="88" y2="16" ${m}/>`+P(88,16);
   if(t==='T6') g=W+`<rect x="9" y="18" width="3" height="12" fill="#8a95a3"/><line x1="14" y1="12" x2="14" y2="42" ${m}/><line x1="14" y1="42" x2="94" y2="42" ${m}/><line x1="14" y1="12" x2="56" y2="42" ${b}/><line x1="80" y1="42" x2="80" y2="50" stroke="#5a6472" stroke-width="1.6"/><circle cx="80" cy="55" r="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>`;
+  /* v2.10.0 แบบใหม่: 7 Trapeze ใต้พื้น · 8 Sway brace · 9 Pipe rack ∏ */
+  const C='<line x1="4" y1="6" x2="96" y2="6" stroke="#5a6472" stroke-width="3"/>'+Array.from({length:13},(_,i)=>`<line x1="${6+i*7}" y1="6" x2="${11+i*7}" y2="0" stroke="#9aa4b2" stroke-width="1.2"/>`).join('');
+  const O=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||6}" fill="#fff" stroke="#c0392b" stroke-width="2"/>`, rd='stroke="#5a6472" stroke-width="2"';
+  if(t==='T7') g=C+`<line x1="16" y1="6" x2="16" y2="48" ${rd}/><line x1="84" y1="6" x2="84" y2="48" ${rd}/><line x1="10" y1="48" x2="90" y2="48" ${m}/>`+O(38,40)+O(62,40);
+  if(t==='T8') g=C+`<line x1="30" y1="6" x2="30" y2="44" ${rd}/><line x1="76" y1="6" x2="32" y2="44" ${b}/>`+O(30,52,7);
+  if(t==='T9') g=F+`<line x1="18" y1="58" x2="18" y2="20" ${m}/><line x1="82" y1="58" x2="82" y2="20" ${m}/><line x1="12" y1="20" x2="88" y2="20" ${m}/>`+O(34,13,5)+O(50,13,5)+O(66,13,5);
   if(t==='T5') g=F+`<line x1="50" y1="58" x2="50" y2="18" ${m}/><line x1="12" y1="18" x2="88" y2="18" ${m}/>`+P(88,18)+P(12,18);
   return `<svg viewBox="0 0 100 68" width="100" height="68">${g}</svg>`;
 }
@@ -6775,6 +7132,7 @@ function shell(){
      <input type="hidden" id="sp_ldt" value=""><table class="sp-table sp-ldtbl"><thead><tr><th>จุดรับแรง</th><th>ชนิดน้ำหนัก</th><th>D — น้ำหนักคงที่ (kg)</th><th>L — น้ำหนักจร (kg)</th><th>H — แรงราบ +ขวา (kg)</th></tr></thead><tbody id="spLoads"></tbody></table>
      <p class="hint">ทิศแรง: D และ L เป็นแรงดิ่งลง · H เป็นแรงราบ (คิดเป็นแรงจร ตัวคูณเดียวกับ L) · ชุดผสมแรง (Load Combination) และแรงบน Member (แรงจุด / แรงแผ่สม่ำเสมอ) ตั้งได้ในการ์ด <b>1ก.</b> ด้านล่าง — เลือกชุด ASCE 7 หรือกฎกระทรวง พ.ศ. 2566 ได้ · กดที่เส้น Member ในรูปเพื่อป้อนแรงได้ทันที</p>
      <div id="spPipe"></div>
+     <input type="hidden" id="sp_dev" value=""><div id="spDev"></div>
    </div>
    <div id="spLoadDefs"></div>
    <div class="card"><h2>2. วิธีออกแบบ วัสดุ และหน้าตัดเหล็ก <span class="note" id="spMethTag">(AISC ASD 1989)</span></h2>
@@ -6857,9 +7215,9 @@ function buildTplInputs(){
   epSync(); epInit(); ytSync();
   $('spRootWrap').style.display=T.rootOpt?'':'none'; $('sp_root').value=T.rootDefault;
   /* v2.9.9 แรงที่ป้อน D, L, H ค่าเริ่มต้น = 0 ทุกแบบ (ตัวอย่าง/ทดสอบใช้ค่าตัวอย่างผ่าน window.__SP_DEMO_LOADS) */
-  const keys=st.tpl==='T5'?[['P','P1 (แขนขวา, จุด C)'],['P2','P2 (แขนซ้าย, จุด E)']]:(st.tpl==='T6'?[['P','P (จุดแขวนท่อ, จุด P)']]:[['P','P (ปลายแขน, จุด C)']]);
+  const keys=T.loadKeys?T.loadKeys:st.tpl==='T5'?[['P','P1 (แขนขวา, จุด C)'],['P2','P2 (แขนซ้าย, จุด E)']]:(st.tpl==='T6'?[['P','P (จุดแขวนท่อ, จุด P)']]:[['P','P (ปลายแขน, จุด C)']]);
   const pw6=st.tpl==='T6'?SE.pipeWeight('6"',4.6):null;
-  $('spLoads').innerHTML=keys.map(([k,t])=>`<tr><td>${t}</td><td><select class="sp-ldt" data-k="${k}">${opts(LDT_T,'gen')}</select></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="D" value="${window.__SP_DEMO_LOADS?(pw6?Math.round(pw6.D):(k==='P2'?150:200)):0}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="L" value="${window.__SP_DEMO_LOADS?(pw6?115:(k==='P2'?300:500)):0}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="H" value="0"></td></tr>`).join(''); ldtPaint();
+  $('spLoads').innerHTML=keys.map(([k,t])=>`<tr><td>${t}</td><td><select class="sp-ldt" data-k="${k}">${opts(LDT_T,'gen')}</select></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="D" value="${window.__SP_DEMO_LOADS?(pw6?Math.round(pw6.D):(T.loadKeys?(k==='P'?120:80):(k==='P2'?150:200))):0}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="L" value="${window.__SP_DEMO_LOADS?(pw6?115:(T.loadKeys?50:(k==='P2'?300:500))):0}"></td><td><input type="number" class="sp-ld" data-k="${k}" data-c="H" value="0"></td></tr>`).join(''); ldtPaint();
   const groups=Object.entries(T.groups);
   $('spSecs').innerHTML=groups.map(([g,lab])=>{ const kind=g==='brace'?braceKind(st.tpl):(g==='post'&&st.tpl==='T6'?'arm':g); const t0=SE.SECTIONS[defSec(g)].type;
     const ax0=st.axes[st.tpl+g]||'major';
@@ -6867,7 +7225,7 @@ function buildTplInputs(){
       <div class="field"><label>${lab} — ขนาด <span class="sp-auto" id="sp_auto_${g}"></span></label><select id="sp_s_${g}"></select></div>
       <div class="field sp-axf" id="sp_axw_${g}"><label>การวางหน้าตัด (แกนรับดัด)</label><select id="sp_ax_${g}" data-g="${g}" class="sp-ax">${opts([['major','⇕ แกนหลัก (Strong x-x)'],['minor','⇔ แกนรอง (Weak y-y)']],ax0)}</select></div></div>`; }).join('');
   groups.forEach(([g])=>{ fillSecSel(g,defSec(g)); axVis(g); });
-  pipeUI(); relabelParams();
+  pipeUI(); devUI(); relabelParams();
   // secondary plate (tie/brace) & joint inputs
   const hasP2=st.tpl==='T1'||st.tpl==='T3';
   $('spPlate2').innerHTML=hasP2?`<h3>แผ่นเหล็กยึด${st.tpl==='T1'?' Tie':'ค้ำยัน'} (จุด D)</h3><div class="row3">
@@ -6890,7 +7248,7 @@ function buildTplInputs(){
      <div class="field"><label>จำนวน Bolt</label><select id="sp_bn">${opts([2,3,4,6],2)}</select></div>
      <div class="field"><label>หนา Gusset/ปีก (มม.)</label><select id="sp_btp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)]),0.9)}</select></div></div>
      <div class="field"><label>เกรด Bolt (AISC Table J3.2)</label><select id="sp_bg">${opts(grades,'ASTM F3125 A325 / 8.8 (N)')}</select></div>${jointBtn()}`;
-  else if(st.tpl==='T4'||st.tpl==='T5') $('spJointIn').innerHTML=`<h3>จุดต่อแขน–เสา ที่จุด B (End Plate + Bolt)</h3><div class="row3">
+  else if(st.tpl==='T4'||st.tpl==='T5'||st.tpl==='T9') $('spJointIn').innerHTML=`<h3>จุดต่อแขน–เสา ที่จุด B (End Plate + Bolt)</h3><div class="row3">
      <div class="field"><label>Bolt</label><select id="sp_bd">${opts(bolts,'M16')}</select></div>
      <div class="field"><label>จำนวน Bolt (2 แถวดึง/อัด)</label><select id="sp_bn">${opts([4,6,8],4)}</select></div>
      <div class="field"><label>หนา End Plate</label><select id="sp_btp">${opts(SE.PLATE_T.map(t=>[t,(t*10).toFixed(0)+' มม.']),1.6)}</select></div></div>
@@ -6934,14 +7292,14 @@ function tplSwitch(from,to){
 function pipeUI(){
   const box=$('spPipe'); if(!box) return; const T=SE.TEMPLATES[st.tpl];
   if(!T.pipe){ box.innerHTML=''; return; }
-  box.innerHTML=`<div class="sp-pipe"><h3>💧 ตัวช่วยน้ำหนักท่อดับเพลิง (แบบ 6)</h3>
+  box.innerHTML=`<div class="sp-pipe"><h3>💧 ตัวช่วยน้ำหนักท่อดับเพลิง (${esc6(T.name)})</h3>
    <div class="row3"><div class="field"><label>ขนาดท่อเหล็ก (ASME B36.10M)</label><select id="sp_pipe">${opts(pipeSizeOpts(),'6in')}</select></div>
    <div class="field"><label>Schedule ท่อ</label><select id="sp_psch">${opts(pipeSchOpts('6in'),'40')}</select></div>
    <div class="field"><label>ระยะห่างจุดแขวน (ม.)</label><input type="number" id="sp_pspan" value="4.6" step="0.1" min="0.5"></div>
    <div class="field"><label>L — น้ำหนักจรติดตั้ง/ซ่อมบำรุง (kg)</label><input type="number" id="sp_pLL" value="115" step="5"></div></div>
    <div class="spm-pipe">🧱 จุดยึดแผ่น A: <span id="spPipeMnt"></span> <button type="button" class="action-btn spm-open" data-spm-open="0">⚙️ เลือก/แก้จุดยึด… (คาน/เสา/ผนัง คอนกรีต · คาน/เสาเหล็ก · ยึดข้าง/วางบน)</button></div>
    <div id="spPipeOut" class="hint"></div>
-   <button type="button" class="action-btn" id="spPipeGo" data-tip="ใช้ค่าน้ำหนักท่อ|เติม D = (น้ำหนักท่อ + น้ำ) × ระยะห่างจุดแขวน และ L ลงในตารางแรงที่จุด P แล้วคำนวณใหม่">⬇️ ใช้ค่านี้เป็นแรงที่จุด P</button></div>`;
+   <button type="button" class="action-btn" id="spPipeGo" data-tip="ใช้ค่าน้ำหนักท่อ|เติม D = (น้ำหนักท่อ + น้ำ) × ระยะห่างจุดแขวน และ L ลงในตารางแรงทุกจุดรับท่อ แล้วคำนวณใหม่">⬇️ ใช้ค่านี้เป็นแรงที่${T.loadKeys&&T.loadKeys.length>1?'ทุกจุดรับท่อ':'จุด P'}</button></div>`;
   pipeOut();
 }
 /* v2.9.5 ตัวเลือกจากตารางมาตรฐาน ASME B36.10M */
@@ -6960,8 +7318,47 @@ function pipeOut(){ const o=$('spPipeOut'); if(!o) return; const w=pipeCalc(), L
   o.innerHTML=`ท่อ ${esc6(w.name)} Sch ${w.sch}: OD ${w.OD} · t ${w.t} · ID ${w.ID.toFixed(1)} มม. → ท่อเปล่า (ตาราง ASME B36.10M) = <b>${w.ws.toFixed(2)}</b> kg/m · น้ำ π/4·ID²·1000 = <b>${w.ww.toFixed(2)}</b> kg/m · รวม <b>${w.w.toFixed(2)}</b> kg/m<br>
    D = ${w.w.toFixed(2)} × ${w.span} ม. = <b>${w.D.toFixed(1)} kg</b> · L = <b>${LL} kg</b>${w.span>w.smax?` · <span class="sp-warn">⚠ ระยะแขวน ${w.span} ม. เกินค่าทั่วไปของท่อขนาดนี้ (${w.smax} ม.)</span>`:''}<br>
    อ้างอิงเกณฑ์ชิ้นส่วนแขวนท่อดับเพลิง (NFPA 13): ต้องรับได้ ≥ 5 × น้ำหนักท่อเต็มน้ำ + 250 lb = 5 × ${w.D.toFixed(1)} + 113.4 = <b>${Pn.toFixed(0)} kg</b> (ใช้ตรวจเกลียวแขวน/อุปกรณ์แขวนแยกต่างหาก)`; }
-function pipeApply(){ const w=pipeCalc(), set=(c,v)=>{ const i=document.querySelector(`#supportApp .sp-ld[data-k="P"][data-c="${c}"]`); if(i) i.value=v; };
-  set('D',Math.round(w.D)); set('L',num('sp_pLL',115)); compute(); }
+function pipeApply(){ const w=pipeCalc(), T=SE.TEMPLATES[st.tpl], ks=(T.loadKeys||[['P']]).map(x=>x[0]), set=(k,c,v)=>{ const i=document.querySelector(`#supportApp .sp-ld[data-k="${k}"][data-c="${c}"]`); if(i) i.value=v; };
+  ks.forEach(k=>{ set(k,'D',Math.round(w.D)); set(k,'L',num('sp_pLL',115)); }); compute(); }
+
+/* ---------------- v2.10.0 อุปกรณ์รับท่อ + วัสดุที่เลือกได้ (ข้อมูลเก็บใน <input id="sp_dev"> JSON ต่อแบบ) ---------------- */
+function devAll(){ try{ const v=JSON.parse(($('sp_dev')||{}).value||'{}'); return v&&typeof v==='object'?v:{}; }catch(e){ return {}; } }
+function devCur(){ return window.SupportPipe?SupportPipe.merge(st.tpl,devAll()[st.tpl]):null; }
+function devSave(d){ const a=devAll(); a[st.tpl]=d; const e=$('sp_dev'); if(e) e.value=JSON.stringify(a); }
+/* น้ำหนักท่อเต็มน้ำต่อเมตร (สำหรับ Sway: W = w × L_z) จากแถวท่อของจุดนั้น หรือ ตัวช่วยน้ำหนักท่อ */
+function pwOf(k){ try{ const o=ldtGet(k); if(o.t!=='gen'){ const c=ldtCalc(o); return {w:c.w.w*c.n}; } }catch(e){} return null; }
+const DVF={ hanger:[['rate','พิกัด Clevis จากผู้ผลิต (kg, 0 = ไม่ตรวจ)',0,10]],
+  spring:[['sk','ค่าคงที่สปริง k (kg/cm)',50,1],['sD','ระยะเคลื่อนตัว Δ เย็น→ร้อน (cm, + ขึ้น)',1.5,0.1],['smin','ช่วงทำงานต่ำสุด (kg)',0,10],['smax','ช่วงทำงานสูงสุด (kg, 0 = ไม่ตรวจ)',0,10]],
+  ubolt:[['up','แรงยกท่อ (kg, ค่าใช้งาน)',0,5]],
+  shoe:[['hs','Shoe สูง h_s (cm)',10,1],['Ls','Shoe ยาว L_s (cm)',30,1],['tw','web หนา t_w (cm)',0.9,0.1],['w','รอยเชื่อม w (cm)',0.6,0.1]],
+  ptfe:[['pB','PTFE กว้าง (cm)',10,1],['pN','PTFE ยาว (cm)',15,1]],
+  roller:[['rate','พิกัด Roller (kg, 0 = ไม่ตรวจ)',0,10]],
+  guide:[['gf','แรงกันข้าง = × D',0.3,0.05],['hg','ฉากสูง h_g (cm)',10,1],['Lg','ฉากยาว L_g (cm)',15,1],['gt','ฉากหนา t (cm)',0.6,0.1],['gb','ระยะรอยเชื่อม b (cm)',5,0.5]],
+  stop:[['Fa','แรง Anchor ตามแนวท่อ F_a (kg)',0,10]] };
+function devFields(o){ const t=o.t, L=[]; if(t==='hanger') L.push(...DVF.hanger); if(t==='spring') L.push(...DVF.spring,...DVF.hanger);
+  if(t==='ubolt') L.push(...DVF.ubolt); if(['rest','ptfe','roller','guide','stop'].indexOf(t)>=0) L.push(...DVF.shoe); if(t==='ptfe') L.push(...DVF.ptfe); if(t==='roller') L.push(...DVF.roller);
+  if(t==='guide'||t==='stop') L.push(...DVF.guide); if(t==='stop') L.push(...DVF.stop); return L; }
+function devUI(){ const box=$('spDev'); if(!box||!window.SupportPipe) return; const SP=SupportPipe, d=devCur(), T=SE.TEMPLATES[st.tpl], nw=!!T.loadKeys;
+  const sel=(f,list,v,pt)=>`<select ${pt?`data-dvk="${pt}"`:''} data-dv="${f}" class="sp-dvf">${opts(list,v)}</select>`, inp=(f,v,stp,pt)=>`<input type="number" ${pt?`data-dvk="${pt}"`:''} data-dv="${f}" class="sp-dvf" value="${v}" step="${stp}">`;
+  const keys=Object.keys(d.pts), lab=k=>((T.loadKeys||[]).find(x=>x[0]===k)||[k,k])[1];
+  const rows=keys.map(k=>{ const o=d.pts[k], sh=['rest','ptfe','roller','guide','stop'].indexOf(o.t)>=0;
+    return `<tr class="sp-dvrow" data-k="${k}"><td><b>${esc6(lab(k))}</b></td><td>${sel('t',SP.DEVICES,o.t,k)}</td><td>${sh?sel('fr',Object.entries(SP.FRICTION).map(([a,b])=>[a,b.n+' μ '+b.mu]),o.fr,k):'—'}${o.t==='ptfe'?'<br>'+sel('ptfe',Object.entries(SP.PTFE_TYPES).map(([a,b])=>[a,b.n+' '+b.fb+' ksc']),o.ptfe,k):''}${o.t==='ubolt'?sel('uD',SP.ROD_DIA.map(x=>[x,'U-bolt M'+x]),o.uD,k):''}</td>
+      <td class="sp-dvin">${devFields(o).map(([f,l,,stp])=>`<label>${l}${inp(f,o[f],stp,k)}</label>`).join('')||'—'}</td></tr>`; }).join('');
+  box.innerHTML=`<details class="sp-dev" ${nw?'open':''}><summary>🔩 อุปกรณ์รับท่อ / วัสดุ (Pipe attachments — ${nw?'แบบนี้ใช้งานอยู่':'เลือกใช้ได้ทุกแบบ'})</summary>
+   <div class="row3"><div class="field"><label>วัสดุเกลียวแขวน (Hanger rod)</label>${sel('rg',Object.keys(SP.ROD_GRADES),d.rg)}</div>
+    <div class="field"><label>ขนาดเกลียวแขวน (Clevis/Spring)</label>${sel('rd',SP.ROD_DIA.map(x=>[x,'M'+x]),d.rd)}</div>
+    <div class="field"><label>วัสดุ U-bolt</label>${sel('ug',Object.keys(SP.ROD_GRADES),d.ug)}</div>
+    <div class="field"><label>วัสดุ Shoe / Guide / Stop</label>${sel('pm',Object.keys(SE.STEEL_MAT),d.pm)}</div></div>
+   ${(st.tpl==='T7'||st.tpl==='T8')?`<div class="row3 sp-sway"><div class="field"><label>Sway brace แผ่นดินไหว (NFPA 13 §18.5)</label>${sel('sway',[['1','ใช้ (Fpw = Cp·1.15W)'],['0','ไม่ใช้']],d.sway?'1':'0')}</div>
+    <div class="field"><label>C<sub>p</sub> (NFPA 13 Table 18.5.9.3 ตามค่า S<sub>s</sub>)</label>${inp('Cp',d.Cp,0.05)}</div>
+    <div class="field"><label>ระยะโซนรับแรง L<sub>z</sub> (m, ทางขวาง ≤ 12.2)</label>${inp('Lz',d.Lz,0.5)}</div>
+    <div class="field"><label>W ในโซน (kg, 0 = คำนวณจากท่อ)</label>${inp('wz',d.wz,10)}</div></div>`:''}
+   ${st.tpl==='T9'?`<div class="row3"><div class="field"><label>ตรวจเสารับแรงตามแนวท่อ (นอกระนาบ)</label>${sel('oop',[['1','ตรวจ (ฐานยึดแน่น = เสาคานยื่น)'],['0','ไม่ตรวจ (มีค้ำยันตามยาว)']],d.oop?'1':'0')}</div></div>`:''}
+   <table class="sp-table sp-dvtbl"><thead><tr><th>จุดรับท่อ</th><th>อุปกรณ์ (MSS SP-58)</th><th>ผิวสัมผัส / ชนิด</th><th>ขนาด / ค่า</th></tr></thead><tbody>${rows}</tbody></table>
+   <p class="hint">μ ตามตาราง (แก้โดยเลือกผิวสัมผัส) · Guide: แรงกันข้างในระนาบ = ค่าที่ป้อน × D (คูณตัวคูณ D) · แรงตามแนวท่อ μN / F<sub>a</sub> ส่งตรวจเสา Pipe rack นอกระนาบ · Spring: แรงออกแบบโครง = max(W<sub>cold</sub>, W<sub>hot</sub>) · ตรวจอุปกรณ์ด้วย LRFD φ กับชุดแรงประลัยเดียวกับ Anchor/Bolt + เกณฑ์ NFPA 13 5W + 250 lb</p></details>`; }
+function devOn(e){ const t=e.target; if(!t||!t.dataset||t.dataset.dv==null) return false; const d=devCur(), f=t.dataset.dv, k=t.dataset.dvk, v=t.tagName==='SELECT'&&isNaN(+t.value)?t.value:(+t.value);
+  if(k){ d.pts[k][f]=(f==='t'||f==='fr'||f==='ptfe')?t.value:v; } else d[f]=(f==='sway'||f==='oop')?t.value==='1':((f==='rg'||f==='ug'||f==='pm')?t.value:v);
+  devSave(d); if(e.type==='change'&&(f==='t'||f==='sway')) devUI(); return true; }
 
 /* ---------------- v2.9.5 ชนิดน้ำหนักต่อจุดรับแรง: น้ำหนักทั่วไป / ท่อดับเพลิง / ท่อ + น้ำหนักทั่วไป ----------------
    เก็บใน <input id="sp_ldt"> JSON {T1:{P:{t,pipe,n,span,LL,crit,aD,aL}}} → บันทึก/เปิดงานไปกับ snapshot เดิม
@@ -7089,7 +7486,7 @@ function relabelParams(){ if(st.tpl!=='T6') return; const top=(mountsOf('T6')[0]
 function mountBox(cfg,md){ let b=null; const add=(a,c,d,e)=>{ b=b?[Math.min(b[0],a),Math.min(b[1],c),Math.max(b[2],d),Math.max(b[3],e)]:[a,c,d,e]; };
   (md.plates||[]).forEach((pl,k)=>{ const m=pl.mnt||SE.mountOf(cfg,k), n=md.nodes.find(x=>x.id===pl.node); if(!n||m.type==='rcWall') return; const s=SE.SECTIONS[m.sec]||{};
     if(pl.face==='wall'){ if(m.type==='rcBeam'){ const yt=SE.beamYt(m,(cfg.plate||{}).N); add(n.x-m.b,n.y+yt-m.h,n.x,n.y+yt); } else if(m.type==='rcCol') add(n.x-m.h,n.y,n.x,n.y); else if(m.type==='stBeam') add(n.x-s.tw/2-s.bf/2,n.y-s.d/2,n.x,n.y+s.d/2); else add(n.x-s.d,n.y,n.x,n.y); }
-    else { if(m.type==='rcBeam') add(n.x-m.b/2,n.y-m.h,n.x+m.b/2,n.y); else if(m.type==='rcCol') add(n.x-m.b/2,n.y,n.x+m.b/2,n.y); else if(m.type==='stBeam') add(n.x-s.bf/2,n.y-s.d,n.x+s.bf/2,n.y); else add(n.x-s.d/2,n.y,n.x+s.d/2,n.y); } });
+    else { const af=pl.face==='ceil'?(p,q,r2,t)=>add(p,2*n.y-t,r2,2*n.y-q):add; if(m.type==='rcBeam') af(n.x-m.b/2,n.y-m.h,n.x+m.b/2,n.y); else if(m.type==='rcCol') af(n.x-m.b/2,n.y,n.x+m.b/2,n.y); else if(m.type==='stBeam') af(n.x-s.bf/2,n.y-s.d,n.x+s.bf/2,n.y); else af(n.x-s.d/2,n.y,n.x+s.d/2,n.y); } });
   return b; }
 /* วาดชิ้นส่วนรองรับในผัง 2D ตามชนิดจุดยึด */
 function mountSvg(cfg,md,X,Y,sc,x0,x1,y0,y1,wall){
@@ -7097,18 +7494,18 @@ function mountSvg(cfg,md,X,Y,sc,x0,x1,y0,y1,wall){
   const R=(xa,ya_,xb,yb_,a)=>`<rect x="${Math.min(xa,xb)}" y="${Math.min(ya_,yb_)}" width="${Math.abs(xb-xa)}" height="${Math.abs(yb_-ya_)}" ${a}/>`, T=(x,y,t,an)=>`<text x="${x}" y="${y}" class="sp-dim spm-lb"${an?` text-anchor="${an}"`:''}>${t}</text>`;
   (md.plates||[]).forEach((pl,k)=>{ const m=pl.mnt||SE.mountOf(cfg,k), n=md.nodes.find(x=>x.id===pl.node); if(!n) return; const s=SE.SECTIONS[m.sec]||{};
     /* v2.9.7 ดับเบิลคลิกคอนกรีต/เหล็กรองรับ → popup แก้จุดยึด (ชนิด ขนาด y_t f'c) */ const HT=HT0+` class="spm-hit" data-spm-dbl="${k}"`, STL=STL0+` class="spm-hit" data-spm-dbl="${k}"`;
-    if(m.type==='rcWall'){ if(!strip){ strip=true; g+=wall?R(X(0)-14,ya,X(0),yb,HT):R(X(x0)-60,Y(0),X(x1)+60,Y(0)+14,HT); } return; }
+    if(m.type==='rcWall'){ if(!strip){ strip=true; g+=wall?R(X(0)-14,ya,X(0),yb,HT):(pl.face==='ceil'?R(X(x0)-60,Y(0)-14,X(x1)+60,Y(0),HT)+T(X(x1)+64,Y(0)-2,'พื้น/ท้องพื้น คสล.'):R(X(x0)-60,Y(0),X(x1)+60,Y(0)+14,HT)); } return; }
     if(wall){
       if(m.type==='rcBeam'){ const yt=SE.beamYt(m,(cfg.plate||{}).N), yT=n.y+yt, yB=yT-m.h; g+=R(X(n.x-m.b),Y(yT),X(n.x),Y(yB),HT)+T(X(n.x-m.b/2),Y(yB)+14,`คาน คสล. ${m.b}×${m.h}`,'middle'); }
       else if(m.type==='rcCol'){ g+=R(X(n.x-m.h),ya,X(n.x),yb,HT)+T(X(n.x-m.h)-4,yb-4,`เสา คสล. ${m.b}×${m.h}`,'end'); }
       else if(m.type==='stBeam'){ const xw=n.x-s.tw/2, f=(yy)=>R(X(xw-s.bf/2),Y(yy),X(xw+s.bf/2),Y(yy-s.tf),STL);
         g+=f(n.y+s.d/2)+f(n.y-s.d/2+s.tf)+R(X(n.x-s.tw),Y(n.y+s.d/2-s.tf),X(n.x),Y(n.y-s.d/2+s.tf),STL)+T(X(xw),Y(n.y-s.d/2)+14,`คานเหล็ก ${m.sec}`,'middle'); }
       else { g+=R(X(n.x-s.d),ya,X(n.x),yb,STL)+`<line x1="${X(n.x-s.tf)}" y1="${ya}" x2="${X(n.x-s.tf)}" y2="${yb}" stroke="#46586e"/><line x1="${X(n.x-s.d+s.tf)}" y1="${ya}" x2="${X(n.x-s.d+s.tf)}" y2="${yb}" stroke="#46586e"/>`+T(X(n.x-s.d)-4,yb-4,`เสาเหล็ก ${m.sec}`,'end'); }
-    } else {
-      if(m.type==='rcBeam'){ g+=R(X(n.x-m.b/2),Y(n.y),X(n.x+m.b/2),Y(n.y-m.h),HT)+T(X(n.x+m.b/2)+6,Y(n.y-m.h/2),`คาน คสล. ${m.b}×${m.h}`); }
-      else if(m.type==='rcCol'){ g+=R(X(n.x-m.b/2),Y(n.y),X(n.x+m.b/2),yb,HT)+T(X(n.x+m.b/2)+6,yb-6,`เสา คสล. ${m.b}×${m.h}`); }
-      else if(m.type==='stBeam'){ g+=R(X(n.x-s.bf/2),Y(n.y),X(n.x+s.bf/2),Y(n.y-s.tf),STL)+R(X(n.x-s.bf/2),Y(n.y-s.d+s.tf),X(n.x+s.bf/2),Y(n.y-s.d),STL)+R(X(n.x-s.tw/2),Y(n.y-s.tf),X(n.x+s.tw/2),Y(n.y-s.d+s.tf),STL)+T(X(n.x+s.bf/2)+6,Y(n.y-s.d/2),`คานเหล็ก ${m.sec}`); }
-      else { g+=R(X(n.x-s.d/2),Y(n.y),X(n.x+s.d/2),yb,STL)+`<line x1="${X(n.x-s.d/2+s.tf)}" y1="${Y(n.y)}" x2="${X(n.x-s.d/2+s.tf)}" y2="${yb}" stroke="#46586e"/><line x1="${X(n.x+s.d/2-s.tf)}" y1="${Y(n.y)}" x2="${X(n.x+s.d/2-s.tf)}" y2="${yb}" stroke="#46586e"/>`+T(X(n.x+s.d/2)+6,yb-6,`เสาเหล็ก ${m.sec}`); }
+    } else { const cl=pl.face==='ceil', Yf=cl?(v=>Y(2*n.y-v)):Y, ybf=cl?ya:yb;
+      if(m.type==='rcBeam'){ g+=R(X(n.x-m.b/2),Yf(n.y),X(n.x+m.b/2),Yf(n.y-m.h),HT)+T(X(n.x+m.b/2)+6,Yf(n.y-m.h/2),`คาน คสล. ${m.b}×${m.h}`); }
+      else if(m.type==='rcCol'){ g+=R(X(n.x-m.b/2),Yf(n.y),X(n.x+m.b/2),ybf,HT)+T(X(n.x+m.b/2)+6,ybf-6,`เสา คสล. ${m.b}×${m.h}`); }
+      else if(m.type==='stBeam'){ g+=R(X(n.x-s.bf/2),Yf(n.y),X(n.x+s.bf/2),Yf(n.y-s.tf),STL)+R(X(n.x-s.bf/2),Yf(n.y-s.d+s.tf),X(n.x+s.bf/2),Yf(n.y-s.d),STL)+R(X(n.x-s.tw/2),Yf(n.y-s.tf),X(n.x+s.tw/2),Yf(n.y-s.d+s.tf),STL)+T(X(n.x+s.bf/2)+6,Yf(n.y-s.d/2),`คานเหล็ก ${m.sec}`); }
+      else { g+=R(X(n.x-s.d/2),Yf(n.y),X(n.x+s.d/2),ybf,STL)+`<line x1="${X(n.x-s.d/2+s.tf)}" y1="${Yf(n.y)}" x2="${X(n.x-s.d/2+s.tf)}" y2="${ybf}" stroke="#46586e"/><line x1="${X(n.x+s.d/2-s.tf)}" y1="${Yf(n.y)}" x2="${X(n.x+s.d/2-s.tf)}" y2="${ybf}" stroke="#46586e"/>`+T(X(n.x+s.d/2)+6,ybf-6,`เสาเหล็ก ${m.sec}`); }
     } });
   return g;
 }
@@ -7155,7 +7552,7 @@ function mountEdit(k,patch){ const L=st.last; if(!L) return; const d=mountDraft(
 function mountInfo(k){ const L=st.last; if(!L) return ''; const p=(L.pcs||[])[k]; if(!p) return ''; const m=p.mnt; if(!isRC(m)) return 'ตรวจ Bolt ยึด'+SE.mountName(m)+' (AISC 360-22 J3)';
   const mc=SE.mountConcrete(m,p.face,p.pl,{ha:L.cfg.ha,cedge:L.cfg.cedge}), ca=SE.mountCa(mc,p.face,p.pl);
   return mc.h+'<br>'+(ca?ca.h+'<br>':'')+`→ หน้า Anchor: คอนกรีต <b>${mc.W.toFixed(1)} × ${mc.H.toFixed(1)} cm</b> · h<sub>a</sub> <b>${mc.ha} cm</b> · f'c <b>${p.pl.fc} ksc</b> · Anchor <b>${ca?ca.n:2*p.pl.nPerRow} ดอก</b>`; }
-function mountForm(k){ const L=st.last; if(!L) return ''; const pls=L.an.model.plates; if(!pls[k]) return ''; const m=mountDraft()[k], top=pls[k].face==='floor';
+function mountForm(k){ const L=st.last; if(!L) return ''; const pls=L.an.model.plates; if(!pls[k]) return ''; const m=mountDraft()[k], top=pls[k].face!=='wall';
   const T=SE.MOUNT_TYPES||{}, o=(v,t,sel)=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`;
   const f=(fl,lab,v,x)=>`<div class="field"><label>${lab}</label><input type="number" data-mte="${fl}" data-mtk="${k}" value="${v??''}" ${x||'step="1" min="1"'}></div>`;
   let fs=`<div class="field"><label>ชนิดโครงสร้างที่ยึด</label><select data-mte="type" data-mtk="${k}">${Object.keys(T).map(t=>o(t,SE.mountName({type:t}),m.type)).join('')}</select></div>`;
@@ -7169,7 +7566,7 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset||!t.
 function mpClose(){ const p=$('spMountPop'); if(p) p.hidden=true; document.body.classList.remove('spm-on'); }
 function mpField(f,lab,val,extra){ return `<div class="field"><label>${lab}</label><input type="number" data-mp-f="${f}" value="${val}" ${extra||'step="5" min="5"'}></div>`; }
 function mpRender(){
-  const pop=$('spMountPop'); if(!pop||!st.last) return; const L=st.last, k=st.mp.k, m=st.mp.d[k], pls=L.an.model.plates, T=SE.TEMPLATES[st.tpl], face=mpFace(k), top=face==='floor';
+  const pop=$('spMountPop'); if(!pop||!st.last) return; const L=st.last, k=st.mp.k, m=st.mp.d[k], pls=L.an.model.plates, T=SE.TEMPLATES[st.tpl], face=mpFace(k), top=face!=='wall';
   const tabs=pls.length>1?`<div class="spm-tabs">${pls.map((pl,i)=>`<button type="button" class="spm-tab${i===k?' on':''}" data-mp-k="${i}">จุด ${pl.node} — ${mountTxt(st.mp.d[i],L.cfg)}</button>`).join('')}</div>`:'';
   const types=MT_ORDER.map(t=>{ const D=SE.MOUNT_TYPES[t], nm=top&&t==='rcWall'?D.nTop:D.n;
     return `<button type="button" class="spm-type${m.type===t?' on':''}" data-mp-t="${t}">${mtIcon(t,top)}<b>${nm}</b><span>${D.rc?'Anchor · ACI 318-25 บทที่ 17':'Bolt · AISC 360-22 J3'}</span></button>`; }).join('');
@@ -7203,13 +7600,13 @@ function mpPreview(){
     out.innerHTML=`<b>→ ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17)</b><br>${mc.h}<br>${ca?ca.h+'<br>':''}คอนกรีตที่ส่งไปหน้า Anchor: <b>W ${mc.W.toFixed(1)} × H ${mc.H.toFixed(1)} cm</b> · h<sub>a</sub> <b>${mc.ha} cm</b> · f'c <b>${fcv} ksc</b> · แผ่น B ${pl.B} × N ${pl.N} cm · Anchor <b>${ca?ca.n:2*pl.nPerRow} ดอก</b>${cm<6*1.2?` <span class="sp-warn">⚠ c<sub>a,min</sub> ${cm.toFixed(1)} cm น้อย — Breakout/Side-face blowout ลดลงมาก</span>`:''}`; return; }
   const p=(L.pcs||[]).find(x=>x.idx===k)||(L.pcs||[])[0]; const sec=SE.SECTIONS[m.sec];
   if(!p||!sec){ out.innerHTML='—'; return; }
-  const r=SE.steelBoltCheck({Tb:Math.max(0,p.w.Tanc||0),Vb:Math.abs(p.w.Vanc||0),d:m.bd,grade:m.bg,tp:pl.tp,sec,type:m.type,pos:m.pos||(face==='floor'?'top':'side'),Fu:L.cfg.mat.Fu,pl});
+  const r=SE.steelBoltCheck({Tb:Math.max(0,p.w.Tanc||0),Vb:Math.abs(p.w.Vanc||0),d:m.bd,grade:m.bg,tp:pl.tp,sec,type:m.type,pos:m.pos||(face!=='wall'?'top':'side'),Fu:L.cfg.mat.Fu,pl});
   out.innerHTML=`<b>→ ตรวจ Bolt ยึด${SE.mountName(m)} (AISC 360-22 J3)</b> — แรงจากผลวิเคราะห์ล่าสุด T<sub>u</sub> ${f0(p.w.Tanc)} · V<sub>u</sub> ${f0(Math.abs(p.w.Vanc))} kg/ดอก (${p.w.combo.name})<br>`+
     r.steps.map(x=>`<div class="${x.ok?'ok':'ng'}">${x.ok?'✔':'✘'} ${x.t}: <b>${(x.h.match(/<b>([\d.]+)<\/b>\s*$/)||[])[1]||''}</b></div>`).join('')+`<div class="spm-tot ${r.ok?'ok':'ng'}">Ratio สูงสุด <b>${f3(r.ratio)}</b> ${r.ok?'✔ ผ่าน':'✘ ไม่ผ่าน'}</div>`;
 }
 /* รูปตัวอย่างจุดยึด (สเกลจริงย่อ) — แผ่น + Anchor/Bolt + ชิ้นส่วนรองรับ + ระยะ */
 function mpSvg(m,face,pl){
-  const s=SE.SECTIONS[m.sec]||{d:20,bf:10,tw:0.55,tf:0.8}, rc=isRC(m), top=face==='floor', tp=pl.tp, Lp=top?pl.N:pl.N; let g='';
+  const s=SE.SECTIONS[m.sec]||{d:20,bf:10,tw:0.55,tf:0.8}, rc=isRC(m), top=face!=='wall', tp=pl.tp, Lp=top?pl.N:pl.N; let g='';
   const W=300,Hh=230; let bw,bh; // ขนาดชิ้นส่วนรองรับในรูป (cm)
   if(m.type==='rcWall'){ bw=m.t||20; bh=Lp+2*(m.c||10); } else if(m.type==='rcBeam'){ bw=top?m.b:m.b; bh=top?m.h:m.h; } else if(m.type==='rcCol'){ bw=top?m.b:m.h; bh=Lp+40; } else if(m.type==='stBeam'){ bw=top?s.bf:s.bf; bh=s.d; } else { bw=top?s.d:s.d; bh=Lp+40; }
   const ytP=m.type==='rcBeam'&&!top?SE.beamYt(m,pl.N):bh/2, span=top?Math.max(bw,Lp)+10:bw+40, tall=top?bh+50:Math.max(2*Math.max(ytP,bh-ytP),Lp)+10, k=Math.min((W-70)/span,(Hh-50)/tall);
@@ -7260,7 +7657,7 @@ function mpApply(){
     if(m.type==='rcWall'){ if(i===0){ const ha=$('sp_ha'), ce=$('sp_cedge'); if(ha&&m.t>0) ha.value=m.t; if(ce&&m.c>=0) ce.value=m.c; } else { o.t=m.t; o.c=m.c; } }
     else if(isRC(m)){ o.b=m.b; o.h=m.h; if(m.type==='rcBeam'&&m.yt>0) o.yt=m.yt; } else { o.sec=m.sec; o.bd=m.bd; o.bg=m.bg; }
     if(isRC(m)&&m.fc>0) o.fc=+m.fc;   // v2.9.12 f'c รายจุด
-    if(!SE.TEMPLATES[st.tpl].mountPos||i>0) o.pos=(pls[i]||{}).face==='floor'?'top':'side'; return o; });
+    if(!SE.TEMPLATES[st.tpl].mountPos||i>0) o.pos=(pls[i]||{}).face!=='wall'?'top':'side'; return o; });
   setMounts(st.tpl,arr); mpClose(); relabelParams(); compute();
 }
 
@@ -7271,11 +7668,15 @@ function readCfg(){
   T.params.forEach(([k,,def,mn])=>{ p[k]=Math.max(mn??1,num('sp_p_'+k,def)); st.pvals[st.tpl+k]=p[k]; }); epSync();
   const secs={}; Object.keys(T.groups).forEach(g=>{ secs[g]=SE.orientSec(SE.SECTIONS[$('sp_s_'+g).value],axOf(g)); st.axes[st.tpl+g]=axOf(g); });
   const loads={}; document.querySelectorAll('.sp-ld').forEach(i=>{ (loads[i.dataset.k]=loads[i.dataset.k]||{})[i.dataset.c]=parseFloat(i.value)||0; });
-  const LP=window.SupportLoads?SupportLoads.part(st.tpl):{combos:SE.COMBOS,mloads:[],cases:SE.LOAD_CASES};
+  /* v2.10.0 อุปกรณ์รับท่อ: Guide → HF (ในระนาบ) · Sway → HE (Fpw/0.7) · Spring → D = max(W_cold, W_hot) · μN/F_a → F_z นอกระนาบ */
+  const dev=window.SupportPipe?SupportPipe.merge(st.tpl,devAll()[st.tpl]):null, AD=dev?SupportPipe.applyDevices(st.tpl,dev,loads,pwOf):{loads,info:{},sway:null};
+  Object.keys(loads).forEach(k=>delete loads[k]); Object.assign(loads,AD.loads);
+  const anyL=c=>Object.values(loads).some(q=>Math.abs(q[c]||0)>1e-9);
+  const LP=window.SupportLoads?SupportLoads.part(st.tpl,{E:anyL('HE'),W:anyL('HW')}):{combos:SE.COMBOS,mloads:[],cases:SE.LOAD_CASES};
   const fp=fpCfg(loads), combos=fp.on?LP.combos.concat([NF_COMBO]):LP.combos;
   const matKey=$('sp_mat').value, mat=SE.STEEL_MAT[matKey];
   const pmat=($('sp_pmat')||{}).value||'SS400 (มอก.1227 / JIS G3101)';
-  return {tpl:st.tpl,tplName:T.name,mounts:mountsOf(st.tpl),p,secs,loads,fp,combos,mloads:LP.mloads,cases:LP.cases,pmat,root:T.rootOpt?$('sp_root').value:T.rootDefault,mat,matKey,sw:$('sp_sw').value==='1',
+  return {tpl:st.tpl,tplName:T.name,mounts:mountsOf(st.tpl),p,secs,loads,fp,combos,dev,devInfo:AD.info,sway:AD.sway,mloads:LP.mloads,cases:LP.cases,pmat,root:T.rootOpt?$('sp_root').value:T.rootDefault,mat,matKey,sw:$('sp_sw').value==='1',
     method:SE.methodOf(($('sp_method')||{}).value||'ASD89'),aset:(($('sp_aset')||{}).value||'TH'),dlim:num('sp_dlim',180),K:num('sp_k',1),kLb:num('sp_lb',1),Cb:num('sp_cb',1),
     plate:{B:num('sp_pB',20),N:num('sp_pN',30),tp:num('sp_ptp',1.6),ed:num('sp_ped',5),ed2:num('sp_ped2',5),nPerRow:num('sp_pn',2)},
     plate2:{B:num('sp_qB',15),N:num('sp_qN',20),tp:num('sp_qtp',1.2),nPerRow:num('sp_qn',1)},
@@ -7316,6 +7717,7 @@ function deflChecks(cfg,an){
 function deflOne(cfg,an,S,cb){
   const out=[], p=cfg.p, t=cfg.tpl;
   const top6=t==='T6'&&SE.mountOf(cfg,0).pos==='top';
+  if(t==='T7'||t==='T9'||t==='T8') return deflNew(cfg,an,S,cb);
   const Larm = t==='T6'?SE.t6Geo(p,top6).L:(t==='T2'?p.L:(t==='T4'?p.L:(t==='T5'?Math.max(p.L1,p.L2):p.L1+p.L2)));
   const tip=an.model.loadNodes.P, d=S.disp[tip];
   // relative vertical deflection of arm tip (subtract support-point movement for floor types)
@@ -7330,6 +7732,14 @@ function deflOne(cfg,an,S,cb){
     out.push({name:'การเอียงตัวที่หัวเสา (จุด B)',val:ux,lim:l2,L:p.H,ok:ux<=l2,group:'post',h:`Δ = ${ux.toFixed(3)} cm ; Δ<sub>allow</sub> = H/${cfg.dlim} = ${p.H}/${cfg.dlim} = ${l2.toFixed(3)} cm`}); }
   return out;
 }
+/* v2.10.0 การแอ่นแบบ 7 (คาน Trapeze เทียบเส้นเชื่อมปลายเกลียว) · 9 (คาน Pipe rack เทียบหัวเสา + เสาเอียง) · 8 (การเซจุดยึดท่อ) */
+function deflNew(cfg,an,S,cb){ const out=[], p=cfg.p, t=cfg.tpl, D=S.disp, lim=L=>L/cfg.dlim;
+  if(t==='T8'){ const ux=Math.abs(D.P.ux), l=lim(p.H); out.push({name:'การเซทางข้างที่จุดยึดท่อ (จุด P)',val:ux,lim:l,L:p.H,ok:ux<=l,group:'brace',h:`Δ = ${ux.toFixed(3)} cm (${cb.name}) ; Δ<sub>allow</sub> = H/${cfg.dlim} = ${p.H}/${cfg.dlim} = ${l.toFixed(3)} cm`}); return out; }
+  const L=p.S, ends=t==='T7'?['B','C']:['B','C'], ya=D[ends[0]].uy, yb=D[ends[1]].uy, xs={B:0,C:L};
+  let w={v:-1,k:'P'}; Object.values(an.model.loadNodes).forEach(id=>{ const n=an.model.nodes.find(z=>z.id===id), base=ya+(yb-ya)*(n.x/L), v=Math.abs(D[id].uy-base); if(v>w.v) w={v,k:id}; });
+  out.push({name:`การโก่งตัวดิ่งคาน (จุด ${w.k} เทียบปลาย B–C)`,val:w.v,lim:lim(L),L,ok:w.v<=lim(L),group:'arm',h:`δ = ${w.v.toFixed(3)} cm (${cb.name}) ; δ<sub>allow</sub> = S/${cfg.dlim} = ${L}/${cfg.dlim} = ${lim(L).toFixed(3)} cm`});
+  if(t==='T9'){ const ux=Math.abs(D.B.ux), l=lim(p.H); out.push({name:'การเอียงตัวที่หัวเสา (จุด B)',val:ux,lim:l,L:p.H,ok:ux<=l,group:'post',h:`Δ = ${ux.toFixed(3)} cm ; Δ<sub>allow</sub> = H/${cfg.dlim} = ${p.H}/${cfg.dlim} = ${l.toFixed(3)} cm`}); }
+  return out; }
 /* v2.9.8 เปลี่ยนวิธีออกแบบ / ชุด Anchor → โหลดชุด Load Combination มาตรฐานของวิธีนั้นทันที แล้วคำนวณใหม่ทั้งหมด */
 function methodNote(){ const m=SE.methodOf(($('sp_method')||{}).value), a=($('sp_aset')||{}).value||'TH', D=SE.DESIGN_METHODS[m], A=SE.ANCHOR_SETS[a]||SE.ANCHOR_SETS.TH;
   const tg=$('spMethTag'); if(tg) tg.textContent='('+D.short+' · Anchor ACI 318-25 φ เต็ม 100%)';
@@ -7523,7 +7933,9 @@ function autoSections(cfg,log){
     an=runAll(cfg); const mcs=memberChecks(cfg,an), dfs=deflChecks(cfg,an); done=true;
     const bump=new Set();
     mcs.forEach(x=>{ if(!x.chk.ok) bump.add(x.m.group); });
-    dfs.forEach(d=>{ if(!d.ok){ bump.add(d.group==='post'&&cfg.secs.post?'post':'arm'); if(cfg.secs.post) bump.add('post'); } }); // floor types: post rotation adds to arm-tip deflection
+    dfs.forEach(d=>{ if(!d.ok){ const g0=lists[d.group]?d.group:(lists.arm?'arm':Object.keys(lists)[0]); bump.add(g0); if(cfg.secs.post) bump.add('post'); } });
+    /* v2.10.0 เกณฑ์เฉพาะแบบ: Trapeze S (NFPA) → คาน · l/r ค้ำยัน → ค้ำยัน · เสานอกระนาบ (Pipe rack) → เสา */
+    if(window.SupportPipe&&/^T[789]$/.test(cfg.tpl)) SupportPipe.tplChecks(cfg,an,{mcs}).forEach(x=>{ if(x.ok) return; if(/Trapeze/.test(x.label)) bump.add('arm'); else if(/Sway/.test(x.label)&&lists.brace) bump.add('brace'); else if(/Pipe rack/.test(x.label)&&cfg.root==='fix') bump.add('post'); }); // floor types: post rotation adds to arm-tip deflection
     if(bump.size){ done=false; let moved=false;
       bump.forEach(g=>{ const L=lists[g], i=L.indexOf(cfg.secs[g]); if(i<L.length-1){ cfg.secs[g]=L[i+1]; moved=true; } });
       if(!moved){ // arm maxed out → stiffen brace for deflection
@@ -7656,8 +8068,8 @@ function overlay(cfg,an,cid,o){
     if(Math.abs(R.Ry)>0.5) out.arrows.push({at:[n.x,n.y],d:[0,Math.sign(R.Ry)],len:L0*0.7,t:`R${id}y = ${fmtKg(Math.abs(R.Ry))} kg`,col:'#1a7f37',kind:'react',F:[0,R.Ry]});
     if(Math.abs(R.Mz||0)>50) out.labels.push({at:[n.x,n.y],t:`M${id} = ${(Math.abs(R.Mz)/100).toFixed(1)} kg-m ${R.Mz>0?'↺':'↻'}`,col:'#1a7f37'});
     /* v2.9.11 แรงที่โครงสร้างกระทำต่อแผ่น/Anchor (= −R) สีม่วง พร้อมบอก ดึงถอน/อัด/เฉือน */
-    const pd=(md.plates||[]).find(q=>q.node===id); if(pd&&o.anc!==false){ const wall=pd.face==='wall', Nn=wall?-R.Rx:-R.Ry, Vt=wall?-R.Ry:-R.Rx;
-      if(Math.abs(Nn)>0.5) out.arrows.push({at:[n.x,n.y],d:wall?[Math.sign(Nn),0]:[0,Math.sign(Nn)],len:L0*0.55,t:`บน Anchor ${id}: ${Nn>0?'ดึงถอน T':'อัด C'} ${fmtKg(Math.abs(Nn))} kg`,col:'#7b2cbf',kind:'anc',F:wall?[Nn,0]:[0,Nn]});
+    const pd=(md.plates||[]).find(q=>q.node===id); if(pd&&o.anc!==false){ const wall=pd.face==='wall', ceil=pd.face==='ceil', Nn=wall?-R.Rx:(ceil?R.Ry:-R.Ry), Vt=wall?-R.Ry:-R.Rx, Ny=ceil?-Nn:Nn;
+      if(Math.abs(Nn)>0.5) out.arrows.push({at:[n.x,n.y],d:wall?[Math.sign(Nn),0]:[0,Math.sign(Ny)],len:L0*0.55,t:`บน Anchor ${id}: ${Nn>0?'ดึงถอน T':'อัด C'} ${fmtKg(Math.abs(Nn))} kg`,col:'#7b2cbf',kind:'anc',F:wall?[Nn,0]:[0,Ny]});
       if(Math.abs(Vt)>0.5) out.arrows.push({at:[n.x,n.y],d:wall?[0,Math.sign(Vt)]:[Math.sign(Vt),0],len:L0*0.55,t:`เฉือนบน Anchor ${id}: V ${fmtKg(Math.abs(Vt))} kg`,col:'#7b2cbf',kind:'anc',F:wall?[0,Vt]:[Vt,0]}); } });
   const dk=o.dg;
   if(dk==='M'||dk==='V'||dk==='N'){ let mx=1e-9; md.members.forEach(m=>r.members[m.id].pts.forEach(p=>mx=Math.max(mx,Math.abs(p[dk])))); const amp=span*0.16/mx, sign=dk==='M'?-1:1;
@@ -7702,7 +8114,7 @@ function drawModel(cfg,an){
   const X=x=>pL+(x-x0)*sc+((Wd-pL-pR)-(x1-x0)*sc)/2, Y=y=>Hd-pad-(y-y0)*sc-((Hd-2*pad)-(y1-y0)*sc)/2;
   let g='<defs><marker id="spAr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c0392b"/></marker></defs>';
   // support surfaces
-  const wall=(md.plates[0]||{}).face!=='floor';
+  const wall=(md.plates[0]||{}).face==='wall';
   g+=mountSvg(cfg,md,X,Y,sc,x0,x1,y0,y1,wall);
   g='<defs><pattern id="spHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#9aa4b2" stroke-width="2"/></pattern></defs>'+g;
   const nd=id=>md.nodes.find(n=>n.id===id);
@@ -7752,9 +8164,9 @@ function drawModel(cfg,an){
       if(Math.abs(R.Rx)>0.5){ const rt=R.Rx>0; g+=`<line class="sp-rcarr" data-n="${id}" data-rx="${R.Rx.toFixed(2)}" x1="${rt?x-56:x+56}" y1="${y-14}" x2="${rt?x-8:x+8}" y2="${y-14}" stroke="#1a7f37" stroke-width="2.2" marker-end="url(#spArR)"/><text x="${rt?x-56:x+12}" y="${y-20}" class="sp-lbl" fill="#1a7f37">R${id}x = ${fmtKg(Math.abs(R.Rx))} kg</text>`; }
       if(Math.abs(R.Mz||0)>50) g+=`<text x="${x+18}" y="${y+18}" class="sp-lbl" fill="#1a7f37">M${id} = ${(Math.abs(R.Mz)/100).toFixed(1)} kg-m ${R.Mz>0?'↺':'↻'}</text>`;
       /* v2.9.11 แรงที่โครงสร้างกระทำต่อแผ่น/Anchor = −R (สีม่วง) — ชี้ออกจากผิวคอนกรีต = ดึงถอน · ชี้เข้าผิว = อัด */
-      const pd=(md.plates||[]).find(q=>q.node===id); if(pd){ const wall=pd.face==='wall', Nn=wall?-R.Rx:-R.Ry, Vt=wall?-R.Ry:-R.Rx, tx=Nn>0?'ดึงถอน T':'อัด C';
+      const pd=(md.plates||[]).find(q=>q.node===id); if(pd){ const wall=pd.face==='wall', ceil=pd.face==='ceil', Nn=wall?-R.Rx:(ceil?R.Ry:-R.Ry), Vt=wall?-R.Ry:-R.Rx, tx=Nn>0?'ดึงถอน T':'อัด C';
         if(Math.abs(Nn)>0.5){ if(wall){ const o2=Nn>0; g+=`<line class="sp-ancarr" data-n="${id}" data-nn="${Nn.toFixed(2)}" x1="${o2?x-44:x+52}" y1="${y+30}" x2="${o2?x+4:x+4}" y2="${y+30}" stroke="#7b2cbf" stroke-width="2.4" marker-end="url(#spArA)"/><text x="${x+8}" y="${y+44}" class="sp-lbl sp-anclbl" fill="#7b2cbf">บน Anchor ${id}: ${tx} ${fmtKg(Math.abs(Nn))} kg</text>`; }
-          else { const o2=Nn>0; g+=`<line class="sp-ancarr" data-n="${id}" data-nn="${Nn.toFixed(2)}" x1="${x-16}" y1="${o2?y+44:y-52}" x2="${x-16}" y2="${o2?y-4:y-4}" stroke="#7b2cbf" stroke-width="2.4" marker-end="url(#spArA)"/><text x="${x-20}" y="${y+58}" text-anchor="end" class="sp-lbl sp-anclbl" fill="#7b2cbf">บน Anchor ${id}: ${tx} ${fmtKg(Math.abs(Nn))} kg</text>`; } }
+          else { const o2=ceil?Nn<0:Nn>0; g+=`<line class="sp-ancarr" data-n="${id}" data-nn="${Nn.toFixed(2)}" x1="${x-16}" y1="${o2?y+44:y-52}" x2="${x-16}" y2="${o2?y-4:y-4}" stroke="#7b2cbf" stroke-width="2.4" marker-end="url(#spArA)"/><text x="${x-20}" y="${y+58}" text-anchor="end" class="sp-lbl sp-anclbl" fill="#7b2cbf">บน Anchor ${id}: ${tx} ${fmtKg(Math.abs(Nn))} kg</text>`; } }
         if(Math.abs(Vt)>0.5){ if(wall){ const dn=Vt<0; g+=`<line class="sp-ancarr" data-n="${id}" data-vt="${Vt.toFixed(2)}" x1="${x-8}" y1="${dn?y-46:y+46}" x2="${x-8}" y2="${dn?y-4:y+4}" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#spArA)"/><text x="${x-12}" y="${dn?y-50:y+60}" text-anchor="end" class="sp-lbl sp-anclbl" fill="#7b2cbf">เฉือนบน Anchor V ${fmtKg(Math.abs(Vt))} kg ${dn?'↓':'↑'}</text>`; }
           else { const lt=Vt<0; g+=`<line class="sp-ancarr" data-n="${id}" data-vt="${Vt.toFixed(2)}" x1="${lt?x+46:x-46}" y1="${y+10}" x2="${lt?x+4:x-4}" y2="${y+10}" stroke="#7b2cbf" stroke-width="2" stroke-dasharray="5,2" marker-end="url(#spArA)"/><text x="${x+8}" y="${y+24}" class="sp-lbl sp-anclbl" fill="#7b2cbf">เฉือนบน Anchor V ${fmtKg(Math.abs(Vt))} kg ${lt?'←':'→'}</text>`; } } } });
     g+=`<defs><marker id="spArA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7b2cbf"/></marker></defs><text x="8" y="14" class="sp-lbl sp-rcleg"><tspan fill="#1a7f37">━ R = แรงที่จุดยึดกระทำต่อโครงสร้าง</tspan><tspan fill="#7b2cbf"> · ━ −R = แรงที่กระทำต่อแผ่น/Anchor (ใช้ออกแบบ): ออกจากผิว = ดึงถอน, เข้าผิว = อัด</tspan></text>`; }
@@ -7785,7 +8197,15 @@ function drawModel(cfg,an){
       const Lbr=Math.hypot(q.xE,q.H), ang=Math.atan2(q.H,q.xE)/Math.PI*180;
       g+=`<text x="${X(q.xE/2)+10}" y="${Y(-q.H/2)-4}" class="sp-dim">ค้ำยัน ยาว ${Lbr.toFixed(1)} cm · ${ang.toFixed(1)}°</text>`;
       const pp=nd('P'); g+=`<line x1="${X(pp.x)}" y1="${Y(pp.y)+4}" x2="${X(pp.x)}" y2="${Y(pp.y)+16}" stroke="#5a6472" stroke-width="1.6"/><circle cx="${X(pp.x)}" cy="${Y(pp.y)+26}" r="10" fill="none" stroke="#c0392b" stroke-width="2"/><text x="${X(pp.x)+14}" y="${Y(pp.y)+30}" class="sp-dim">ท่อ ${esc6($('sp_pipe')?SE.pipeWeight($('sp_pipe').value).name:'6"')} (แขวนเกลียว)</text>`; }
-    md.members.forEach(m=>{ const a=nd(m.i),b=nd(m.j); if(m.id==='BC'&&cfg.tpl!=='T5'&&cfg.tpl!=='T4'&&cfg.tpl!=='T6') return; if(cfg.tpl==='T6'&&/^(AB|BA|CE|AE|PT|AC|BE)$/.test(m.id)) return; const e6=cfg.tpl==='T6'&&m.id==='EP', c6=e6&&nd((md.members.find(z=>z.group==='arm'&&z.j==='E')||{i:'C'}).i); g+=`<text x="${e6&&c6?(X(c6.x)+X(b.x))/2:(X(a.x)+X(b.x))/2+6}" y="${(Y(a.y)+Y(b.y))/2+(e6?34:16)}" class="sp-sec"${e6?' text-anchor="middle"':''}>${cfg.tpl==='T6'&&m.id==='EP'?'แขน '+(md.members.find(z=>z.group==='arm'&&z.j==='E')||{i:'C'}).i+'–P (หน้าตัดเดียวกัน): ':''}${m.sec.name}${axTag(m.sec)}</text>`; });
+    if(cfg.tpl==='T7'||cfg.tpl==='T9'){ const q=cfg.tpl==='T7'?SE.t7Geo(p):SE.t9Geo(p), yB=cfg.tpl==='T7'?-p.H:p.H, yd=cfg.tpl==='T7'?Y(yB)+44:Y(yB)-40, ks=cfg.tpl==='T7'?['a1','a2']:['a1','a2','a3'], xs=cfg.tpl==='T7'?[q.a1,q.a2]:q.a;
+      const ch=[0].concat(xs,[p.S]), o2=cfg.tpl==='T7'?26:-26; for(let i=0;i<ch.length-1;i++){ if(ch[i+1]-ch[i]>0.5) g+=dim(X(ch[i]),yd,X(ch[i+1]),yd,(ch[i+1]-ch[i]).toFixed(0)); }
+      g+=dim(X(0),yd+o2,X(p.S),yd+o2,'S = '+p.S+' cm ('+ks.map((k,i)=>k+' = '+(+xs[i]).toFixed(0)).join(', ')+')')+dim(X(p.S)+34,Y(0),X(p.S)+34,Y(yB),'H = '+p.H,[30,0]);
+      xs.forEach((x,i)=>{ const yy=cfg.tpl==='T7'?Y(yB)-14:Y(yB)-14; g+=`<circle cx="${X(x)}" cy="${yy}" r="10" fill="none" stroke="#c0392b" stroke-width="2"/><text x="${X(x)}" y="${yy-14}" text-anchor="middle" class="sp-dim">ท่อ ${i+1}</text>`; }); }
+    if(cfg.tpl==='T8'){ const th=Math.atan(p.Lb/p.H)*180/Math.PI;
+      g+=dim(X(0)-34,Y(0),X(0)-34,Y(-p.H),'H = '+p.H,[-26,0])+dim(X(0),Y(0)-30,X(p.Lb),Y(0)-30,'Lb = '+p.Lb+' cm')
+        +`<text x="${X(p.Lb/2)+8}" y="${Y(-p.H/2)}" class="sp-dim${th<30?' sp-ng':''}">ค้ำยัน ${Math.hypot(p.H,p.Lb).toFixed(1)} cm · θ = ${th.toFixed(1)}° จากแนวดิ่ง ${th>=30?'(≥ 30° ✔)':'(< 30° ✘)'}</text>`
+        +`<circle cx="${X(0)}" cy="${Y(-p.H)+16}" r="11" fill="none" stroke="#c0392b" stroke-width="2"/><text x="${X(0)+16}" y="${Y(-p.H)+20}" class="sp-dim">ท่อ (Clevis + Sway brace)</text>`; }
+    md.members.forEach(m=>{ const a=nd(m.i),b=nd(m.j); if((cfg.tpl==='T7'||cfg.tpl==='T9')&&/^(PQ|QC|QR|RC|DC)$/.test(m.id)) return; if(m.id==='BC'&&cfg.tpl!=='T5'&&cfg.tpl!=='T4'&&cfg.tpl!=='T6') return; if(cfg.tpl==='T6'&&/^(AB|BA|CE|AE|PT|AC|BE)$/.test(m.id)) return; const e6=cfg.tpl==='T6'&&m.id==='EP', c6=e6&&nd((md.members.find(z=>z.group==='arm'&&z.j==='E')||{i:'C'}).i); g+=`<text x="${e6&&c6?(X(c6.x)+X(b.x))/2:(X(a.x)+X(b.x))/2+6}" y="${(Y(a.y)+Y(b.y))/2+(e6?34:16)}" class="sp-sec"${e6?' text-anchor="middle"':''}>${cfg.tpl==='T6'&&m.id==='EP'?'แขน '+(md.members.find(z=>z.group==='arm'&&z.j==='E')||{i:'C'}).i+'–P (หน้าตัดเดียวกัน): ':''}${m.sec.name}${axTag(m.sec)}</text>`; });
   }
   // v2.5 แรงบน Member (แบบ ETABS) + เส้นคลิกเลือก Member เพื่อเปิดหน้าต่างป้อนแรง
   if(window.SupportLoads) g+=SupportLoads.svg(cfg,md,X,Y,st.combo);
@@ -7812,6 +8232,10 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   pcs.forEach(p=>{ if(p.sb) rows.push(['Bolt ยึด'+SE.mountName(p.mnt)+' จุด '+(p.node||'A'),`${2*p.pl.nPerRow}-${p.mnt.bd} · ${esc6(p.mnt.sec)}`,'AISC J3 · '+p.sb.combo.name,p.sb.ratio]); });
   pcs.forEach(p=>{ rows.push([p.label,`${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)} มม.`,'DG1 · '+p.w.combo.name,p.w.pc.ratio]); rows.push(['รอยเชื่อม '+p.label.replace('แผ่นยึดผนัง ','').replace('แผ่นฐานเสา (Base Plate) ',''),`Fillet ${(cfg.w*10).toFixed(0)} มม.`,'AISC J2.4',p.w.wc.ratio]); });
   pcs.forEach(p=>{ const r=p.pl.ad; if(r&&r.res&&isFinite(r.res.dcr)) rows.push([`Anchor ${p.label.replace('แผ่นยึดผนัง ','').replace('แผ่นฐานเสา (Base Plate) ','')} (แบบรอยต่อจากหน้า Anchor)`,`${r.n}-${esc6(r.size)} · h<sub>ef</sub> ${r.hef} cm`,'ACI 318-25 Ch.17 · '+esc6(r.res.lc||''),r.res.dcr]); });   // v2.9.11
+  /* v2.10.0 อุปกรณ์รับท่อ + เกณฑ์เฉพาะแบบ (NFPA Trapeze/Sway, Pipe rack นอกระนาบ) */
+  const dcs=window.SupportPipe?SupportPipe.devChecks(cfg,an,{ult:UB(cfg),pipeOf:k=>{ const o=ldtGet(k); return o.t!=='gen'?SE.pipeWeight(o.pipe,1,o.sch).name:($('sp_pipe')?SE.pipeWeight($('sp_pipe').value,1).name:null); }}).concat(SupportPipe.tplChecks(cfg,an,{mcs})):[];
+  st.last.dcs=dcs;
+  dcs.forEach(x=>rows.push([x.label,x.N!=null?`N<sub>u</sub> ${f0(x.N)} · H<sub>u</sub> ${f0(x.H)} kg`:'—',x.combo?'LRFD φ · '+x.combo:'NFPA 13 / AISC',x.ratio]));
   jcs.forEach(j=>rows.push([j.label,`${cfg.bolt.n}-${cfg.bolt.d}`+(j.type==='endplate'?` / t ${(cfg.bolt.tp*10).toFixed(0)} มม.`:''),'AISC J3 · '+j.chk.combo,j.chk.ratio]));
   const allOk=rows.every(r=>r[3]<=1+1e-9);
   const worst=rows.reduce((a,b)=>b[3]>a[3]?b:a,rows[0]);
@@ -7840,6 +8264,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
     <div class="sp-step"${p.sb?' hidden':''}><div class="sp-st">➜ แรงต่อ Anchor (ส่งไปตรวจ ACI 318-25 บทที่ 17)</div><div class="sp-sb">${p.w.pc.both?`แรงถอนทั้ง 2 แถว: แถวดึงมาก T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`:`แถวด้านดึง T<sub>u</sub> = ${f0(p.w.pc.Tu)} kg ÷ ${p.pl.nPerRow} ดอก`} = <b>${f0(p.w.Tanc)} kg/ดอก</b> ; เฉือน V<sub>u</sub> = ${f0(pf.V)} ÷ ${2*p.pl.nPerRow} = <b>${f0(p.w.Vanc)} kg/ดอก</b></div></div></details>`; });
   jcs.forEach(j=>{ d+=`<details><summary>จ. ${j.label} — ${okTag(j.chk.ok)} (${f3(j.chk.ratio)})</summary>${j.chk.Pu!==undefined?`<div class="sp-sb">แรงตามแกน Tie/ค้ำยัน P<sub>u</sub> = ${f0(j.chk.Pu)} kg (${j.chk.combo})</div>`:''}${stepsHtml(j.chk.steps)}</details>`; });
   d+=methodBlock(cfg)+`<p class="hint">อ้างอิง: ${METH(cfg)==='ASD89'?'AISC ASD 1989 9th Ed. (D1, E2, F1, F2, F3, F4, H1, H2, J2.5, J9, Table B5.1) · ':''}AISC 360-22 (D2, E3, B4.1, F2, F3, F7, G2, G4, H1, J2.4, J3.6, J3.7, J3.11, J8, App.8) · AISC Design Guide 1 (3rd Ed.) · ACI 318-25 บทที่ 17 (ตรวจ Anchor ในแท็บ Anchor) · ชุดผสมแรง: ${(SE.ANCHOR_SETS[cfg.aset]||SE.ANCHOR_SETS.TH).ref} — วิศวกรผู้ออกแบบต้องตรวจสอบรายละเอียดการต่อ ระยะขอบ Bolt (J3.4) และ Block Shear (J4.3) ประกอบ</p>`;
+  if(st.last.dcs&&st.last.dcs.length) d+=`<details open><summary>ฉ. อุปกรณ์รับท่อ / เกณฑ์ท่อดับเพลิง–ท่อสตีม (v2.10)</summary>${st.last.dcs.map(x=>`<div class="sp-step"><div class="sp-st">${x.label} — ${okTag(x.ok)} อัตราส่วน ${f3(x.ratio)}</div>${stepsHtml(x.steps.map(s=>({t:s.t,h:s.h,ok:s.ok})))}</div>`).join('')}</details>`;
   $('spDetail').innerHTML=d;
 }
 const ancCb=w=>{ const t=w.cT&&w.cT.name, v=w.cV&&w.cV.name; return !t?(w.combo&&w.combo.name)||'':(t===v?t:'T: '+t+' · V: '+v); };
@@ -8053,7 +8478,7 @@ function init(){
     const d3=e.target.closest('.sp-d3'); if(d3){ st.d3.dg=d3.dataset.d3; if(st.last) draw3D(st.last.cfg,st.last.an); return; }
     const d=e.target.closest('.sp-dg'); if(d){ st.diag=d.dataset.dg; document.querySelectorAll('.sp-dg').forEach(b=>b.classList.toggle('active',b===d)); if(st.last) drawModel(st.last.cfg,st.last.an); return; }
   });
-  const onChange=e=>{ e.stopPropagation(); ldtOn(e);
+  const onChange=e=>{ e.stopPropagation(); ldtOn(e); if(devOn(e)){ schedule(); return; }
     if(e.target.classList.contains('sp-type')){ fillSecSel(e.target.dataset.g); axVis(e.target.dataset.g); }
     if(e.target.id==='sp_mat'||e.target.id==='sp_pmat'||e.target.id==='sp_ptp') updMat();
     if(e.target.id==='sp_fcp'&&e.target.value){ $('sp_fc').value=e.target.value; }
@@ -8076,7 +8501,88 @@ function init(){
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={dirRows,dirHtml,overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,loadPlate:i=>loadPlate(i),mountEdit,mountForm,mountInfo,mountClose:mpClose,mountsOf,setMounts,mountTxt,ancRec,setAncRec,ancAll,adHtml:(p,cfg)=>adHtml(p,cfg),init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={icon:k=>icon(k),setTpl:k=>{ if(!SE.TEMPLATES[k]) return; const f=st.tpl; st.tpl=k; tplSwitch(f,k); buildTplInputs(); setModeUI(); updMat(); compute(); },devCur:()=>devCur(),dirRows,dirHtml,overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,loadPlate:i=>loadPlate(i),mountEdit,mountForm,mountInfo,mountClose:mpClose,mountsOf,setMounts,mountTxt,ancRec,setAncRec,ancAll,adHtml:(p,cfg)=>adHtml(p,cfg),init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+})();
+
+</script>
+<script>
+/* v2.10.0 หน้าเลือกรูปแบบ Support (Gallery) — แสดงเมื่อเปิดโปรแกรม
+   ขั้นที่ 1 เลือกกลุ่มงาน → ขั้นที่ 2 การ์ดแบบย่อย (คลิกเลือก · ดับเบิลคลิก = เข้าหน้าออกแบบ Support ทันที)
+   ปิดการแสดงอัตโนมัติได้ (localStorage 'spGalSkip') · เปิดซ้ำได้จากปุ่ม 🖼️ ในแถบแท็บ */
+(function(){
+const $=id=>document.getElementById(id);
+const USE={
+  T1:'แขนยื่นยึดผนัง + Tie ด้านบน — ท่อ/รางสายไฟริมผนัง ระยะยื่นปานกลาง',
+  T2:'แขนยื่นยึดผนังอย่างเดียว — น้ำหนักน้อย ระยะยื่นสั้น',
+  T3:'แขนยื่น + ค้ำยันล่าง (Knee brace) — ระยะยื่นยาว/น้ำหนักมาก',
+  T4:'เสาตั้งพื้น + แขนยื่นรูป Γ — ท่อเดินบนพื้น/หลังคา',
+  T5:'เสาตั้งพื้นรูป T แขนสองข้าง — ท่อสองแนวบนเสาเดียว',
+  T6:'ท่อดับเพลิง: เสาสั้นยึดข้างคาน คสล.',
+  T7:'Trapeze hanger แขวนใต้พื้น/ท้องคาน — ท่อดับเพลิงหลายเส้น (NFPA 13 §17.4)',
+  T8:'Sway brace แขวน + ค้ำยันเฉียง — ต้านแผ่นดินไหวท่อดับเพลิง (NFPA 13 §18.5)',
+  T9:'Pipe rack รูป ∏ บนพื้น — ท่อสตีม/ท่อร้อน มี Shoe · PTFE · Guide · Stop (MSS SP-58)'
+};
+const SKIP='spGalSkip';
+let grp=null, sel=null;
+function css(){ if($('spGalCss')) return; const s=document.createElement('style'); s.id='spGalCss'; s.textContent=`
+#spGallery{position:fixed;inset:0;z-index:9000;background:rgba(11,37,69,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+#spGallery .sg-box{background:#fff;color:#1b2430;border-radius:14px;max-width:1040px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:16px 18px}
+#spGallery .sg-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#spGallery .sg-hd h2{margin:0;font-size:20px;flex:1;color:#0B2545}
+#spGallery .sg-step{font-size:13px;color:#5a6472;margin:0 0 10px}
+#spGallery .sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+#spGallery .sg-card{border:2px solid #d6dde6;border-radius:12px;padding:10px;cursor:pointer;background:#f8fafc;text-align:left;font:inherit;color:inherit;transition:.15s}
+#spGallery .sg-card:hover{border-color:#C69214;background:#fffaf0}
+#spGallery .sg-card.on{border-color:#0B2545;background:#eef4fb;box-shadow:0 0 0 3px rgba(198,146,20,.35)}
+#spGallery .sg-card svg{width:100%;height:auto;max-height:120px;display:block;background:#fff;border-radius:8px}
+#spGallery .sg-card b{display:block;margin:6px 0 2px;font-size:14px}
+#spGallery .sg-card small{color:#5a6472;font-size:12px;line-height:1.35;display:block}
+#spGallery .sg-g{font-size:40px;line-height:1}
+#spGallery .sg-mini{display:flex;gap:4px;margin-top:8px}#spGallery .sg-mini svg{width:33%;max-height:56px}
+#spGallery .sg-ft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#spGallery .sg-ft label{font-size:13px;color:#5a6472;flex:1}
+#spGallery button.sg-b{border:1px solid #0B2545;background:#fff;color:#0B2545;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit}
+#spGallery button.sg-b.pri{background:#0B2545;color:#fff}
+#spGallery button.sg-b:disabled{opacity:.45;cursor:default}
+@media (prefers-color-scheme:dark){#spGallery .sg-box{background:#1b2430;color:#e8edf3}#spGallery .sg-card{background:#243041;border-color:#3a4a60}#spGallery .sg-card.on{background:#2c3e57}#spGallery .sg-hd h2{color:#f0c25a}}`; document.head.appendChild(s); }
+const SE=()=>window.SupportEngine||{}, T=()=>SE().TEMPLATES||{}, G=()=>SE().TPL_GROUPS||[{k:'gen',n:'ทั้งหมด',ic:'🏗️'}];
+const ic=k=>window.SupportUI&&SupportUI.icon?SupportUI.icon(k):'';
+const keysOf=g=>Object.keys(T()).filter(k=>(T()[k].grp||'gen')===g);
+function render(){ const box=$('spGallery'); if(!box) return; const b=box.querySelector('.sg-body'), st=box.querySelector('.sg-step'), back=$('sgBack'), go=$('sgGo');
+  if(!grp){ st.textContent='ขั้นที่ 1/2 — เลือกกลุ่มงาน (คลิกการ์ดกลุ่ม)';
+    b.innerHTML=`<div class="sg-grid">${G().map(g=>{ const ks=keysOf(g.k); return `<button type="button" class="sg-card" data-grp="${g.k}"><span class="sg-g">${g.ic}</span><b>${g.n}</b><small>${ks.length} แบบ: ${ks.map(k=>k.replace('T','แบบ ')).join(' · ')}</small><div class="sg-mini">${ks.slice(0,3).map(ic).join('')}</div></button>`; }).join('')}</div>`;
+    back.style.display='none'; go.disabled=true; return; }
+  const g=G().find(x=>x.k===grp)||{n:''}; st.textContent=`ขั้นที่ 2/2 — ${g.ic||''} ${g.n}: คลิกเลือกแบบ แล้วกด "เข้าออกแบบ" หรือ ดับเบิลคลิกการ์ดเพื่อเข้าหน้าออกแบบ Support ทันที`;
+  b.innerHTML=`<div class="sg-grid">${keysOf(grp).map(k=>`<button type="button" class="sg-card${sel===k?' on':''}" data-tpl="${k}">${ic(k)}<b>${T()[k].name}</b><small>${USE[k]||''}</small></button>`).join('')}</div>`;
+  back.style.display=''; go.disabled=!sel; }
+function open(){ css(); let box=$('spGallery'); grp=null; sel=null;
+  if(!box){ box=document.createElement('div'); box.id='spGallery'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','เลือกรูปแบบ Support');
+    box.innerHTML=`<div class="sg-box"><div class="sg-hd"><h2>🖼️ เลือกรูปแบบ Support</h2><button type="button" class="sg-b" id="sgAnchor">⚓ ไปหน้า Anchor</button><button type="button" class="sg-b" id="sgClose" title="ปิด">✕</button></div><p class="sg-step"></p><div class="sg-body"></div>
+      <div class="sg-ft"><label><input type="checkbox" id="sgSkip"> ไม่ต้องแสดงหน้านี้อัตโนมัติเมื่อเปิดโปรแกรม (เปิดได้จากปุ่ม 🖼️ เลือกแบบ)</label><button type="button" class="sg-b" id="sgBack">← กลับไปเลือกกลุ่ม</button><button type="button" class="sg-b pri" id="sgGo">เข้าออกแบบ ➜</button></div></div>`;
+    document.body.appendChild(box);
+    box.addEventListener('click',e=>{ if(e.target===box){ close(); return; }
+      const gc=e.target.closest('[data-grp]'); if(gc){ grp=gc.dataset.grp; sel=null; render(); return; }
+      const tc=e.target.closest('[data-tpl]'); if(tc){ sel=tc.dataset.tpl; box.querySelectorAll('[data-tpl]').forEach(x=>x.classList.toggle('on',x===tc)); $('sgGo').disabled=false; return; }
+      if(e.target.closest('#sgBack')){ grp=null; sel=null; render(); return; }
+      if(e.target.closest('#sgGo')&&sel){ pick(sel); return; }
+      if(e.target.closest('#sgClose')){ close(); return; }
+      if(e.target.closest('#sgAnchor')){ close(); if(window.showAppTab) showAppTab('anchor'); } });
+    box.addEventListener('dblclick',e=>{ const tc=e.target.closest('[data-tpl]'); if(tc) pick(tc.dataset.tpl); });
+    box.addEventListener('change',e=>{ if(e.target.id==='sgSkip') try{ localStorage.setItem(SKIP,e.target.checked?'1':''); }catch(_){ } });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('spGallery')&&$('spGallery').style.display!=='none') close(); }); }
+  try{ $('sgSkip').checked=localStorage.getItem(SKIP)==='1'; }catch(_){ }
+  box.style.display='flex'; render(); }
+function close(){ const b=$('spGallery'); if(b) b.style.display='none'; }
+function pick(k){ close(); if(window.showAppTab) showAppTab('support'); if(window.SupportUI&&SupportUI.setTpl) SupportUI.setTpl(k);
+  const a=$('supportApp'); if(a&&a.scrollIntoView) try{ a.scrollIntoView({block:'start'}); }catch(_){ } }
+function tabBtn(){ if($('sgTabBtn')) return; const t=document.querySelector('.app-tab[data-tab="support"]'); if(!t) return;
+  const b=document.createElement('button'); b.type='button'; b.id='sgTabBtn'; b.className='app-tab'; b.textContent='🖼️ เลือกแบบ Support'; b.onclick=open; t.parentNode.appendChild(b); }
+function auto(){ tabBtn();
+  const test=window.__SP_DEMO_LOADS||/jsdom/i.test(navigator.userAgent||''); let skip=false; try{ skip=localStorage.getItem(SKIP)==='1'; }catch(_){ }
+  const q=/[?&]gallery=1/.test(location.search||'');
+  if(q||(!test&&!skip)) open(); }
+window.SupportGallery={open,close,pick,keysOf,USE};
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',auto); else setTimeout(auto,0);
 })();
 
 </script>
@@ -8118,10 +8624,11 @@ const MLs=()=>(S.ml[tpl]=S.ml[tpl]||[]);
 const caseOf=id=>S.cases.find(c=>c.id===id);
 
 /* ---------------- part for analysis ---------------- */
-function part(t){
+function part(t,ext){
   tpl=t||tpl;
   const ml=(S.ml[tpl]||[]).filter(m=>caseOf(m.case)&&(+m.val||0)!==0);
-  const has=k=>ml.some(m=>m.case===k);
+  /* v2.10.0 แรงจุดแบบ E (Sway Fpw) / W ที่จุดรับท่อ เปิดชุดผสมที่มี E/W ด้วย */
+  const has=k=>ml.some(m=>m.case===k)||!!(ext&&ext[k]);
   let combos=SE.expandCombos(S.combos,{cases:S.cases,hasLoad:has,rev:S.rev});
   // ต้องมีชุดกำลังประลัยและชุดใช้งานอย่างน้อยอย่างละ 1 ชุด
   if(!combos.some(c=>c.ult)) combos.unshift(...SE.expandCombos([{id:'U2',f:{D:1.2,L:1.6},type:'ult',ref:'ASCE 7 2.3.1(2) (เติมให้อัตโนมัติ)'}],{cases:S.cases}));
@@ -12659,7 +13166,7 @@ const TREE={
   {id:'load',t:'น้ำหนักและแรงกระทำ',main:1,kids:[{id:'load-case',t:'Load Case และน้ำหนักที่จุด',src:'s'},{id:'load-combo',t:'Load Combination',src:'s'},{id:'load-member',t:'แรงบน Member',src:'s'},{id:'load-wt',t:'น้ำหนักโครงสร้าง (Self weight)'},{id:'load-anc',t:'แรงที่ Anchor (Load Case)',src:'a'}]},
   {id:'fig',t:'รูปแบบจำลอง',main:1,kids:[{id:'fig-2d',t:'รูป 2D แบบจำลอง (รูปด้าน · ระยะ · เบอร์)'},{id:'fig-3d',t:'รูป 3D แรเงา'},{id:'fig-diag',t:'แผนภาพผลวิเคราะห์ (ตามที่แสดงบนจอ)',src:'s'}]},
   {id:'ana',t:'ผลการวิเคราะห์โครงสร้าง',main:1,src:'s',kids:[{id:'ana-react',t:'แรงปฏิกิริยาที่จุดรองรับ'},{id:'ana-force',t:'แรงภายในสูงสุดของ Member'},{id:'ana-cmb',t:'ตารางสรุปแรงออกแบบ × Load Combination'},{id:'ana-plf',t:'แรงที่แผ่นยึด / Anchor ทุก Combination'},{id:'ana-diag',t:'แผนภาพ G · D · M · V · N ทุก Combination'},{id:'ana-defl',t:'การโก่งตัว'}]},
-  {id:'des',t:'ผลการออกแบบ Support (AISC 360-22)',main:1,src:'s',kids:[{id:'des-mem',t:'Member (แรงดึง · อัด · ดัด · เฉือน · แรงร่วม)'},{id:'des-plate',t:'แผ่นยึด (Base / Wall plate)'},{id:'des-joint',t:'จุดต่อ (Bolt · Gusset · รอยเชื่อม)'}]},
+  {id:'des',t:'ผลการออกแบบ Support (AISC 360-22)',main:1,src:'s',kids:[{id:'des-mem',t:'Member (แรงดึง · อัด · ดัด · เฉือน · แรงร่วม)'},{id:'des-plate',t:'แผ่นยึด (Base / Wall plate)'},{id:'des-joint',t:'จุดต่อ (Bolt · Gusset · รอยเชื่อม)'},{id:'des-dev',t:'อุปกรณ์รับท่อ · เกณฑ์ NFPA 13 / MSS SP-58 (v2.10)'}]},
   {id:'anc',t:'ผลการออกแบบ Anchor (ACI 318-25 บทที่ 17)',main:1,src:'a',kids:[{id:'anc-in',t:'ข้อมูลออกแบบ Anchor'},{id:'anc-fig',t:'ผังแปลน Anchor 2D'},{id:'anc-res',t:'ผลตรวจทุก Load Case · เปรียบเทียบโหมด'},{id:'anc-detail',t:'รายการคำนวณ (สมการ + แทนค่า)'}]},
   {id:'con',t:'แบบขยายจุดต่อ — รายการคำนวณทีละเบอร์',main:1,kids:[{id:'con-geo',t:'ข้อมูลจุดต่อ (ขนาด · Anchor · คอนกรีต · พิกัด)'},{id:'con-fig',t:'รูปขยายจุดต่อ'},{id:'con-dir',t:'ทิศแรง Reaction → แรงบน Anchor',src:'s'},{id:'con-pl',t:'ตรวจแผ่นยึด · รอยเชื่อม · Bolt (AISC)'},{id:'con-anc',t:'Anchor ACI 318-25 บทที่ 17 (สมการ + แทนค่าเต็ม)'}]},
   {id:'sum',t:'สรุปผลการออกแบบ',main:1},
@@ -12672,7 +13179,7 @@ const TREE={
   {id:'s5',t:'แผ่นที่ 5 รูป 3D แรเงา (Isometric)'}],
  boq:[
   {id:'b-mem',t:'1. งานเหล็กรูปพรรณ (Member)'},{id:'b-pl',t:'2. งานแผ่นเหล็ก'},{id:'b-anc',t:'3. Anchor / พุก'},
-  {id:'b-bolt',t:'4. Bolt จุดต่อ'},{id:'b-weld',t:'5. งานเชื่อม'},{id:'b-paint',t:'6. งานสีกันสนิม'},{id:'b-grout',t:'7. ปูนเกราต์ (Non-shrink)'},{id:'b-lab',t:'8. ค่าแรงติดตั้ง'}]};
+  {id:'b-bolt',t:'4. Bolt จุดต่อ'},{id:'b-weld',t:'5. งานเชื่อม'},{id:'b-paint',t:'6. งานสีกันสนิม'},{id:'b-grout',t:'7. ปูนเกราต์ (Non-shrink)'},{id:'b-dev',t:'9. อุปกรณ์รับท่อ (Pipe attachments)'},{id:'b-lab',t:'8. ค่าแรงติดตั้ง'}]};
 const MODES=[['calc','📑','รายการคำนวณ'],['dwg','📐','แบบก่อสร้าง'],['boq','💰','BOQ ปริมาณวัสดุ']];
 const isOn=(id)=>!S[S.mode].off[id];
 
@@ -12699,7 +13206,9 @@ function secPerim(s){ if(!s) return 0; if(s.type==='H') return 2*s.d+4*s.bf-2*s.
 const GRP={arm:'แขนยื่น',post:'เสา',brace:'ค้ำยัน / Tie',beam:'คาน'};
 /* รายการชิ้นส่วนพร้อมเบอร์ (Mark) — ใช้ร่วมกันทั้งรายการคำนวณ แบบ และ BOQ */
 function parts(c){
-  const P={mem:[],pl:[],anc:[],bolt:[],weld:[],grout:[]}, L=c.L, A=c.A;
+  const P={mem:[],pl:[],anc:[],bolt:[],weld:[],grout:[],dev:[]}, L=c.L, A=c.A;
+  /* v2.10 อุปกรณ์รับท่อ (Hanger · U-bolt · Shoe · PTFE · Guide · Stop · Spring) */
+  if(L&&L.cfg&&L.cfg.dev&&window.SupportPipe) P.dev=SupportPipe.boq(L.cfg);
   if(L){ const md=L.an.model, map={};
     md.members.forEach(m=>{ const k=m.sec.name; if(!map[k]){ map[k]={mark:'M'+(P.mem.length+1),sec:m.sec,name:k,ids:[],grp:[],len:0,lens:[]}; P.mem.push(map[k]); }
       const L1=memLen(md,m); map[k].ids.push(m.id); map[k].lens.push(L1); map[k].len+=L1; if(map[k].grp.indexOf(GRP[m.group]||m.group)<0) map[k].grp.push(GRP[m.group]||m.group); });
@@ -12718,7 +13227,7 @@ function parts(c){
     const cfg=L.cfg; if(cfg.bolt&&(L.jcs||[]).length){ const nj=(L.jcs||[]).length; P.bolt.push({mark:'B1',d:cfg.bolt.d,grade:cfg.bolt.grade||'',n:(cfg.bolt.n||2)*nj,tp:cfg.bolt.tp,joints:nj,labels:L.jcs.map(j=>j.label)});
       L.jcs.forEach((j,i)=>{ if(j.type==='gusset'){ const g=cfg.bolt.geo&&cfg.bolt.geo.H?cfg.bolt.geo:null; const Bg=g&&g.B||15, Hg=g&&g.H||15; P.pl.push({mark:'GP'+(i+1),B:Bg,N:Hg,tp:cfg.bolt.tp,n:1,nb:cfg.bolt.n||2,gusset:true,est:!(g),labels:[j.label+(g?'':' (ขนาดประมาณ — ตรวจตามแบบขยายจุดต่อ)')],wt1:Bg*Hg*cfg.bolt.tp*STEEL_RHO,wt:Bg*Hg*cfg.bolt.tp*STEEL_RHO}); } }); }
     /* v2.9.3 Bolt ยึดแผ่นเข้ากับคาน/เสาเหล็ก (จุดยึดเหล็ก) */
-    P.pl.filter(x=>x.steel).forEach((x,i)=>{ const s2=(c.SE.SECTIONS||{})[x.mnt.sec]||{}, ts=x.mnt.type==='stBeam'&&x.face!=='floor'?(s2.tw||0.6):(s2.tf||1); P.bolt.push({mark:'B'+(P.bolt.length+1),d:x.mnt.bd,grade:x.mnt.bg||'',n:x.nb*x.n,tp:x.tp,len:x.tp+ts+2.5*dia(x.mnt.bd),labels:[x.mark+' → '+(c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec],mount:true}); });
+    P.pl.filter(x=>x.steel).forEach((x,i)=>{ const s2=(c.SE.SECTIONS||{})[x.mnt.sec]||{}, ts=x.mnt.type==='stBeam'&&x.face==='wall'?(s2.tw||0.6):(s2.tf||1); P.bolt.push({mark:'B'+(P.bolt.length+1),d:x.mnt.bd,grade:x.mnt.bg||'',n:x.nb*x.n,tp:x.tp,len:x.tp+ts+2.5*dia(x.mnt.bd),labels:[x.mark+' → '+(c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec],mount:true}); });
     const w=cfg.w||0.3; let wl=0; (L.pcs||[]).forEach(p=>{ wl+=secPerim(p.sec); }); if(wl) P.weld.push({mark:'W1',size:w,len:wl,elec:'E70XX',where:'Member ↔ แผ่นยึด (ทุกด้านรอบหน้าตัด)'});
     P.pl.filter(x=>x.face==='floor'&&!x.steel).forEach(x=>P.grout.push({mark:'G-'+x.mark,area:x.B*x.N*x.n,th:2.5}));
   } else if(A){
@@ -12740,7 +13249,7 @@ function secName(s){ return s?s.name:'-'; }
 
 /* ---------------- รูป 2D (รูปด้าน) แบบมีสเกลจริง ---------------- */
 /* k = cm (model) ต่อ 1 mm บนกระดาษ = scale/10 · ข้อความ/ลูกศรคงขนาดบนกระดาษ */
-function bboxS(c,k){ const mg=Math.max(30,(k||1)*26); const md=c.L.an.model, xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y); const wall=((md.plates||[])[0]||{}).face!=='floor';
+function bboxS(c,k){ const mg=Math.max(30,(k||1)*26); const md=c.L.an.model, xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y); const wall=((md.plates||[])[0]||{}).face==='wall';
   const mb=window.SupportUI&&SupportUI.mountBox?SupportUI.mountBox(c.L.cfg,md):null; if(mb){ xs.push(mb[0]-(wall?26:0),mb[2]+(wall?0:26)); ys.push(mb[1]-4,mb[3]); }
   const x0=Math.min(...xs,wall?-25:Infinity), x1=Math.max(...xs), y0=Math.min(...ys,wall?Infinity:-20), y1=Math.max(...ys);
   return {x0:x0-mg,x1:x1+mg,y0:y0-mg,y1:y1+mg,wall}; }
@@ -12755,7 +13264,7 @@ function hatch(x0,y0,x1,y1,k){ let g=`<rect x="${x0}" y="${y0}" width="${x1-x0}"
 function mountDoc(c,B,Y,k){ const md=c.L.an.model, cfg=c.L.cfg, SE=c.SE; let g='', strip=false; const nd=id=>md.nodes.find(n=>n.id===id);
   const ST=(x0,y0,x1,y1)=>`<rect x="${Math.min(x0,x1)}" y="${Math.min(y0,y1)}" width="${Math.abs(x1-x0)}" height="${Math.abs(y1-y0)}" class="dc-stl" fill="#dde4ec" stroke="#333"/>`, H=(x0,y0,x1,y1)=>hatch(Math.min(x0,x1),Math.min(y0,y1),Math.max(x0,x1),Math.max(y0,y1),k);
   const T=(x,y,t,an)=>`<text x="${x}" y="${y}" font-size="${2.4*k}"${an?` text-anchor="${an}"`:''}>${esc(t)}</text>`;
-  (md.plates||[]).forEach((pl,i)=>{ const m=pl.mnt||(SE.mountOf?SE.mountOf(cfg,i):{type:'rcWall'}), n=nd(pl.node); if(!n) return; const s=(SE.SECTIONS||{})[m.sec]||{}, wall=pl.face!=='floor';
+  (md.plates||[]).forEach((pl,i)=>{ const m=pl.mnt||(SE.mountOf?SE.mountOf(cfg,i):{type:'rcWall'}), n=nd(pl.node); if(!n) return; const s=(SE.SECTIONS||{})[m.sec]||{}, wall=pl.face==='wall';
     if(m.type==='rcWall'){ if(!strip){ strip=true; g+=wall?hatch(-18,Y(B.y1-10),0,Y(B.y0+10),k):hatch(B.x0+10,Y(0),B.x1-10,Y(-15),k); } return; }
     if(wall){ if(m.type==='rcBeam'){ const yt=SE.beamYt?SE.beamYt(m,(cfg.plate||{}).N):m.h/2; g+=H(n.x-m.b,Y(n.y+yt),n.x,Y(n.y+yt-m.h))+T(n.x-m.b-1*k,Y(n.y+yt-m.h)+4*k,`คาน คสล. ${m.b}×${m.h} cm`,'end'); }
       else if(m.type==='rcCol') g+=H(n.x-m.h,Y(B.y1-10),n.x,Y(B.y0+10))+T(n.x-m.h-1*k,Y(B.y0+10)+4*k,`เสา คสล. ${m.b}×${m.h} cm`,'end');
@@ -12774,7 +13283,7 @@ function elevSvg(c,scale,opt){
   g+=mountDoc(c,B,Y,k);
   // แผ่นยึด + Anchor (จุดยึดเหล็ก = Bolt + น็อตทั้งสองด้าน)
   (c.L.pcs||[]).forEach(p=>{ const n=p.at||nd(p.node); if(!n) return; const pl=p.pl, pm=(P.pl.find(x=>x.pcs&&x.pcs.indexOf(p)>=0)||{}).mark;
-    const sb=p.sb&&p.mnt, s2=sb?((c.SE.SECTIONS||{})[p.mnt.sec]||{}):null, ts=sb?(p.mnt.type==='stBeam'&&p.face!=='floor'?s2.tw:s2.tf)||1:0, db=sb?dia(p.mnt.bd):0;
+    const sb=p.sb&&p.mnt, s2=sb?((c.SE.SECTIONS||{})[p.mnt.sec]||{}):null, ts=sb?(p.mnt.type==='stBeam'&&p.face==='wall'?s2.tw:s2.tf)||1:0, db=sb?dia(p.mnt.bd):0;
     if(sb){ if(p.face==='wall'){ g+=`<rect x="0" y="${Y(n.y+pl.N/2)}" width="${pl.tp}" height="${pl.N}" class="dc-pl"/>`; [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ g+=`<line x1="${-ts-1.5*db}" y1="${Y(n.y+z)}" x2="${pl.tp+1.5*db}" y2="${Y(n.y+z)}" class="dc-anc" stroke-width="${db}"/><rect x="${pl.tp}" y="${Y(n.y+z)-db}" width="${0.8*db}" height="${2*db}" class="dc-nut"/><rect x="${-ts-0.8*db}" y="${Y(n.y+z)-db}" width="${0.8*db}" height="${2*db}" class="dc-nut"/>`; }); }
       else { g+=`<rect x="${n.x-pl.N/2}" y="${Y(pl.tp)}" width="${pl.N}" height="${pl.tp}" class="dc-pl"/>`; [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ g+=`<line x1="${n.x+z}" y1="${Y(-ts-1.5*db)}" x2="${n.x+z}" y2="${Y(pl.tp+1.5*db)}" class="dc-anc" stroke-width="${db}"/><rect x="${n.x+z-db}" y="${Y(pl.tp+0.8*db)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/><rect x="${n.x+z-db}" y="${Y(-ts)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/>`; }); }
       if(opt.marks&&pm) g+=bubble((p.face==='wall'?pl.tp+11*k:n.x+pl.N/2+6*k),(p.face==='wall'?Y(n.y-pl.N/2)+11*k:Y(-6*k)),pm,k); return; }
@@ -12842,7 +13351,7 @@ function plateSvg(c,x,scale){
   if(ys.length){ const ch=[-N/2,...ys,N/2]; for(let i=1;i<ch.length;i++) g+=dimLine(-B/2,ch[i-1],-B/2,ch[i],fx((ch[i]-ch[i-1])*10,0),k,6); }
   g+=`<text x="${-B/2}" y="${N/2+15*k}" font-size="${2.4*k}">รู Ø${fx((x.steel&&x.mnt?dia(x.mnt.bd)+0.2:hole)*10,0)} mm × ${pts.length} รู · ${esc(x.steel&&x.mnt?'Bolt '+x.mnt.bd+' + น็อต/แหวน':a.size)}</text>`;
   // รูปตัดข้าง (ขวาของมุมมองหน้า)
-  const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):null, sts=sx?((x.mnt.type==='stBeam'&&x.face!=='floor'?sx.tw:sx.tf)||1):0, sdb=sx?dia(x.mnt.bd):0;
+  const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):null, sts=sx?((x.mnt.type==='stBeam'&&x.face==='wall'?sx.tw:sx.tf)||1):0, sdb=sx?dia(x.mnt.bd):0;
   const ox=B/2+22*k+(sx?sts+12*k:a.hef), t=x.tp; let s=(sx?`<rect x="${ox-sts}" y="${-N/2-6*k}" width="${sts}" height="${N+12*k}" class="dc-stl" fill="#dde4ec" stroke="#333"/><text x="${ox-sts-1*k}" y="${-N/2-7*k}" font-size="${2.2*k}" text-anchor="end">${esc((c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec)} (t ${fx(sts*10,1)})</text>`:hatch(ox-a.hef-6*k,-N/2-6*k,ox,N/2+6*k,k))+`<rect x="${ox}" y="${-N/2}" width="${t}" height="${N}" class="dc-pl"/>`;
   [...new Set(pts.map(p=>+(-p.y).toFixed(2)))].forEach(yy=>{ s+=sx?`<line x1="${ox-sts-1.5*sdb}" y1="${yy}" x2="${ox+t+1.5*sdb}" y2="${yy}" class="dc-anc" stroke-width="${sdb}"/><rect x="${ox+t}" y="${yy-sdb}" width="${0.8*sdb}" height="${2*sdb}" class="dc-nut"/><rect x="${ox-sts-0.8*sdb}" y="${yy-sdb}" width="${0.8*sdb}" height="${2*sdb}" class="dc-nut"/>`:`<line x1="${ox-a.hef}" y1="${yy}" x2="${ox+t+2*da}" y2="${yy}" class="dc-anc" stroke-width="${da}"/><rect x="${ox+t}" y="${yy-da}" width="${0.8*da}" height="${2*da}" class="dc-nut"/>`; });
   if(x.sec&&x.par){ const d=x.sec.d||x.sec.b||5, w=(c.parts.weld[0]||{}).size||0.3; s+=`<rect x="${ox+t}" y="${-N/2-8*k}" width="${d}" height="${N+16*k}" class="dc-mem"/><path d="M${ox+t},${-N/2} l${w},0 l${-w},${-w}z M${ox+t},${N/2} l${w},0 l${-w},${w}z" class="dc-weld"/>`; }
@@ -12977,6 +13486,7 @@ function calcSections(c){
     const dirt=window.SupportUI&&SupportUI.dirHtml?(L.pcs||[]).filter(p=>!p.sb).map(p=>`<div class="dc-blk"><h4>${esc(p.label)} — ทิศแรงบน Anchor</h4>${SupportUI.dirHtml(p,L.cfg)}</div>`).join(''):'';
     h+=sub('des-plate','แผ่นยึด',tbl(['Mark','ตำแหน่ง','B×N×t (mm)','Ratio','ผล'],pr)+adt+dirt+(full?(L.pcs||[]).map(p=>{ const st=(p.chk&&p.chk.steps)||(p.w&&p.w.pc&&p.w.pc.steps); return (st?`<div class="dc-blk"><h4>${esc(p.label)}</h4>${p.mnt?mtx(p):''}${stepsHtml(st)}</div>`:'')+(p.sb&&p.sb.steps?`<div class="dc-blk"><h4>Bolt ยึดแผ่นกับ${esc(c.SE.mountName?c.SE.mountName(p.mnt):'เหล็ก')} ${esc(p.mnt.sec)} (AISC 360-22 J3)</h4>${stepsHtml(p.sb.steps)}</div>`:''); }).join(''):''));
     if((L.jcs||[]).length) h+=sub('des-joint','จุดต่อ',tbl(['จุดต่อ','ชนิด','P<sub>u</sub> (kg)','Combo','Ratio','ผล'],L.jcs.map(j=>[esc(j.label),j.type,fx(j.chk.Pu,0),esc(j.chk.combo||''),fx(j.chk.ratio,3),okb(j.chk.ok)]))+(full?L.jcs.map(j=>`<div class="dc-blk"><h4>${esc(j.label)}</h4>${stepsHtml(j.chk.steps)}</div>`).join(''):''));
+    if((L.dcs||[]).length) h+=sub('des-dev','อุปกรณ์รับท่อ / เกณฑ์ท่อดับเพลิง–ท่อสตีม',tbl(['รายการ','ค่าออกแบบ','เกณฑ์','Ratio','ผล'],L.dcs.map(x=>[x.label,x.N!=null?`N<sub>u</sub> ${fx(x.N,0)} · H<sub>u</sub> ${fx(x.H,0)} kg`:'—',x.combo?'LRFD φ · '+esc(x.combo):'NFPA 13 / MSS SP-58 / AISC',fx(x.ratio,3),okb(x.ok)]))+(L.cfg&&L.cfg.dev?`<p class="dc-sm">วัสดุ: เหล็กเส้นแขวน ${esc(L.cfg.dev.rg)} M${L.cfg.dev.rd} · U-bolt ${esc(L.cfg.dev.ug)} · Pipe shoe ${esc(L.cfg.dev.pm)}</p>`:'')+(full?L.dcs.map(x=>`<div class="dc-blk"><h4>${x.label}</h4>${stepsHtml(x.steps)}</div>`).join(''):''));
     add('des',h); }
   // Anchor
   if(c.hasA){ let h=''; const I=AR&&AR.inputs||{};
@@ -12989,7 +13499,7 @@ function calcSections(c){
   /* v2.9.11 แบบขยายจุดต่อทีละเบอร์ */
   add('con',conCalc(c));
   // สรุป
-  { const r=[]; if(L){ (L.mcs||[]).forEach(x=>r.push(['Member '+x.m.id+' ('+esc(x.chk.sec)+')',fx(x.chk.ratio,3),okb(x.chk.ok)])); (L.pcs||[]).forEach(p=>{ r.push([esc(p.label),'-',okb(p.wOk!==false)]); const ad=p.pl&&p.pl.ad; if(ad&&ad.res&&!p.sb) r.push(['Anchor '+ad.n+'-'+esc(ad.size)+' h<sub>ef</sub> '+fx(ad.hef,1)+' cm — '+esc(p.label)+' (แบบรอยต่อจากหน้า Anchor)',fx(ad.res.dcr,3),okb(ad.res.ok)]); }); (L.jcs||[]).forEach(j=>r.push([esc(j.label),fx(j.chk.ratio,3),okb(j.chk.ok)])); (L.dfs||[]).forEach(x=>r.push([esc(x.name),fx(x.val/x.lim,3),okb(x.ok)])); }
+  { const r=[]; if(L){ (L.mcs||[]).forEach(x=>r.push(['Member '+x.m.id+' ('+esc(x.chk.sec)+')',fx(x.chk.ratio,3),okb(x.chk.ok)])); (L.dcs||[]).forEach(x=>r.push([x.label,fx(x.ratio,3),okb(x.ok)])); (L.pcs||[]).forEach(p=>{ r.push([esc(p.label),'-',okb(p.wOk!==false)]); const ad=p.pl&&p.pl.ad; if(ad&&ad.res&&!p.sb) r.push(['Anchor '+ad.n+'-'+esc(ad.size)+' h<sub>ef</sub> '+fx(ad.hef,1)+' cm — '+esc(p.label)+' (แบบรอยต่อจากหน้า Anchor)',fx(ad.res.dcr,3),okb(ad.res.ok)]); }); (L.jcs||[]).forEach(j=>r.push([esc(j.label),fx(j.chk.ratio,3),okb(j.chk.ok)])); (L.dfs||[]).forEach(x=>r.push([esc(x.name),fx(x.val/x.lim,3),okb(x.ok)])); }
     if(AR) r.push(['Anchor '+esc(A.size)+' × '+A.nb+' (ACI 318-25)',fx(AR.dcr,3),okb(AR.ok)]);
     const all=r.every(x=>/dc-ok/.test(x[2]));
     add('sum',tbl(['รายการ','Ratio / DCR','ผล'],r)+`<p class="dc-verdict ${all?'ok':'ng'}">${all?'✔ ผลการออกแบบผ่านทุกรายการ':'✘ มีรายการไม่ผ่าน — ต้องปรับแก้ก่อนใช้งาน'}</p>`+ed('sum-note','<p>สรุป: ใช้ขนาดชิ้นส่วนตามตารางรายการชิ้นส่วนและแบบก่อสร้างแนบท้าย</p>')); }
@@ -13242,6 +13752,8 @@ function boqRows(c){
   if(isOn('b-weld')) P.weld.forEach(x=>row('b-weld','weld',x.mark,`รอยเชื่อม Fillet ${fx(x.size*10,0)} mm E70XX`,x.len/100*k,'m',PRICE.weld));
   if(isOn('b-paint')){ const a=P.mem.reduce((s,x)=>s+x.paint,0)+P.pl.reduce((s,x)=>s+2*x.B*x.N*x.n/1e4,0); if(a) row('b-paint','paint','-','สีรองพื้นกันสนิม 2 ชั้น + สีทับหน้า 1 ชั้น',a*k,'m²',PRICE.paint); }
   if(isOn('b-grout')) P.grout.forEach(x=>row('b-grout','grout',x.mark,`Non-shrink grout หนา ${x.th} cm`,x.area*x.th*2.1e-3*k,'kg',PRICE.grout*40));
+  if(isOn('b-dev')) (P.dev||[]).forEach((x,i)=>{ const pr=/รอยเชื่อม/.test(x.item)?PRICE.weld:/PTFE/.test(x.item)?650:/spring/i.test(x.item)?4500:/roller/i.test(x.item)?1200:/Clevis/.test(x.item)?380:/U-bolt/.test(x.item)?60:/shoe/i.test(x.item)?(x.kg||2)*PRICE.pl:/ฉาก/.test(x.item)?(x.kg||1)*PRICE.pl:300;
+    if(x.unit==='cm') row('b-dev','dev:weld','D'+(i+1),x.item+' — จุด '+esc(x.pt),x.qty/100*k,'m',pr); else row('b-dev','dev:'+x.item.split(' ')[0],'D'+(i+1),x.item+' — จุด '+esc(x.pt),x.qty*k,x.unit,pr); });
   return rows;
 }
 function boqHtml(c){

@@ -305,28 +305,55 @@ function analyze(model, lc){
 
 /* ---------------- Templates (geometry from user sketch) ---------------- */
 const TEMPLATES = {
-  T1:{name:'แบบ 1 — แขนยื่นยึดผนัง + เหล็กยึดรั้ง (Tie) ด้านบน', mount:'wall',
+  T1:{grp:'gen',name:'แบบ 1 — แขนยื่นยึดผนัง + เหล็กยึดรั้ง (Tie) ด้านบน', mount:'wall',
       params:[['L1','ระยะผนัง → จุดต่อ Tie (L1)',60],['L2','ระยะจุดต่อ Tie → จุดรับแรง (L2)',30],['H','ระยะดิ่งระหว่างจุดยึดบน–ล่าง (H)',50]],
       groups:{arm:'แขน (Arm)',brace:'เหล็กยึดรั้ง (Tie)'}, rootOpt:true, rootDefault:'pin'},
-  T2:{name:'แบบ 2 — แขนยื่นยึดผนัง (Cantilever)', mount:'wall',
+  T2:{grp:'gen',name:'แบบ 2 — แขนยื่นยึดผนัง (Cantilever)', mount:'wall',
       params:[['L','ความยาวแขนยื่น (L)',60]], groups:{arm:'แขน (Arm)'}, rootOpt:false, rootDefault:'fix'},
-  T3:{name:'แบบ 3 — แขนยื่น + ค้ำยัน (Knee Brace) ด้านล่าง', mount:'wall',
+  T3:{grp:'gen',name:'แบบ 3 — แขนยื่น + ค้ำยัน (Knee Brace) ด้านล่าง', mount:'wall',
       params:[['L1','ระยะผนัง → จุดต่อค้ำยัน (L1)',50],['L2','ระยะจุดต่อค้ำยัน → จุดรับแรง (L2)',30],['H','ระยะดิ่งจุดยึดค้ำยันใต้แขน (H)',50]],
       groups:{arm:'แขน (Arm)',brace:'ค้ำยัน (Strut)'}, rootOpt:true, rootDefault:'fix'},
-  T4:{name:'แบบ 4 — เสาตั้งพื้น + แขนยื่น (รูป Γ)', mount:'floor',
+  T4:{grp:'gen',name:'แบบ 4 — เสาตั้งพื้น + แขนยื่น (รูป Γ)', mount:'floor',
       params:[['H','ความสูงเสา (H)',150],['L','ความยาวแขนยื่น (L)',60]], groups:{post:'เสา (Post)',arm:'แขน (Arm)'}, rootOpt:true, rootDefault:'fix'},
-  T5:{name:'แบบ 5 — เสาตั้งพื้นรูปตัว T (แขนสองข้าง)', mount:'floor',
+  T5:{grp:'gen',name:'แบบ 5 — เสาตั้งพื้นรูปตัว T (แขนสองข้าง)', mount:'floor',
       params:[['H','ความสูงเสา (H)',150],['L1','แขนซ้าย (L1)',50],['L2','แขนขวา (L2)',50]], groups:{post:'เสา (Post)',arm:'แขน (Arm)'}, rootOpt:true, rootDefault:'fix'},
   /* v2.9.3 แบบ 6 ตามสเก็ตช์ผู้ใช้ "Support ท่อดับเพลิงหลังโครงหลังคา" — ผู้ใช้ยืนยันว่ายึดกับคานคอนกรีต (คานปูน):
      แผ่นยึดข้างคาน คสล. ด้วย Anchor (ตรวจ ACI 318-25 บทที่ 17) (A) → แขนบนสั้น AB → เสาสั้น BC (ลึก H) → แขนล่าง C–E–P–T (P = จุดแขวนท่อ, ระยะจากผนัง L ปรับได้)
      + ค้ำยันเฉียง BE · เชื่อมในโรงงานทุกจุด (โครงแข็ง) · หน้าตัดตั้งต้นเหล็กรางน้ำ C-100×50×5×7.5 · แผ่น 15×15×0.6 cm */
   /* v2.9.4 ผู้ใช้สั่งตัดแขนบน AB → แผ่นยึดเชื่อมติดเสา BC โดยตรง (เสาวางชิดผิวคาน) และกำหนดตำแหน่งแผ่นบนเสาได้ (a = ยอดเสา B → กึ่งกลางแผ่น A) */
-  T6:{name:'แบบ 6 — ท่อดับเพลิง: เสาสั้นยึดข้างคานคอนกรีต + แขนยื่น + ค้ำยัน', mount:'wall',
+  T6:{grp:'fire',name:'แบบ 6 — ท่อดับเพลิง: เสาสั้นยึดข้างคานคอนกรีต + แขนยื่น + ค้ำยัน', mount:'wall',
       params:[['a','ตำแหน่งแผ่นยึด: ยอดเสา B → กึ่งกลางแผ่น A (a)',10,0],['H','ความลึกเสาสั้น (H)',30],['Lb','ระยะเสาสั้น → ปลายค้ำยัน (Lb)',36],['L','ระยะผิวคาน → จุดแขวนท่อ = ปลายแขน (L)',70]],
       groups:{arm:'แขนยื่นถึงจุดแขวน P (หน้าตัด/วัสดุเดียวกันตลอด)',post:'เสาสั้น (Post)',brace:'ค้ำยันเฉียง (Brace)'}, rootOpt:false, rootDefault:'fix',
       defSec:{arm:'C-100x50x5x7.5',post:'C-100x50x5x7.5',brace:'C-100x50x5x7.5'},
       plateDef:{sp_pB:25,sp_pN:20,sp_ptp:0.9,sp_pn:2,sp_ha:20,sp_cedge:10}, pipe:true, mountPos:true, mountDef:[{type:'rcBeam',b:20,h:40}]},
+  /* v2.10.0 แบบ 7 — Trapeze hanger ท่อดับเพลิง/ท่อทั่วไป (NFPA 13 · MSS SP-58): เหล็กเส้นเกลียว 2 เส้นแขวนจากใต้พื้น/คาน คสล. (แผ่นยึดใต้พื้น face 'ceil' → Anchor รับแรงดึง)
+     + คานเหล็ก C/L/H รับท่อ 1–2 ท่อ · เหล็กแขวนรับแรงดึงอย่างเดียว (truss) · จุด B มีจุดค้ำกันโยกด้านข้าง (ระบบ sway brace แบบ 8) */
+  T7:{grp:'fire',name:'แบบ 7 — Trapeze hanger: เหล็กแขวน 2 เส้นจากใต้พื้น + คานรับท่อ', mount:'ceil',
+      params:[['S','ระยะห่างเหล็กแขวน ซ้าย–ขวา (S)',80],['H','ความยาวเหล็กแขวน ใต้พื้น → คาน (H)',60],['a1','เหล็กแขวนซ้าย → ท่อ 1 (a1)',25],['a2','เหล็กแขวนซ้าย → ท่อ 2 (a2)',55]],
+      groups:{arm:'คาน Trapeze (รับท่อ)',rod:'เหล็กแขวน (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{arm:'C-100x50x5x7.5',rod:'RB-12'}, loadKeys:[['P','P1 (ท่อ 1, จุด P)'],['P2','P2 (ท่อ 2, จุด Q)']],
+      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, nfTrap:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* v2.10.0 แบบ 8 — Seismic sway brace (NFPA 13 บทค้ำยันแผ่นดินไหว): เหล็กแขวนดิ่ง A–P + ค้ำยันเฉียง D–P ขึ้นไปยึดใต้พื้น
+     แรงราบ F_pw = C_p·W_p (W_p = 1.15 × ท่อเต็มน้ำในระยะอิทธิพล) · มุมค้ำยันจากแนวดิ่ง ≥ 30° · l/r ≤ 300 */
+  T8:{grp:'fire',name:'แบบ 8 — Sway brace: เหล็กแขวน + ค้ำยันเฉียงกันแผ่นดินไหว (NFPA 13)', mount:'ceil',
+      params:[['H','ความยาวเหล็กแขวน ใต้พื้น → ท่อ (H)',60],['Lb','ระยะราบ เหล็กแขวน → จุดยึดค้ำยัน (Lb)',60]],
+      groups:{rod:'เหล็กแขวน (Hanger rod)',brace:'ค้ำยันเฉียง (Sway brace)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{rod:'RB-12',brace:'L-50x50x5'}, loadKeys:[['P','P (จุดยึดท่อ, จุด P)']],
+      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, sway:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* v2.10.0 แบบ 9 — Pipe rack โครงรูป ∏ (ท่อสตีม/ท่อร้อน): เสา 2 ต้น + คาน · ท่อวางบนคาน 3 ตำแหน่ง · แรงราบในระนาบ = แรงกันข้าง (guide)/แรงเสียดทาน
+     แรงตามแนวท่อ (นอกระนาบ) ตรวจเสาดัดแกนรองแยก (support-pipe.js) */
+  T9:{grp:'steam',name:'แบบ 9 — Pipe rack รูป ∏: เสา 2 ต้น + คาน (ท่อสตีม/ท่อร้อน)', mount:'floor',
+      params:[['H','ความสูงเสา (H)',150],['S','ระยะห่างเสา (S)',120],['a1','เสาซ้าย → ท่อ 1 (a1)',30],['a2','เสาซ้าย → ท่อ 2 (a2)',60],['a3','เสาซ้าย → ท่อ 3 (a3)',90]],
+      groups:{post:'เสา (Post)',arm:'คาน (Beam)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'H-150x150x7x10',arm:'H-150x75x5x7'}, loadKeys:[['P','P1 (ท่อ 1)'],['P2','P2 (ท่อ 2)'],['P3','P3 (ท่อ 3)']],
+      steam:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
 };
+/* v2.10.0 กลุ่มรูปแบบ (หน้ารวมรูปแบบตอนเปิดโปรแกรม) */
+const TPL_GROUPS=[{k:'gen',n:'งานทั่วไป — แขนยื่น / เสาตั้ง',ic:'🏗️'},{k:'fire',n:'งานท่อดับเพลิง (NFPA 13)',ic:'🧯'},{k:'steam',n:'งานท่อสตีม / ท่อร้อน (MSS SP-58)',ic:'♨️'}];
+/* แผ่นยึดแนวนอน (พื้น/ใต้พื้น) — 'ceil' ใช้เรขาคณิตเหมือน 'floor' แต่แรงอัด/ดึงกลับทิศ */
+const faceH=f=>f==='floor'||f==='ceil';
+function t7Geo(p){ const S=Math.max(10,p.S), H=Math.max(5,p.H); let a1=Math.min(Math.max(1,p.a1),S-2), a2=Math.min(Math.max(a1+1,p.a2),S-1); return {S,H,a1,a2}; }
+function t9Geo(p){ const S=Math.max(20,p.S), H=Math.max(20,p.H); const a=[p.a1,p.a2,p.a3].map(v=>Math.min(Math.max(1,+v||1),S-1)).sort((x,y)=>x-y); for(let i=1;i<3;i++) if(a[i]<a[i-1]+1) a[i]=Math.min(a[i-1]+1,S-1); return {S,H,a}; }
 /* v2.9.3 ระยะจริงของแบบ 6 (บังคับให้ a < E < P : ค้ำยันลงก่อนจุดแขวน) */
 function t6Geo(p,top){ const a=Math.max(1,p.a);
   if(top){ const L=Math.max(p.L,4), xE=Math.min(Math.max(1,p.Lb),L-2); return {a,H:Math.max(1,p.H),L,xE,e:0}; }
@@ -410,6 +437,30 @@ function buildModel(cfg){
     if(g.e>0){ nodes.push({id:'T',x:g.L+g.e,y:-g.H}); members.push({id:'PT',i:'P',j:'T',sec:S.arm,kind:'frame',group:'arm'}); }
     supports={A:[1,1,1]}; loadNodes={P:'P'};
     plates=[{node:'A',member:dn?'AC':'BA',face:'wall',par:true,label:'แผ่นยึดข้างคานคอนกรีต (Anchor) ที่จุด A'}];
+  } else if(t==='T7'){
+    /* v2.10.0 Trapeze: A, D = จุดยึดใต้พื้น · B–P–Q–C = คานรับท่อ (โครงแข็ง) · AB, DC = เหล็กแขวน (รับดึง) · B ค้ำกันโยกด้านข้าง (ux) */
+    const g=t7Geo(p);
+    nodes=[{id:'A',x:0,y:0},{id:'D',x:g.S,y:0},{id:'B',x:0,y:-g.H},{id:'P',x:g.a1,y:-g.H},{id:'Q',x:g.a2,y:-g.H},{id:'C',x:g.S,y:-g.H}];
+    members=[{id:'AB',i:'A',j:'B',sec:S.rod,kind:'truss',group:'rod'},{id:'DC',i:'D',j:'C',sec:S.rod,kind:'truss',group:'rod'},
+      {id:'BP',i:'B',j:'P',sec:S.arm,kind:'frame',group:'arm'},{id:'PQ',i:'P',j:'Q',sec:S.arm,kind:'frame',group:'arm'},{id:'QC',i:'Q',j:'C',sec:S.arm,kind:'frame',group:'arm'}];
+    supports={A:[1,1,0],D:[1,1,0],B:[1,0,0]}; loadNodes={P:'P',P2:'Q'};
+    plates=[{node:'A',member:'AB',face:'ceil',label:'แผ่นยึดใต้พื้น (เหล็กแขวนซ้าย) ที่จุด A'},{node:'D',member:'DC',face:'ceil',label:'แผ่นยึดใต้พื้น (เหล็กแขวนขวา) ที่จุด D'}];
+  } else if(t==='T8'){
+    /* v2.10.0 Sway brace: A = ยึดเหล็กแขวน, D = ยึดค้ำยัน (ใต้พื้น) · P = จุดยึดท่อ */
+    const H=Math.max(5,p.H), Lb=Math.max(2,p.Lb);
+    nodes=[{id:'A',x:0,y:0},{id:'D',x:Lb,y:0},{id:'P',x:0,y:-H}];
+    members=[{id:'AP',i:'A',j:'P',sec:S.rod,kind:'truss',group:'rod'},{id:'DP',i:'D',j:'P',sec:S.brace,kind:'truss',group:'brace'}];
+    supports={A:[1,1,0],D:[1,1,0]}; loadNodes={P:'P'};
+    plates=[{node:'A',member:'AP',face:'ceil',label:'แผ่นยึดใต้พื้น (เหล็กแขวน) ที่จุด A'},{node:'D',member:'DP',face:'ceil',label:'แผ่นยึดใต้พื้น (ค้ำยัน) ที่จุด D'}];
+  } else if(t==='T9'){
+    /* v2.10.0 Pipe rack ∏: เสา AB, DC + คาน B–P–Q–R–C · ฐานเสา A, D */
+    const g=t9Geo(p), y=g.H, [x1,x2,x3]=g.a;
+    nodes=[{id:'A',x:0,y:0},{id:'B',x:0,y},{id:'P',x:x1,y},{id:'Q',x:x2,y},{id:'R',x:x3,y},{id:'C',x:g.S,y},{id:'D',x:g.S,y:0}];
+    members=[{id:'AB',i:'A',j:'B',sec:S.post,kind:'frame',group:'post'},{id:'DC',i:'D',j:'C',sec:S.post,kind:'frame',group:'post'},
+      {id:'BP',i:'B',j:'P',sec:S.arm,kind:'frame',group:'arm'},{id:'PQ',i:'P',j:'Q',sec:S.arm,kind:'frame',group:'arm'},{id:'QR',i:'Q',j:'R',sec:S.arm,kind:'frame',group:'arm'},{id:'RC',i:'R',j:'C',sec:S.arm,kind:'frame',group:'arm'}];
+    supports={A:R,D:R}; loadNodes={P:'P',P2:'Q',P3:'R'};
+    plates=[{node:'A',member:'AB',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด A'},{node:'D',member:'DC',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด D'}];
+    joints=[{type:'endplate',node:'B',member:'BP',label:'จุดต่อคาน–เสา (End Plate) ที่ B'}];
   }
   plates.forEach((pl,k)=>{ const m=mountOf(cfg,k); pl.mnt=m; pl.label=mountLabel(pl.label,m,pl.face,pl.node); });
   return {tpl:t,nodes,members,supports,loadNodes,plates,joints,root};
@@ -421,17 +472,17 @@ function buildModel(cfg){
 const MOUNT_TYPES={rcWall:{n:'ผนังคอนกรีต',nTop:'พื้นคอนกรีต',rc:true,ic:'🧱'},rcBeam:{n:'คานคอนกรีต',rc:true,ic:'▭'},rcCol:{n:'เสาคอนกรีต',rc:true,ic:'▯'},
   stBeam:{n:'คานเหล็ก',rc:false,ic:'Ⅰ'},stCol:{n:'เสาเหล็ก',rc:false,ic:'Ⅰ'}};
 const MOUNT_DEF={rcWall:{},rcBeam:{b:20,h:40},rcCol:{b:40,h:40},stBeam:{sec:'H-200x100x5.5x8',bd:'M16',bg:'ASTM F3125 A325 / 8.8 (N)'},stCol:{sec:'H-150x150x7x10',bd:'M16',bg:'ASTM F3125 A325 / 8.8 (N)'}};
-function defaultMount(t,k,face){ const T=TEMPLATES[t]||{}; const d=T.mountDef&&T.mountDef[k]; return Object.assign({type:'rcWall',pos:face==='floor'?'top':'side'},d||{}); }
-function mountOf(cfg,k){ const T=TEMPLATES[cfg.tpl]||{}, face=k===0?T.mount:'wall'; const d=defaultMount(cfg.tpl,k,face==='floor'?'floor':'wall'), u=(cfg.mounts||[])[k]||{}, ty=u.type||d.type, m=Object.assign({},MOUNT_DEF[ty]||{},ty===d.type?d:{pos:d.pos},u,{type:ty});
-  if(!T.mountPos) m.pos=(face==='floor')?'top':'side'; if(!MOUNT_TYPES[m.type]) m.type='rcWall'; return m; }
+function defaultMount(t,k,face){ const T=TEMPLATES[t]||{}; const d=T.mountDef&&T.mountDef[k]; return Object.assign({type:'rcWall',pos:faceH(face)?'top':'side'},d||{}); }
+function mountOf(cfg,k){ const T=TEMPLATES[cfg.tpl]||{}, face=(k===0||T.mount!=='wall')?T.mount:'wall'; const d=defaultMount(cfg.tpl,k,face), u=(cfg.mounts||[])[k]||{}, ty=u.type||d.type, m=Object.assign({},MOUNT_DEF[ty]||{},ty===d.type?d:{pos:d.pos},u,{type:ty});
+  if(!T.mountPos) m.pos=faceH(face)?'top':'side'; if(face==='ceil') m.ceil=true; if(!MOUNT_TYPES[m.type]) m.type='rcWall'; return m; }
 /* v2.9.12 f'c ของจุดยึดคอนกรีตแต่ละจุด (ตามชนิดคอนกรีตที่ป้อนในจุดยึด) — ว่าง = ค่าตั้งต้นการ์ด 3 (sp_fc) · ใช้ค่าเดียวนี้ทั้งตรวจแผ่น หน้า Anchor ตารางจุดต่อ และตารางวัสดุ */
 function fcOf(m,cfg){ const v=+((m||{}).fc); return v>0?v:+((cfg||{}).fc||240); }
-function mountName(m){ const T=MOUNT_TYPES[m.type]||MOUNT_TYPES.rcWall; return m.pos==='top'&&m.type==='rcWall'?T.nTop:T.n; }
+function mountName(m){ const T=MOUNT_TYPES[m.type]||MOUNT_TYPES.rcWall; return m.pos==='top'&&m.type==='rcWall'?(m.ceil?'ใต้พื้นคอนกรีต':T.nTop):T.n; }
 function mountLabel(label,m,face,node){
   if(!m||(m.type==='rcWall'&&!/คาน|เสา/.test(label))) return label;
   const rc=(MOUNT_TYPES[m.type]||{}).rc, nm=mountName(m), tag=rc?' (Anchor)':' (Bolt)', suf=(label.match(/\s(\([^()]*\))$/)||[])[1]||'';
   if(/^แผ่นฐานเสา/.test(label)) return 'แผ่นฐานเสา (Base Plate) บน'+nm+tag+' ที่จุด '+node;
-  return 'แผ่นยึด'+(m.pos==='top'?'บน':'ข้าง')+nm+tag+' ที่จุด '+node+(suf&&!/Anchor|Bolt/.test(suf)?' '+suf:'');
+  return 'แผ่นยึด'+(face==='ceil'?(m.type==='rcWall'?'':'ใต้'):(m.pos==='top'?'บน':'ข้าง'))+nm+tag+' ที่จุด '+node+(suf&&!/Anchor|Bolt/.test(suf)?' '+suf:'');
 }
 /* แผ่นยึด → คอนกรีตที่ส่งไปตรวจ Anchor (ACI 318-25 บทที่ 17): h_a, ขนาดคอนกรีตรอบแผ่น W (ทิศ X ของหน้า Anchor) × H (ทิศ Y), ระยะขอบ c
    pl = {B,N} ; face 'wall' → X = B, Y = N ; 'floor' → X = N, Y = B ; base = {ha, cedge} ค่าจากช่องผนัง/พื้น */
@@ -450,7 +501,7 @@ function mountConcrete(m,face,pl,base){
 }
 function mountConcrete0(m,face,pl,base){
   const X=face==='wall'?pl.B:pl.N, Y=face==='wall'?pl.N:pl.B, ce=base.cedge, r=v=>+(+v).toFixed(1);
-  if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${face==='floor'?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
+  if(!m||m.type==='rcWall') return {ha:base.ha,W:X+2*ce,H:Y+2*ce,c:ce,h:`h<sub>a</sub> = ความหนา${faceH(face)?'พื้น':'ผนัง'} ${base.ha} cm · ขอบรอบแผ่น c = ${ce} cm → คอนกรีต ${r(X+2*ce)} × ${r(Y+2*ce)} cm`};
   const b=+m.b||20, h=+m.h||40;
   if(m.type==='rcBeam'&&m.pos!=='top'){ /* v2.9.7 y_t = ระยะกลางแผ่น A → หลังคาน (ป้อน/แก้ได้) · ค่าตั้งต้น h/2 = แผ่นอยู่กึ่งกลางความลึกคาน */
     const yt=beamYt(m,Y), cT=Math.max(0,yt-Y/2), cB=Math.max(0,h-yt-Y/2), c=Math.min(cT,cB), L=Math.max(c,h), cy=+(h/2-yt).toFixed(2);
@@ -524,7 +575,8 @@ function mloadToAnalysis(model,ml,k){
 function makeLoadCase(model, loads, combo, selfWeight, ext){
   const nodal=[], udl=[], mload=[]; const fD=comboFactor(combo,'D'), fL=comboFactor(combo,'L');
   Object.entries(model.loadNodes).forEach(([key,node])=>{ const q=loads[key]||{D:0,L:0,H:0};
-    nodal.push({node, Fx:fL*(q.H||0), Fy:-(fD*(q.D||0)+fL*(q.L||0)), Mz:0}); });
+    /* v2.10.0 HF = แรงราบจากอุปกรณ์รับท่อ (แรงเสียดทาน μN / แรงกันข้าง guide) คูณตัวคูณ D (แปรตามน้ำหนักใช้งาน) · HE = แรงแผ่นดินไหวท่อ F_pw (Load Case E) · HW = ลม (W) */
+    nodal.push({node, Fx:fL*(q.H||0)+fD*(q.HF||0)+comboFactor(combo,'E')*(q.HE||0)+comboFactor(combo,'W')*(q.HW||0), Fy:-(fD*(q.D||0)+fL*(q.L||0)), Mz:0}); });
   if(selfWeight) model.members.forEach(m=>udl.push({member:m.id, wy:-fD*m.sec.w/100}));
   ((ext&&ext.mloads)||[]).forEach(ml=>{ const k=comboFactor(combo,ml.case); if(!k) return; const x=mloadToAnalysis(model,ml,k); if(x) mload.push(x); });
   return {nodal,udl,mload};
@@ -840,6 +892,9 @@ function plateForces(face, R){
   if(face==='wall'){   // ผนังอยู่ซ้าย (x=0) โครงสร้างอยู่ทางขวา ; แกนแผ่น = แนวดิ่ง
     return {P:R.Rx, M:Math.abs(R.Mz), V:Math.abs(R.Ry), Vsign:R.Ry, tensionSide:(R.Mz>=0?'top':'bottom'), shearDir:(R.Ry>=0?'down':'up')};
   }
+  if(face==='ceil'){   // v2.10.0 แผ่นยึดใต้พื้น/ใต้คาน: โครงห้อยลง → R<sub>y</sub> ขึ้น = ดึงถอน Anchor (P < 0) · โมเมนต์กลับด้าน (สะท้อนแกนดิ่ง)
+    return {P:-R.Ry, M:Math.abs(R.Mz), V:Math.abs(R.Rx), Vsign:R.Rx, tensionSide:(R.Mz>=0?'right':'left'), shearDir:(R.Rx>=0?'left':'right'), ceil:true};
+  }
   return {P:R.Ry, M:Math.abs(R.Mz), V:Math.abs(R.Rx), Vsign:R.Rx, tensionSide:(R.Mz>=0?'left':'right'), shearDir:(R.Rx>=0?'left':'right')};
 }
 
@@ -1073,7 +1128,7 @@ function pipeWeight(name,span,sch){
   const ws=r[2][sc][1], ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
   return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
-const API={fcOf,mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={TPL_GROUPS,faceH,t7Geo,t9Geo,fcOf,mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   DESIGN_METHODS,ANCHOR_SETS,methodCombos,methodSetKey,methodOf,memberCheckASD89,memberDesign,plateMeth,analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;

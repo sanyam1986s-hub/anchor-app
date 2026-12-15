@@ -55,7 +55,7 @@ function create(canvas){
   function build(){
     polys=[]; labels=[]; if(!scene) return;
     const s=scene, E=s.ext, span=Math.max(40,E.x1-E.x0,E.z1-E.z0), Wy=Math.max(60,span*0.55);
-    const conc=[180,186,192], steel={arm:[38,70,110],post:[30,58,96],brace:[198,146,20]};
+    const conc=[180,186,192], steel={arm:[38,70,110],post:[30,58,96],brace:[198,146,20],rod:[92,100,112]};
     // ผนัง / พื้น
     let cb=null; const grow=(x0,x1,y0,y1,z0,z1)=>{ cb=cb?{x0:Math.min(cb.x0,x0),x1:Math.max(cb.x1,x1),y0:Math.min(cb.y0,y0),y1:Math.max(cb.y1,y1),z0:Math.min(cb.z0,z0),z1:Math.max(cb.z1,z1)}:{x0,x1,y0,y1,z0,z1}; };
     const bx=(x0,x1,y0,y1,z0,z1,rgb,al)=>{ obox(polys,[0,0,0],[1,0,0],[0,1,0],[0,0,1],x0,x1,y0,y1,z0,z1,rgb,al,'conc'); grow(x0,x1,y0,y1,z0,z1); };
@@ -63,6 +63,11 @@ function create(canvas){
       if(s.wall) bx(-18,0,-Wy/2,Wy/2,E.z0-25,E.z1+25,conc,0.55); else bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,-15,0,conc,0.55); }
     else { let slab=false; const stl=[150,162,178], zlo=E.z0-30, zhi=E.z1+30;
       s.mounts.forEach(q=>{ K='mount:'+q.k; const n=q.node; if(!n) return; const top=q.face!=='wall', b=q.b, h=q.h, S=q.sec||{d:20,bf:10,tw:0.6,tf:0.9}; let lab='', lp=null;
+        /* v2.10.0 ยึดใต้พื้น/ใต้คาน (แบบ 7, 8): คอนกรีตอยู่เหนือจุดยึด */
+        if(q.face==='ceil'){ if(q.type==='rcBeam'){ bx(n.x-b/2,n.x+b/2,-Wy/2,Wy/2,n.y,n.y+h,conc,0.55); lp=[n.x+b/2,-Wy/2,n.y+h]; lab=`คาน คสล. ${b}×${h} cm (ยึดใต้ท้องคาน)`; }
+          else if(q.type==='stBeam'){ bx(n.x-S.bf/2,n.x+S.bf/2,-Wy/2,Wy/2,n.y,n.y+S.tf,stl,0.85); bx(n.x-S.bf/2,n.x+S.bf/2,-Wy/2,Wy/2,n.y+S.d-S.tf,n.y+S.d,stl,0.85); bx(n.x-S.tw/2,n.x+S.tw/2,-Wy/2,Wy/2,n.y+S.tf,n.y+S.d-S.tf,stl,0.85); lp=[n.x+S.bf/2,-Wy/2,n.y+S.d]; lab=`คานเหล็ก ${S.name||''} (แขวนใต้ปีก)`; }
+          else { if(slab) return; slab=true; const t=Math.min(Math.max(q.t,8),80); bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,n.y,n.y+t,conc,0.55); lp=[E.x0-35,-Wy/2,n.y+t]; lab=`ท้องพื้น คสล. หนา ${q.t} cm`; }
+          if(lab&&lp) labels.push({p:lp,t:lab+(q.type.startsWith('rc')||q.type==='rcWall'?` · f'c ${q.fc} ksc`:'')+' (ดับเบิลคลิกแก้)',c:'#5a6472'}); return; }
         if(q.type==='rcWall'){ if(slab) return; slab=true; const t=Math.min(Math.max(q.t,8),80);
           if(!top){ bx(n.x-t,n.x,-Wy/2,Wy/2,zlo,zhi,conc,0.55); lp=[n.x-t/2,-Wy/2,zhi]; lab=`${q.name} หนา ${q.t} cm`; } else { bx(E.x0-35,E.x1+35,-Wy/2,Wy/2,n.y-t,n.y,conc,0.55); lp=[E.x0-35,-Wy/2,n.y]; lab=`${q.name} หนา ${q.t} cm`; } }
         else if(q.type==='rcBeam'){ if(!top){ const zT=n.y+q.yt; bx(n.x-b,n.x,-Wy/2,Wy/2,zT-h,zT,conc,0.55); lp=[n.x-b/2,-Wy/2,zT-h]; } else { bx(n.x-b/2,n.x+b/2,-Wy/2,Wy/2,n.y-h,n.y,conc,0.55); lp=[n.x+b/2,-Wy/2,n.y-h]; } lab=`คาน คสล. ${b}×${h} cm`; }
@@ -82,6 +87,11 @@ function create(canvas){
         pts(p).forEach(([y,z])=>{
           obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],-(p.hef||12),p.tp+1.6,-0.6,0.6,-0.6,0.6,[31,111,235],1,'anc');
           obox(polys,add(O,[0,y,z]),[1,0,0],[0,1,0],[0,0,1],p.tp,p.tp+0.9,-1.4,1.4,-1.4,1.4,[110,118,130],1,'nut'); });
+      } else if(p.face==='ceil'){ // v2.10.0 แผ่นยึดใต้ท้องพื้น z=−tp..0 · Anchor ฝังขึ้นในพื้น
+        obox(polys,O,[1,0,0],[0,1,0],[0,0,1],-p.N/2,p.N/2,-p.B/2,p.B/2,-p.tp,0,[120,132,148],1,'plate');
+        pts(p).forEach(([y,x])=>{
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-0.6,0.6,-0.6,0.6,-p.tp-1.6,(p.hef||12),[31,111,235],1,'anc');
+          obox(polys,add(O,[x,y,0]),[1,0,0],[0,1,0],[0,0,1],-1.4,1.4,-1.4,1.4,-p.tp-0.9,-p.tp,[110,118,130],1,'nut'); });
       } else { // แผ่นฐานบนพื้น z=0..tp, N ตาม X, B ตาม Y
         obox(polys,O,[1,0,0],[0,1,0],[0,0,1],-p.N/2,p.N/2,-p.B/2,p.B/2,0,p.tp,[120,132,148],1,'plate');
         pts(p).forEach(([y,x])=>{

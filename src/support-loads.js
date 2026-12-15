@@ -35,10 +35,11 @@ const MLs=()=>(S.ml[tpl]=S.ml[tpl]||[]);
 const caseOf=id=>S.cases.find(c=>c.id===id);
 
 /* ---------------- part for analysis ---------------- */
-function part(t){
+function part(t,ext){
   tpl=t||tpl;
   const ml=(S.ml[tpl]||[]).filter(m=>caseOf(m.case)&&(+m.val||0)!==0);
-  const has=k=>ml.some(m=>m.case===k);
+  /* v2.10.0 แรงจุดแบบ E (Sway Fpw) / W ที่จุดรับท่อ เปิดชุดผสมที่มี E/W ด้วย */
+  const has=k=>ml.some(m=>m.case===k)||!!(ext&&ext[k]);
   let combos=SE.expandCombos(S.combos,{cases:S.cases,hasLoad:has,rev:S.rev});
   // ต้องมีชุดกำลังประลัยและชุดใช้งานอย่างน้อยอย่างละ 1 ชุด
   if(!combos.some(c=>c.ult)) combos.unshift(...SE.expandCombos([{id:'U2',f:{D:1.2,L:1.6},type:'ult',ref:'ASCE 7 2.3.1(2) (เติมให้อัตโนมัติ)'}],{cases:S.cases}));

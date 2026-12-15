@@ -1171,6 +1171,86 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 <div class="hp-tip">ตัวอย่างจริง T6 (ท่อดับเพลิง เสาสั้นยึดข้างคานคอนกรีต): ภาพ 3D แสดงคาน คสล. 25 × 50 cm → ดับเบิลคลิกคาน → เปลี่ยน b = 30 · h = 60 → ✔ → แท่นคอนกรีตใน 3D เป็น 30 × 60 cm และค่าที่ส่งไปหน้า Anchor (h<sub>a</sub> = b = 30 cm, ระยะขอบบน/ล่างตาม y<sub>t</sub>) เปลี่ยนตามทันที</div>
 </section>
 
+<section class="hp-sec" id="hp-v2100" data-title="v2.10.0 Support ท่อดับเพลิง/ท่อสตีม · อุปกรณ์รับท่อ · หน้าเลือกแบบ">
+<h2>9ฉ. เครื่องมือใหม่ v2.10.0 — Support ท่อดับเพลิง (NFPA 13) และท่อสตีม (MSS SP-58) แบบ 7–9 · อุปกรณ์รับท่อ · หน้าเลือกแบบ Support</h2>
+<p>แบบที่เพิ่ม: <b>แบบ 7 Trapeze hanger</b> (แขวนใต้พื้น/ท้องคาน) · <b>แบบ 8 Sway brace</b> (เหล็กแขวน + ค้ำยันเฉียงต้านแผ่นดินไหว) · <b>แบบ 9 Pipe rack รูป ∏</b> (เสา 2 ต้น + คาน บนพื้น สำหรับท่อสตีม/ท่อร้อน) และ <b>อุปกรณ์รับท่อ 9 ชนิด</b> ที่เลือกใช้ได้กับทุกแบบ (T1–T9): ไม่มี · Clevis hanger · U-bolt · Pipe shoe วางเลื่อน · PTFE slide · Roller · Guide · Line stop · Variable spring hanger</p>
+
+<h3>9ฉ.1 หน้าเลือกแบบ Support (เปิดโปรแกรมแล้วแสดงทันที)</h3>
+<div class="hp-step"><span class="hp-n">1</span>เปิดโปรแกรม → หน้า <b>🖼️ เลือกรูปแบบ Support</b> ขึ้นอัตโนมัติ · <b>ขั้นที่ 1/2</b> คลิกการ์ดกลุ่มงาน: 🏗️ งานทั่วไป (แบบ 1–5) · 🧯 งานท่อดับเพลิง NFPA 13 (แบบ 6–8) · ♨️ งานท่อสตีม/ท่อร้อน MSS SP-58 (แบบ 9)</div>
+<div class="hp-step"><span class="hp-n">2</span><b>ขั้นที่ 2/2</b> การ์ดแบบย่อยของกลุ่ม พร้อมรูปและการใช้งาน → <b>คลิก</b> = เลือก (กรอบเข้ม) แล้วกด <b>เข้าออกแบบ ➜</b> หรือ <b>ดับเบิลคลิกการ์ด</b> = เข้าหน้าออกแบบ Support แบบนั้นทันที</div>
+<div class="hp-step"><span class="hp-n">3</span>ปุ่ม <b>← กลับไปเลือกกลุ่ม</b> · <b>⚓ ไปหน้า Anchor</b> · <b>✕</b> (หรือ Esc) ปิด · ติ๊ก <b>ไม่ต้องแสดงหน้านี้อัตโนมัติ</b> ถ้าไม่ต้องการให้ขึ้นทุกครั้ง</div>
+<div class="hp-step"><span class="hp-n">4</span>เปิดซ้ำได้ตลอดจากปุ่ม <b>🖼️ เลือกแบบ Support</b> ในแถบแท็บด้านบน (ถัดจากแท็บ Support)</div>
+<figure class="hp-fig"><svg viewBox="0 0 520 170" width="100%" style="max-width:620px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="4" y="4" width="512" height="162" rx="10" fill="#fff" stroke="#0B2545"/><text x="16" y="24" font-size="14" font-weight="bold" fill="#0B2545">🖼️ เลือกรูปแบบ Support</text>
+<text x="16" y="42" fill="#5a6472">ขั้นที่ 2/2 — 🧯 งานท่อดับเพลิง: คลิกเลือก หรือ ดับเบิลคลิกเข้าออกแบบทันที</text>
+<rect x="16" y="52" width="150" height="100" rx="8" fill="#f8fafc" stroke="#d6dde6" stroke-width="2"/><text x="24" y="142">แบบ 6 เสาสั้นข้างคาน</text>
+<rect x="184" y="52" width="150" height="100" rx="8" fill="#eef4fb" stroke="#0B2545" stroke-width="2"/><g transform="translate(200,58) scale(1.1)"><line x1="4" y1="6" x2="96" y2="6" stroke="#5a6472" stroke-width="3"/><line x1="6" y1="6" x2="11" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="13" y1="6" x2="18" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="20" y1="6" x2="25" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="27" y1="6" x2="32" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="34" y1="6" x2="39" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="41" y1="6" x2="46" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="48" y1="6" x2="53" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="55" y1="6" x2="60" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="62" y1="6" x2="67" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="69" y1="6" x2="74" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="76" y1="6" x2="81" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="83" y1="6" x2="88" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="90" y1="6" x2="95" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="16" y1="6" x2="16" y2="48" stroke="#5a6472" stroke-width="2"/><line x1="84" y1="6" x2="84" y2="48" stroke="#5a6472" stroke-width="2"/><line x1="10" y1="48" x2="90" y2="48" stroke="#0B2545" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="40" r="6" fill="#fff" stroke="#c0392b" stroke-width="2"/><circle cx="62" cy="40" r="6" fill="#fff" stroke="#c0392b" stroke-width="2"/></g><text x="192" y="142">แบบ 7 Trapeze ✔ เลือก</text>
+<rect x="352" y="52" width="150" height="100" rx="8" fill="#f8fafc" stroke="#d6dde6" stroke-width="2"/><g transform="translate(368,58) scale(1.1)"><line x1="4" y1="6" x2="96" y2="6" stroke="#5a6472" stroke-width="3"/><line x1="6" y1="6" x2="11" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="13" y1="6" x2="18" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="20" y1="6" x2="25" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="27" y1="6" x2="32" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="34" y1="6" x2="39" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="41" y1="6" x2="46" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="48" y1="6" x2="53" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="55" y1="6" x2="60" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="62" y1="6" x2="67" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="69" y1="6" x2="74" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="76" y1="6" x2="81" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="83" y1="6" x2="88" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="90" y1="6" x2="95" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="30" y1="6" x2="30" y2="44" stroke="#5a6472" stroke-width="2"/><line x1="76" y1="6" x2="32" y2="44" stroke="#C69214" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="52" r="7" fill="#fff" stroke="#c0392b" stroke-width="2"/></g><text x="360" y="142">แบบ 8 Sway brace 🖱️×2</text>
+</svg><figcaption>รูปที่ 44 — หน้าเลือกแบบ Support: ขั้นที่ 2 กลุ่มท่อดับเพลิง (คลิก = เลือก · ดับเบิลคลิก = เข้าหน้าออกแบบ)</figcaption></figure>
+
+<h3>9ฉ.2 แบบ 7 — Trapeze hanger (แขวนใต้พื้น/ท้องคาน คสล.) · NFPA 13 §17.1.4 / §17.4</h3>
+<div class="hp-step"><span class="hp-n">1</span>เลือกแบบ 7 → ป้อนขนาด: <b>S</b> ระยะห่างเหล็กแขวน · <b>H</b> ระยะท้องพื้นถึงคาน Trapeze · <b>a1, a2</b> ตำแหน่งท่อจากเหล็กแขวนซ้าย (จุด P, P2)</div>
+<div class="hp-step"><span class="hp-n">2</span>ช่องแรงแต่ละท่อ: ใช้ <b>🚿 ตัวช่วยน้ำหนักท่อ</b> (ขนาดท่อ · SCH · ระยะช่วงแขวน) → เติม D ให้ทุกจุดรับท่อ หรือพิมพ์เอง</div>
+<div class="hp-step"><span class="hp-n">3</span>การ์ด <b>🔩 อุปกรณ์รับท่อ</b>: ค่าเริ่มต้นจุดท่อ = U-bolt (MSS Type 24) · เลือกวัสดุเกลียวแขวน (A36 · A307 · SS400 · ISO 4.6 · A193 B7 · F593 SS304) และขนาด M10–M24 · หน้าตัดเหล็กแขวน: เกลียว RB · เหล็กฉาก L (Rigid hanger) · RHS</div>
+<div class="hp-step"><span class="hp-n">4</span>จุดยึดเป็น <b>ใต้พื้น (ceil)</b>: แรงบนแผ่นยึด = แรงดึงถอน (P &lt; 0) → ตรวจ Anchor แรงดึงในหน้า Anchor · ดับเบิลคลิกแผ่นพื้นในรูปเพื่อแก้ความหนา/f'c ได้เหมือนจุดยึดแบบอื่น</div>
+<div class="hp-step"><span class="hp-n">5</span>ผลตรวจเพิ่ม: <b>Trapeze — S ต้องการ</b> (NFPA 13) · U-bolt เฉือน/ดึง (AISC J3.7) · เหล็กแขวนตามตาราง Member · แผ่นยึด/Anchor</div>
+<figure class="hp-fig"><svg viewBox="0 0 360 150" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="20" y="10" width="320" height="16" fill="#cfd5dc" stroke="#888"/><text x="140" y="22">ท้องพื้น คสล.</text>
+<line x1="60" y1="26" x2="60" y2="106" stroke="#0B2545" stroke-width="3"/><line x1="300" y1="26" x2="300" y2="106" stroke="#0B2545" stroke-width="3"/>
+<line x1="50" y1="106" x2="310" y2="106" stroke="#0B2545" stroke-width="6"/><circle cx="135" cy="94" r="12" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><circle cx="225" cy="94" r="12" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/>
+<text x="64" y="66">A–B เกลียว RB-12</text><text x="232" y="66">D–C</text><text x="120" y="128">C-75×40×5×7 (B–P–P2–C)</text>
+<line x1="60" y1="140" x2="300" y2="140" stroke="#5a6472"/><text x="170" y="148">S = 80</text><text x="128" y="86">P</text><text x="218" y="86">P2</text></svg>
+<figcaption>รูปที่ 45 — แบบ 7 Trapeze hanger: เหล็กแขวน 2 เส้นยึดใต้พื้น คาน C รับท่อ 2 เส้นที่ a1 = 25, a2 = 55 cm</figcaption></figure>
+<div class="hp-tip"><b>ตัวอย่างจริง (ค่าจากโปรแกรม):</b> ท่อดับเพลิง 2 เส้น D = 87 kg/จุด · S = 80 · H = 60 · a1 = 25 · a2 = 55 cm · คาน C-75×40×5×7 · เหล็กแขวน RB-12 A36<br>
+NFPA 13: W = 87 + 87 = 174.0 kg → P = W + 250 lb = 174.0 + 113.4 = 287.4 kg · M = P·S/4 = 287.4 × 80/4 = 5,748 kg-cm · F<sub>b</sub> = 15 ksi = 1,055 ksc → S<sub>req</sub> = 5,748/1,055 = 5.45 cm³ ≤ S<sub>x</sub> 19.85 cm³ → <b>0.275 ผ่าน</b><br>
+เหล็กแขวน RB-12: Ratio 0.059 · คาน C: 0.075 · แผ่นยึดใต้พื้น A, D: P = −90 kg (แรงดึงถอน) · ผลรวม <b>✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.297</b></div>
+
+<h3>9ฉ.3 แบบ 8 — Sway brace ต้านแผ่นดินไหว · NFPA 13 §18.5</h3>
+<div class="hp-step"><span class="hp-n">1</span>เลือกแบบ 8 → ป้อน <b>H</b> ความสูงเหล็กแขวน · <b>Lb</b> ระยะราบของค้ำยัน (มุม θ = atan(Lb/H) แสดงในรูป 2D พร้อมธง ≥ 30°)</div>
+<div class="hp-step"><span class="hp-n">2</span>การ์ด 🔩: <b>Sway brace = ใช้</b> · ค่า <b>C<sub>p</sub></b> (NFPA 13 Table 18.5.9.3 ตาม S<sub>s</sub> ของพื้นที่) · <b>L<sub>z</sub></b> ระยะโซนรับแรง (ทางขวาง ≤ 12.2 m) · <b>W ในโซน</b> (0 = ใช้ D ของจุด หรือน้ำหนักท่อ/m × L<sub>z</sub>)</div>
+<div class="hp-step"><span class="hp-n">3</span>โปรแกรมสร้าง Load case <b>E = F<sub>pw</sub>/0.7</b> และชุด Combo ที่มี E ทั้งสองทิศ (TS4, TS4−, … / T4, T4− …) อัตโนมัติ</div>
+<div class="hp-step"><span class="hp-n">4</span>ผลตรวจ: F<sub>pw</sub> · มุม ≥ 30° · l/r ≤ 300 · แรงยกที่เหล็กแขวน (E·H/Lb เทียบ D) · แรงในค้ำยัน · ระยะห่าง Sway brace · Clevis hanger (5W + 250 lb, ขนาดเกลียวขั้นต่ำ)</div>
+<figure class="hp-fig"><svg viewBox="0 0 300 140" width="100%" style="max-width:420px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="10" y="10" width="280" height="14" fill="#cfd5dc" stroke="#888"/><line x1="60" y1="24" x2="60" y2="110" stroke="#0B2545" stroke-width="3"/><line x1="160" y1="24" x2="62" y2="108" stroke="#C69214" stroke-width="4"/>
+<circle cx="60" cy="116" r="10" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><text x="66" y="70">H = 60</text><text x="110" y="40">L-40×40×4</text><text x="100" y="134">Lb = 60 · θ = 45°</text>
+<line x1="20" y1="116" x2="44" y2="116" stroke="#c0392b" stroke-width="2"/><text x="6" y="104" fill="#c0392b">Fpw</text></svg>
+<figcaption>รูปที่ 46 — แบบ 8 Sway brace: เหล็กแขวน A–P + ค้ำยันเฉียง D–P ยึดใต้พื้น</figcaption></figure>
+<div class="hp-tip"><b>ตัวอย่างจริง:</b> D = 87 kg · H = 60 · Lb = 60 cm · C<sub>p</sub> = 0.5 · เหล็กแขวน RB-12 · ค้ำยัน L-40×40×4<br>
+W<sub>p</sub> = 1.15 × 87.0 = 100.0 kg → F<sub>pw</sub> = 0.5 × 100.0 = 50.0 kg (ASD) → E = 50.0/0.7 = 71.5 kg · θ = atan(60/60) = 45.0° ≥ 30° ✔<br>
+l = √(60² + 60²) = 84.9 cm · r<sub>min</sub> = 0.79 cm → l/r = 108 ≤ 300 → <b>0.360</b> · แรงยก E·H/Lb = 71.5 kg &lt; D 87.0 kg → เหล็กแขวนยังรับแรงดึง ✔ · แรงค้ำยัน = 50.0/sin 45° = 70.7 kg<br>
+Clevis: 5W + 113.4 = 548.4 kg ≤ R<sub>n</sub> 3,461 kg → 0.158 · ผล <b>✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.360</b></div>
+
+<h3>9ฉ.4 แบบ 9 — Pipe rack รูป ∏ (ท่อสตีม/ท่อร้อน) · MSS SP-58 + AISC</h3>
+<div class="hp-step"><span class="hp-n">1</span>เลือกแบบ 9 → ป้อน <b>H</b> ความสูงเสา · <b>S</b> ระยะเสา · <b>a1–a3</b> ตำแหน่งท่อ 3 จุด (P, P2, P3) · จุดต่อคาน–เสาเป็น End plate</div>
+<div class="hp-step"><span class="hp-n">2</span>การ์ด 🔩 ค่าเริ่มต้น: P = Pipe shoe วางเลื่อน · P2 = Guide · P3 = Line stop · เลือกผิวสัมผัส μ (CS–CS 0.30 · CS–PTFE 0.20 · SS–PTFE 0.10 · PTFE–PTFE 0.12 · Graphite 0.10 · Roller 0.05 · CS–คอนกรีต 0.60) และชนิด PTFE (virgin 70 · glass-filled 25% 140 · bonded 105 ksc)</div>
+<div class="hp-step"><span class="hp-n">3</span>แรงตามแนวท่อ F<sub>z</sub> = μN (Stop ใช้ max(F<sub>a</sub>, μN)) รวมทุกจุด → ตรวจ <b>เสารับแรงนอกระนาบ</b> (ฐานยึดแน่น: เสาคานยื่น K = 2.1 · ฐานยึดหมุด: ต้องมีค้ำยันตามยาว) · ตั้ง "ไม่ตรวจ" ได้ถ้ามีค้ำยันตามยาวจริง</div>
+<div class="hp-step"><span class="hp-n">4</span>ถ้าเสาไม่ผ่านนอกระนาบ โหมดออกแบบจะขยายหน้าตัดเสาให้อัตโนมัติ (เสา H-150×75 ในตัวอย่าง)</div>
+<figure class="hp-fig"><svg viewBox="0 0 320 160" width="100%" style="max-width:460px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<line x1="10" y1="140" x2="310" y2="140" stroke="#5a6472" stroke-width="3"/><line x1="60" y1="140" x2="60" y2="40" stroke="#0B2545" stroke-width="5"/><line x1="260" y1="140" x2="260" y2="40" stroke="#0B2545" stroke-width="5"/><line x1="56" y1="40" x2="264" y2="40" stroke="#0B2545" stroke-width="5"/>
+<circle cx="100" cy="26" r="11" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><circle cx="160" cy="26" r="11" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/><circle cx="220" cy="26" r="11" fill="#fde0dc" stroke="#c0392b" stroke-width="2"/>
+<text x="84" y="58">Shoe</text><text x="146" y="58">Guide</text><text x="206" y="58">Stop</text><text x="66" y="100">H = 150</text><text x="140" y="156">S = 120</text></svg>
+<figcaption>รูปที่ 47 — แบบ 9 Pipe rack: ท่อ 3 เส้นบน Shoe / Guide / Stop</figcaption></figure>
+<div class="hp-tip"><b>ตัวอย่างจริง:</b> ท่อสตีม 3 เส้น D = 240 kg/จุด · H = 150 · S = 120 · a = 30/60/90 cm · วิธี ASD 89 · μ = 0.30 (CS–CS)<br>
+Shoe จุด P: F<sub>z</sub> = 0.3 × 240 = 72.0 kg · รอยเชื่อม web–ท่อ f = √(5.6² + 4.3² + 0²) = 7.1 kg/cm ≤ 939.2 → 0.008<br>
+Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm · Z = 15 × 0.6²/4 = 1.35 cm³ · φM<sub>n</sub> = 0.9 × 2,500 × 1.35 = 3,037 → <b>0.332</b><br>
+เสานอกระนาบ: ΣF<sub>z</sub> = 72 + 72 + 72 = 216 kg → V = 108 kg/เสา · M<sub>y</sub> = 108 × 150 = 16,200 kg-cm · R = 0.114 + 16,200/24,680 = <b>0.771</b> ผ่าน<br>
+แผ่นฐานเสา A/D: P = 325 / 446 kg · ผลรวม <b>✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.954 (แผ่นฐานเสาจุด D)</b> · ส่ง V<sub>z</sub> = 108 kg + M<sub>y</sub> ไปตรวจ Anchor ต่อในหน้า Anchor</div>
+
+<h3>9ฉ.5 อุปกรณ์รับท่อและวัสดุ (เลือกได้ทุกแบบ T1–T9)</h3>
+<table class="hp-tbl"><thead><tr><th>อุปกรณ์ (MSS SP-58)</th><th>รายการตรวจ</th><th>วัสดุ/ค่าที่เลือก</th></tr></thead><tbody>
+<tr><td>Clevis hanger (Type 1)</td><td>เกลียวแขวน φR<sub>n</sub> = 0.75 × 0.75F<sub>u</sub>A<sub>b</sub> · NFPA 5W + 250 lb · ขนาดขั้นต่ำ 10/12/16 mm · พิกัดผู้ผลิต</td><td>เกรดเกลียว · M10–M24 · พิกัด (kg)</td></tr>
+<tr><td>U-bolt (Type 24)</td><td>เฉือนต่อขา · ดึง + แรงรวม AISC J3.7</td><td>เกรด · M10–M24 · แรงยก</td></tr>
+<tr><td>Pipe shoe / PTFE / Roller</td><td>web ดัด F11 · รอยเชื่อม J2.4 · แรงกด PTFE ≤ f<sub>b</sub> · พิกัด Roller</td><td>สูง h<sub>s</sub> · ยาว L<sub>s</sub> · หนา t<sub>w</sub> · ขาเชื่อม w · μ · PTFE B × N</td></tr>
+<tr><td>Guide / Line stop</td><td>ขาเหล็กฉากดัด · รอยเชื่อม · F<sub>z</sub> ส่งเสา</td><td>h<sub>g</sub> · L<sub>g</sub> · t · ระยะ b · ตัวคูณ · F<sub>a</sub></td></tr>
+<tr><td>Variable spring</td><td>W<sub>c</sub> = W<sub>h</sub> + kΔ · variability ≤ 25% · ช่วงใช้งาน</td><td>k (kg/cm) · Δ (cm) · ช่วง min–max</td></tr></tbody></table>
+<div class="hp-tip"><b>ตัวอย่างจริง Spring hanger:</b> W<sub>hot</sub> = 500 kg · k = 50 kg/cm · Δ = 1.5 cm (เย็น → ร้อน) → W<sub>cold</sub> = 500 + 50 × 1.5 = 575 kg · variability = 75/500 = 15% ≤ 25% ✔ (ถ้า k = 100: 150/500 = 30% → ✘ ต้องเลือก spring ที่ k ต่ำลง หรือ Constant support)</div>
+
+<h3>9ฉ.6 รายการคำนวณ · แบบก่อสร้าง · BOQ (📑 จัดทำเอกสาร)</h3>
+<div class="hp-step"><span class="hp-n">1</span>รายการคำนวณ: หัวข้อ <b>ผลการออกแบบ Support → อุปกรณ์รับท่อ · เกณฑ์ NFPA 13 / MSS SP-58</b> — ตารางสรุป Ratio + ขั้นตอนสมการแทนค่าครบ (แบบละเอียด) · ตารางสรุปท้ายเล่มรวมรายการอุปกรณ์</div>
+<div class="hp-step"><span class="hp-n">2</span>BOQ: หมวด <b>9. อุปกรณ์รับท่อ</b> — Clevis/Spring + เกลียวแขวน · U-bolt · Pipe shoe · แผ่น PTFE + สแตนเลส · Roller · เหล็กฉาก Guide/Stop · รอยเชื่อม (m) · แก้ราคาต่อหน่วยได้ในตาราง</div>
+<div class="hp-step"><span class="hp-n">3</span>แบบก่อสร้าง: รูปด้าน/รูปจุดยึดของแบบ 7–8 วาดแผ่นยึดใต้ท้องพื้น คสล. · แบบ 9 แผ่นฐานเสาบนพื้น</div>
+</section>
+
 <section class="hp-sec" id="hp-cmd" data-title="รวมคำสั่งและปุ่มลัด">
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
@@ -1229,6 +1309,12 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.10.0"><b>v2.10.0 — 15 ธ.ค. 2569</b><ul>
+<li>เพิ่มแบบ 7 Trapeze hanger · แบบ 8 Sway brace (NFPA 13 §18.5 แรงแผ่นดินไหว E อัตโนมัติ) · แบบ 9 Pipe rack รูป ∏ ท่อสตีม (MSS SP-58) พร้อมจุดยึดใต้พื้น (ceil) แรงดึงถอน</li>
+<li>อุปกรณ์รับท่อ 9 ชนิด เลือกใช้ได้ทุกแบบ: Clevis · U-bolt · Shoe · PTFE · Roller · Guide · Stop · Spring hanger — ตรวจครบพร้อมสมการแทนค่า · วัสดุเลือกได้ (เกรดเกลียว 6 ชนิด · M10–M24 · μ 7 ชนิด · PTFE 3 ชนิด · เหล็ก Shoe)</li>
+<li>เสา Pipe rack ตรวจแรงตามแนวท่อนอกระนาบ + ขยายหน้าตัดอัตโนมัติ</li>
+<li>หน้าเลือกแบบ Support (Gallery) แสดงเมื่อเปิดโปรแกรม: กลุ่ม → การ์ดแบบ → ดับเบิลคลิกเข้าออกแบบทันที · ปุ่ม 🖼️ เปิดซ้ำ</li>
+<li>📑 รายการคำนวณหัวข้ออุปกรณ์รับท่อ · BOQ หมวด 9 อุปกรณ์รับท่อ · คู่มือหัวข้อ 9ฉ พร้อมตัวอย่างจริง</li></ul></div>
 <div class="hp-ver" data-ver="2.9.12"><b>v2.9.12 — 15 ธ.ค. 2569</b><ul>
 <li>ใหม่: f'c ตามชนิดคอนกรีตของแต่ละจุดยึด — เลือกชั้นคุณภาพคอนกรีต (ตาราง) หรือป้อน f'c จุดนี้ ใน popup/แผง 🎯 · ค่าในการ์ด 3 เป็นค่าตั้งต้นของจุดที่ไม่ได้กำหนด</li>
 <li>แก้: f'c ตารางจุดต่อ (เดิมใช้ค่า Support) กับตารางวัสดุ (เดิมใช้ค่าหน้า Anchor) ไม่ตรงกัน — ทุกที่ใช้ค่าเดียวกันของจุดนั้น: ตรวจแผ่น · หน้า Anchor · ส่งรอยต่อกลับ · ตารางจุดต่อ · ตารางวัสดุ · หมายเหตุแบบ</li>
