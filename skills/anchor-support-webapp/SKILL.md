@@ -264,8 +264,5 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-editor hook: `onDbl('mount:k')` → `SupportUI.mountOpen(k)` (ระวัง: บรรทัด hook ต่อเนื่อง ห้ามใส่ // comment กลางบรรทัด)
 - ทดสอบ: tests/v2912.test.js (f'c รายจุด popup/แผง/ส่ง Anchor/ส่งกลับ/รายงาน + 3D ดับเบิลคลิก) · v299 ปรับให้ f'c ในแผงเป็นของจุดยึด
 
-## v2.10.1
-- doc-center: แผ่นยึด face 'ceil' — bboxS ขยาย y1≥20, mountDoc วาดพื้น/คาน/เสา คสล./เหล็กไว้ด้านบน, elevSvg แผ่นอยู่ y 0..−tp และ Anchor (class dc-anc-ceil) จาก +hef ถึง −tp−2d
-- plateSvg: face 'ceil'/'floor' ใช้รูปตัดข้างแนวดิ่ง (u=+1 ceil คอนกรีตบน, u=−1 floor คอนกรีตล่าง) Anchor class dc-anc-v ป้าย "รูปตัดข้าง (ติดท้องพื้น/ตั้งบนพื้น)"
-- Anchor3D mount 'ceil' = หมุน 180° รอบ X, plan → bottom, iso → isoU; AnchorExt get/setMount + ปุ่ม ⬜ ท้อง; sendToAnchor ตั้ง ANCHOR3D_MOUNT='ceil'
-- tests/v2100.test.js 48 ข้อ (ตรวจตำแหน่งพื้น/แผ่น/Anchor ใน SVG)
+## v2.10.2
+- elevSvg: face ceil วางระยะแนวนอนใต้โครง (เหมือน wall) — B.ceil จาก bboxS

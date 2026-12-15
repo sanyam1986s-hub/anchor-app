@@ -203,7 +203,7 @@ function elevSvg(c,scale,opt){
   if(opt.dims){ /* v2.9.2: ระยะแนวนอนอยู่ใต้คาน (ติดผนัง) / เหนือโครง (ตั้งพื้น) · แนวดิ่งอยู่ด้านขวานอกแรง · ระยะเฉียงอยู่ฝั่งนอก — ไม่ทับป้าย Mark */
     const xs=[...new Set(md.nodes.map(n=>Math.round(n.x*10)/10))].sort((a,b)=>a-b), ys=[...new Set(md.nodes.map(n=>Math.round(n.y*10)/10))].sort((a,b)=>a-b);
     const hm=Math.max(2,...md.members.map(m=>(m.sec.d||m.sec.b||2)/2)), hk=hm/k;
-    if(B.wall){ const yb=Math.min(...md.nodes.map(n=>n.y)), yl=Y(yb-hm);
+    if(B.wall||B.ceil){ /* v2.10.1 ติดท้องพื้น: ระยะแนวนอนไว้ใต้คาน ไม่ทับพื้น */ const yb=Math.min(...md.nodes.map(n=>n.y)), yl=Y(yb-hm);
       for(let i=1;i<xs.length;i++) g+=dimLine(xs[i-1],yl,xs[i],yl,fx(xs[i]-xs[i-1],1)+' cm',k,7);
       if(xs.length>2) g+=dimLine(xs[0],yl,xs[xs.length-1],yl,fx(xs[xs.length-1]-xs[0],1)+' cm',k,14); }
     else { const yt=Math.max(...md.nodes.map(n=>n.y)), yl=Y(yt+hm);
