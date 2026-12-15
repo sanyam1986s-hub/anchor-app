@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.12.1 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.12.2 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1767,7 +1767,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.12.1</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.12.2</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2009,7 +2009,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.12.1 (15 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.12.2 (15 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4949,6 +4949,7 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.12.2"><b>v2.12.2 — 15 ธ.ค. 2569</b><ul><li>แก้จากทดสอบเว็บจริงรอบ 2: ชี้เมาส์ที่ปุ่ม 🤖 Bobo AI แล้วปุ่มหลุดตำแหน่ง (สไตล์ hover ทั่วไปเปลี่ยนปุ่มลอยเป็นปุ่มปกติ) กดไม่ติด → ล็อกปุ่มให้ลอยที่มุมขวาล่างเสมอ สีเขียวคงเดิม</li><li>ปุ่มในแผงแชทไม่ขยายตอนชี้เมาส์</li></ul></div>
 <div class="hp-ver" data-ver="2.12.1"><b>v2.12.1 — 15 ธ.ค. 2569</b><ul><li>แก้จากการทดสอบใช้งานจริงบนเว็บ: ปุ่ม 🤖 Bobo AI ถูกหน้าต่างเลือกแบบ Support บัง กดไม่ได้ → ยกปุ่มและแผงแชทขึ้นบนสุด</li><li>ปุ่ม 🤖 ขยับ/เปลี่ยนสีตอนชี้เมาส์ → ล็อกตำแหน่ง</li><li>รหัสผิด/หมดอายุแล้วสถานะค้าง "กำลังเชื่อม…" → แสดง "ยังไม่เชื่อม" และลบรหัสเก่า · เน็ตหลุดแสดง "เชื่อมไม่ได้" พร้อมสาเหตุ</li><li>คู่มือ 9ซ.5 เพิ่มความหมายสถานะการเชื่อม · ทดสอบเพิ่ม 3 รายการใน tests/v2120.test.js</li></ul></div>
 <div class="hp-ver" data-ver="2.12.0"><b>v2.12.0 — 15 ธ.ค. 2569</b><ul>
 <li>เพิ่มปุ่ม <b>🤖 Bobo AI</b> (มุมขวาล่าง) — แชทสั่งงานโปรแกรมด้วยภาษาไทย แนบ <b>PDF / รูป</b> ได้ · Bobo ตัวเดียวกับใน LINE (ต้องเป็นผู้ดูแล พิมพ์ <b>/anchor</b> ใน LINE เพื่อรับลิงก์เชื่อม)</li>
@@ -15654,7 +15655,7 @@ function paintHead(){ const s=$('bbConn'); if(!s) return; s.className='bb-conn '
 function paintFiles(){ const b=$('bbFiles'); if(!b) return; b.innerHTML=S.files.map((f,i)=>`<span class="bb-chip">${f.mt==='application/pdf'?'📄':'🖼️'} ${esc(f.name)} <small>${(f.size/1048576).toFixed(1)} MB</small><button type="button" data-bbrm="${i}" aria-label="เอาไฟล์ออก">✕</button></span>`).join(''); b.hidden=!S.files.length; }
 function setBusy(b){ S.busy=b; const p=$('bbPanel'); if(p) p.classList.toggle('busy',b); const s=$('bbSend'); if(s){ s.textContent=b?'⏹':'➤'; s.title=b?'หยุด':'ส่ง (Enter)'; } }
 const STYLE=`.bb-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:100010;border:0;border-radius:999px;padding:11px 16px;font:600 14px/1 inherit;color:#fff;background:linear-gradient(135deg,#0b4d3b,#1b8a5a);box-shadow:0 6px 18px rgba(11,77,59,.35);cursor:pointer}
-#bbFab:hover,#bbFab:active,#bbFab:focus{filter:brightness(1.08);transform:none!important;color:#fff!important}
+#bbFab:hover,#bbFab:active,#bbFab:focus{position:fixed!important;filter:brightness(1.08);transform:none!important;color:#fff!important;background:linear-gradient(135deg,#0b4d3b,#1b8a5a)!important;border-color:transparent!important;font-weight:600!important;box-shadow:0 6px 18px rgba(11,77,59,.35)!important}#bbPanel button:hover,#bbPanel button:active{transform:none!important}
 .bb-panel{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:100020;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100vh - 110px));display:none;flex-direction:column;background:#fff;border:1px solid #cfe3d8;border-radius:16px;box-shadow:0 14px 40px rgba(6,30,24,.28);overflow:hidden;color:#173;font-size:14px}
 .bb-panel.open{display:flex}
 .bb-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0b4d3b;color:#eafff3}.bb-hd b{flex:1}.bb-hd button{background:transparent;border:0;color:#eafff3;font-size:16px;cursor:pointer;padding:2px 6px}

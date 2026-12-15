@@ -272,8 +272,7 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - เทสต์ `tests/v2120.test.js` (mock fetch) · คู่มือ 9ซ (รูปที่ 51–52).
 - ระวัง: อย่าตั้งชื่อตัวแปร `CSS` ใน IIFE (บัง window.CSS.escape) — ใช้ helper cssEsc.
 
-## v2.12.1 (15 ธ.ค. 2569) — แก้จากทดสอบ Bobo AI บนเว็บจริง
-- `.bb-fab` z-index 100010, `.bb-panel` 100020 (เดิมถูก #spGallery z 9000 บัง กดไม่ได้)
-- `#bbFab:hover/:active/:focus{transform:none!important;color:#fff!important}` กัน ui24.css hover scale
-- `S.err`: fetch ล้ม → "● เชื่อมไม่ได้" (title = สาเหตุ, รหัสยังอยู่) · 401 → ล้าง S.tok/boboTok → "● ยังไม่เชื่อม"
-- tests/v2120.test.js +3 รายการ · Help 9ซ.5 ความหมายสถานะ · regression 42/42
+## v2.12.2 (15 ธ.ค. 2569) — แก้ปุ่ม 🤖 หลุดตำแหน่งตอน hover
+- ui24.css `button:not(:disabled):not(.kpi):hover` ใส่ `position:relative` + scale + พื้นชมพู (!important) → ปุ่ม position:fixed หลุด ("kept moving")
+- แก้ใน bobo-chat.js: `#bbFab:hover/:active/:focus{position:fixed!important; transform:none; สีเขียวเดิม}` และ `#bbPanel button:hover{transform:none!important}` (ID ชนะ specificity 0,3,1)
+- บทเรียน: ปุ่ม position:fixed ใหม่ทุกปุ่มต้องกัน hover rule ของ ui24.css
