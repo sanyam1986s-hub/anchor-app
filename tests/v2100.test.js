@@ -42,9 +42,21 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const br=DC.boqRows(); ok(br.some(r=>r.g==='b-dev'&&/PTFE/.test(r.desc))&&br.some(r=>r.g==='b-dev'&&/shoe/i.test(r.desc)),`BOQ หมวด 9 อุปกรณ์รับท่อ: ${br.filter(r=>r.g==='b-dev').length} รายการ (Shoe · PTFE · Guide/Stop · รอยเชื่อม)`);
  ok(br.filter(r=>r.g==='b-dev').every(r=>r.qty>0&&r.price>0),'BOQ อุปกรณ์: ปริมาณและราคาต่อหน่วยมากกว่า 0 ทุกแถว');
  DC.setMode('dwg'); await sleep(300); ok($('dcView').querySelectorAll('.dc-sheet').length>=1,'Doc center แบบก่อสร้างของ T9 สร้างได้');
+ { const sv=[...$('dcView').querySelectorAll('svg')].find(s=>/รูปตัดข้าง \(ตั้งบนพื้น\)/.test(s.innerHTML)); const c2=sv&&sv.querySelector('rect.dc-conc'), p2=sv&&[...sv.querySelectorAll('rect.dc-pl')].pop(); ok(!!sv&&!!c2&&!!p2&&+c2.getAttribute('y')>=+p2.getAttribute('y'),'v2.10.1 แบบขยายแผ่นฐาน T9: รูปตัดข้างแนวดิ่ง คอนกรีตอยู่ใต้แผ่น'); }
  DC.setMode('boq'); await sleep(200); ok(/Pipe shoe/.test($('dcView').innerHTML)&&/PTFE/.test($('dcView').innerHTML),'หน้า BOQ แสดงรายการอุปกรณ์รับท่อ (Pipe shoe · PTFE)'); DC.close();
  d.querySelector('.sp-tpl[data-tpl="T7"]').click(); await sleep(300); DC.open(); await sleep(150); DC.setMode('dwg'); await sleep(300);
  ok($('dcView').querySelectorAll('.dc-sheet').length>=1&&/ท้องพื้น|ใต้พื้น/.test($('dcView').innerHTML),'แบบก่อสร้าง T7 (ยึดใต้พื้น) สร้างได้'); DC.close();
+ { const h=$('dcView').innerHTML, num=(e,a)=>+e.getAttribute(a); const svgs=[...$('dcView').querySelectorAll('svg')], el=svgs.find(s=>s.querySelector('.dc-anc-ceil'));
+   const pls=el?[...el.querySelectorAll('rect.dc-pl')]:[], con=el?el.querySelector('rect.dc-conc'):null, an=el?[...el.querySelectorAll('.dc-anc-ceil')]:[];
+   const okE=!!con&&pls.length>=1&&pls.every(r=>Math.abs(num(con,'y')+num(con,'height')-num(r,'y'))<0.01)&&an.every(a=>Math.min(num(a,'y1'),num(a,'y2'))<num(pls[0],'y')&&Math.min(num(a,'y1'),num(a,'y2'))>num(con,'y'));
+   ok(okE,`v2.10.1 รูปด้าน T7: พื้น คสล. อยู่เหนือแผ่นยึด (ผิวล่างพื้น = ผิวบนแผ่น) และ Anchor ${an.length} เส้นฝังขึ้นในพื้น`);
+   const sv=svgs.find(s=>/รูปตัดข้าง \(ติดท้องพื้น\)/.test(s.innerHTML)); const c2=sv&&sv.querySelector('rect.dc-conc'), p2=sv&&[...sv.querySelectorAll('rect.dc-pl')].pop();
+   ok(!!sv&&!!c2&&!!p2&&num(c2,'y')<num(p2,'y')&&sv.querySelectorAll('.dc-anc-v').length>=1,'v2.10.1 แบบขยายแผ่นยึด T7: รูปตัดข้างหมุนแนวดิ่ง คอนกรีตอยู่บนแผ่น'); }
+ /* v2.10.1 ส่งแผ่นใต้พื้นไป Anchor → ภาพ 3D หน้าคอนกรีต "ท้อง" */
+ DC.close&&DC.close(); w.SupportUI.sendToAnchor(0); await sleep(400);
+ ok(w.ANCHOR3D_MOUNT==='ceil'&&!!d.querySelector('[data-mount="ceil"].active'),'v2.10.1 ส่ง T7 จุด A ไป Anchor: ภาพ 3D ตั้งเป็นหน้าคอนกรีต "ท้อง (ใต้พื้น)" อัตโนมัติ');
+ { const A3=w.Anchor3D, cv=d.createElement('canvas'); let okv=false; try{ const v=A3.create(cv); v.setScene(Object.assign({},w.AnchorExt.scene3D?{}:{}, {panel:{W:40,H:40,ha:15},plate:{B:15,N:15,t:0.9,cx:0,cy:0},bolts:[{x:-5,y:0},{x:5,y:0}],hef:7,da:1.2,mount:'ceil'})); okv=v.mount==='ceil'; }catch(e){ okv=false; } ok(okv===true,'Anchor3D รับโหมด ceil (หมุนกลับหัว แผ่นห้อยใต้คอนกรีต)'); }
+ w.showAppTab('support'); await sleep(100);
  /* ⑥ Gallery */
  ok(!!G&&$('spGallery')==null,'Gallery ไม่เด้งเองระหว่างทดสอบ (มีโหมดข้าม)');
  ok(!!$('sgTabBtn'),'มีปุ่ม 🖼️ เลือกแบบ Support ในแถบแท็บ');

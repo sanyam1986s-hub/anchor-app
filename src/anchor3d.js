@@ -112,7 +112,7 @@ function create(canvas, opts){
 
   /* ---------- projection ---------- */
   // v2.4 mount: wall → หมุนให้หน้าคอนกรีต (z=0) ตั้งและหันเข้าหาผู้ดู: (x,y,z) → (x,−z,y) — X ขวา, Y ขึ้น, N (+z) พุ่งออกหาผู้ดู เหมือนผัง 2D
-  const MT=p=>st.mount==='wall'?[p[0],-p[2],p[1]]:p;
+  const MT=p=>st.mount==='wall'?[p[0],-p[2],p[1]]:st.mount==='ceil'?[p[0],-p[1],-p[2]]:p;   // v2.10.1 ceil = ท้องพื้น: หมุน 180° รอบแกน X (คอนกรีตอยู่บน แผ่นห้อยใต้)
   function rot(p){ p=MT(p); const c=Math.cos(st.yaw),s=Math.sin(st.yaw); const x1=p[0]*c-p[1]*s, y1=p[0]*s+p[1]*c;
     const ce=Math.cos(st.el), se=Math.sin(st.el); return {sx:x1, sy:p[2]*ce+y1*se, d:-y1*ce+p[2]*se}; }
   let scale=1, ox=0, oy=0;
@@ -157,7 +157,7 @@ function create(canvas, opts){
       return {p,sp,d,lit}; });
     // layered painter: concrete back faces → embedded parts → concrete front faces → parts above surface
     let v=[-Math.sin(st.yaw)*Math.cos(st.el),-Math.cos(st.yaw)*Math.cos(st.el),Math.sin(st.el)];
-    if(st.mount==='wall') v=[v[0],v[2],-v[1]]; // กลับเป็นพิกัดโลกเดิม
+    if(st.mount==='wall') v=[v[0],v[2],-v[1]]; else if(st.mount==='ceil') v=[v[0],-v[1],-v[2]]; // กลับเป็นพิกัดโลกเดิม
     const P0=scene.panel, bc=[0,0,-P0.ha/2];
     const layer=it=>{ const t=it.p.tag;
       if(t==='concrete'){ const c=it.p.pts.reduce((a,q)=>[a[0]+q[0]/4,a[1]+q[1]/4,a[2]+q[2]/4],[0,0,0]); const o=[c[0]-bc[0],c[1]-bc[1],c[2]-bc[2]]; return (o[0]*v[0]+o[1]*v[1]+o[2]*v[2])>0?2:0; }
@@ -248,12 +248,12 @@ function create(canvas, opts){
     const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } if(api.onDblEmpty&&api.onDblEmpty(e)) return; api.setView('iso'); });
 
   const api={
-    setScene(sc){ scene=sc; if(sc){ const m=sc.mount==='floor'?'floor':'wall'; if(m!==st.mount){ st.mount=m; } } build(); draw(); },
+    setScene(sc){ scene=sc; if(sc){ const m=sc.mount==='floor'||sc.mount==='ceil'?sc.mount:'wall'; if(m!==st.mount){ st.mount=m; } } build(); draw(); },
     redraw(){ draw(); },
     overlay:null, onOverlayDbl:null, _ovRows:[],
     select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     // plan = มองตั้งฉากหน้าคอนกรีต (ตรงกับผัง 2D): wall → ด้านหน้า, floor → ด้านบน
-    setView(v){ if(v==='plan') v=st.mount==='wall'?'front':'top'; const V={iso:[-35,28],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
+    setView(v){ if(v==='plan') v=st.mount==='wall'?'front':st.mount==='ceil'?'bottom':'top'; if(st.mount==='ceil'&&v==='iso') v='isoU'; const V={iso:[-35,28],isoU:[-35,-28],bottom:[0,-90],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
     toggle(k){ st.show[k]=!st.show[k]; build(); draw(); return st.show[k]; },
     get show(){ return Object.assign({},st.show); },
     get mount(){ return st.mount; },

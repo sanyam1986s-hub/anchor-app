@@ -122,7 +122,7 @@ function save(){
   const AP=multi(), A=window.AnchorPoints, L=sup(), ks=AP?AP.state.list.map((_,k)=>k):[AP?AP.state.active:0];
   if(AP&&A&&A.state.list[A.state.active]) try{ A.state.list[A.state.active].s=A.snap(); }catch(e){}
   const pcs=(L&&L.pcs)||[], ln=link();
-  const items=ks.map(k=>{ const p=pcs[AP?k:(ln?Math.min(ln.i|0,pcs.length-1):0)]||{label:(AP&&AP.state.list[k].name)||'จุดยึด',face:window.ANCHOR3D_MOUNT==='floor'?'floor':'wall'};
+  const items=ks.map(k=>{ const p=pcs[AP?k:(ln?Math.min(ln.i|0,pcs.length-1):0)]||{label:(AP&&AP.state.list[k].name)||'จุดยึด',face:window.ANCHOR3D_MOUNT==='floor'||window.ANCHOR3D_MOUNT==='ceil'?window.ANCHOR3D_MOUNT:'wall'};
     const rc=record(k,p); return {name:(AP&&AP.state.list[k].name)||rc.label||'จุดยึด',rec:rc,s:snapOf(k)}; });
   const nm=((($('projName')||{}).value||'').trim()||'รอยต่อคอนกรีต')+' · '+new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
   const e={id:'c'+Date.now(),name:nm,at:Date.now(),items};

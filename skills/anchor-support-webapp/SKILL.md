@@ -264,11 +264,8 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-editor hook: `onDbl('mount:k')` → `SupportUI.mountOpen(k)` (ระวัง: บรรทัด hook ต่อเนื่อง ห้ามใส่ // comment กลางบรรทัด)
 - ทดสอบ: tests/v2912.test.js (f'c รายจุด popup/แผง/ส่ง Anchor/ส่งกลับ/รายงาน + 3D ดับเบิลคลิก) · v299 ปรับให้ f'c ในแผงเป็นของจุดยึด
 
-## v2.10.0 — Support ท่อดับเพลิง/ท่อสตีม (แบบ 7–9) · อุปกรณ์รับท่อ · Gallery
-- `SE.TEMPLATES` T7 Trapeze (ceil) · T8 Sway (ceil) · T9 Pipe rack ∏ (floor, endplate ที่ B) · ทุกแบบมี `grp` ∈ `SE.TPL_GROUPS` (gen/fire/steam) · `loadKeys` หลายจุดท่อ · face ใหม่ `'ceil'`: plateForces P = −Ry (ดึงถอนเป็นลบ) — โค้ดที่เคยเช็ก `face!=='floor'` เปลี่ยนเป็น `face==='wall'`
-- `makeLoadCase` เพิ่ม HF (Guide) · HE (Sway, Fpw/0.7) · HW · `SupportLoads.part(tpl,{E,W})` สร้าง Combo E/W เมื่อมีแรง
-- src/support-pipe.js (`window.SupportPipe`, inline หลัง support-engine): ROD_GRADES · ROD_DIA · FRICTION · PTFE_TYPES · DEVICES 9 ชนิด · `merge/defaults` · `rodCap(dmm,grade)` · `nfpaRodMin(inch)` (10/12/16 มม.) · `springCalc(Wh,{sk,sD,smin,smax})` · `applyDevices` (ใส่แรงก่อนวิเคราะห์) · `devChecks` · `tplChecks` (Trapeze NFPA, Sway, T9 นอกระนาบ) · `boq(cfg)`
-- support-ui: การ์ด `#spDev` + hidden `#sp_dev` JSON ต่อ tpl · `st.last.dcs` = devChecks+tplChecks · autoSections ขยายหน้าตัดจาก tplChecks · `SupportUI.icon(k)` · `SupportUI.setTpl(k)`
-- doc-center: TREE calc `des-dev` · BOQ `b-dev` (`P.dev`) · สรุปท้ายเล่มรวม dcs
-- src/support-gallery.js (inline หลัง support-ui): `SupportGallery.open/close/pick` · เปิดเองเมื่อโหลดยกเว้น `__SP_DEMO_LOADS`/jsdom/localStorage `spGalSkip` · `?gallery=1` บังคับเปิด · ปุ่ม `#sgTabBtn` ต่อท้าย `.app-tabs` (ไม่มี data-tab — ห้ามแทรกกลาง เพราะ v28send ตรวจลำดับแท็บ)
-- ทดสอบ: tests/v2100.test.js (40 ข้อ) · คู่มือหัวข้อ 9ฉ (`#hp-v2100`)
+## v2.10.1
+- doc-center: แผ่นยึด face 'ceil' — bboxS ขยาย y1≥20, mountDoc วาดพื้น/คาน/เสา คสล./เหล็กไว้ด้านบน, elevSvg แผ่นอยู่ y 0..−tp และ Anchor (class dc-anc-ceil) จาก +hef ถึง −tp−2d
+- plateSvg: face 'ceil'/'floor' ใช้รูปตัดข้างแนวดิ่ง (u=+1 ceil คอนกรีตบน, u=−1 floor คอนกรีตล่าง) Anchor class dc-anc-v ป้าย "รูปตัดข้าง (ติดท้องพื้น/ตั้งบนพื้น)"
+- Anchor3D mount 'ceil' = หมุน 180° รอบ X, plan → bottom, iso → isoU; AnchorExt get/setMount + ปุ่ม ⬜ ท้อง; sendToAnchor ตั้ง ANCHOR3D_MOUNT='ceil'
+- tests/v2100.test.js 48 ข้อ (ตรวจตำแหน่งพื้น/แผ่น/Anchor ใน SVG)

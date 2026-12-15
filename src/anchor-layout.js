@@ -412,7 +412,7 @@ function injectDual(){
      <div class="dual-pane" id="dualP2"><div class="dual-cap">ผังแปลน (Plan View) · X → ขวา, Y ↑ ขึ้น · N ⊙ พุ่งออกจากหน้าคอนกรีต</div><svg id="dualPlan" viewBox="0 0 500 500"></svg></div>
      <div class="dual-pane" id="dualP3"><canvas id="dualCanvas"></canvas>
         <div class="sp-3dbar dual-3dbar"><button type="button" class="viewbtn" data-dv="plan" title="มองตั้งฉากหน้าคอนกรีต = ผัง 2D">📐 ตรงผัง 2D</button><button type="button" class="viewbtn" data-dv="iso">ไอโซเมตริก</button><button type="button" class="viewbtn" data-dv="top">ด้านบน</button><button type="button" class="viewbtn" data-dv="side">ด้านข้าง</button>
-        <span class="dual-sep">หน้าคอนกรีต:</span><button type="button" class="viewbtn" data-mount="wall">🧱 ตั้ง</button><button type="button" class="viewbtn" data-mount="floor">⬛ นอน</button>
+        <span class="dual-sep">หน้าคอนกรีต:</span><button type="button" class="viewbtn" data-mount="wall">🧱 ตั้ง</button><button type="button" class="viewbtn" data-mount="floor">⬛ นอน</button><button type="button" class="viewbtn" data-mount="ceil">⬜ ท้อง</button>
         <span class="hint">ลากหมุน · ล้อ/2 นิ้วซูม · ดับเบิลคลิกรีเซ็ต</span></div>
         <div class="sp-3dbar dual-layers"><span class="dual-sep">แสดง:</span>${DUAL_LAYERS.map(([k,t,tip])=>`<button type="button" class="viewbtn dual-lay" data-dl="${k}" data-tip="${t}|${tip}">${t}</button>`).join('')}</div></div>
    </div>`;
@@ -438,7 +438,7 @@ window.renderDiagram=function(res){
       if(typeof currentView!=='undefined' && currentView!==want){ const cv=currentView; currentView=want; prevRender(res); copyPlan(); currentView=cv; prevRender(res); }
       else copyPlan();
       if(dualViewer && window.AnchorExt && AnchorExt.scene3D) dualViewer.setScene(res?AnchorExt.scene3D(res):null);
-      document.querySelectorAll('#dualCard [data-mount]').forEach(b=>b.classList.toggle('active',b.dataset.mount===(window.ANCHOR3D_MOUNT==='floor'?'floor':'wall')));
+      document.querySelectorAll('#dualCard [data-mount]').forEach(b=>b.classList.toggle('active',b.dataset.mount===(window.ANCHOR3D_MOUNT==='floor'||window.ANCHOR3D_MOUNT==='ceil'?window.ANCHOR3D_MOUNT:'wall')));
       if(dualViewer){ const dOn=typeof showDims==='undefined'||!!showDims; if(!!dualViewer.show.dims!==dOn) dualViewer.toggle('dims');
         const mt=window.ANCHOR3D_MOUNT==='floor'?'floor':'wall'; if(dualV==='plan'&&dualViewer.mount!==dualViewer.__m){ dualViewer.__m=dualViewer.mount; dualViewer.setView('plan'); } paintDual(); }
     }catch(e){ console.error(e); }

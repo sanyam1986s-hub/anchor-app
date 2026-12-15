@@ -34,7 +34,7 @@ function inject3D(){
        <button type="button" class="dimbtn" data-v="plan" title="มองตั้งฉากหน้าคอนกรีต — แกน X-Y และทิศแรงตรงกับผัง 2D">📐 ตรงผัง 2D</button><button type="button" class="dimbtn" data-v="iso">ไอโซเมตริก</button><button type="button" class="dimbtn" data-v="top">ด้านบน</button><button type="button" class="dimbtn" data-v="front">ด้านหน้า</button><button type="button" class="dimbtn" data-v="side">ด้านข้าง</button></span>
      <span class="a3d-g">
        <button type="button" class="dimbtn active" data-t="xray"><span class="dot"></span>คอนกรีตโปร่งใส</button><button type="button" class="dimbtn active" data-t="cone"><span class="dot"></span>กรวยแตกหัก 1.5h<sub>ef</sub></button><button type="button" class="dimbtn active" data-t="dims"><span class="dot"></span>ระยะ</button><button type="button" class="dimbtn active" data-t="forces"><span class="dot"></span>แรง</button><button type="button" class="dimbtn" data-png="1">💾 บันทึกภาพ PNG</button></span>
-     <span class="a3d-g">หน้าคอนกรีต: <button type="button" class="dimbtn a3d-mount" data-mount="wall">🧱 ตั้ง (ผนัง/เสา)</button><button type="button" class="dimbtn a3d-mount" data-mount="floor">⬛ นอน (พื้น/ฐาน)</button></span>
+     <span class="a3d-g">หน้าคอนกรีต: <button type="button" class="dimbtn a3d-mount" data-mount="wall">🧱 ตั้ง (ผนัง/เสา)</button><button type="button" class="dimbtn a3d-mount" data-mount="floor">⬛ นอน (พื้น/ฐาน)</button><button type="button" class="dimbtn a3d-mount" data-mount="ceil">⬜ ท้อง (ใต้พื้น/คาน)</button></span>
    </div>
    <div class="row3 a3d-plate">
      <div class="field"><label>แผ่นเหล็ก B ตามแกน X (cm) — ว่าง = อัตโนมัติ</label><input type="number" id="p3B" step="1" placeholder="อัตโนมัติ"></div>
@@ -56,9 +56,9 @@ function inject3D(){
   window.addEventListener('resize',()=>{ if(currentView==='3d') viewer.redraw(); });
 }
 /* v2.4: หน้าคอนกรีตตั้ง (wall) / นอน (floor) — ใช้แสดงภาพ 3D เท่านั้น */
-function getMount(){ return window.ANCHOR3D_MOUNT==='floor'?'floor':'wall'; }
+function getMount(){ const m=window.ANCHOR3D_MOUNT; return m==='floor'||m==='ceil'?m:'wall'; }
 function paintMount(){ document.querySelectorAll('[data-mount]').forEach(b=>b.classList.toggle('active',b.dataset.mount===getMount())); }
-function setMount(m){ window.ANCHOR3D_MOUNT=m==='floor'?'floor':'wall'; paintMount(); try{ localStorage.setItem('anchor3dMount',window.ANCHOR3D_MOUNT); }catch(e){} if(typeof update==='function') update(); }
+function setMount(m){ window.ANCHOR3D_MOUNT=m==='floor'||m==='ceil'?m:'wall'; paintMount(); try{ localStorage.setItem('anchor3dMount',window.ANCHOR3D_MOUNT); }catch(e){} if(typeof update==='function') update(); }
 /* แผ่นเหล็ก (ใช้ร่วม 2D/3D) — พิกัดวัดจากศูนย์กลางคอนกรีต เหมือนพิกัด Anchor */
 function plateGeom(res){
   const G=res.geom, pB=parseFloat(($('p3B')||{}).value), pN=parseFloat(($('p3N')||{}).value), pT=parseFloat(($('p3T')||{}).value);

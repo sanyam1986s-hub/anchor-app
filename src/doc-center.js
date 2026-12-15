@@ -138,10 +138,10 @@ function secName(s){ return s?s.name:'-'; }
 
 /* ---------------- รูป 2D (รูปด้าน) แบบมีสเกลจริง ---------------- */
 /* k = cm (model) ต่อ 1 mm บนกระดาษ = scale/10 · ข้อความ/ลูกศรคงขนาดบนกระดาษ */
-function bboxS(c,k){ const mg=Math.max(30,(k||1)*26); const md=c.L.an.model, xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y); const wall=((md.plates||[])[0]||{}).face==='wall';
+function bboxS(c,k){ const mg=Math.max(30,(k||1)*26); const md=c.L.an.model, xs=md.nodes.map(n=>n.x), ys=md.nodes.map(n=>n.y); const wall=((md.plates||[])[0]||{}).face==='wall', ceil=(md.plates||[]).some(q=>q.face==='ceil');
   const mb=window.SupportUI&&SupportUI.mountBox?SupportUI.mountBox(c.L.cfg,md):null; if(mb){ xs.push(mb[0]-(wall?26:0),mb[2]+(wall?0:26)); ys.push(mb[1]-4,mb[3]); }
-  const x0=Math.min(...xs,wall?-25:Infinity), x1=Math.max(...xs), y0=Math.min(...ys,wall?Infinity:-20), y1=Math.max(...ys);
-  return {x0:x0-mg,x1:x1+mg,y0:y0-mg,y1:y1+mg,wall}; }
+  const x0=Math.min(...xs,wall?-25:Infinity), x1=Math.max(...xs), y0=Math.min(...ys,wall?Infinity:-20), y1=Math.max(...ys,ceil?20:-Infinity);
+  return {x0:x0-mg,x1:x1+mg,y0:y0-mg,y1:y1+mg,wall,ceil}; }
 function dimLine(xa,ya,xb,yb,t,k,off){ const dx=xb-xa, dy=yb-ya, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L, o=off*k;
   const ax=xa+nx*o, ay=ya+ny*o, bx=xb+nx*o, by=yb+ny*o, tk=1.6*k, a=1.2*k;
   return `<g class="dc-dim"><line x1="${xa}" y1="${ya}" x2="${ax+nx*a}" y2="${ay+ny*a}"/><line x1="${xb}" y1="${yb}" x2="${bx+nx*a}" y2="${by+ny*a}"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/>`+
@@ -154,11 +154,16 @@ function mountDoc(c,B,Y,k){ const md=c.L.an.model, cfg=c.L.cfg, SE=c.SE; let g='
   const ST=(x0,y0,x1,y1)=>`<rect x="${Math.min(x0,x1)}" y="${Math.min(y0,y1)}" width="${Math.abs(x1-x0)}" height="${Math.abs(y1-y0)}" class="dc-stl" fill="#dde4ec" stroke="#333"/>`, H=(x0,y0,x1,y1)=>hatch(Math.min(x0,x1),Math.min(y0,y1),Math.max(x0,x1),Math.max(y0,y1),k);
   const T=(x,y,t,an)=>`<text x="${x}" y="${y}" font-size="${2.4*k}"${an?` text-anchor="${an}"`:''}>${esc(t)}</text>`;
   (md.plates||[]).forEach((pl,i)=>{ const m=pl.mnt||(SE.mountOf?SE.mountOf(cfg,i):{type:'rcWall'}), n=nd(pl.node); if(!n) return; const s=(SE.SECTIONS||{})[m.sec]||{}, wall=pl.face==='wall';
-    if(m.type==='rcWall'){ if(!strip){ strip=true; g+=wall?hatch(-18,Y(B.y1-10),0,Y(B.y0+10),k):hatch(B.x0+10,Y(0),B.x1-10,Y(-15),k); } return; }
+    if(m.type==='rcWall'){ if(!strip){ strip=true; g+=wall?hatch(-18,Y(B.y1-10),0,Y(B.y0+10),k):pl.face==='ceil'?hatch(B.x0+10,Y(15),B.x1-10,Y(0),k)+T(B.x1-12,Y(15)-1.5*k,'ท้องพื้น คสล.','end'):hatch(B.x0+10,Y(0),B.x1-10,Y(-15),k); } return; }
     if(wall){ if(m.type==='rcBeam'){ const yt=SE.beamYt?SE.beamYt(m,(cfg.plate||{}).N):m.h/2; g+=H(n.x-m.b,Y(n.y+yt),n.x,Y(n.y+yt-m.h))+T(n.x-m.b-1*k,Y(n.y+yt-m.h)+4*k,`คาน คสล. ${m.b}×${m.h} cm`,'end'); }
       else if(m.type==='rcCol') g+=H(n.x-m.h,Y(B.y1-10),n.x,Y(B.y0+10))+T(n.x-m.h-1*k,Y(B.y0+10)+4*k,`เสา คสล. ${m.b}×${m.h} cm`,'end');
       else if(m.type==='stBeam'){ const xw=n.x-s.tw/2; g+=ST(xw-s.bf/2,Y(n.y+s.d/2),xw+s.bf/2,Y(n.y+s.d/2-s.tf))+ST(xw-s.bf/2,Y(n.y-s.d/2+s.tf),xw+s.bf/2,Y(n.y-s.d/2))+ST(n.x-s.tw,Y(n.y+s.d/2-s.tf),n.x,Y(n.y-s.d/2+s.tf))+T(xw-s.bf/2-1*k,Y(n.y-s.d/2)+4*k,'คานเหล็ก '+m.sec,'end'); }
       else g+=ST(n.x-s.d,Y(B.y1-10),n.x,Y(B.y0+10))+`<line x1="${n.x-s.tf}" y1="${Y(B.y1-10)}" x2="${n.x-s.tf}" y2="${Y(B.y0+10)}" class="dc-cl"/>`+T(n.x-s.d-1*k,Y(B.y0+10)+4*k,'เสาเหล็ก '+m.sec,'end'); }
+    else if(pl.face==='ceil'){ /* v2.10.1 ติดท้องพื้น/ท้องคาน — ชิ้นรองรับอยู่ด้านบน */
+      if(m.type==='rcBeam') g+=H(n.x-m.b/2,Y(n.y+m.h),n.x+m.b/2,Y(n.y))+T(n.x+m.b/2+2*k,Y(n.y+m.h/2),`คาน คสล. ${m.b}×${m.h} cm`);
+      else if(m.type==='rcCol') g+=H(n.x-m.b/2,Y(B.y1-10),n.x+m.b/2,Y(n.y))+T(n.x+m.b/2+2*k,Y(B.y1-14),`เสา คสล. ${m.b}×${m.h} cm`);
+      else if(m.type==='stBeam') g+=ST(n.x-s.bf/2,Y(n.y+s.tf),n.x+s.bf/2,Y(n.y))+ST(n.x-s.bf/2,Y(n.y+s.d),n.x+s.bf/2,Y(n.y+s.d-s.tf))+ST(n.x-s.tw/2,Y(n.y+s.d-s.tf),n.x+s.tw/2,Y(n.y+s.tf))+T(n.x+s.bf/2+2*k,Y(n.y+s.d/2),'คานเหล็ก '+m.sec);
+      else g+=ST(n.x-s.d/2,Y(B.y1-10),n.x+s.d/2,Y(n.y))+T(n.x+s.d/2+2*k,Y(B.y1-14),'เสาเหล็ก '+m.sec); }
     else { if(m.type==='rcBeam') g+=H(n.x-m.b/2,Y(n.y),n.x+m.b/2,Y(n.y-m.h))+T(n.x+m.b/2+2*k,Y(n.y-m.h/2),`คาน คสล. ${m.b}×${m.h} cm`);
       else if(m.type==='rcCol') g+=H(n.x-m.b/2,Y(n.y),n.x+m.b/2,Y(B.y0+10))+T(n.x+m.b/2+2*k,Y(B.y0+14),`เสา คสล. ${m.b}×${m.h} cm`);
       else if(m.type==='stBeam') g+=ST(n.x-s.bf/2,Y(n.y),n.x+s.bf/2,Y(n.y-s.tf))+ST(n.x-s.bf/2,Y(n.y-s.d+s.tf),n.x+s.bf/2,Y(n.y-s.d))+ST(n.x-s.tw/2,Y(n.y-s.tf),n.x+s.tw/2,Y(n.y-s.d+s.tf))+T(n.x+s.bf/2+2*k,Y(n.y-s.d/2),'คานเหล็ก '+m.sec);
@@ -174,11 +179,15 @@ function elevSvg(c,scale,opt){
   (c.L.pcs||[]).forEach(p=>{ const n=p.at||nd(p.node); if(!n) return; const pl=p.pl, pm=(P.pl.find(x=>x.pcs&&x.pcs.indexOf(p)>=0)||{}).mark;
     const sb=p.sb&&p.mnt, s2=sb?((c.SE.SECTIONS||{})[p.mnt.sec]||{}):null, ts=sb?(p.mnt.type==='stBeam'&&p.face==='wall'?s2.tw:s2.tf)||1:0, db=sb?dia(p.mnt.bd):0;
     if(sb){ if(p.face==='wall'){ g+=`<rect x="0" y="${Y(n.y+pl.N/2)}" width="${pl.tp}" height="${pl.N}" class="dc-pl"/>`; [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ g+=`<line x1="${-ts-1.5*db}" y1="${Y(n.y+z)}" x2="${pl.tp+1.5*db}" y2="${Y(n.y+z)}" class="dc-anc" stroke-width="${db}"/><rect x="${pl.tp}" y="${Y(n.y+z)-db}" width="${0.8*db}" height="${2*db}" class="dc-nut"/><rect x="${-ts-0.8*db}" y="${Y(n.y+z)-db}" width="${0.8*db}" height="${2*db}" class="dc-nut"/>`; }); }
+      else if(p.face==='ceil'){ g+=`<rect x="${n.x-pl.N/2}" y="${Y(0)}" width="${pl.N}" height="${pl.tp}" class="dc-pl"/>`; [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ g+=`<line x1="${n.x+z}" y1="${Y(ts+1.5*db)}" x2="${n.x+z}" y2="${Y(-pl.tp-1.5*db)}" class="dc-anc" stroke-width="${db}"/><rect x="${n.x+z-db}" y="${Y(-pl.tp)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/><rect x="${n.x+z-db}" y="${Y(ts+0.8*db)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/>`; }); }
       else { g+=`<rect x="${n.x-pl.N/2}" y="${Y(pl.tp)}" width="${pl.N}" height="${pl.tp}" class="dc-pl"/>`; [-(pl.N/2-pl.ed),pl.N/2-pl.ed].forEach(z=>{ g+=`<line x1="${n.x+z}" y1="${Y(-ts-1.5*db)}" x2="${n.x+z}" y2="${Y(pl.tp+1.5*db)}" class="dc-anc" stroke-width="${db}"/><rect x="${n.x+z-db}" y="${Y(pl.tp+0.8*db)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/><rect x="${n.x+z-db}" y="${Y(-ts)}" width="${2*db}" height="${0.8*db}" class="dc-nut"/>`; }); }
-      if(opt.marks&&pm) g+=bubble((p.face==='wall'?pl.tp+11*k:n.x+pl.N/2+6*k),(p.face==='wall'?Y(n.y-pl.N/2)+11*k:Y(-6*k)),pm,k); return; }
+      if(opt.marks&&pm) g+=bubble((p.face==='wall'?pl.tp+11*k:n.x+pl.N/2+6*k),(p.face==='wall'?Y(n.y-pl.N/2)+11*k:p.face==='ceil'?Y(-pl.tp-6*k):Y(-6*k)),pm,k); return; }
     if(p.face==='wall'){ g+=`<rect x="0" y="${Y(n.y+pl.N/2)}" width="${pl.tp}" height="${pl.N}" class="dc-pl"/>`;
       rowsOf(pl).forEach(z=>{ const a=ancOf(P,p); g+=`<line x1="${-a.hef}" y1="${Y(n.y+z)}" x2="${pl.tp+2*dia(a.size)}" y2="${Y(n.y+z)}" class="dc-anc" stroke-width="${dia(a.size)}"/>`; });
       if(opt.marks&&pm) g+=`<line x1="${pl.tp}" y1="${Y(n.y-pl.N/2)}" x2="${pl.tp+8*k}" y2="${Y(n.y-pl.N/2)+8*k}" class="dc-ld"/>`+bubble(pl.tp+11*k,Y(n.y-pl.N/2)+11*k,pm,k);
+    } else if(p.face==='ceil'){ /* v2.10.1 แผ่นใต้ท้องพื้น · Anchor ฝังขึ้นในพื้น */ g+=`<rect x="${n.x-pl.N/2}" y="${Y(0)}" width="${pl.N}" height="${pl.tp}" class="dc-pl"/>`;
+      rowsOf(pl).forEach(z=>{ const a=ancOf(P,p); g+=`<line x1="${n.x+z}" y1="${Y(a.hef)}" x2="${n.x+z}" y2="${Y(-pl.tp-2*dia(a.size))}" class="dc-anc dc-anc-ceil" stroke-width="${dia(a.size)}"/><rect x="${n.x+z-dia(a.size)}" y="${Y(-pl.tp)}" width="${2*dia(a.size)}" height="${0.8*dia(a.size)}" class="dc-nut"/>`; });
+      if(opt.marks&&pm) g+=bubble(n.x+pl.N/2+6*k,Y(-pl.tp-6*k),pm,k);
     } else { g+=`<rect x="${n.x-pl.N/2}" y="${Y(pl.tp)}" width="${pl.N}" height="${pl.tp}" class="dc-pl"/>`;
       rowsOf(pl).forEach(z=>{ const a=ancOf(P,p); g+=`<line x1="${n.x+z}" y1="${Y(-a.hef)}" x2="${n.x+z}" y2="${Y(pl.tp+2*dia(a.size))}" class="dc-anc" stroke-width="${dia(a.size)}"/>`; });
       if(opt.marks&&pm) g+=bubble(n.x+pl.N/2+6*k,Y(-6*k),pm,k); } });
@@ -239,6 +248,23 @@ function plateSvg(c,x,scale){
   if(xs.length){ const ch=[-B/2,...xs,B/2]; for(let i=1;i<ch.length;i++) g+=dimLine(ch[i-1],-N/2,ch[i],-N/2,fx((ch[i]-ch[i-1])*10,0),k,6); }
   if(ys.length){ const ch=[-N/2,...ys,N/2]; for(let i=1;i<ch.length;i++) g+=dimLine(-B/2,ch[i-1],-B/2,ch[i],fx((ch[i]-ch[i-1])*10,0),k,6); }
   g+=`<text x="${-B/2}" y="${N/2+15*k}" font-size="${2.4*k}">รู Ø${fx((x.steel&&x.mnt?dia(x.mnt.bd)+0.2:hole)*10,0)} mm × ${pts.length} รู · ${esc(x.steel&&x.mnt?'Bolt '+x.mnt.bd+' + น็อต/แหวน':a.size)}</text>`;
+  if(x.face==='ceil'||x.face==='floor'){ /* v2.10.1 รูปตัดข้างแนวดิ่ง: ติดท้องพื้น (คอนกรีต/เหล็กอยู่บน) · ตั้งบนพื้น (คอนกรีตอยู่ล่าง) */
+    const u=x.face==='ceil'?1:-1, t=x.tp, R=(xa,ya,xb,yb,cl,ex)=>`<rect x="${Math.min(xa,xb)}" y="${Math.min(ya,yb)}" width="${Math.abs(xb-xa)}" height="${Math.abs(yb-ya)}" class="${cl}"${ex||''}/>`;
+    const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):null, sts=sx?((x.mnt.type==='stBeam'&&x.face==='wall'?sx.tw:sx.tf)||1):0, sdb=sx?dia(x.mnt.bd):0;
+    const cx=B/2+30*k+N/2, yc=0, top=sx?sts:a.hef, yp=yc+u*t;   // yc = ผิวรอยต่อ, ด้านคอนกรีต/เหล็ก = -u
+    let s=(sx?R(cx-N/2-6*k,yc-u*sts,cx+N/2+6*k,yc,'dc-stl',' fill="#dde4ec" stroke="#333"')+`<text x="${cx+N/2+7*k}" y="${yc-u*sts/2}" font-size="${2.2*k}">${esc((c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec)} (t ${fx(sts*10,1)})</text>`
+      :hatch(cx-N/2-6*k,Math.min(yc,yc-u*(top+6*k)),cx+N/2+6*k,Math.max(yc,yc-u*(top+6*k)),k)+`<text x="${cx+N/2+7*k}" y="${yc-u*(top/2)}" font-size="${2.2*k}">${x.face==='ceil'?'ท้องพื้น คสล.':'พื้น คสล.'}</text>`)+R(cx-N/2,yc,cx+N/2,yp,'dc-pl');
+    [...new Set(pts.map(q=>+(-q.y).toFixed(2)))].forEach(zz=>{ const xx=cx+zz;
+      if(sx) s+=`<line x1="${xx}" y1="${yc-u*(sts+1.5*sdb)}" x2="${xx}" y2="${yp+u*1.5*sdb}" class="dc-anc" stroke-width="${sdb}"/>`+R(xx-sdb,yp,xx+sdb,yp+u*0.8*sdb,'dc-nut')+R(xx-sdb,yc-u*sts,xx+sdb,yc-u*(sts+0.8*sdb),'dc-nut');
+      else s+=`<line x1="${xx}" y1="${yc-u*a.hef}" x2="${xx}" y2="${yp+u*2*da}" class="dc-anc dc-anc-v" stroke-width="${da}"/>`+R(xx-da,yp,xx+da,yp+u*0.8*da,'dc-nut'); });
+    const w=(c.parts.weld[0]||{}).size||0.3;
+    if(x.sec&&x.par){ const d=x.sec.d||x.sec.b||5; s+=R(cx-N/2-8*k,yp,cx+N/2+8*k,yp+u*d,'dc-mem'); }
+    else if(x.sec&&!x.gusset){ const d=x.sec.d||x.sec.b||5; s+=R(cx-d/2,yp,cx+d/2,yp+u*10*k,'dc-mem')+`<path d="M${cx-d/2},${yp} l0,${u*w} l${-w},${-u*w}z M${cx+d/2},${yp} l0,${u*w} l${w},${-u*w}z" class="dc-weld"/><text x="${cx+d/2+2*k}" y="${yp+u*6*k}" font-size="${2.2*k}">${fx(w*10,0)} E70XX ทุกด้าน</text>`; }
+    s+=(sx?'':dimLine(cx-N/2-3*k,yc-u*a.hef,cx-N/2-3*k,yc,'h<tspan baseline-shift="sub">ef</tspan> '+fx(a.hef*10,0),k,u*6))+dimLine(cx+N/2,yc,cx+N/2,yp,'t '+fx(t*10,0),k,-u*6);
+    s+=`<text x="${cx}" y="${Math.min(-N/2-22*k,-Math.max(top+8*k,t+14*k)-10*k)+5*k}" font-size="${2.4*k}" text-anchor="middle">รูปตัดข้าง (${x.face==='ceil'?'ติดท้องพื้น':'ตั้งบนพื้น'})</text>`;
+    g+=s;
+    const ext=Math.max(top+8*k,t+14*k), x0=-B/2-16*k, x1=cx+N/2+34*k, y0=Math.min(-N/2-22*k,-ext-10*k), y1=Math.max(N/2+20*k,ext+20*k);
+    return {w:x1-x0,h:y1-y0,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="${(x1-x0)/k}mm" height="${(y1-y0)/k}mm"><g stroke-width="${0.25*k}">${g}</g></svg>`}; }
   // รูปตัดข้าง (ขวาของมุมมองหน้า)
   const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):null, sts=sx?((x.mnt.type==='stBeam'&&x.face==='wall'?sx.tw:sx.tf)||1):0, sdb=sx?dia(x.mnt.bd):0;
   const ox=B/2+22*k+(sx?sts+12*k:a.hef), t=x.tp; let s=(sx?`<rect x="${ox-sts}" y="${-N/2-6*k}" width="${sts}" height="${N+12*k}" class="dc-stl" fill="#dde4ec" stroke="#333"/><text x="${ox-sts-1*k}" y="${-N/2-7*k}" font-size="${2.2*k}" text-anchor="end">${esc((c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec)} (t ${fx(sts*10,1)})</text>`:hatch(ox-a.hef-6*k,-N/2-6*k,ox,N/2+6*k,k))+`<rect x="${ox}" y="${-N/2}" width="${t}" height="${N}" class="dc-pl"/>`;
