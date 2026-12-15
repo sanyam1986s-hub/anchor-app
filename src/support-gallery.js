@@ -12,7 +12,12 @@ const USE={
   T6:'ท่อดับเพลิง: เสาสั้นยึดข้างคาน คสล.',
   T7:'Trapeze hanger แขวนใต้พื้น/ท้องคาน — ท่อดับเพลิงหลายเส้น (NFPA 13 §17.4)',
   T8:'Sway brace แขวน + ค้ำยันเฉียง — ต้านแผ่นดินไหวท่อดับเพลิง (NFPA 13 §18.5)',
-  T9:'Pipe rack รูป ∏ บนพื้น — ท่อสตีม/ท่อร้อน มี Shoe · PTFE · Guide · Stop (MSS SP-58)'
+  T9:'Pipe rack รูป ∏ บนพื้น — ท่อสตีม/ท่อร้อน มี Shoe · PTFE · Guide · Stop (MSS SP-58)',
+  T10:'Wall bracket + ค้ำยันเฉียง ยึดผนัง/เสา — ท่อดับเพลิงเดินริมผนัง (MSS Type 32/33 + U-bolt/Clevis)',
+  T11:'Clevis hanger แขวนเดี่ยว เหล็กเกลียว 1 เส้น — ท่อดับเพลิงแนวนอนทั่วไป (NFPA 13 §17 · MSS Type 1)',
+  T12:'Riser clamp ท่อยืน วางบนพื้นรอบช่องเปิดทุกชั้น (NFPA 13 §17.4.5 · MSS Type 8/42)',
+  T13:'Pipe rack 2 ชั้น เสา 2 ต้น คาน 2 ระดับ — ท่อสตีม/คอนเดนเสทหลายแนว (MSS SP-58 + Guide/Stop)',
+  T14:'Spring hanger trapeze — ท่อสตีมที่ขยายตัวขึ้น-ลง (MSS Type 51/52, variability ≤ 25 %)'
 };
 const SKIP='spGalSkip';
 let grp=null, sel=null;

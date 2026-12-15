@@ -272,6 +272,11 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - เทสต์ `tests/v2120.test.js` (mock fetch) · คู่มือ 9ซ (รูปที่ 51–52).
 - ระวัง: อย่าตั้งชื่อตัวแปร `CSS` ใน IIFE (บัง window.CSS.escape) — ใช้ helper cssEsc.
 
-## v2.12.3 (15 ธ.ค. 2569) — ปุ่ม 🤖 กะพริบ/กดไม่ติดตอน hover
-- ui24.css hover ยังใส่ `z-index:2` (ไม่ !important แต่ specificity 0,3,1 ชนะ .bb-fab) → ปุ่มลงไปใต้ #spGallery → เสีย hover → กลับขึ้น → วน (remote browser แจ้ง "kept moving")
-- แก้: `#bbFab:hover/:active/:focus{z-index:100010!important}` · บทเรียน: ปุ่มลอยใหม่ต้องล็อก position, z-index, transform, สี ใน :hover/:active/:focus ด้วย ID selector
+## v2.13.0 — รูปแบบ Support ก่อสร้างจริง แบบ 10–14 (15 ธ.ค. 2569)
+- TEMPLATES T10 (fire, Wall bracket + ค้ำยัน, `base:'T3'`) · T11 (fire, Clevis hanger เดี่ยว, rod truss A–P) · T12 (fire, Riser clamp A–P–D floor par) · T13 (steam, Pipe rack 2 ชั้น A,E,B,P,Q,R,F,C,D + endplate B) · T14 (steam, Spring trapeze, `base:'T7'`, plateDef tp 1.2).
+- `SE.baseTpl(t)` = TEMPLATES[t].base || t — ใช้ทุกที่ที่เดิมเช็ค `tpl==='T3'`/`'T7'` (มิติ 2D, plate 2, deflection) · `SE.t13Geo(p)` บังคับ H1 ≤ H−10, a2<a3.
+- support-pipe: defaults อุปกรณ์ (T10 ubolt, T11 hanger, T13 rest/guide/stop + oop, T14 spring k 15 Δ 1.0) · tplChecks T11/T12/T13 (ต้องส่ง ctx.pipeOf) · BOQ T12 Clamp ข้างที่ 2 + Bolt.
+- autoSections เรียก tplChecks สำหรับ /^T(7|8|9|13)$/ → แบบ 13 ขยายเสาตามแรงนอกระนาบ.
+- doc-center: แผ่นประกับ GP มี `bolts` (จาก cfg.bolt.geo.pts หรือแนวเดียว 3d) + `bd` → plateSvg ไม่ใช้ผัง Anchor (เดิมได้ NaN ทั้งแบบ 3).
+- ผล st.last: `dfs` (ไม่ใช่ defl), pcs ใช้ `w`/`wOk`, jcs ใช้ `.type` ตรง ๆ.
+- เทสต์ tests/v2130.test.js (อยู่ใน release.sh) · คู่มือ 9ฌ รูปที่ 53–57.

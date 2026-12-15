@@ -115,7 +115,7 @@ function parts(c){
       if(!amap[kk]){ amap[kk]={mark:'AB'+(P.anc.length+1),size:z,hef:h,n:0,len:0,type:ty,fromA:!!ad}; P.anc.push(amap[kk]); }
       const q=amap[kk]; q.n+=x.nb*x.n; q.len=Math.max(q.len,h+x.tp+3*dia(z)); x.am=q.mark; });
     const cfg=L.cfg; if(cfg.bolt&&(L.jcs||[]).length){ const nj=(L.jcs||[]).length; P.bolt.push({mark:'B1',d:cfg.bolt.d,grade:cfg.bolt.grade||'',n:(cfg.bolt.n||2)*nj,tp:cfg.bolt.tp,joints:nj,labels:L.jcs.map(j=>j.label)});
-      L.jcs.forEach((j,i)=>{ if(j.type==='gusset'){ const g=cfg.bolt.geo&&cfg.bolt.geo.H?cfg.bolt.geo:null; const Bg=g&&g.B||15, Hg=g&&g.H||15; P.pl.push({mark:'GP'+(i+1),B:Bg,N:Hg,tp:cfg.bolt.tp,n:1,nb:cfg.bolt.n||2,gusset:true,est:!(g),labels:[j.label+(g?'':' (ขนาดประมาณ — ตรวจตามแบบขยายจุดต่อ)')],wt1:Bg*Hg*cfg.bolt.tp*STEEL_RHO,wt:Bg*Hg*cfg.bolt.tp*STEEL_RHO}); } }); }
+      L.jcs.forEach((j,i)=>{ if(j.type==='gusset'){ const g=cfg.bolt.geo&&cfg.bolt.geo.H?cfg.bolt.geo:null; const Bg=g&&g.B||15, Hg=g&&g.H||15; const nbg=cfg.bolt.n||2, sg=3*dia(cfg.bolt.d||'M16'), bts=g&&Array.isArray(g.pts)&&g.pts.length?g.pts.map(q=>({x:+q[0]||0,y:+q[1]||0})):Array.from({length:nbg},(_,k)=>({x:0,y:+((k-(nbg-1)/2)*sg).toFixed(2)})); /* v2.13.0 ตำแหน่ง Bolt บนแผ่นประกับ (เดิมใช้ผัง Anchor → NaN) */ P.pl.push({mark:'GP'+(i+1),B:Bg,N:Hg,tp:cfg.bolt.tp,n:1,nb:nbg,bd:cfg.bolt.d||'M16',bolts:bts,gusset:true,est:!(g),labels:[j.label+(g?'':' (ขนาดประมาณ — ตรวจตามแบบขยายจุดต่อ)')],wt1:Bg*Hg*cfg.bolt.tp*STEEL_RHO,wt:Bg*Hg*cfg.bolt.tp*STEEL_RHO}); } }); }
     /* v2.9.3 Bolt ยึดแผ่นเข้ากับคาน/เสาเหล็ก (จุดยึดเหล็ก) */
     P.pl.filter(x=>x.steel).forEach((x,i)=>{ const s2=(c.SE.SECTIONS||{})[x.mnt.sec]||{}, ts=x.mnt.type==='stBeam'&&x.face==='wall'?(s2.tw||0.6):(s2.tf||1); P.bolt.push({mark:'B'+(P.bolt.length+1),d:x.mnt.bd,grade:x.mnt.bg||'',n:x.nb*x.n,tp:x.tp,len:x.tp+ts+2.5*dia(x.mnt.bd),labels:[x.mark+' → '+(c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec],mount:true}); });
     const w=cfg.w||0.3; let wl=0; (L.pcs||[]).forEach(p=>{ wl+=secPerim(p.sec); }); if(wl) P.weld.push({mark:'W1',size:w,len:wl,elec:'E70XX',where:'Member ↔ แผ่นยึด (ทุกด้านรอบหน้าตัด)'});
@@ -238,7 +238,7 @@ function secSvg(s,scale){
 }
 /* แบบขยายแผ่นยึด: มุมมองหน้าแผ่น (B×N + รูเจาะ + หน้าตัด Member) และรูปตัดด้านข้าง (แผ่น + Anchor ฝัง h_ef + รอยเชื่อม) */
 function plateSvg(c,x,scale){
-  const k=scale/10, a=x.ad&&!x.steel?{size:x.ad.size,hef:+x.ad.hef}:(c.parts.anc.find(q=>q.mark===x.am)||c.parts.anc[0]||{size:'M12',hef:10}), da=dia(a.size), hole=da+0.2, B=x.B, N=x.N;
+  const k=scale/10, a=x.ad&&!x.steel?{size:x.ad.size,hef:+x.ad.hef}:(c.parts.anc.find(q=>q.mark===x.am)||c.parts.anc[0]||{size:'M12',hef:10}), da=dia(a.size), hole=(x.gusset&&x.bd?dia(x.bd):da)+0.2, B=x.B, N=x.N;
   let pts=x.bolts&&x.bolts.length?x.bolts:SE_anchorLayout(c,'wall',x); if(!pts.length) pts=[];
   let g=`<rect x="${-B/2}" y="${-N/2}" width="${B}" height="${N}" class="dc-pl"/>`;
   if(x.sec&&x.par){ const s=x.sec, b=s.bf||s.b||s.d||5; g+=`<rect x="${-b/2}" y="${-N/2-6*k}" width="${b}" height="${N+12*k}" class="dc-foot"/>`; }   // v2.9.4 เสาทาบแผ่นตลอด N
@@ -248,7 +248,7 @@ function plateSvg(c,x,scale){
   const xs=[...new Set(pts.map(p=>+p.x.toFixed(2)))].sort((p,q)=>p-q), ys=[...new Set(pts.map(p=>+(-p.y).toFixed(2)))].sort((p,q)=>p-q);
   if(xs.length){ const ch=[-B/2,...xs,B/2]; for(let i=1;i<ch.length;i++) g+=dimLine(ch[i-1],-N/2,ch[i],-N/2,fx((ch[i]-ch[i-1])*10,0),k,6); }
   if(ys.length){ const ch=[-N/2,...ys,N/2]; for(let i=1;i<ch.length;i++) g+=dimLine(-B/2,ch[i-1],-B/2,ch[i],fx((ch[i]-ch[i-1])*10,0),k,6); }
-  g+=`<text x="${-B/2}" y="${N/2+15*k}" font-size="${2.4*k}">รู Ø${fx((x.steel&&x.mnt?dia(x.mnt.bd)+0.2:hole)*10,0)} mm × ${pts.length} รู · ${esc(x.steel&&x.mnt?'Bolt '+x.mnt.bd+' + น็อต/แหวน':a.size)}</text>`;
+  g+=`<text x="${-B/2}" y="${N/2+15*k}" font-size="${2.4*k}">รู Ø${fx((x.steel&&x.mnt?dia(x.mnt.bd)+0.2:hole)*10,0)} mm × ${pts.length} รู · ${esc(x.steel&&x.mnt?'Bolt '+x.mnt.bd+' + น็อต/แหวน':x.gusset&&x.bd?'Bolt '+x.bd+' + น็อต/แหวน':a.size)}</text>`;
   if(x.face==='ceil'||x.face==='floor'){ /* v2.10.1 รูปตัดข้างแนวดิ่ง: ติดท้องพื้น (คอนกรีต/เหล็กอยู่บน) · ตั้งบนพื้น (คอนกรีตอยู่ล่าง) */
     const u=x.face==='ceil'?1:-1, t=x.tp, R=(xa,ya,xb,yb,cl,ex)=>`<rect x="${Math.min(xa,xb)}" y="${Math.min(ya,yb)}" width="${Math.abs(xb-xa)}" height="${Math.abs(yb-ya)}" class="${cl}"${ex||''}/>`;
     const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):null, sts=sx?((x.mnt.type==='stBeam'&&x.face==='wall'?sx.tw:sx.tf)||1):0, sdb=sx?dia(x.mnt.bd):0;
@@ -671,7 +671,7 @@ function boqRows(c){
   if(isOn('b-weld')) P.weld.forEach(x=>row('b-weld','weld',x.mark,`รอยเชื่อม Fillet ${fx(x.size*10,0)} mm E70XX`,x.len/100*k,'m',PRICE.weld));
   if(isOn('b-paint')){ const a=P.mem.reduce((s,x)=>s+x.paint,0)+P.pl.reduce((s,x)=>s+2*x.B*x.N*x.n/1e4,0); if(a) row('b-paint','paint','-','สีรองพื้นกันสนิม 2 ชั้น + สีทับหน้า 1 ชั้น',a*k,'m²',PRICE.paint); }
   if(isOn('b-grout')) P.grout.forEach(x=>row('b-grout','grout',x.mark,`Non-shrink grout หนา ${x.th} cm`,x.area*x.th*2.1e-3*k,'kg',PRICE.grout*40));
-  if(isOn('b-dev')) (P.dev||[]).forEach((x,i)=>{ const pr=/รอยเชื่อม/.test(x.item)?PRICE.weld:/PTFE/.test(x.item)?650:/spring/i.test(x.item)?4500:/roller/i.test(x.item)?1200:/Clevis/.test(x.item)?380:/U-bolt/.test(x.item)?60:/shoe/i.test(x.item)?(x.kg||2)*PRICE.pl:/ฉาก/.test(x.item)?(x.kg||1)*PRICE.pl:300;
+  if(isOn('b-dev')) (P.dev||[]).forEach((x,i)=>{ const pr=/รอยเชื่อม/.test(x.item)?PRICE.weld:/PTFE/.test(x.item)?650:/spring/i.test(x.item)?4500:/roller/i.test(x.item)?1200:/Clevis/.test(x.item)?380:/U-bolt/.test(x.item)?60:/shoe/i.test(x.item)?(x.kg||2)*PRICE.pl:/Riser clamp ข้าง/.test(x.item)?(x.kg||3)*PRICE.pl:/^Bolt/.test(x.item)?40:/ฉาก/.test(x.item)?(x.kg||1)*PRICE.pl:300;
     if(x.unit==='cm') row('b-dev','dev:weld','D'+(i+1),x.item+' — จุด '+esc(x.pt),x.qty/100*k,'m',pr); else row('b-dev','dev:'+x.item.split(' ')[0],'D'+(i+1),x.item+' — จุด '+esc(x.pt),x.qty*k,x.unit,pr); });
   if(isOn('b-found')&&c.L&&c.L.fnd&&window.SupportFound) SupportFound.boq(c.L.fnd).forEach(x=>row('b-found','fd:'+x.key,x.mark,x.desc,x.qty*k,x.unit,x.price));   // v2.11.0
   return rows;

@@ -348,7 +348,41 @@ const TEMPLATES = {
       groups:{post:'เสา (Post)',arm:'คาน (Beam)'}, rootOpt:true, rootDefault:'fix',
       defSec:{post:'H-150x150x7x10',arm:'H-150x75x5x7'}, loadKeys:[['P','P1 (ท่อ 1)'],['P2','P2 (ท่อ 2)'],['P3','P3 (ท่อ 3)']],
       steam:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* v2.13.0 รูปแบบที่ก่อสร้างจริง (MSS SP-58 / NFPA 13) — ชุดเพิ่มงานท่อดับเพลิงและท่อสตีม */
+  /* แบบ 10 — Wall bracket + ค้ำยัน (MSS SP-58 Type 32/33 ใช้คู่ Clevis/U-bolt) : เรขาคณิตเดียวกับแบบ 3 (base) แต่เป็นงานท่อ (มีชนิดท่อ + อุปกรณ์) หน้าตัดตั้งต้นเหล็กฉาก */
+  T10:{grp:'fire',name:'แบบ 10 — Wall bracket ท่อดับเพลิง: แขนยื่นยึดผนัง/เสา + ค้ำยันเฉียง (MSS Type 32/33)', mount:'wall', base:'T3',
+      params:[['L1','ระยะผนัง → จุดต่อค้ำยัน (L1)',40],['L2','ระยะจุดต่อค้ำยัน → ศูนย์ท่อ (L2)',10],['H','ระยะดิ่งจุดยึดค้ำยันใต้แขน (H)',40]],
+      groups:{arm:'แขน (Bracket arm)',brace:'ค้ำยัน (Knee brace)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{arm:'L-65x65x6',brace:'L-50x50x5'}, plateDef:{sp_pB:15,sp_pN:20,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* แบบ 11 — Clevis hanger แขวนเดี่ยว (MSS Type 1 + เหล็กเกลียว) จากใต้พื้น/ท้องคาน : เหล็กแขวนรับดึงอย่างเดียว · แรงราบที่ท่อให้ระบบ Sway brace (แบบ 8) รับ (จุด P ค้ำข้าง) */
+  T11:{grp:'fire',name:'แบบ 11 — Clevis hanger แขวนเดี่ยว: เหล็กเกลียว 1 เส้นจากใต้พื้น (MSS Type 1 · NFPA 13)', mount:'ceil',
+      params:[['H','ความยาวเหล็กแขวน ใต้พื้น → ศูนย์ท่อ (H)',50]],
+      groups:{rod:'เหล็กแขวน (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{rod:'RB-12'}, loadKeys:[['P','P (ท่อ, จุด P)']],
+      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, mountDef:[{type:'rcWall'}]},
+  /* แบบ 12 — Riser clamp (MSS Type 8/42) วางบนพื้นรอบช่องเปิด : เหล็ก Clamp คู่ (คิด 1 ข้าง) ช่วง S วางบนแผ่นรองที่ A, D · ท่อ Riser ที่กึ่งกลาง (P) */
+  T12:{grp:'fire',name:'แบบ 12 — Riser clamp ท่อยืน: เหล็ก Clamp วางบนพื้น 2 ข้างช่องเปิด (MSS Type 8/42)', mount:'floor',
+      params:[['S','ระยะห่างจุดวาง Clamp ซ้าย–ขวา (S)',40]],
+      groups:{arm:'เหล็ก Riser clamp (คิด 1 ข้าง)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{arm:'L-65x65x6'}, loadKeys:[['P','P (ท่อยืน ต่อ Clamp 1 ข้าง = ½ น้ำหนัก, จุด P)']],
+      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:15}, pipe:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* แบบ 13 — Pipe rack 2 ชั้น (Two-tier rack) ท่อสตีม/ท่อร้อน : เสา 2 ต้น + คานล่างที่ H1 + คานบนที่ H · ท่อชั้นล่าง 1 ท่อ ชั้นบน 2 ท่อ */
+  T13:{grp:'steam',name:'แบบ 13 — Pipe rack 2 ชั้น: เสา 2 ต้น + คาน 2 ระดับ (ท่อสตีม/ท่อร้อน)', mount:'floor',
+      params:[['H','ความสูงเสา = คานบน (H)',200],['H1','ความสูงคานล่าง (H1)',100],['S','ระยะห่างเสา (S)',120],['a1','เสาซ้าย → ท่อชั้นล่าง (a1)',60],['a2','เสาซ้าย → ท่อบน 1 (a2)',40],['a3','เสาซ้าย → ท่อบน 2 (a3)',80]],
+      groups:{post:'เสา (Post)',arm:'คาน 2 ชั้น (Beam)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'H-150x150x7x10',arm:'H-150x75x5x7'}, loadKeys:[['P','P1 (ท่อชั้นล่าง)'],['P2','P2 (ท่อชั้นบน 1)'],['P3','P3 (ท่อชั้นบน 2)']],
+      steam:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* แบบ 14 — Spring hanger trapeze ท่อสตีม (MSS Type 51/52 Variable spring) : เรขาคณิตเดียวกับแบบ 7 (base) · อุปกรณ์ตั้งต้น = Spring + ตรวจ variability ≤ 25 % */
+  T14:{grp:'steam',name:'แบบ 14 — Spring hanger trapeze ท่อสตีม: สปริงแขวน 2 ชุด + คานรับท่อ (MSS Type 51/52)', mount:'ceil', base:'T7',
+      params:[['S','ระยะห่างสปริงแขวน ซ้าย–ขวา (S)',100],['H','ระยะใต้พื้น → คาน (H)',80],['a1','สปริงซ้าย → ท่อ 1 (a1)',35],['a2','สปริงซ้าย → ท่อ 2 (a2)',65]],
+      groups:{arm:'คาน Trapeze (รับท่อ)',rod:'เหล็กแขวน + สปริง (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{arm:'C-125x65x6x8',rod:'RB-16'}, loadKeys:[['P','P1 (ท่อ 1, จุด P)'],['P2','P2 (ท่อ 2, จุด Q)']],
+      plateDef:{sp_pB:15,sp_pN:20,sp_ptp:1.2,sp_pn:1,sp_ha:15,sp_cedge:20}, steam:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
 };
+/* v2.13.0 แบบที่ใช้เรขาคณิตเดียวกับแบบเดิม (base) — โมเดล/การแอ่น/มิติใช้ของแบบ base · การตรวจเฉพาะ (NFPA/อุปกรณ์) แยกตามแบบจริง */
+const baseTpl=t=>(TEMPLATES[t]&&TEMPLATES[t].base)||t;
+function t13Geo(p){ const S=Math.max(20,+p.S||120), H=Math.max(40,+p.H||200), H1=Math.min(Math.max(10,+p.H1||H/2),H-10), cl=v=>Math.min(Math.max(1,+v||1),S-1);
+  const a1=cl(p.a1); let a2=cl(p.a2), a3=cl(p.a3); if(a3<a2+1){ const t=a2; a2=Math.min(a2,a3); a3=Math.max(t,a3); if(a3<a2+1) a3=Math.min(a2+1,S-1); } return {S,H,H1,a1,a2,a3}; }
 /* v2.10.0 กลุ่มรูปแบบ (หน้ารวมรูปแบบตอนเปิดโปรแกรม) */
 const TPL_GROUPS=[{k:'gen',n:'งานทั่วไป — แขนยื่น / เสาตั้ง',ic:'🏗️'},{k:'fire',n:'งานท่อดับเพลิง (NFPA 13)',ic:'🧯'},{k:'steam',n:'งานท่อสตีม / ท่อร้อน (MSS SP-58)',ic:'♨️'}];
 /* แผ่นยึดแนวนอน (พื้น/ใต้พื้น) — 'ceil' ใช้เรขาคณิตเหมือน 'floor' แต่แรงอัด/ดึงกลับทิศ */
@@ -386,7 +420,7 @@ function steelBoltCheck(o){
 
 /* build model: cfg = {tpl, p:{L1..}, root:'fix'|'pin', secs:{arm,post,brace}} */
 function buildModel(cfg){
-  const t=cfg.tpl, p=cfg.p, S=cfg.secs, root=cfg.root||TEMPLATES[t].rootDefault;
+  const t=baseTpl(cfg.tpl), p=cfg.p, S=cfg.secs, root=cfg.root||TEMPLATES[cfg.tpl].rootDefault;
   const R=root==='fix'?[1,1,1]:[1,1,0];
   let nodes=[],members=[],supports={},loadNodes={},plates=[],joints=[];
   if(t==='T1'){
@@ -462,9 +496,34 @@ function buildModel(cfg){
     supports={A:R,D:R}; loadNodes={P:'P',P2:'Q',P3:'R'};
     plates=[{node:'A',member:'AB',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด A'},{node:'D',member:'DC',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด D'}];
     joints=[{type:'endplate',node:'B',member:'BP',label:'จุดต่อคาน–เสา (End Plate) ที่ B'}];
+  } else if(t==='T11'){
+    /* v2.13.0 Clevis hanger เดี่ยว: A = จุดยึดใต้พื้น · P = ศูนย์ท่อ (ค้ำข้าง ux โดยระบบ Sway brace) · AP = เหล็กเกลียวรับดึง */
+    const H=Math.max(5,+p.H||50);
+    nodes=[{id:'A',x:0,y:0},{id:'P',x:0,y:-H}];
+    members=[{id:'AP',i:'A',j:'P',sec:S.rod,kind:'truss',group:'rod'}];
+    supports={A:[1,1,0],P:[1,0,0]}; loadNodes={P:'P'};
+    plates=[{node:'A',member:'AP',face:'ceil',label:'แผ่นยึดใต้พื้น (เหล็กแขวน) ที่จุด A'}];
+  } else if(t==='T12'){
+    /* v2.13.0 Riser clamp: เหล็ก Clamp A–P–D วางบนแผ่นรองบนพื้น (A ยึด Anchor กันเลื่อน, D วางเลื่อนได้) · ท่อยืนที่กึ่งกลาง P */
+    const Sp=Math.max(10,+p.S||40);
+    nodes=[{id:'A',x:0,y:0},{id:'P',x:Sp/2,y:0},{id:'D',x:Sp,y:0}];
+    members=[{id:'AP',i:'A',j:'P',sec:S.arm,kind:'frame',group:'arm'},{id:'PD',i:'P',j:'D',sec:S.arm,kind:'frame',group:'arm'}];
+    supports={A:[1,1,0],D:[0,1,0]}; loadNodes={P:'P'};
+    plates=[{node:'A',member:'AP',face:'floor',par:true,label:'แผ่นรอง Clamp บนพื้นคอนกรีต ที่จุด A'},{node:'D',member:'PD',face:'floor',par:true,label:'แผ่นรอง Clamp บนพื้นคอนกรีต ที่จุด D'}];
+  } else if(t==='T13'){
+    /* v2.13.0 Pipe rack 2 ชั้น: เสา A–E–B, D–F–C · คานล่าง E–P–F (ท่อ 1) · คานบน B–Q–R–C (ท่อ 2, 3) */
+    const g=t13Geo(p);
+    nodes=[{id:'A',x:0,y:0},{id:'E',x:0,y:g.H1},{id:'B',x:0,y:g.H},{id:'P',x:g.a1,y:g.H1},{id:'Q',x:g.a2,y:g.H},{id:'R',x:g.a3,y:g.H},{id:'F',x:g.S,y:g.H1},{id:'C',x:g.S,y:g.H},{id:'D',x:g.S,y:0}];
+    members=[{id:'AE',i:'A',j:'E',sec:S.post,kind:'frame',group:'post'},{id:'EB',i:'E',j:'B',sec:S.post,kind:'frame',group:'post'},
+      {id:'DF',i:'D',j:'F',sec:S.post,kind:'frame',group:'post'},{id:'FC',i:'F',j:'C',sec:S.post,kind:'frame',group:'post'},
+      {id:'EP',i:'E',j:'P',sec:S.arm,kind:'frame',group:'arm'},{id:'PF',i:'P',j:'F',sec:S.arm,kind:'frame',group:'arm'},
+      {id:'BQ',i:'B',j:'Q',sec:S.arm,kind:'frame',group:'arm'},{id:'QR',i:'Q',j:'R',sec:S.arm,kind:'frame',group:'arm'},{id:'RC',i:'R',j:'C',sec:S.arm,kind:'frame',group:'arm'}];
+    supports={A:R,D:R}; loadNodes={P:'P',P2:'Q',P3:'R'};
+    plates=[{node:'A',member:'AE',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด A'},{node:'D',member:'DF',face:'floor',label:'แผ่นฐานเสา (Base Plate) ที่จุด D'}];
+    joints=[{type:'endplate',node:'B',member:'BQ',label:'จุดต่อคานบน–เสา (End Plate) ที่ B'}];
   }
   plates.forEach((pl,k)=>{ const m=mountOf(cfg,k); pl.mnt=m; pl.label=mountLabel(pl.label,m,pl.face,pl.node); });
-  return {tpl:t,nodes,members,supports,loadNodes,plates,joints,root};
+  return {tpl:cfg.tpl,base:t,nodes,members,supports,loadNodes,plates,joints,root};
 }
 /* v2.9.3 จุดยึด (Mount) ต่อแผ่นยึด: ชนิดโครงสร้างที่ยึด + ตำแหน่ง + หน้าตัด
    type: rcWall ผนัง/พื้นคอนกรีต · rcBeam คานคอนกรีต · rcCol เสาคอนกรีต · stBeam คานเหล็ก · stCol เสาเหล็ก
@@ -1129,7 +1188,7 @@ function pipeWeight(name,span,sch){
   const ws=r[2][sc][1], ww=Math.PI/4*ID*ID*1e-3, w=ws+ww, s=span>0?span:r[3];
   return {name:r[0],sch:sc,OD,t,ID,ws,ww,w,span:s,D:w*s,smax:r[3],src:PIPE_SRC};
 }
-const API={TPL_GROUPS,faceH,t7Geo,t9Geo,fcOf,mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
+const API={TPL_GROUPS,faceH,t7Geo,t9Geo,t13Geo,baseTpl,fcOf,mountCa,beamYt,PIPES,PIPE_TBL,PIPE_SRC,PIPE_SCH,pipeWeight,t6Geo,MOUNT_TYPES,MOUNT_DEF,mountOf,mountName,mountConcrete,steelBoltCheck,orientSec,E,STEEL_MAT,STEEL_TABLE,fyAt,CONCRETE_TH,ANCHOR_MAT_TH,materialTableHTML,BOLT_GRADES,BOLT_DIA,ELECTRODES,PLATE_T,WELD_W,SECTIONS,sectionsOfTypes,sectionProps,
   DESIGN_METHODS,ANCHOR_SETS,methodCombos,methodSetKey,methodOf,memberCheckASD89,memberDesign,plateMeth,analyze,TEMPLATES,buildModel,COMBOS,makeLoadCase,CASE_TYPES,LOAD_CASES,COMBO_SETS,comboName,comboFactor,expandCombos,memberLen,mloadToAnalysis,memberCheck,plateCheck,plateForces,anchorLayout,tensionAnchors,
   weldCheck,WELD_MIN,gussetCheck,endPlateCheck,boltBasic,aciInteraction,solveLinear,BOLT_EMIN,holeDia,JOINT_PATTERNS,jointPattern,jointGeoCheck,secDims,plateGap,mergeForces,mergedPlateCheck};
 root.SupportEngine=API;

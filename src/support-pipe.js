@@ -57,10 +57,11 @@ function defaults(tpl){
   const T=(SE().TEMPLATES||{})[tpl]||{}, pts={};
   const keys=(T.loadKeys||[['P']]).map(x=>x[0]);
   keys.forEach((k,i)=>{ let t='none';
-    if(tpl==='T7') t='ubolt'; else if(tpl==='T8') t='hanger'; else if(tpl==='T9') t=['rest','guide','stop'][i]||'rest';
-    pts[k]=Object.assign({},PT_DEF,{t}); });
+    if(tpl==='T7'||tpl==='T10') t='ubolt'; else if(tpl==='T8'||tpl==='T11') t='hanger'; else if(tpl==='T9'||tpl==='T13') t=['rest','guide','stop'][i]||'rest'; else if(tpl==='T14') t='spring';
+    /* v2.13.0 แบบ 14 สปริงท่อสตีม: ค่าตั้งต้น k = 15 kg/cm, Δ = 1.0 cm (ขึ้นเมื่อร้อน) — แก้ตาม Catalog ผู้ผลิตได้ */
+    pts[k]=Object.assign({},PT_DEF,{t},tpl==='T14'?{sk:15,sD:1.0}:{}); });
   return {rg:'ASTM A36 (เหล็กเส้นกลึงเกลียว)',rd:12,ug:'ASTM A36 (เหล็กเส้นกลึงเกลียว)',pm:'SS400 (มอก.1227 / JIS G3101)',
-    sway:tpl==='T8',Cp:0.5,Lz:12.2,wz:0,dz:0,oop:tpl==='T9',pts};
+    sway:tpl==='T8',Cp:0.5,Lz:12.2,wz:0,dz:0,oop:tpl==='T9'||tpl==='T13',pts};
 }
 function merge(tpl,o){ const d=defaults(tpl), r=Object.assign({},d,o||{}); r.pts={};
   Object.keys(d.pts).forEach(k=>{ r.pts[k]=Object.assign({},d.pts[k],((o||{}).pts||{})[k]||{}); }); return r; }
@@ -166,7 +167,7 @@ function tplChecks(cfg,an,ctx){
       st.push({t:'แรงในค้ำยัน',h:`F<sub>brace</sub> = F<sub>pw</sub>/sin θ = ${f1(sw.Fpw||0)}/sin ${f1(th)}° = ${f1((sw.Fpw||0)/Math.sin(th*Math.PI/180))} kg (ASD) — ตรวจหน้าตัดในตารางชิ้นส่วน (ชุดที่มี E)`,ok:true});
       st.push({t:'ระยะห่าง Sway brace (NFPA 13 §18.5.5/§18.5.6)',h:`ค้ำยันทางขวาง ≤ 40 ft (12.2 m) · ทางยาว ≤ 80 ft (24.4 m) · โซนรับแรงที่ใช้ L<sub>z</sub> = ${dev.Lz} m ${dev.Lz>12.2?'⚠ เกิน 12.2 m (ทางขวาง)':'✔'}`,ok:dev.Lz<=12.2}); }
     const r=Math.max(rA,rl,t==='T8'&&dev.Lz>12.2?1.01:0); out.push({label:'Sway brace — NFPA 13 (มุม · l/r · ระยะ)',ratio:r,ok:r<=1,steps:st}); }
-  if(t==='T9'&&dev.oop){ const Fz=Object.values(cfg.devInfo||{}).reduce((s,x)=>s+(x.Fz||0),0), asd=cfg.method&&cfg.method!=='LRFD', Fzu=(asd?1:1.2)*Fz, H=p.H, fix=cfg.root==='fix';
+  if((t==='T9'||t==='T13')&&dev.oop){ const Fz=Object.values(cfg.devInfo||{}).reduce((s,x)=>s+(x.Fz||0),0), asd=cfg.method&&cfg.method!=='LRFD', Fzu=(asd?1:1.2)*Fz, H=p.H, fix=cfg.root==='fix';
     const sec=E.orientSec(cfg.secs.post,'minor'), mat=cfg.mat, mc=ctx.mcs.filter(x=>x.m.group==='post'), Nc=Math.max(0,...mc.map(x=>(x.chk&&x.chk.F&&x.chk.F.Nc)||0)), V=Fzu/2, M=V*H;
     const st=[{t:'แรงตามแนวท่อรวม (นอกระนาบ 2D)',h:`ΣF<sub>z</sub> = ${Object.entries(cfg.devInfo||{}).map(([k,x])=>k+' '+f1(x.Fz||0)).join(' + ')||'0'} = ${f1(Fz)} kg (ใช้งาน) → ${asd?'ASD ใช้ค่าใช้งาน':'ประลัย 1.2ΣF<sub>z</sub>'} = ${f1(Fzu)} kg แบ่ง 2 เสา: V = ${f1(V)} kg/เสา`,ok:true}];
     let r=0; if(!fix){ r=Fzu>0.5?9.99:0; st.push({t:'ฐานเสายึดหมุน — ต้องมีค้ำยันตามยาว',h:Fzu>0.5?'ฐานเสาเป็น Pin: เสารับแรงนอกระนาบไม่ได้ → ต้องใส่ค้ำยันตามยาว (Longitudinal bracing) หรือเปลี่ยนฐานเป็นยึดแน่น':'ไม่มีแรงนอกระนาบ',ok:!(Fzu>0.5)}); }
@@ -175,6 +176,16 @@ function tplChecks(cfg,an,ctx){
       const inR=Math.max(0,...mc.map(x=>x.chk.ratio)), tot=inR+(k.phiMn?M/k.phiMn:0); st.push({t:'แรงรวมสองแกน (อนุรักษ์)',h:`R<sub>ในระนาบ</sub> + M<sub>y</sub>/φM<sub>ny</sub> = ${f3(inR)} + ${f0(M)}/${f0(k.phiMn||1)} = <b>${f3(tot)}</b>`,ok:tot<=1}); r=Math.max(r,tot);
       st.push({t:'แรงเฉือนเพิ่มที่ฐาน/Anchor',h:`V<sub>z</sub> = ${f1(V)} kg/ฐาน และ M<sub>y</sub> = ${f0(M)} kg-cm (แกนตั้งฉาก) — รวมกับ V<sub>x</sub> ในระนาบ: V = √(V<sub>x</sub>² + V<sub>z</sub>²) ตรวจต่อในหน้า Anchor`,ok:true}); }
     out.push({label:'Pipe rack — เสารับแรงตามแนวท่อ (นอกระนาบ)',ratio:r,ok:r<=1,steps:st}); }
+  /* v2.13.0 เกณฑ์เฉพาะแบบ 11–13 (รูปแบบก่อสร้างจริง) */
+  const pod=k=>{ const n=ctx.pipeOf?ctx.pipeOf(k):null; return n?E.pipeWeight(n,1):null; };
+  if(t==='T11'){ const q=(cfg.loads||{}).P||{}, hz=Math.abs(q.H||0)+Math.abs(q.HF||0)+Math.abs(q.HE||0), pw=pod('P');
+    out.push({label:'Clevis hanger เดี่ยว — แรงราบต้องให้ Sway brace รับ (NFPA 13 §18.5)',ratio:0,ok:true,steps:[{t:'เหล็กแขวนรับแรงดึงอย่างเดียว',h:`เหล็กเกลียวแขวนเดี่ยวรับแรงราบไม่ได้ (ปลายเป็นหมุด) — แรงราบที่ท่อ ΣH = ${f1(hz)} kg (ใช้งาน) ให้ส่งเข้าระบบ Sway brace (ใช้แบบ 8 ออกแบบที่ตำแหน่งค้ำ) · แบบนี้จึงกำหนดจุด P ค้ำข้างในโมเดล${pw?` · ท่อ ${pw.name} ระยะแขวนสูงสุด ${pw.smax} m (NFPA 13 ตาราง 17.4.2.1(a))`:''}`,ok:true}]}); }
+  if(t==='T12'){ const pw=pod('P'), OD=pw?pw.OD/10:16.83, Smin=OD+2*5, r=Smin/Math.max(1,p.S), q=(cfg.loads||{}).P||{}, W=2*((q.D||0)+(q.L||0));
+    out.push({label:'Riser clamp — ระยะวางพ้นท่อ + น้ำหนักท่อยืน (MSS Type 8 · NFPA 13 §17.4.5)',ratio:r,ok:r<=1,steps:[
+      {t:'ระยะช่วง Clamp ต้องคร่อมท่อ + ระยะ Bolt รัดท่อ',h:`S<sub>min</sub> = OD + 2 × 5 cm = ${f1(OD)} + 10 = ${f1(Smin)} cm ; S = ${p.S} cm → <b>${f3(r)}</b> ${r<=1?'✔':'✘ เพิ่ม S'}`,ok:r<=1},
+      {t:'น้ำหนักท่อยืนต่อ Clamp 1 ชุด (คู่)',h:`ป้อน P ต่อ Clamp 1 ข้าง = ½ น้ำหนักท่อยืน → น้ำหนักรวมที่ Clamp รับ W = 2 × (D + L) = 2 × (${f1(q.D||0)} + ${f1(q.L||0)}) = ${f1(W)} kg · NFPA 13: ท่อยืนต้องมี Riser clamp ที่ชั้นล่างสุดและทุกชั้น (ระยะ ≤ 7.6 m)`,ok:true}]}); }
+  if(t==='T13'){ const g=E.t13Geo(p), pw=pod('P'), OD=pw?pw.OD/10:16.83, hs=+((((dev.pts||{}).P)||{}).hs)||0, d=(cfg.secs.arm&&(cfg.secs.arm.d||cfg.secs.arm.depth))||15, need=OD+hs+d+5, cl=g.H-g.H1, r=need/Math.max(1,cl);
+    out.push({label:'Pipe rack 2 ชั้น — ช่องว่างระหว่างชั้น (ท่อล่าง + Shoe + คานบน)',ratio:r,ok:r<=1,steps:[{t:'ระยะดิ่งระหว่างคานล่าง–คานบน',h:`ต้องการ = OD ท่อชั้นล่าง + Shoe + ความลึกคานบน + ระยะทำงาน 5 cm = ${f1(OD)} + ${f1(hs)} + ${f1(d)} + 5 = ${f1(need)} cm ; H − H1 = ${g.H} − ${g.H1} = ${f1(cl)} cm → <b>${f3(r)}</b> ${r<=1?'✔':'✘ เพิ่ม H หรือลด H1'}`,ok:r<=1}]}); }
   return out;
 }
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -190,6 +201,8 @@ function boq(cfg){ const dev=cfg.dev, rows=[]; if(!dev) return rows;
       if(o.t==='guide'||o.t==='stop') rows.push({item:`เหล็กฉาก ${o.t==='guide'?'Guide':'Stop'} สูง ${o.hg} cm ยาว ${o.Lg} cm หนา ${(o.gt*10).toFixed(0)} มม.`,pt:k,qty:2,unit:'ชิ้น',kg:+(2*o.Lg*(o.hg+o.gb)*o.gt*0.00785).toFixed(2)}); }
     rows.push({item:`รอยเชื่อม Fillet ${(o.w*10).toFixed(0)} มม. (อุปกรณ์)`,pt:k,qty:+(o.t==='ubolt'||o.t==='hanger'||o.t==='spring'?0:2*o.Ls+(o.t==='guide'||o.t==='stop'?4*o.Lg:0)).toFixed(0),unit:'cm'});
   });
+  /* v2.13.0 แบบ 12: Clamp เป็นคู่ (โมเดลคิด 1 ข้าง) → เพิ่มข้างที่ 2 + Bolt รัดท่อ */
+  if(cfg.tpl==='T12'){ const sc=(cfg.secs||{}).arm||{}, S=+((cfg.p||{}).S)||40; rows.push({item:`เหล็ก Riser clamp ข้างที่ 2 ${sc.name||''} ยาว ${S} cm (เท่าข้างที่ 1)`,pt:'P',qty:1,unit:'ชิ้น',kg:sc.w?+(sc.w*S/100).toFixed(2):undefined},{item:'Bolt + น็อต รัด Riser clamp เข้าท่อ (2 ตำแหน่ง)',pt:'P',qty:2,unit:'ชุด'}); }
   return rows.filter(r=>r.qty>0); }
 
 window.SupportPipe={ROD_GRADES,ROD_DIA,FRICTION,PTFE_TYPES,DEVICES,DEV_NAME,PT_DEF,defaults,merge,rodCap,nfpaRodMin,inchOf,springCalc,swayCalc,applyDevices,devChecks,tplChecks,boq,ptForces};
