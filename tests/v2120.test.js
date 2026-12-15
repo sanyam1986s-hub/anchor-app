@@ -77,7 +77,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await B.connect(TOK).catch(()=>{}); ok(/เชื่อมไม่ได้/.test($('bbConn').textContent)&&w.localStorage.getItem('boboTok')===TOK,'เน็ตหลุด → สถานะ "เชื่อมไม่ได้" และยังจำรหัสไว้');
  w.fetch=async()=>({ok:false,status:401,json:async()=>({ok:false,error:'ลิงก์หมดอายุหรือไม่ถูกต้อง — พิมพ์ /anchor ใน LINE เพื่อขอลิงก์ใหม่'})});
  const e401=await B.connect(TOK).then(()=>'',e=>e.message); ok(/หมดอายุ/.test(e401)&&/ยังไม่เชื่อม/.test($('bbConn').textContent)&&!w.localStorage.getItem('boboTok'),'รหัสหมดอายุ (401) → ล้างรหัส สถานะ "ยังไม่เชื่อม"');
- const css=d.getElementById('bbCss').textContent; ok(/\.bb-fab\{[^}]*z-index:100010/.test(css)&&/\.bb-panel\{[^}]*z-index:100020/.test(css)&&/#bbFab:hover[^{]*\{[^}]*transform:none!important/.test(css)&&/#bbFab:hover[^{]*\{[^}]*position:fixed!important/.test(css),'ปุ่ม/แผงอยู่บนหน้าต่างเลือกแบบ (z-index) และปุ่มไม่ขยับตอน hover');
+ const css=d.getElementById('bbCss').textContent; ok(/\.bb-fab\{[^}]*z-index:100010/.test(css)&&/\.bb-panel\{[^}]*z-index:100020/.test(css)&&/#bbFab:hover[^{]*\{[^}]*transform:none!important/.test(css)&&/#bbFab:hover[^{]*\{[^}]*position:fixed!important/.test(css)&&/#bbFab:hover[^{]*\{[^}]*z-index:100010!important/.test(css),'ปุ่ม/แผงอยู่บนหน้าต่างเลือกแบบ (z-index) และปุ่มไม่ขยับตอน hover');
  // ---- เปิดจากลิงก์ LINE (#bobo=) ----
  const L2=load(process.argv[2],'https://app.test/index.html#bobo='+TOK); await sleep(900);
  ok(L2.w.localStorage.getItem('boboTok')===TOK&&!/bobo=/.test(L2.w.location.href)&&L2.w.document.getElementById('bbPanel').classList.contains('open'),'ลิงก์ #bobo= → จำรหัส + ลบออกจาก URL + เปิดแผงแชท');

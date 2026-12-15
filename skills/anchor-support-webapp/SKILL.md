@@ -272,7 +272,6 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - เทสต์ `tests/v2120.test.js` (mock fetch) · คู่มือ 9ซ (รูปที่ 51–52).
 - ระวัง: อย่าตั้งชื่อตัวแปร `CSS` ใน IIFE (บัง window.CSS.escape) — ใช้ helper cssEsc.
 
-## v2.12.2 (15 ธ.ค. 2569) — แก้ปุ่ม 🤖 หลุดตำแหน่งตอน hover
-- ui24.css `button:not(:disabled):not(.kpi):hover` ใส่ `position:relative` + scale + พื้นชมพู (!important) → ปุ่ม position:fixed หลุด ("kept moving")
-- แก้ใน bobo-chat.js: `#bbFab:hover/:active/:focus{position:fixed!important; transform:none; สีเขียวเดิม}` และ `#bbPanel button:hover{transform:none!important}` (ID ชนะ specificity 0,3,1)
-- บทเรียน: ปุ่ม position:fixed ใหม่ทุกปุ่มต้องกัน hover rule ของ ui24.css
+## v2.12.3 (15 ธ.ค. 2569) — ปุ่ม 🤖 กะพริบ/กดไม่ติดตอน hover
+- ui24.css hover ยังใส่ `z-index:2` (ไม่ !important แต่ specificity 0,3,1 ชนะ .bb-fab) → ปุ่มลงไปใต้ #spGallery → เสีย hover → กลับขึ้น → วน (remote browser แจ้ง "kept moving")
+- แก้: `#bbFab:hover/:active/:focus{z-index:100010!important}` · บทเรียน: ปุ่มลอยใหม่ต้องล็อก position, z-index, transform, สี ใน :hover/:active/:focus ด้วย ID selector
