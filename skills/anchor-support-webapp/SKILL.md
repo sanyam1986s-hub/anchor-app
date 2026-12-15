@@ -280,3 +280,14 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - doc-center: แผ่นประกับ GP มี `bolts` (จาก cfg.bolt.geo.pts หรือแนวเดียว 3d) + `bd` → plateSvg ไม่ใช้ผัง Anchor (เดิมได้ NaN ทั้งแบบ 3).
 - ผล st.last: `dfs` (ไม่ใช่ defl), pcs ใช้ `w`/`wOk`, jcs ใช้ `.type` ตรง ๆ.
 - เทสต์ tests/v2130.test.js (อยู่ใน release.sh) · คู่มือ 9ฌ รูปที่ 53–57.
+
+## v2.13.1 — แบบขยายละเอียดตามมาตรฐานเขียนแบบ + Export DXF (15 ธ.ค. 2569)
+- มาตรฐานที่ใช้ (อ้างอิงในคู่มือ 9ญ): ISO 5455 สเกล (`SCALES_ISO=[1,2,5,10,20,50,100,200]`, ปิดได้ด้วย `S.dwg.iso=false` → ใช้ `SCALES` เดิม) · ISO 128-20 น้ำหนักเส้น (`LW={thick:0.5,thin:0.25,fine:0.18}` mm, ใส่ผ่าน `lwSvg(g,k)`) · ISO 3098 ตัวอักษร (`TXH={n:2.5,t:3.5}`) · AWS A2.4 สัญลักษณ์เชื่อม (`weldSym`) · แนวปฏิบัติไทย กองอาคารฯ.
+- plateSvg: มิติรวมอยู่นอกแผ่น · เส้นตัด A–A (`.dc-cut`) · รูปตัดชื่อ "รูปตัด A–A (...)" (ไม่ใช่ "รูปตัดข้าง" แล้ว — เทสต์เก่าต้องรับทั้งสองแบบ) · แหวนรอง `.dc-wsh` (`wshT(d)`) · Grout 25 mm `.dc-grout` เฉพาะ floor บนคอนกรีต · โน้ตวัสดุ "1. แผ่นเหล็ก PL…" ถึง 5 · Gusset (`x.gusset`) วาดยึด Bolt กับขาเหล็กฉาก `c.parts.mem` type L (ไม่ฝังคอนกรีต).
+- ระวัง: `x.mnt` อาจไม่มี (เอกสารจากหน้า Anchor อย่างเดียว) → เรียก `SE.mountName` ต้องเช็ค `x.mnt` ก่อน (บั๊กที่เจอใน regression v292).
+- DXF: `src/dxf-export.js` (`window.DxfExport={build,parsePath,parseTransform,enc,toBytes,LAYERS,svgPrims}`) — R12 AC1009, `$DWGCODEPAGE ANSI_874`, ข้อความไทยเก็บเป็นไบต์ TIS-620 ผ่าน `toBytes` (U+0E01–0E5B → 0xA1–0xFB), สัญลักษณ์ Ø→%%c ° →%%d ± →%%p × →x ≥ →>=; 17 เลเยอร์ S-*; mode model (หน่วย SVG ของ dc-svg = cm → ×10 mm, ตัวอักษร = ขนาดกระดาษ × สเกล) / paper. build.py ใส่ dxf-export.js ก่อน doc-center.js.
+- doc-center: ปุ่ม `[data-dca="dxf"]` แสดงเฉพาะโหมด dwg · `dxfViews()` ข้ามรูปซ้ำ (outerHTML) และ view ที่มี `data-dxf="skip"` (รูปตำแหน่งในโครงเหล็ก, `view(...,skip=1)`) · `saveDxf()` ดาวน์โหลด Uint8Array. ตัวเลือก `data-dco="iso"`, `data-dco="dxf"` (model/paper).
+- DWG สร้างตรงในเบราว์เซอร์ไม่ได้ (รูปแบบปิด Autodesk) → แนะนำ AutoCAD SAVEAS หรือ ODA File Converter.
+- ตรวจ DXF นอกเบราว์เซอร์: `pip install ezdxf cairosvg` → `ezdxf.recover.readfile` (errors/fixes = 0) + render ด้วย drawing addon svg backend. ตัวเรนเดอร์ใน sandbox ไม่มีฟอนต์ไทยจึงเห็นเป็นกล่อง แต่สตริงถอดรหัสถูก.
+- เทสต์ tests/v2131.test.js (88 ข้อ, ใน release.sh) — stub `URL.createObjectURL` + `HTMLAnchorElement.prototype.click` เพื่อจับไฟล์ดาวน์โหลดใน jsdom. v295 รอ 1200 ms หลังแก้ค่าใน popup (เครื่องช้า). v253auto/v251editor/v291 ไม่ผ่านเป็นครั้งคราวเมื่อรันขนาน 4 ตัว (timing) — รันเดี่ยวผ่าน.
+- คู่มือ 9ญ รูปที่ 58–60 + ตัวอย่างจริง T4 PL1 19×200×350 @1:10, T3 PL1 8×200×300 @1:5, J1 PL 6×150×150 @1:2.

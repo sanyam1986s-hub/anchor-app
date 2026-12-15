@@ -42,7 +42,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const br=DC.boqRows(); ok(br.some(r=>r.g==='b-dev'&&/PTFE/.test(r.desc))&&br.some(r=>r.g==='b-dev'&&/shoe/i.test(r.desc)),`BOQ หมวด 9 อุปกรณ์รับท่อ: ${br.filter(r=>r.g==='b-dev').length} รายการ (Shoe · PTFE · Guide/Stop · รอยเชื่อม)`);
  ok(br.filter(r=>r.g==='b-dev').every(r=>r.qty>0&&r.price>0),'BOQ อุปกรณ์: ปริมาณและราคาต่อหน่วยมากกว่า 0 ทุกแถว');
  DC.setMode('dwg'); await sleep(300); ok($('dcView').querySelectorAll('.dc-sheet').length>=1,'Doc center แบบก่อสร้างของ T9 สร้างได้');
- { const sv=[...$('dcView').querySelectorAll('svg')].find(s=>/รูปตัดข้าง \(ตั้งบนพื้น\)/.test(s.innerHTML)); const c2=sv&&sv.querySelector('rect.dc-conc'), p2=sv&&[...sv.querySelectorAll('rect.dc-pl')].pop(); ok(!!sv&&!!c2&&!!p2&&+c2.getAttribute('y')>=+p2.getAttribute('y'),'v2.10.1 แบบขยายแผ่นฐาน T9: รูปตัดข้างแนวดิ่ง คอนกรีตอยู่ใต้แผ่น'); }
+ { const sv=[...$('dcView').querySelectorAll('svg')].find(s=>/รูปตัด(ข้าง| A–A) \(ตั้งบนพื้น\)/.test(s.innerHTML)); const c2=sv&&sv.querySelector('rect.dc-conc'), p2=sv&&[...sv.querySelectorAll('rect.dc-pl')].pop(); ok(!!sv&&!!c2&&!!p2&&+c2.getAttribute('y')>=+p2.getAttribute('y'),'v2.10.1 แบบขยายแผ่นฐาน T9: รูปตัดข้างแนวดิ่ง คอนกรีตอยู่ใต้แผ่น'); }
  DC.setMode('boq'); await sleep(200); ok(/Pipe shoe/.test($('dcView').innerHTML)&&/PTFE/.test($('dcView').innerHTML),'หน้า BOQ แสดงรายการอุปกรณ์รับท่อ (Pipe shoe · PTFE)'); DC.close();
  d.querySelector('.sp-tpl[data-tpl="T7"]').click(); await sleep(300); DC.open(); await sleep(150); DC.setMode('dwg'); await sleep(300);
  ok($('dcView').querySelectorAll('.dc-sheet').length>=1&&/ท้องพื้น|ใต้พื้น/.test($('dcView').innerHTML),'แบบก่อสร้าง T7 (ยึดใต้พื้น) สร้างได้'); DC.close();
@@ -51,7 +51,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
    const okE=!!con&&pls.length>=1&&pls.every(r=>Math.abs(num(con,'y')+num(con,'height')-num(r,'y'))<0.01)&&an.every(a=>Math.min(num(a,'y1'),num(a,'y2'))<num(pls[0],'y')&&Math.min(num(a,'y1'),num(a,'y2'))>num(con,'y'));
    ok(okE,`v2.10.1 รูปด้าน T7: พื้น คสล. อยู่เหนือแผ่นยึด (ผิวล่างพื้น = ผิวบนแผ่น) และ Anchor ${an.length} เส้นฝังขึ้นในพื้น`);
    const dt=el?[...el.querySelectorAll('.dc-dim text')].filter(t=>/80\.0 cm/.test(t.textContent)):[]; ok(dt.length>=1&&dt.every(t=>+t.getAttribute('y')>num(pls[0],'y')),'v2.10.2 รูปด้าน T7: ระยะแนวนอน (80.0 cm) อยู่ใต้โครง ไม่ทับพื้น คสล.');
-   const sv=svgs.find(s=>/รูปตัดข้าง \(ติดท้องพื้น\)/.test(s.innerHTML)); const c2=sv&&sv.querySelector('rect.dc-conc'), p2=sv&&[...sv.querySelectorAll('rect.dc-pl')].pop();
+   const sv=svgs.find(s=>/รูปตัด(ข้าง| A–A) \(ติดท้องพื้น\)/.test(s.innerHTML)); const c2=sv&&sv.querySelector('rect.dc-conc'), p2=sv&&[...sv.querySelectorAll('rect.dc-pl')].pop();
    ok(!!sv&&!!c2&&!!p2&&num(c2,'y')<num(p2,'y')&&sv.querySelectorAll('.dc-anc-v').length>=1,'v2.10.1 แบบขยายแผ่นยึด T7: รูปตัดข้างหมุนแนวดิ่ง คอนกรีตอยู่บนแผ่น'); }
  /* v2.10.1 ส่งแผ่นใต้พื้นไป Anchor → ภาพ 3D หน้าคอนกรีต "ท้อง" */
  DC.close&&DC.close(); w.SupportUI.sendToAnchor(0); await sleep(400);

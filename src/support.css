@@ -691,7 +691,7 @@ body.dc-lock{overflow:hidden;}
 .dw-tb-no{text-align:center;font-size:9pt;border-bottom:none;} .dw-tb-no b{font-size:16pt;display:block;}
 .dw-view{display:flex;flex-direction:column;align-items:center;}
 .dw-fig{display:flex;justify-content:center;}
-.dw-vt{text-align:center;font-size:9pt;margin-top:1mm;} .dw-vt b{text-decoration:underline;font-size:10pt;} .dw-vt span{color:#334;}
+.dw-vt{text-align:center;font-size:2.8mm;margin-top:1mm;} .dw-vt b{text-decoration:underline;font-size:3.5mm;} .dw-vt span{color:#334;}
 .dw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;align-items:end;}
 .dw-grid.dw-g2{grid-template-columns:repeat(2,1fr);}
 .dw-cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm;font-size:9pt;}
@@ -705,6 +705,7 @@ body.dc-lock{overflow:hidden;}
 .dc-svg .dc-sec{fill:#9fb3cc;}
 .dc-svg .dc-anc{stroke:#1F6FEB;opacity:.85;} .dc-svg .dc-nut{fill:#555;}
 .dc-svg .dc-hole{fill:#fff;}
+.dc-svg .dc-wsh{fill:#9aa3ad;} .dc-svg .dc-grout{fill:#efe6cf;} .dc-svg .dc-cut{stroke:#111;} .dc-svg .dc-wsym text{fill:#111;}   /* v2.13.1 แหวนรอง · เกราต์ · เส้นตัด · สัญลักษณ์เชื่อม */
 .dc-svg .dc-cl{stroke:#c0392b;stroke-dasharray:4 1 1 1;fill:none;}
 .dc-svg .dc-dim line{stroke:#333;} .dc-svg .dc-dim text{fill:#222;}
 .dc-svg .dc-ld{fill:none;} .dc-svg .dc-load{stroke:#c0392b;} .dc-svg .dc-lt{fill:#c0392b;}

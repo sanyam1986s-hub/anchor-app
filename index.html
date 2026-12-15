@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.13.0 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.13.1 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -946,7 +946,7 @@ body.dc-lock{overflow:hidden;}
 .dw-tb-no{text-align:center;font-size:9pt;border-bottom:none;} .dw-tb-no b{font-size:16pt;display:block;}
 .dw-view{display:flex;flex-direction:column;align-items:center;}
 .dw-fig{display:flex;justify-content:center;}
-.dw-vt{text-align:center;font-size:9pt;margin-top:1mm;} .dw-vt b{text-decoration:underline;font-size:10pt;} .dw-vt span{color:#334;}
+.dw-vt{text-align:center;font-size:2.8mm;margin-top:1mm;} .dw-vt b{text-decoration:underline;font-size:3.5mm;} .dw-vt span{color:#334;}
 .dw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;align-items:end;}
 .dw-grid.dw-g2{grid-template-columns:repeat(2,1fr);}
 .dw-cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm;font-size:9pt;}
@@ -960,6 +960,7 @@ body.dc-lock{overflow:hidden;}
 .dc-svg .dc-sec{fill:#9fb3cc;}
 .dc-svg .dc-anc{stroke:#1F6FEB;opacity:.85;} .dc-svg .dc-nut{fill:#555;}
 .dc-svg .dc-hole{fill:#fff;}
+.dc-svg .dc-wsh{fill:#9aa3ad;} .dc-svg .dc-grout{fill:#efe6cf;} .dc-svg .dc-cut{stroke:#111;} .dc-svg .dc-wsym text{fill:#111;}   /* v2.13.1 แหวนรอง · เกราต์ · เส้นตัด · สัญลักษณ์เชื่อม */
 .dc-svg .dc-cl{stroke:#c0392b;stroke-dasharray:4 1 1 1;fill:none;}
 .dc-svg .dc-dim line{stroke:#333;} .dc-svg .dc-dim text{fill:#222;}
 .dc-svg .dc-ld{fill:none;} .dc-svg .dc-load{stroke:#c0392b;} .dc-svg .dc-lt{fill:#c0392b;}
@@ -1767,7 +1768,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.13.0</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.13.1</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2009,7 +2010,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.13.0 (15 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.13.1 (15 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4932,6 +4933,41 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 <div class="hp-tip"><b>ตัวอย่างจริง (ค่าจากโปรแกรม ASD 89):</b> S = 100 · H = 80 · a1 = 35 · a2 = 65 cm · Spring k = 15 kg/cm, Δ = 1.0 cm<br>จุด P: W<sub>hot</sub> = 120 kg → W<sub>cold</sub> = 120 + 15 × 1 = 135.0 kg · ค่าแปรผัน = 15/120 = <b>12.5 % ≤ 25 % ผ่าน</b><br>จุด P2: W<sub>hot</sub> = 80 kg → W<sub>cold</sub> = 80 + 15 × 1 = 95.0 kg · ค่าแปรผัน = 15/80 = <b>18.8 % ≤ 25 % ผ่าน</b> (ค่าตั้งต้นเดิม k 20 ได้ 25.0 % พอดีขอบ จึงปรับเป็น 15)<br>คาน C-75×40×5×7: แรงปฏิกิริยาซ้าย ≈ (185 × 65 + 145 × 35)/100 = 171 kg → M ที่ P = 171 × 35 ≈ 5,985 kg-cm (+ น้ำหนักตัวเอง = 6,062) · f<sub>b</sub> = 6,062/19.85 = 305.5 ksc ≤ 0.60F<sub>y</sub> = 1,500 ksc → <b>0.204 ผ่าน</b><br>เกลียว RB-12: f<sub>t</sub> = 175/1.13 = 154.8 ksc ≤ 0.33F<sub>u</sub> = 1,346 ksc ผ่าน · โก่งคาน 0.036 ≤ 100/180 = 0.556 cm ผ่าน</div>
 <h3>9ฌ.7 สิ่งที่แก้เพิ่มใน v2.13.0</h3>
 <ul><li>รายการคำนวณ: รูปขยาย <b>แผ่นประกับ (Gusset)</b> ของแบบ 3/10 เดิมแสดงตำแหน่งรู NaN → แก้ให้วาง Bolt ตามผังจุดต่อจริง พร้อมระบุขนาด Bolt</li><li>ออกแบบอัตโนมัติแบบ 13 ขยายหน้าตัดเสาเมื่อแรงนอกระนาบไม่ผ่าน (เหมือนแบบ 9)</li><li>รูป 2D แบบ 11 มีมิติ H = … cm</li></ul>
+<h2>9ญ. เครื่องมือใหม่ v2.13.1 — แบบขยายละเอียดตามมาตรฐานเขียนแบบ + ส่งออก DXF (เปิด/บันทึกเป็น DWG ใน AutoCAD)</h2>
+<p>ชุดแบบก่อสร้าง (📑 เอกสาร → 📐 ชุดแบบก่อสร้าง) ปรับให้เขียนตามมาตรฐานสากล ทั้งมาตราส่วน น้ำหนักเส้น ความสูงตัวอักษร สัญลักษณ์งานเชื่อม และเพิ่มปุ่ม <b>📐 DXF</b> ส่งออกแบบไปเปิดต่อใน AutoCAD / BricsCAD / ZWCAD / LibreCAD</p>
+<h3>9ญ.1 มาตรฐานที่ใช้ (ค้นจากอินเทอร์เน็ต)</h3>
+<table class="hp-tbl"><tr><th>เรื่อง</th><th>ค่าที่โปรแกรมใช้</th><th>มาตรฐาน / แหล่งที่มา</th></tr>
+<tr><td>มาตราส่วน</td><td>เลือกอัตโนมัติจากชุด 1:1 · 1:2 · 1:5 · 1:10 · 1:20 · 1:50 · 1:100 · 1:200 (ปิดได้ที่ช่อง “สเกลมาตรฐาน ISO” เพื่อใช้ 1:2.5 · 1:15 · 1:25 …)</td><td>ISO 5455:1979 Technical drawings — Scales</td></tr>
+<tr><td>น้ำหนักเส้น</td><td>เส้นตัด/รูปร่างชิ้นส่วน 0.5 mm · เส้นมิติ เส้นบอก Hatch 0.25 mm · เส้นศูนย์กลาง เส้นซ่อน 0.18 mm (อัตรา หนา : บาง ≈ 2 : 1)</td><td>ISO 128-20:1996 (ชุด 0.13–2 mm อัตรา 1:√2)</td></tr>
+<tr><td>ความสูงตัวอักษร</td><td>ตัวเลขมิติ/โน้ต 2.5 mm · ชื่อรูป รูปตัด 3.5 mm · ชื่อแผ่น 5 mm (ใน DXF แบบ Model = ความสูงบนกระดาษ × สเกล)</td><td>ISO 3098 (ชุด 1.8 · 2.5 · 3.5 · 5 · 7 · 10 mm)</td></tr>
+<tr><td>สัญลักษณ์งานเชื่อม</td><td>ลูกศร + เส้นอ้างอิง + สามเหลี่ยม Fillet + ขนาดขา + วงกลมเชื่อมรอบ + หาง E70XX</td><td>AWS A2.4 · AWS D1.1</td></tr>
+<tr><td>แนวปฏิบัติไทย</td><td>ผังไม่เล็กกว่า 1:100 · รูปตัดไม่เล็กกว่า 1:50 · รายละเอียดใช้สเกลขยาย · ส่วนที่ถูกตัดใช้เส้นหนา · อ่านค่าจากตัวเลขมิติ ห้ามวัดจากแบบ</td><td>เอกสาร “การเขียนแบบก่อสร้าง” (กองอาคารฯ)</td></tr></table>
+<h3>9ญ.2 สิ่งที่เพิ่มในแบบขยายแผ่นเหล็ก (PL / Gusset)</h3>
+<div class="hp-step"><span class="hp-n">1</span><b>แปลน (Plan):</b> มิติรวม B × N อยู่นอกแผ่น · มิติลูกโซ่ระยะรู/ระยะขอบ · <b>เส้นตัด A–A</b> ปลายหนาพร้อมลูกศรทิศมอง</div>
+<div class="hp-step"><span class="hp-n">2</span><b>รูปตัด A–A:</b> แผ่นเหล็ก (เส้นหนา) · Anchor + ระยะฝัง h<sub>ef</sub> · <b>แหวนรอง + น็อต</b> · คอนกรีต Hatch · ฐานตั้งบนพื้นมี <b>Non-shrink grout 25 mm</b> ขอบเอียง · Gusset แสดงยึด Bolt กับ<b>ขาเหล็กฉากของชิ้นส่วนค้ำ</b> (ไม่ฝังคอนกรีต)</div>
+<div class="hp-step"><span class="hp-n">3</span><b>สัญลักษณ์เชื่อม</b> ตาม AWS ที่รอยต่อชิ้นส่วน–แผ่น</div>
+<div class="hp-step"><span class="hp-n">4</span><b>โน้ตวัสดุ 1–5</b> ใต้รูป: 1. แผ่นเหล็ก PL t×B×N + เกรด · 2. รู Ø × จำนวน + Bolt/Anchor + ระยะขอบต่ำสุด · 3. Anchor + h<sub>ef</sub> + แหวน + น็อต · 4. Fillet E70XX เชื่อมรอบ (AWS D1.1) · 5. Non-shrink grout (เฉพาะฐานบนพื้น)</div>
+<figure class="hp-fig"><svg viewBox="0 0 400 200" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg" font-size="10"><rect x="40" y="40" width="100" height="130" fill="none" stroke="#111" stroke-width="2"/><g stroke="#111"><circle cx="65" cy="65" r="5" fill="none"/><circle cx="115" cy="65" r="5" fill="none"/><circle cx="65" cy="145" r="5" fill="none"/><circle cx="115" cy="145" r="5" fill="none"/></g><rect x="78" y="85" width="24" height="40" fill="none" stroke="#555" stroke-dasharray="4 3"/><line x1="115" y1="22" x2="115" y2="188" stroke="#111" stroke-dasharray="10 3 2 3" stroke-width=".6"/><line x1="115" y1="22" x2="115" y2="34" stroke="#111" stroke-width="3"/><line x1="115" y1="176" x2="115" y2="188" stroke="#111" stroke-width="3"/><text x="100" y="20">A</text><text x="100" y="198">A</text><line x1="40" y1="180" x2="140" y2="180" stroke="#666" stroke-width=".6"/><text x="80" y="192">200</text><line x1="152" y1="40" x2="152" y2="170" stroke="#666" stroke-width=".6"/><text x="156" y="108">350</text><rect x="210" y="120" width="170" height="60" fill="#eee" stroke="#888"/><path d="M226 120 L234 112 L346 112 L354 120 Z" fill="#efe6cf" stroke="#888"/><rect x="228" y="104" width="124" height="8" fill="#cfd5dc" stroke="#111" stroke-width="2"/><rect x="275" y="60" width="30" height="44" fill="none" stroke="#111" stroke-width="2"/><g stroke="#111"><line x1="245" y1="96" x2="245" y2="160"/><line x1="335" y1="96" x2="335" y2="160"/><rect x="239" y="100" width="12" height="4" fill="#9aa3ad"/><rect x="329" y="100" width="12" height="4" fill="#9aa3ad"/></g><line x1="305" y1="104" x2="330" y2="80" stroke="#111"/><line x1="330" y1="80" x2="370" y2="80" stroke="#111"/><path d="M342 80 L348 86 L354 80" fill="none" stroke="#111"/><circle cx="330" cy="80" r="3" fill="none" stroke="#111"/><text x="356" y="76">E70XX</text><text x="215" y="98" font-size="9">Grout 25 mm</text><text x="240" y="196" font-weight="bold" text-decoration="underline">รูปตัด A–A</text><text x="40" y="12">แปลน PL + เส้นตัด A–A</text></svg><figcaption>รูปที่ 58 — แบบขยายแผ่นฐานบนพื้น: แปลนพร้อมเส้นตัด A–A และรูปตัด A–A แสดง Grout 25 mm แหวนรอง น็อต Anchor และสัญลักษณ์งานเชื่อม AWS</figcaption></figure>
+<h3>9ญ.3 วิธีส่งออก DXF และทำเป็น DWG</h3>
+<div class="hp-step"><span class="hp-n">1</span>กด <b>📑 เอกสาร</b> → เลือกโหมด <b>📐 ชุดแบบก่อสร้าง</b> (ปุ่ม <b>📐 DXF</b> จะแสดงเฉพาะโหมดนี้)</div>
+<div class="hp-step"><span class="hp-n">2</span>ตั้งช่อง <b>DXF</b> เป็น <b>ขนาดจริง (mm 1:1)</b> (Model space) = วาด 1:1 หน่วยมิลลิเมตร ตัวอักษรขยายตามสเกลของแต่ละรูป เหมาะสำหรับเขียนแบบต่อ / ใส่ Viewport เอง หรือ <b>ตามกระดาษ (mm)</b> (Paper) = วางรูปตามขนาดที่พิมพ์จริง พิมพ์ได้ทันที 1:1</div>
+<div class="hp-step"><span class="hp-n">3</span>กด <b>📐 DXF</b> → ได้ไฟล์ <code>Anchor-Support_แบบก่อสร้าง.dxf</code> (AutoCAD R12 · Code page ANSI_874 อ่านภาษาไทยได้)</div>
+<div class="hp-step"><span class="hp-n">4</span>ทำเป็น <b>DWG</b>: เปิดไฟล์ใน AutoCAD → <b>SAVEAS</b> → เลือก “AutoCAD 2018 Drawing (*.dwg)” หรือใช้โปรแกรมฟรี <b>ODA File Converter</b> แปลง DXF → DWG ทั้งโฟลเดอร์ (เบราว์เซอร์สร้าง DWG ตรงไม่ได้ เพราะ DWG เป็นรูปแบบปิดของ Autodesk)</div>
+<div class="hp-step"><span class="hp-n">5</span>ถ้าตัวอักษรไทยแสดงเป็นสี่เหลี่ยม ให้เปลี่ยน Text style <b>STANDARD</b> เป็นฟอนต์ไทย (Tahoma / Angsana New / TH Sarabun New) ด้วยคำสั่ง <b>STYLE</b></div>
+<table class="hp-tbl"><tr><th>เลเยอร์</th><th>สิ่งที่อยู่</th><th>สี / ชนิดเส้น</th></tr>
+<tr><td>S-PLATE · S-MEMBER</td><td>แผ่นเหล็ก · ชิ้นส่วนเหล็กรูปพรรณ (เส้นหนา)</td><td>CONTINUOUS</td></tr>
+<tr><td>S-ANCHOR · S-NUT · S-HOLE</td><td>Anchor/Bolt · น็อต แหวน · รูเจาะ</td><td>CONTINUOUS</td></tr>
+<tr><td>S-CENTER · S-HIDDEN · S-CUT</td><td>เส้นศูนย์กลาง · เส้นซ่อน · เส้นตัด A–A</td><td>CENTER · DASHED · CONTINUOUS</td></tr>
+<tr><td>S-WELD · S-CONC</td><td>สัญลักษณ์งานเชื่อม · คอนกรีต/Grout Hatch</td><td>CONTINUOUS</td></tr>
+<tr><td>S-DIM · S-LEADER · S-TEXT · S-MARK</td><td>เส้นมิติ · เส้นชี้ · โน้ต · ป้ายเบอร์ชิ้นส่วน</td><td>CONTINUOUS</td></tr>
+<tr><td>S-LOAD · S-DETAIL · S-TITLE</td><td>แรงกระทำ · รายละเอียดอื่น · ชื่อแผ่น/ชื่อรูป + SCALE</td><td>CONTINUOUS</td></tr></table>
+<figure class="hp-fig"><svg viewBox="0 0 400 120" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg" font-size="11"><rect x="10" y="20" width="110" height="40" rx="6" fill="#e8f1fb" stroke="#0B2545"/><text x="22" y="44">📐 ชุดแบบก่อสร้าง</text><line x1="120" y1="40" x2="150" y2="40" stroke="#0B2545" marker-end="url(#a58)"/><rect x="150" y="20" width="90" height="40" rx="6" fill="#fff6d6" stroke="#b8860b"/><text x="165" y="38">📐 DXF</text><text x="160" y="52" font-size="9">R12 · ANSI_874</text><line x1="240" y1="40" x2="270" y2="40" stroke="#0B2545" marker-end="url(#a58)"/><rect x="270" y="20" width="120" height="40" rx="6" fill="#e9f7ef" stroke="#1e8449"/><text x="280" y="38">AutoCAD SAVEAS</text><text x="280" y="52" font-size="9">หรือ ODA → .dwg</text><text x="10" y="90">Model = ขนาดจริง 1:1 (mm) · Paper = ขนาดบนกระดาษ</text><text x="10" y="108">รูปบอกตำแหน่งที่ซ้ำกับรูปด้าน S-02 จะไม่ถูกส่งออกซ้ำ</text><defs><marker id="a58" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#0B2545"/></marker></defs></svg><figcaption>รูปที่ 59 — ขั้นตอนส่งออก: ชุดแบบก่อสร้าง → 📐 DXF → เปิดใน AutoCAD แล้ว SAVEAS เป็น DWG</figcaption></figure>
+<h3>9ญ.4 ตัวอย่างจริง (ค่าจากโปรแกรม)</h3>
+<div class="hp-tip"><b>แบบ 4 (เสายื่นตั้งบนพื้น) — แผ่นฐาน PL1:</b> โปรแกรมเลือกสเกล <b>1:10</b> (ชุด ISO) · โน้ต 1. แผ่นเหล็ก PL 19×200×350 mm SS400 · 2. รู Ø14 mm × 4 รู – M12 ระยะขอบต่ำสุด 50 mm · 3. Anchor M12 h<sub>ef</sub> 90 mm + แหวน + น็อต · 4. Fillet 5 mm E70XX เชื่อมรอบ (AWS D1.1) · 5. Non-shrink grout 25 mm (≥ 500 ksc)<br>ตรวจสเกล: แผ่นยาว 350 mm ÷ 10 = 35 mm บนกระดาษ · ตัวเลขมิติ 2.5 mm บนกระดาษ = 2.5 × 10 = 25 mm ใน Model space · มิติลูกโซ่ 50 + 250 + 50 = 350 mm ✔ ตรงกับมิติรวม</div>
+<div class="hp-tip"><b>แบบ 3 (แขนยื่นติดผนัง + ค้ำยัน) — แผ่นยึดผนัง PL1 และ Gusset J1:</b> PL1 = PL 8×200×300 mm · Anchor M12 h<sub>ef</sub> 90 mm × 4 · สเกล <b>1:5</b> · J1 = PL 6×150×150 mm · Bolt M12 × 2 ยึดขาเหล็กฉาก M2 (L-40×40×4, t 4.0) · สเกล <b>1:2</b><br>ตรวจมิติ PL1: 50 + 100 + 50 = 200 mm ✔ (B) · 50 + 200 + 50 = 300 mm ✔ (N) · ไฟล์ DXF แบบ Paper มี 6 รูป (S-02 ถึง S-06) ผ่านการตรวจโครงสร้างไฟล์ 0 ข้อผิดพลาด</div>
+<figure class="hp-fig"><svg viewBox="0 0 400 130" width="100%" style="max-width:520px" xmlns="http://www.w3.org/2000/svg" font-size="10"><rect x="20" y="20" width="60" height="90" fill="none" stroke="#111" stroke-width="2"/><g fill="none" stroke="#111"><circle cx="35" cy="35" r="3"/><circle cx="65" cy="35" r="3"/><circle cx="35" cy="95" r="3"/><circle cx="65" cy="95" r="3"/></g><text x="20" y="124">PL1 1:5</text><rect x="110" y="10" width="30" height="110" fill="#eee" stroke="#888"/><rect x="140" y="20" width="4" height="90" fill="#cfd5dc" stroke="#111" stroke-width="2"/><rect x="144" y="50" width="20" height="30" fill="none" stroke="#111" stroke-width="2"/><text x="105" y="128">A–A (ผนัง)</text><rect x="220" y="25" width="60" height="60" fill="none" stroke="#111" stroke-width="2"/><circle cx="250" cy="48" r="5" fill="none" stroke="#111"/><circle cx="250" cy="66" r="5" fill="none" stroke="#111"/><text x="222" y="100">J1 1:2</text><rect x="320" y="20" width="4" height="80" fill="#cfd5dc" stroke="#111" stroke-width="2"/><rect x="326" y="20" width="4" height="80" fill="#e8eef4" stroke="#111"/><text x="300" y="115" font-size="9">ขาเหล็กฉาก M2</text></svg><figcaption>รูปที่ 60 — ตัวอย่างแบบ 3: แผ่นยึดผนัง PL1 สเกล 1:5 และ Gusset J1 สเกล 1:2 ยึดกับขาเหล็กฉากของค้ำยัน</figcaption></figure>
+<h3>9ญ.5 ข้อควรรู้</h3>
+<ul><li>ตัวเลขในแบบคือขนาดจริง (mm/cm ตามที่ระบุ) — อ่านจากตัวเลข ห้ามวัดจากแบบ</li><li>DXF ทดสอบด้วยตัวอ่าน DXF มาตรฐาน (ezdxf) ผ่าน 0 ข้อผิดพลาด แนะนำเปิดตรวจใน AutoCAD ก่อนส่งงานจริง</li><li>รูปจากหน้า Anchor (รูป 3D) เป็นภาพ จึงไม่ส่งออกเป็นเส้นใน DXF</li></ul>
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
 <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>ทุกหน้า</td><td>▶ คำนวณใหม่ (ทั้ง 2 โหมด)</td></tr>
@@ -4989,6 +5025,7 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.13.1"><b>v2.13.1 — 15 ธ.ค. 2569</b><ul><li>แบบขยายละเอียดตามมาตรฐาน: รูปตัด A–A + เส้นตัด, แหวนรอง, Non-shrink grout 25 mm, สัญลักษณ์งานเชื่อม AWS, โน้ตวัสดุ 1–5, Gusset ยึดขาเหล็กฉาก</li><li>สเกลอัตโนมัติจากชุด ISO 5455 · น้ำหนักเส้น ISO 128 · ความสูงตัวอักษร ISO 3098</li><li>ปุ่ม 📐 DXF ส่งออกชุดแบบ (R12, ANSI_874 ภาษาไทย) แบบ Model ขนาดจริง หรือ Paper · ทำ DWG ด้วย AutoCAD SAVEAS / ODA File Converter</li><li>คู่มือหัวข้อ 9ญ พร้อมรูปที่ 58–60 และตัวอย่างจริงแบบ 3 / แบบ 4</li></ul></div>
 <div class="hp-ver" data-ver="2.13.0"><b>v2.13.0 — 15 ธ.ค. 2569</b><ul><li>เพิ่มรูปแบบ Support ที่ก่อสร้างจริง 5 แบบ: ท่อดับเพลิง แบบ 10 Wall bracket + ค้ำยัน · แบบ 11 Clevis hanger แขวนเดี่ยว · แบบ 12 Riser clamp ท่อยืน และท่อสตีม แบบ 13 Pipe rack 2 ชั้น · แบบ 14 Spring hanger trapeze</li><li>ทุกแบบออกแบบครบ: วิเคราะห์ 2D · ตรวจชิ้นส่วน AISC · การโก่ง · อุปกรณ์รับท่อ (U-bolt, Clevis, Riser clamp, Rest/Guide/Stop, Spring) · แผ่นยึด + Anchor ACI 318-25 · จุดต่อ · รายการคำนวณ · แบบก่อสร้าง · BOQ</li><li>เกณฑ์เฉพาะแบบ: NFPA 13 (5W + 250 lb, ขนาดเกลียว, Riser clamp) · MSS SP-58 (Spring ≤ 25 %) · Pipe rack แรงนอกระนาบ + ช่องว่างระหว่างชั้น</li><li>แก้รูปแผ่นประกับในรายการคำนวณ (เดิมแสดง NaN) · ออกแบบอัตโนมัติแบบ 13 ขยายเสาตามแรงนอกระนาบ</li><li>คู่มือหัวข้อ 9ฌ พร้อมรูปที่ 53–57 และตัวอย่างค่าจริงทุกแบบ</li></ul></div>
 <div class="hp-ver" data-ver="2.12.3"><b>v2.12.3 — 15 ธ.ค. 2569</b><ul><li>แก้จากทดสอบเว็บจริงรอบ 3: ชี้เมาส์ที่ปุ่ม 🤖 Bobo AI ขณะหน้าต่างเลือกแบบเปิดอยู่ ปุ่มกะพริบและกดไม่ติด (สไตล์ hover ทั่วไปลดชั้นปุ่มลงไปอยู่ใต้หน้าต่าง) → ล็อกชั้นปุ่มให้อยู่บนสุดตลอด</li></ul></div>
 <div class="hp-ver" data-ver="2.12.2"><b>v2.12.2 — 15 ธ.ค. 2569</b><ul><li>แก้จากทดสอบเว็บจริงรอบ 2: ชี้เมาส์ที่ปุ่ม 🤖 Bobo AI แล้วปุ่มหลุดตำแหน่ง (สไตล์ hover ทั่วไปเปลี่ยนปุ่มลอยเป็นปุ่มปกติ) กดไม่ติด → ล็อกปุ่มให้ลอยที่มุมขวาล่างเสมอ สีเขียวคงเดิม</li><li>ปุ่มในแผงแชทไม่ขยายตอนชี้เมาส์</li></ul></div>
@@ -13801,6 +13838,150 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 </script>
 <script>
+/* ===================================================================
+   v2.13.1 DXF Export — แปลงรูปในชุดแบบก่อสร้าง (SVG) เป็นไฟล์ DXF (AutoCAD R12 / AC1009 ASCII)
+   - ตรรกะล้วน: รับ element SVG → entity DXF (LINE · POLYLINE · CIRCLE · TEXT) ไม่ยุ่งกับ state ของโปรแกรม
+   - mode 'model' (ค่าเริ่ม): หน่วย mm ขนาดจริง 1:1 (แบบจำลองเป็น cm × 10) → วัดระยะใน CAD ได้ตรง
+     ตัวอักษรสูง = ความสูงบนกระดาษ × ตัวหารสเกล (เช่น 2.5 mm ที่ 1:10 → 25 mm)
+   - mode 'paper': หน่วย mm บนกระดาษตามที่พิมพ์ (ตามสเกลของแต่ละรูป)
+   - Layer ตามชนิดเส้น (ISO 128): S-PLATE/S-MEMBER หนา 0.50 · S-DIM/S-TEXT/S-CENTER บาง 0.25/0.18
+   - DWG: เบราว์เซอร์สร้าง DWG เองไม่ได้ (รูปแบบปิดของ Autodesk) → เปิด DXF ใน AutoCAD แล้ว SAVEAS เป็น DWG
+   =================================================================== */
+(function(){
+'use strict';
+/* ---------- Layer: [ชื่อ, สี ACI, Linetype, น้ำหนักเส้นที่แนะนำตอนพิมพ์ (mm)] ---------- */
+const LAYERS=[
+  ['S-PLATE',4,'CONTINUOUS',0.50],['S-MEMBER',5,'CONTINUOUS',0.50],['S-HIDDEN',8,'DASHED',0.25],
+  ['S-ANCHOR',6,'CONTINUOUS',0.35],['S-NUT',2,'CONTINUOUS',0.25],['S-HOLE',3,'CONTINUOUS',0.25],
+  ['S-CENTER',1,'CENTER',0.18],['S-CUT',7,'CONTINUOUS',0.50],['S-WELD',6,'CONTINUOUS',0.35],
+  ['S-CONC',8,'CONTINUOUS',0.18],['S-DIM',7,'CONTINUOUS',0.25],['S-LEADER',7,'CONTINUOUS',0.25],
+  ['S-TEXT',3,'CONTINUOUS',0.25],['S-MARK',2,'CONTINUOUS',0.25],['S-LOAD',1,'CONTINUOUS',0.25],
+  ['S-DETAIL',7,'CONTINUOUS',0.25],['S-TITLE',2,'CONTINUOUS',0.35]];
+/* class ของ SVG → layer (ตรวจจาก element ขึ้นไปหา parent) */
+const CLS=[[/\bdc-dim\b/,'S-DIM'],[/\bdc-wsym\b/,'S-WELD'],[/\bdc-mk\b/,'S-MARK'],[/\bdc-pl\b/,'S-PLATE'],[/\bdc-(mem|sec|stl|brace)\b/,'S-MEMBER'],
+  [/\bdc-foot\b/,'S-HIDDEN'],[/\bdc-anc\b/,'S-ANCHOR'],[/\bdc-(nut|wsh)\b/,'S-NUT'],[/\bdc-hole\b/,'S-HOLE'],[/\bdc-cl\b/,'S-CENTER'],
+  [/\bdc-cut\b/,'S-CUT'],[/\bdc-weld\b/,'S-WELD'],[/\bdc-(conc|hl|grout)\b/,'S-CONC'],[/\bdc-ld\b/,'S-LEADER'],[/\bdc-(load|lt)\b/,'S-LOAD']];
+const SKIP=/^(defs|marker|clippath|style|title|desc|image|foreignobject|use|pattern|mask|symbol|metadata|script)$/i;
+
+/* ---------- เมทริกซ์ 2D [a,b,c,d,e,f] ---------- */
+const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+const I=[1,0,0,1,0,0];
+const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+function parseTransform(t){ let m=I.slice(); if(!t) return m; const re=/(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g; let r;
+  while((r=re.exec(t))){ const v=(r[2].match(/[-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/gi)||[]).map(Number); let n=I;
+    if(r[1]==='matrix'&&v.length>=6) n=v.slice(0,6);
+    else if(r[1]==='translate') n=[1,0,0,1,v[0]||0,v[1]||0];
+    else if(r[1]==='scale') n=[v[0]==null?1:v[0],0,0,v[1]==null?(v[0]==null?1:v[0]):v[1],0,0];
+    else if(r[1]==='rotate'){ const a=(v[0]||0)*Math.PI/180, cs=Math.cos(a), sn=Math.sin(a), cx=v[1]||0, cy=v[2]||0; n=mul(mul([1,0,0,1,cx,cy],[cs,sn,-sn,cs,0,0]),[1,0,0,1,-cx,-cy]); }
+    else if(r[1]==='skewX') n=[1,0,Math.tan((v[0]||0)*Math.PI/180),1,0,0];
+    else if(r[1]==='skewY') n=[1,Math.tan((v[0]||0)*Math.PI/180),0,1,0,0];
+    m=mul(m,n); } return m; }
+
+/* ---------- Path → รายการเส้นหลายเหลี่ยม (โค้ง/อาร์คแบ่งเป็นช่วงย่อย) ---------- */
+function parsePath(d){ const tok=String(d||'').match(/[a-df-z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/gi)||[]; const out=[]; let i=0, cmd='', x=0, y=0, sx=0, sy=0, cur=null, lc=null, lq=null;
+  const num=()=>+tok[i++], isN=()=>i<tok.length&&!/^[a-df-z]$/i.test(tok[i]);
+  const start=()=>{ cur={pts:[[x,y]],closed:false}; out.push(cur); }, to=(nx,ny)=>{ if(!cur) start(); cur.pts.push([nx,ny]); x=nx; y=ny; };
+  const cubic=(x1,y1,x2,y2,ex,ey)=>{ const x0=x,y0=y; for(let s=1;s<=10;s++){ const t=s/10, u=1-t; to(u*u*u*x0+3*u*u*t*x1+3*u*t*t*x2+t*t*t*ex,u*u*u*y0+3*u*u*t*y1+3*u*t*t*y2+t*t*t*ey); } lc=[x2,y2]; };
+  const quad=(x1,y1,ex,ey)=>{ const x0=x,y0=y; for(let s=1;s<=8;s++){ const t=s/8, u=1-t; to(u*u*x0+2*u*t*x1+t*t*ex,u*u*y0+2*u*t*y1+t*t*ey); } lq=[x1,y1]; };
+  const arc=(rx,ry,phi,fa,fs,ex,ey)=>{ const x0=x,y0=y; if(!rx||!ry){ to(ex,ey); return; } rx=Math.abs(rx); ry=Math.abs(ry); const p=phi*Math.PI/180, cp=Math.cos(p), spn=Math.sin(p);
+    const dx=(x0-ex)/2, dy=(y0-ey)/2, x1=cp*dx+spn*dy, y1=-spn*dx+cp*dy; let L=x1*x1/(rx*rx)+y1*y1/(ry*ry); if(L>1){ rx*=Math.sqrt(L); ry*=Math.sqrt(L); }
+    const nu=rx*rx*ry*ry-rx*rx*y1*y1-ry*ry*x1*x1, de=rx*rx*y1*y1+ry*ry*x1*x1, co=(fa===fs?-1:1)*Math.sqrt(Math.max(0,nu/(de||1)));
+    const cxp=co*rx*y1/ry, cyp=-co*ry*x1/rx, cx=cp*cxp-spn*cyp+(x0+ex)/2, cy=spn*cxp+cp*cyp+(y0+ey)/2;
+    const ang=(ux,uy,vx,vy)=>{ const a=Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy); return a; };
+    const t1=ang(1,0,(x1-cxp)/rx,(y1-cyp)/ry); let dt=ang((x1-cxp)/rx,(y1-cyp)/ry,(-x1-cxp)/rx,(-y1-cyp)/ry);
+    if(!fs&&dt>0) dt-=2*Math.PI; else if(fs&&dt<0) dt+=2*Math.PI;
+    const n=Math.max(4,Math.ceil(Math.abs(dt)/(Math.PI/18)));
+    for(let s=1;s<=n;s++){ const t=t1+dt*s/n, px=rx*Math.cos(t), py=ry*Math.sin(t); s===n?to(ex,ey):to(cp*px-spn*py+cx,spn*px+cp*py+cy); } };
+  while(i<tok.length){ if(/^[a-df-z]$/i.test(tok[i])) cmd=tok[i++]; else if(!cmd) break;
+    const rel=cmd===cmd.toLowerCase(), C=cmd.toUpperCase(), ox=rel?x:0, oy=rel?y:0;
+    if(C==='Z'){ if(cur){ cur.closed=true; } x=sx; y=sy; cur=null; continue; }
+    if(!isN()) { i++; continue; }
+    if(C==='M'){ x=num()+ox; y=num()+oy; sx=x; sy=y; start(); cmd=rel?'l':'L'; lc=lq=null; continue; }
+    if(C==='L'){ to(num()+ox,num()+oy); }
+    else if(C==='H'){ to(num()+ox,y); }
+    else if(C==='V'){ to(x,num()+oy); }
+    else if(C==='C'){ const a=num()+ox,b=num()+oy,c=num()+ox,e=num()+oy,f=num()+ox,g=num()+oy; cubic(a,b,c,e,f,g); continue; }
+    else if(C==='S'){ const r=lc?[2*x-lc[0],2*y-lc[1]]:[x,y]; const c=num()+ox,e=num()+oy,f=num()+ox,g=num()+oy; cubic(r[0],r[1],c,e,f,g); continue; }
+    else if(C==='Q'){ const a=num()+ox,b=num()+oy,f=num()+ox,g=num()+oy; quad(a,b,f,g); continue; }
+    else if(C==='T'){ const r=lq?[2*x-lq[0],2*y-lq[1]]:[x,y]; const f=num()+ox,g=num()+oy; quad(r[0],r[1],f,g); continue; }
+    else if(C==='A'){ const rx=num(),ry=num(),ph=num(),fa=num(),fs=num(),ex=num()+ox,ey=num()+oy; arc(rx,ry,ph,fa?1:0,fs?1:0,ex,ey); }
+    else i++;
+    lc=lq=null; }
+  return out.filter(p=>p.pts.length>1); }
+
+/* ---------- ข้อความ: ไฟล์ใช้ Code page ANSI_874 (TIS-620) → อักษรไทยเก็บเป็นไบต์ไทยตรง ๆ (AutoCAD/BricsCAD/LibreCAD อ่านได้)
+   สัญลักษณ์ที่ไม่มีใน TIS-620: Ø → %%c (รหัส AutoCAD) · ° → %%d · ± → %%p · × → x · ≥ → >= · ≤ → <= · · → - ; อื่น ๆ → \U+XXXX ---------- */
+const SYM={'\u00d8':'%%c','\u2300':'%%c','\u00b0':'%%d','\u00b1':'%%p','\u00d7':'x','\u2265':'>=','\u2264':'<=','\u00b7':'-','\u2022':'-','\u2013':'-','\u2014':'-','\u2192':'->','\u2190':'<-','\u03c6':'phi','\u03d5':'phi','\u2248':'~','\u00a0':' '};
+function enc(s){ let o=''; for(const ch of String(s)){ const c=ch.codePointAt(0); if(SYM[ch]!=null) o+=SYM[ch]; else if(c<32) o+=' '; else if(c<128||(c>=0x0E01&&c<=0x0E5B)) o+=ch; else if(c<0x10000) o+='\\U+'+c.toString(16).toUpperCase().padStart(4,'0'); else o+='?'; } return o.replace(/\s+/g,' ').trim(); }
+/* สตริง DXF → ไบต์ ANSI_874: ASCII ตรง · ไทย U+0E01–0E5B → 0xA1–0xFB */
+function toBytes(str){ const b=new Uint8Array(str.length); let n=0; for(let i=0;i<str.length;i++){ const c=str.charCodeAt(i); b[n++]=c<128?c:(c>=0x0E01&&c<=0x0E5B?c-0x0E01+0xA1:63); } return b.subarray(0,n); }
+const n4=v=>{ const r=Math.round(v*1e4)/1e4; return Object.is(r,-0)?'0':String(r); };
+const attr=(el,a)=>{ for(let e=el;e&&e.getAttribute;e=e.parentNode){ const v=e.getAttribute(a); if(v!=null&&v!=='') return v; if(e.tagName&&e.tagName.toLowerCase()==='svg') break; } return null; };
+function layerOf(el){ for(let e=el;e&&e.getAttribute;e=e.parentNode){ const c=e.getAttribute('class')||''; for(const [re,ly] of CLS) if(re.test(c)) return ly; if(e.tagName&&e.tagName.toLowerCase()==='svg') break; } return el.tagName&&el.tagName.toLowerCase()==='text'?'S-TEXT':'S-DETAIL'; }
+
+/* ---------- SVG หนึ่งรูป → primitive (พิกัด mm, แกน y ชี้ขึ้น) ---------- */
+function svgPrims(svg,sf,defFs){ const P=[];
+  const walk=(el,M)=>{ for(const ch of Array.from(el.children||[])){ const tg=(ch.tagName||'').toLowerCase(); if(SKIP.test(tg)) continue;
+      if(ch.getAttribute('display')==='none'||ch.getAttribute('visibility')==='hidden'||(ch.style&&ch.style.display==='none')) continue;
+      const m=mul(M,parseTransform(ch.getAttribute('transform'))), g=k=>+ch.getAttribute(k)||0, T=(x,y)=>{ const q=ap(m,x,y); return [q[0]*sf,-q[1]*sf]; }, sc=Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))||1, ly=layerOf(ch);
+      if(tg==='g'||tg==='a') walk(ch,m);
+      else if(tg==='line') P.push({t:'L',p:[T(g('x1'),g('y1')),T(g('x2'),g('y2'))],ly});
+      else if(tg==='rect'){ const x=g('x'),y=g('y'),w=g('width'),h=g('height'); if(w>0&&h>0) P.push({t:'P',p:[T(x,y),T(x+w,y),T(x+w,y+h),T(x,y+h)],c:1,ly}); }
+      else if(tg==='circle'){ const r=g('r'); if(r>0) P.push({t:'C',p:T(g('cx'),g('cy')),r:r*sc*sf,ly}); }
+      else if(tg==='ellipse'){ const rx=g('rx'),ry=g('ry'),cx=g('cx'),cy=g('cy'); if(rx>0&&ry>0){ const q=[]; for(let s=0;s<36;s++){ const a=s*Math.PI/18; q.push(T(cx+rx*Math.cos(a),cy+ry*Math.sin(a))); } P.push({t:'P',p:q,c:1,ly}); } }
+      else if(tg==='polyline'||tg==='polygon'){ const v=(ch.getAttribute('points')||'').match(/[-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/gi)||[], q=[]; for(let s=0;s+1<v.length;s+=2) q.push(T(+v[s],+v[s+1])); if(q.length>1) P.push({t:'P',p:q,c:tg==='polygon'?1:0,ly}); }
+      else if(tg==='path') parsePath(ch.getAttribute('d')).forEach(pl=>P.push({t:'P',p:pl.pts.map(q=>T(q[0],q[1])),c:pl.closed?1:0,ly}));
+      else if(tg==='text'){ const s=(ch.textContent||'').replace(/\s+/g,' ').trim(); if(!s) continue;
+        const fs=parseFloat(attr(ch,'font-size'))||defFs, an=attr(ch,'text-anchor'), q=T(g('x'),g('y'));
+        P.push({t:'T',p:q,h:fs*sc*sf*0.72,rot:-Math.atan2(m[1],m[0])*180/Math.PI,j:an==='middle'?1:an==='end'?2:0,s,ly:ly==='S-DETAIL'?'S-TEXT':ly}); } } };   // 0.72 ≈ ความสูงตัวพิมพ์ใหญ่/ขนาดฟอนต์
+  walk(svg,I); return P; }
+const bbox=P=>{ let a=[1e18,1e18,-1e18,-1e18]; const add=(x,y)=>{ if(isFinite(x)&&isFinite(y)){ a[0]=Math.min(a[0],x); a[1]=Math.min(a[1],y); a[2]=Math.max(a[2],x); a[3]=Math.max(a[3],y); } };
+  P.forEach(o=>{ if(o.t==='C'){ add(o.p[0]-o.r,o.p[1]-o.r); add(o.p[0]+o.r,o.p[1]+o.r); } else if(o.t==='T'){ add(o.p[0],o.p[1]); add(o.p[0]+(o.j===2?-1:o.j===1?-0.5:1)*o.s.length*o.h*0.6,o.p[1]+o.h); } else o.p.forEach(q=>add(q[0],q[1])); });
+  return a[0]>a[2]?[0,0,0,0]:a; };
+
+/* ---------- ประกอบไฟล์ DXF ----------
+   views: [{svg, title, scale (ตัวหาร หรือ 0 = NTS), sheet}] · opts: {mode:'model'|'paper', name} */
+function build(views,opts){ opts=opts||{}; const model=opts.mode!=='paper'; const ents=[]; let cy=0, rowH=0, cx=0, sheet=null, ltsc=[];
+  const vb=svg=>{ const v=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number); return v.length===4&&v.every(isFinite)?v:null; };
+  const mmW=svg=>{ const w=svg.getAttribute('width')||''; return /mm$/.test(w)?parseFloat(w):(/^[\d.]+$/.test(w)?parseFloat(w)*0.2646:0); };
+  views.forEach((V,vi)=>{ const svg=V.svg, v=vb(svg); if(!v||!(v[2]>0)) return; const pw=mmW(svg)||150, isDc=/\bdc-svg\b/.test(svg.getAttribute('class')||'')&&V.scale>0;
+    const paper=pw/v[2];                       // mm บนกระดาษ ต่อ 1 หน่วย SVG
+    const sf=model?(isDc?10:paper*10):paper;   // model: หน่วย SVG ของแบบ = cm → ×10 = mm · NTS วางเหมือนสเกล 1:10
+    const den=model?(isDc?V.scale:10):1;        // ตัวคูณความสูงตัวอักษรในแบบจำลอง
+    const P=svgPrims(svg,sf,2.5/paper); if(!P.length) return; const b=bbox(P), w=b[2]-b[0], h=b[3]-b[1], gap=model?Math.max(150,0.12*w):12;
+    if(V.sheet!==sheet){ if(sheet!==null){ cy-=rowH+(model?600:40); } cx=0; rowH=0; sheet=V.sheet;
+      ents.push({t:'T',p:[0,cy+(model?250:18)],h:model?70:5,rot:0,j:0,s:V.sheet||'',ly:'S-TITLE'}); }
+    const dx=cx-b[0], dy=cy-b[3]; P.forEach(o=>{ if(o.t==='C'||o.t==='T') o.p=[o.p[0]+dx,o.p[1]+dy]; else o.p=o.p.map(q=>[q[0]+dx,q[1]+dy]); ents.push(o); });
+    const th=3.5*den; ents.push({t:'T',p:[cx+w/2,cy-h-th*1.8],h:th,rot:0,j:1,s:(V.title||('รูปที่ '+(vi+1)))+'  SCALE '+(V.scale>0?'1:'+V.scale:'NTS'),ly:'S-TITLE'});
+    if(V.scale>0) ltsc.push(model?V.scale:1);
+    cx+=w+gap; rowH=Math.max(rowH,h+th*3); });
+  const all=bbox(ents), lts=ltsc.length?ltsc.sort((a,b)=>a-b)[Math.floor(ltsc.length/2)]:1;
+  const o=[]; const add=(c,v)=>{ o.push(String(c)); o.push(String(v)); };
+  add(0,'SECTION'); add(2,'HEADER'); add(9,'$ACADVER'); add(1,'AC1009'); add(9,'$DWGCODEPAGE'); add(3,'ANSI_874'); add(9,'$INSBASE'); add(10,0); add(20,0); add(30,0);
+  add(9,'$EXTMIN'); add(10,n4(all[0])); add(20,n4(all[1])); add(30,0); add(9,'$EXTMAX'); add(10,n4(all[2])); add(20,n4(all[3])); add(30,0);
+  add(9,'$LTSCALE'); add(40,lts); add(9,'$MEASUREMENT'); add(70,1); add(9,'$INSUNITS'); add(70,4); add(0,'ENDSEC');
+  add(0,'SECTION'); add(2,'TABLES');
+  add(0,'TABLE'); add(2,'LTYPE'); add(70,3);
+  [['CONTINUOUS','Solid line',[]],['CENTER','Center ____ _ ____',[12,-3,2,-3]],['DASHED','Dashed __ __ __',[4,-2]]].forEach(([nm,ds,pt])=>{ add(0,'LTYPE'); add(2,nm); add(70,0); add(3,ds); add(72,65); add(73,pt.length); add(40,pt.reduce((s,q)=>s+Math.abs(q),0)); pt.forEach(q=>add(49,q)); });
+  add(0,'ENDTAB');
+  add(0,'TABLE'); add(2,'LAYER'); add(70,LAYERS.length+1); add(0,'LAYER'); add(2,'0'); add(70,0); add(62,7); add(6,'CONTINUOUS');
+  LAYERS.forEach(([nm,col,lt])=>{ add(0,'LAYER'); add(2,nm); add(70,0); add(62,col); add(6,lt); }); add(0,'ENDTAB');
+  add(0,'TABLE'); add(2,'STYLE'); add(70,1); add(0,'STYLE'); add(2,'STANDARD'); add(70,0); add(40,0); add(41,1); add(50,0); add(71,0); add(42,2.5); add(3,'tahoma.ttf'); add(4,''); add(0,'ENDTAB');
+  add(0,'ENDSEC');
+  add(0,'SECTION'); add(2,'ENTITIES'); let cnt=0;
+  ents.forEach(e=>{ if(e.t==='L'){ add(0,'LINE'); add(8,e.ly); add(10,n4(e.p[0][0])); add(20,n4(e.p[0][1])); add(30,0); add(11,n4(e.p[1][0])); add(21,n4(e.p[1][1])); add(31,0); cnt++; }
+    else if(e.t==='C'){ add(0,'CIRCLE'); add(8,e.ly); add(10,n4(e.p[0])); add(20,n4(e.p[1])); add(30,0); add(40,n4(e.r)); cnt++; }
+    else if(e.t==='P'){ add(0,'POLYLINE'); add(8,e.ly); add(66,1); add(10,0); add(20,0); add(30,0); add(70,e.c?1:0); e.p.forEach(q=>{ add(0,'VERTEX'); add(8,e.ly); add(10,n4(q[0])); add(20,n4(q[1])); add(30,0); }); add(0,'SEQEND'); add(8,e.ly); cnt++; }
+    else if(e.t==='T'){ const s=enc(e.s); if(!s) return; add(0,'TEXT'); add(8,e.ly); add(10,n4(e.p[0])); add(20,n4(e.p[1])); add(30,0); add(40,n4(Math.max(0.1,e.h))); add(1,s); if(Math.abs(e.rot)>1e-6) add(50,n4(e.rot)); add(7,'STANDARD'); if(e.j){ add(72,e.j); add(11,n4(e.p[0])); add(21,n4(e.p[1])); add(31,0); } cnt++; } });
+  add(0,'ENDSEC'); add(0,'EOF');
+  build.last={entities:cnt,layers:LAYERS.map(x=>x[0]),bbox:all,ltscale:lts,mode:model?'model':'paper'};
+  return o.join('\r\n')+'\r\n'; }
+
+window.DxfExport={build,parsePath,parseTransform,enc,toBytes,LAYERS,svgPrims};
+})();
+
+</script>
+<script>
 /* =====================================================================
    v2.9.2 📑 ศูนย์เอกสาร (Ribbon เมนู "เอกสาร") — แบบเดียวกับหน้าต่างพิมพ์ของ ETABS
    กดปุ่ม → popup เด้ง → สร้างเอกสารอัตโนมัติทันที → ติ๊กเลือกหัวข้อ / ปรับตัวเลือก / แก้ข้อความได้ทุกส่วน
@@ -13844,6 +14025,10 @@ let S=load(); let saveT=0;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(LK,JSON.stringify(S)); }catch(e){} },120); }
 const PAPER={A4:[210,297],A3:[297,420],A2:[420,594]};
 const SCALES=[1,2,2.5,5,10,15,20,25,30,40,50,75,100,150,200];
+const SCALES_ISO=[1,2,5,10,20,50,100,200];   /* v2.13.1 สเกลแนะนำ ISO 5455 (1:1 · 1:2 · 1:5 · 1:10 · 1:20 · 1:50 · 1:100 · 1:200) */
+const LW={thick:0.5,thin:0.25,fine:0.18};   /* v2.13.1 น้ำหนักเส้น ISO 128 (กระดาษ A3/A4: หนา 0.5 : บาง 0.25 = 2:1) */
+const TXH={n:2.5,t:3.5};   /* v2.13.1 ความสูงตัวอักษร ISO 3098: ทั่วไป 2.5 mm · หัวข้อรูป 3.5 mm */
+const lwSvg=(g,k)=>g.replace(/class="(dc-pl|dc-mem|dc-sec|dc-stl|dc-grout)"/g,(m)=>m+` stroke-width="${LW.thick*k}"`).replace(/class="(dc-cl|dc-hl)"/g,(m)=>m+` stroke-width="${LW.fine*k}"`);
 const STEEL_RHO=7.85e-3;           // kg / cm³
 const VER=()=>((document.querySelector('meta[name="app-version"]')||{}).content)||((window.APP_VERSION)||'');
 
@@ -14035,11 +14220,17 @@ function secSvg(s,scale){
   const hh=(s.type==='L')?b:d, ww=(s.type==='RHS')?d:b, m=14*k;
   g+=`<line class="dc-cl" x1="${-ww/2-3*k}" y1="0" x2="${ww/2+3*k}" y2="0"/><line class="dc-cl" x1="0" y1="${-hh/2-3*k}" x2="0" y2="${hh/2+3*k}"/>`;
   g+=dimLine(-ww/2,hh/2,ww/2,hh/2,fx(ww*10,0)+' mm',k,7)+dimLine(ww/2,hh/2,ww/2,-hh/2,fx(hh*10,0)+' mm',k,7); /* มิติอยู่นอกหน้าตัด */
-  if(s.type==='H'||s.type==='C') g+=`<text x="${-ww/2-1.5*k}" y="${-hh/2+tf}" font-size="${2.2*k}" text-anchor="end">t<tspan baseline-shift="sub" font-size="${1.6*k}">f</tspan> ${fx(tf*10,1)}</text><text x="${tw/2+1*k}" y="${-1.2*k}" font-size="${2.2*k}">t<tspan baseline-shift="sub" font-size="${1.6*k}">w</tspan> ${fx(tw*10,1)}</text>`;
+  if(s.type==='H'||s.type==='C') g+=`<text x="${-ww/2-1.5*k}" y="${-hh/2+tf}" font-size="${TXH.n*k}" text-anchor="end">t<tspan baseline-shift="sub" font-size="${1.8*k}">f</tspan> ${fx(tf*10,1)}</text><text x="${tw/2+1*k}" y="${-1.2*k}" font-size="${TXH.n*k}">t<tspan baseline-shift="sub" font-size="${1.6*k}">w</tspan> ${fx(tw*10,1)}</text>`;
   const W=ww+2*m, H=hh+2*m;
-  return {w:W,h:H,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${-W/2} ${-H/2} ${W} ${H}" width="${W/k}mm" height="${H/k}mm"><g stroke-width="${0.25*k}">${g}</g></svg>`};
+  return {w:W,h:H,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${-W/2} ${-H/2} ${W} ${H}" width="${W/k}mm" height="${H/k}mm"><g stroke-width="${LW.thin*k}">${lwSvg(g,k)}</g></svg>`};
 }
 /* แบบขยายแผ่นยึด: มุมมองหน้าแผ่น (B×N + รูเจาะ + หน้าตัด Member) และรูปตัดด้านข้าง (แผ่น + Anchor ฝัง h_ef + รอยเชื่อม) */
+/* v2.13.1 สัญลักษณ์งานเชื่อม AWS A2.4: เส้นชี้ → เส้นอ้างอิง · สามเหลี่ยม Fillet ด้านลูกศร (ใต้เส้น) · วงกลม = เชื่อมรอบ · ขนาดขาเชื่อมซ้าย · หาง = ลวด */
+function weldSym(px,py,dx,dy,w,k,dir){ const s=dir||1, ex=px+dx, ey=py+dy, L=18*k, rx=ex+s*L;
+  return `<g class="dc-wsym"><line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" class="dc-ld"/>${(()=>{ const L0=Math.hypot(dx,dy)||1, ux=dx/L0, uy=dy/L0, h=2*k, wd=0.8*k; return `<path d="M${px},${py} L${px+ux*h-uy*wd},${py+uy*h+ux*wd} L${px+ux*h+uy*wd},${py+uy*h-ux*wd}z" class="dc-weld"/>`; })()}<line x1="${ex}" y1="${ey}" x2="${rx}" y2="${ey}" class="dc-ld"/><circle cx="${ex}" cy="${ey}" r="${1.1*k}" class="dc-ld" fill="none"/>`+
+   `<path d="M${ex+s*5*k},${ey} l0,${2.2*k} l${s*2.2*k},${-2.2*k}z" class="dc-weld"/><text x="${ex+s*4.2*k}" y="${ey+2.4*k}" font-size="${TXH.n*k}" text-anchor="${s>0?'end':'start'}">${fx(w*10,0)}</text>`+
+   `<path d="M${rx},${ey} l${s*1.8*k},${-1.8*k} M${rx},${ey} l${s*1.8*k},${1.8*k}" class="dc-ld"/><text x="${rx+s*2.6*k}" y="${ey+0.9*k}" font-size="${TXH.n*k}" text-anchor="${s>0?'start':'end'}">E70XX</text></g>`; }
+const wshT=d=>+(Math.max(0.2,0.2*d+0.05)).toFixed(2);   // ความหนาแหวนรอง (cm) ≈ 0.2d
 function plateSvg(c,x,scale){
   const k=scale/10, a=x.ad&&!x.steel?{size:x.ad.size,hef:+x.ad.hef}:(c.parts.anc.find(q=>q.mark===x.am)||c.parts.anc[0]||{size:'M12',hef:10}), da=dia(a.size), hole=(x.gusset&&x.bd?dia(x.bd):da)+0.2, B=x.B, N=x.N;
   let pts=x.bolts&&x.bolts.length?x.bolts:SE_anchorLayout(c,'wall',x); if(!pts.length) pts=[];
@@ -14047,41 +14238,57 @@ function plateSvg(c,x,scale){
   if(x.sec&&x.par){ const s=x.sec, b=s.bf||s.b||s.d||5; g+=`<rect x="${-b/2}" y="${-N/2-6*k}" width="${b}" height="${N+12*k}" class="dc-foot"/>`; }   // v2.9.4 เสาทาบแผ่นตลอด N
   else if(x.sec){ const s=x.sec, d=s.d||s.b||5, b=s.bf||s.b||s.d||5; g+=`<rect x="${-b/2}" y="${-d/2}" width="${b}" height="${d}" class="dc-foot"/>`; }
   pts.forEach(p=>{ g+=`<circle cx="${p.x}" cy="${-p.y}" r="${hole/2}" class="dc-hole"/><line class="dc-cl" x1="${p.x-hole}" y1="${-p.y}" x2="${p.x+hole}" y2="${-p.y}"/><line class="dc-cl" x1="${p.x}" y1="${-p.y-hole}" x2="${p.x}" y2="${-p.y+hole}"/>`; });
-  g+=dimLine(-B/2,N/2,B/2,N/2,fx(B*10,0),k,-8)+dimLine(B/2,N/2,B/2,-N/2,fx(N*10,0),k,-8);
+  g+=dimLine(-B/2,N/2,B/2,N/2,fx(B*10,0),k,8)+dimLine(B/2,N/2,B/2,-N/2,fx(N*10,0),k,8);   // v2.13.1 มิติรวมอยู่นอกแผ่น (ISO 129)
   const xs=[...new Set(pts.map(p=>+p.x.toFixed(2)))].sort((p,q)=>p-q), ys=[...new Set(pts.map(p=>+(-p.y).toFixed(2)))].sort((p,q)=>p-q);
-  if(xs.length){ const ch=[-B/2,...xs,B/2]; for(let i=1;i<ch.length;i++) g+=dimLine(ch[i-1],-N/2,ch[i],-N/2,fx((ch[i]-ch[i-1])*10,0),k,6); }
+  if(xs.length){ const ch=[-B/2,...xs,B/2]; for(let i=1;i<ch.length;i++) g+=dimLine(ch[i-1],-N/2,ch[i],-N/2,fx((ch[i]-ch[i-1])*10,0),k,-6); }
   if(ys.length){ const ch=[-N/2,...ys,N/2]; for(let i=1;i<ch.length;i++) g+=dimLine(-B/2,ch[i-1],-B/2,ch[i],fx((ch[i]-ch[i-1])*10,0),k,6); }
-  g+=`<text x="${-B/2}" y="${N/2+15*k}" font-size="${2.4*k}">รู Ø${fx((x.steel&&x.mnt?dia(x.mnt.bd)+0.2:hole)*10,0)} mm × ${pts.length} รู · ${esc(x.steel&&x.mnt?'Bolt '+x.mnt.bd+' + น็อต/แหวน':x.gusset&&x.bd?'Bolt '+x.bd+' + น็อต/แหวน':a.size)}</text>`;
+  /* v2.13.1 ป้ายกำกับวัสดุใต้แผ่น (ISO 3098 สูง 2.5 mm) + ระยะขอบต่ำสุด + เส้นตัด A–A */
+  const wsz=(c.parts.weld[0]||{}).size||0.3, mk=(c.L&&c.L.cfg&&c.L.cfg.matKey)||'SS400', anc=!(x.steel&&x.mnt)&&!(x.gusset&&x.bd), gr0=x.face==='floor'&&!x.steel?2.5:0;
+  const emin=pts.length?Math.min(...pts.map(q=>Math.min(B/2-Math.abs(q.x),N/2-Math.abs(q.y)))):0;
+  const nts=[`แผ่นเหล็ก PL ${fx(x.tp*10,0)}×${fx(B*10,0)}×${fx(N*10,0)} mm ${esc(mk)}${x.n>1?' · '+x.n+' แผ่น':''}`,
+    `รู Ø${fx((x.steel&&x.mnt?dia(x.mnt.bd)+0.2:hole)*10,0)} mm × ${pts.length} รู · ${esc(x.steel&&x.mnt?'Bolt '+x.mnt.bd+' + น็อต/แหวน':x.gusset&&x.bd?'Bolt '+x.bd+' + น็อต/แหวน':a.size)}${pts.length?' · ระยะขอบต่ำสุด '+fx(emin*10,0)+' mm':''}`,
+    anc?`Anchor ${esc(a.size)} ฝังลึก h<tspan baseline-shift="sub" font-size="${1.8*k}">ef</tspan> ${fx(a.hef*10,0)} mm + แหวนรอง + น็อต`:'',
+    x.sec&&!x.gusset?`เชื่อม Fillet ${fx(wsz*10,0)} mm E70XX รอบทุกด้าน (AWS D1.1)`:'',
+    gr0?`Non-shrink grout หนา ${fx(gr0*10,0)} mm (≥ 500 ksc)`:''].filter(Boolean).map((t,i)=>(i+1)+'. '+t);
+  nts.forEach((t,i)=>{ g+=`<text x="${-B/2}" y="${N/2+24*k+i*4.2*k}" font-size="${TXH.n*k}" class="dc-note">${t}</text>`; });
+  const nH=(24+4.2*nts.length)*k, nW=-B/2+Math.max(...nts.map(t=>t.replace(/<[^>]+>/g,'').length))*TXH.n*0.52*k;
+  if(pts.length){ const xc=xs.length?xs[xs.length-1]:0, cut=(y1,y2,yt,yy)=>`<line x1="${xc}" y1="${y1}" x2="${xc}" y2="${y2}" class="dc-cut" stroke-width="${LW.thick*k}"/><path d="M${xc},${yt} h${-5*k} m${1.6*k},${-1.2*k} l${-1.6*k},${1.2*k} l${1.6*k},${1.2*k}" class="dc-ld" stroke-width="${LW.thick*k}"/><text x="${xc-6.5*k}" y="${yy}" font-size="${TXH.t*k}" text-anchor="end" font-weight="700">A</text>`;
+    g+=cut(-N/2-17*k,-N/2-11*k,-N/2-17*k,-N/2-16*k)+cut(N/2+12*k,N/2+17*k,N/2+17*k,N/2+18.6*k)+`<line x1="${xc}" y1="${-N/2-11*k}" x2="${xc}" y2="${N/2+12*k}" class="dc-cl" stroke-width="${LW.fine*k}" opacity=".55"/>`; }
   if(x.face==='ceil'||x.face==='floor'){ /* v2.10.1 รูปตัดข้างแนวดิ่ง: ติดท้องพื้น (คอนกรีต/เหล็กอยู่บน) · ตั้งบนพื้น (คอนกรีตอยู่ล่าง) */
     const u=x.face==='ceil'?1:-1, t=x.tp, R=(xa,ya,xb,yb,cl,ex)=>`<rect x="${Math.min(xa,xb)}" y="${Math.min(ya,yb)}" width="${Math.abs(xb-xa)}" height="${Math.abs(yb-ya)}" class="${cl}"${ex||''}/>`;
     const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):null, sts=sx?((x.mnt.type==='stBeam'&&x.face==='wall'?sx.tw:sx.tf)||1):0, sdb=sx?dia(x.mnt.bd):0;
-    const cx=B/2+30*k+N/2, yc=0, top=sx?sts:a.hef, yp=yc+u*t;   // yc = ผิวรอยต่อ, ด้านคอนกรีต/เหล็ก = -u
+    const gr=(x.face==='floor'&&!sx)?2.5:0, cx=B/2+30*k+N/2, yc=0, top=sx?sts:a.hef, yb=yc+u*gr, yp=yb+u*t;   // yc = ผิวรอยต่อ, ด้านคอนกรีต/เหล็ก = -u · v2.13.1 yb = ใต้แผ่น (มีเกราต์ 2.5 cm เมื่อตั้งบนพื้น)
     let s=(sx?R(cx-N/2-6*k,yc-u*sts,cx+N/2+6*k,yc,'dc-stl',' fill="#dde4ec" stroke="#333"')+`<text x="${cx+N/2+7*k}" y="${yc-u*sts/2}" font-size="${2.2*k}">${esc((c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec)} (t ${fx(sts*10,1)})</text>`
-      :hatch(cx-N/2-6*k,Math.min(yc,yc-u*(top+6*k)),cx+N/2+6*k,Math.max(yc,yc-u*(top+6*k)),k)+`<text x="${cx+N/2+7*k}" y="${yc-u*(top/2)}" font-size="${2.2*k}">${x.face==='ceil'?'ท้องพื้น คสล.':'พื้น คสล.'}</text>`)+R(cx-N/2,yc,cx+N/2,yp,'dc-pl');
+      :hatch(cx-N/2-6*k,Math.min(yc,yc-u*(top+6*k)),cx+N/2+6*k,Math.max(yc,yc-u*(top+6*k)),k)+`<text x="${cx+N/2+7*k}" y="${yc-u*(top/2)}" font-size="${TXH.n*k}">${x.face==='ceil'?'ท้องพื้น คสล.':'พื้น คสล.'}</text>`)+R(cx-N/2,yb,cx+N/2,yp,'dc-pl')
+      +(gr?`<path d="M${cx-N/2-gr},${yc} L${cx+N/2+gr},${yc} L${cx+N/2},${yb} L${cx-N/2},${yb}z" class="dc-grout"/><line x1="${cx-N/2-gr*0.5}" y1="${(yc+yb)/2}" x2="${cx-N/2-4*k}" y2="${yp+u*7*k}" class="dc-ld"/><text x="${cx-N/2-4.5*k}" y="${yp+u*7*k}" font-size="${TXH.n*k}" text-anchor="end">Grout ${fx(gr*10,0)} mm</text>`:'');
     [...new Set(pts.map(q=>+(-q.y).toFixed(2)))].forEach(zz=>{ const xx=cx+zz;
-      if(sx) s+=`<line x1="${xx}" y1="${yc-u*(sts+1.5*sdb)}" x2="${xx}" y2="${yp+u*1.5*sdb}" class="dc-anc" stroke-width="${sdb}"/>`+R(xx-sdb,yp,xx+sdb,yp+u*0.8*sdb,'dc-nut')+R(xx-sdb,yc-u*sts,xx+sdb,yc-u*(sts+0.8*sdb),'dc-nut');
-      else s+=`<line x1="${xx}" y1="${yc-u*a.hef}" x2="${xx}" y2="${yp+u*2*da}" class="dc-anc dc-anc-v" stroke-width="${da}"/>`+R(xx-da,yp,xx+da,yp+u*0.8*da,'dc-nut'); });
+      if(sx){ const ws=wshT(sdb); s+=`<line x1="${xx}" y1="${yc-u*(sts+ws+1.5*sdb)}" x2="${xx}" y2="${yp+u*(ws+1.5*sdb)}" class="dc-anc" stroke-width="${sdb}"/>`+R(xx-1.1*sdb,yp,xx+1.1*sdb,yp+u*ws,'dc-wsh')+R(xx-sdb,yp+u*ws,xx+sdb,yp+u*(ws+0.8*sdb),'dc-nut')+R(xx-1.1*sdb,yc-u*sts,xx+1.1*sdb,yc-u*(sts+ws),'dc-wsh')+R(xx-sdb,yc-u*(sts+ws),xx+sdb,yc-u*(sts+ws+0.8*sdb),'dc-nut'); }
+      else { const ws=wshT(da); s+=`<line x1="${xx}" y1="${yc-u*a.hef}" x2="${xx}" y2="${yp+u*(ws+2*da)}" class="dc-anc dc-anc-v" stroke-width="${da}"/>`+R(xx-1.1*da,yp,xx+1.1*da,yp+u*ws,'dc-wsh')+R(xx-da,yp+u*ws,xx+da,yp+u*(ws+0.8*da),'dc-nut'); } });
     const w=(c.parts.weld[0]||{}).size||0.3;
     if(x.sec&&x.par){ const d=x.sec.d||x.sec.b||5; s+=R(cx-N/2-8*k,yp,cx+N/2+8*k,yp+u*d,'dc-mem'); }
-    else if(x.sec&&!x.gusset){ const d=x.sec.d||x.sec.b||5; s+=R(cx-d/2,yp,cx+d/2,yp+u*10*k,'dc-mem')+`<path d="M${cx-d/2},${yp} l0,${u*w} l${-w},${-u*w}z M${cx+d/2},${yp} l0,${u*w} l${w},${-u*w}z" class="dc-weld"/><text x="${cx+d/2+2*k}" y="${yp+u*6*k}" font-size="${2.2*k}">${fx(w*10,0)} E70XX ทุกด้าน</text>`; }
+    else if(x.sec&&!x.gusset){ const d=x.sec.d||x.sec.b||5; s+=R(cx-d/2,yp,cx+d/2,yp+u*10*k,'dc-mem')+`<path d="M${cx-d/2},${yp} l0,${u*w} l${-w},${-u*w}z M${cx+d/2},${yp} l0,${u*w} l${w},${-u*w}z" class="dc-weld"/>`+weldSym(cx+d/2+w*0.5,yp+u*w*0.5,10*k,u*9*k,w,k); }
     s+=(sx?'':dimLine(cx-N/2-3*k,yc-u*a.hef,cx-N/2-3*k,yc,'h<tspan baseline-shift="sub">ef</tspan> '+fx(a.hef*10,0),k,u*6))+dimLine(cx+N/2,yc,cx+N/2,yp,'t '+fx(t*10,0),k,-u*6);
-    s+=`<text x="${cx}" y="${Math.min(-N/2-22*k,-Math.max(top+8*k,t+14*k)-10*k)+5*k}" font-size="${2.4*k}" text-anchor="middle">รูปตัดข้าง (${x.face==='ceil'?'ติดท้องพื้น':'ตั้งบนพื้น'})</text>`;
+    s+=`<text x="${cx}" y="${Math.min(-N/2-22*k,-Math.max(top+8*k,t+gr+14*k)-10*k)+5*k}" font-size="${TXH.t*k}" text-anchor="middle" font-weight="700" text-decoration="underline">รูปตัด A–A (${x.face==='ceil'?'ติดท้องพื้น':'ตั้งบนพื้น'})</text>`;
     g+=s;
-    const ext=Math.max(top+8*k,t+14*k), x0=-B/2-16*k, x1=cx+N/2+34*k, y0=Math.min(-N/2-22*k,-ext-10*k), y1=Math.max(N/2+20*k,ext+20*k);
-    return {w:x1-x0,h:y1-y0,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="${(x1-x0)/k}mm" height="${(y1-y0)/k}mm"><g stroke-width="${0.25*k}">${g}</g></svg>`}; }
+    const ext=Math.max(top+8*k,t+gr+14*k), x0=-B/2-16*k, x1=Math.max(cx+N/2+34*k,nW+4*k), y0=Math.min(-N/2-26*k,-ext-10*k), y1=Math.max(N/2+nH+3*k,ext+20*k);
+    return {w:x1-x0,h:y1-y0,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="${(x1-x0)/k}mm" height="${(y1-y0)/k}mm"><g stroke-width="${LW.thin*k}">${lwSvg(g,k)}</g></svg>`}; }
   // รูปตัดข้าง (ขวาของมุมมองหน้า)
-  const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):null, sts=sx?((x.mnt.type==='stBeam'&&x.face==='wall'?sx.tw:sx.tf)||1):0, sdb=sx?dia(x.mnt.bd):0;
-  const ox=B/2+22*k+(sx?sts+12*k:a.hef), t=x.tp; let s=(sx?`<rect x="${ox-sts}" y="${-N/2-6*k}" width="${sts}" height="${N+12*k}" class="dc-stl" fill="#dde4ec" stroke="#333"/><text x="${ox-sts-1*k}" y="${-N/2-7*k}" font-size="${2.2*k}" text-anchor="end">${esc((c.SE.mountName?c.SE.mountName(x.mnt):'')+' '+x.mnt.sec)} (t ${fx(sts*10,1)})</text>`:hatch(ox-a.hef-6*k,-N/2-6*k,ox,N/2+6*k,k))+`<rect x="${ox}" y="${-N/2}" width="${t}" height="${N}" class="dc-pl"/>`;
-  [...new Set(pts.map(p=>+(-p.y).toFixed(2)))].forEach(yy=>{ s+=sx?`<line x1="${ox-sts-1.5*sdb}" y1="${yy}" x2="${ox+t+1.5*sdb}" y2="${yy}" class="dc-anc" stroke-width="${sdb}"/><rect x="${ox+t}" y="${yy-sdb}" width="${0.8*sdb}" height="${2*sdb}" class="dc-nut"/><rect x="${ox-sts-0.8*sdb}" y="${yy-sdb}" width="${0.8*sdb}" height="${2*sdb}" class="dc-nut"/>`:`<line x1="${ox-a.hef}" y1="${yy}" x2="${ox+t+2*da}" y2="${yy}" class="dc-anc" stroke-width="${da}"/><rect x="${ox+t}" y="${yy-da}" width="${0.8*da}" height="${2*da}" class="dc-nut"/>`; });
+  /* v2.13.1 แผ่นประกับ (Gusset) ยึดด้วย Bolt กับขาเหล็กฉากของชิ้นส่วนค้ำ — ไม่ใช่ฝังคอนกรีต */
+  const gm=x.gusset?(c.parts.mem.find(m=>m.sec&&m.sec.type==='L')||c.parts.mem[c.parts.mem.length-1]||null):null, gsec=gm&&gm.sec||(x.gusset?{t:0.5}:null);
+  const sx=x.steel&&x.mnt?((c.SE.SECTIONS||{})[x.mnt.sec]||{}):(gsec?{tf:gsec.t||gsec.tw||0.5}:null), sts=sx?((gsec?sx.tf:(x.mnt.type==='stBeam'&&x.face==='wall'?sx.tw:sx.tf))||1):0, sdb=sx?dia(gsec?(x.bd||'M16'):x.mnt.bd):0;
+  const sLbl=gsec?('ขาเหล็กฉากชิ้นส่วนค้ำ'+(gm&&gm.mark?' '+gm.mark:'')+(gm&&gm.name?'':'')):((c.SE.mountName&&x.mnt?c.SE.mountName(x.mnt):'')+' '+(x.mnt&&x.mnt.sec||''));
+  const ox=B/2+22*k+(sx?sts+12*k:a.hef), t=x.tp; let s=(sx?`<rect x="${ox-sts}" y="${-N/2-6*k}" width="${sts}" height="${N+12*k}" class="dc-stl" fill="#dde4ec" stroke="#333"/><text x="${ox-sts-1*k}" y="${N/2+10*k}" font-size="${TXH.n*k}" text-anchor="end">${esc(sLbl)} (t ${fx(sts*10,1)})</text>`:hatch(ox-a.hef-6*k,-N/2-6*k,ox,N/2+6*k,k))+`<rect x="${ox}" y="${-N/2}" width="${t}" height="${N}" class="dc-pl"/>`;
+  [...new Set(pts.map(p=>+(-p.y).toFixed(2)))].forEach(yy=>{ s+=sx?(()=>{ const ws=wshT(sdb); return `<line x1="${ox-sts-ws-1.5*sdb}" y1="${yy}" x2="${ox+t+ws+1.5*sdb}" y2="${yy}" class="dc-anc" stroke-width="${sdb}"/><rect x="${ox+t}" y="${yy-1.1*sdb}" width="${ws}" height="${2.2*sdb}" class="dc-wsh"/><rect x="${ox+t+ws}" y="${yy-sdb}" width="${0.8*sdb}" height="${2*sdb}" class="dc-nut"/><rect x="${ox-sts-ws}" y="${yy-1.1*sdb}" width="${ws}" height="${2.2*sdb}" class="dc-wsh"/><rect x="${ox-sts-ws-1.5*sdb}" y="${yy-sdb}" width="${1.5*sdb}" height="${2*sdb}" class="dc-nut"/>`; })():(()=>{ const ws=wshT(da); return `<line x1="${ox-a.hef}" y1="${yy}" x2="${ox+t+ws+2*da}" y2="${yy}" class="dc-anc" stroke-width="${da}"/><rect x="${ox+t}" y="${yy-1.1*da}" width="${ws}" height="${2.2*da}" class="dc-wsh"/><rect x="${ox+t+ws}" y="${yy-da}" width="${0.8*da}" height="${2*da}" class="dc-nut"/>`; })(); });
   if(x.sec&&x.par){ const d=x.sec.d||x.sec.b||5, w=(c.parts.weld[0]||{}).size||0.3; s+=`<rect x="${ox+t}" y="${-N/2-8*k}" width="${d}" height="${N+16*k}" class="dc-mem"/><path d="M${ox+t},${-N/2} l${w},0 l${-w},${-w}z M${ox+t},${N/2} l${w},0 l${-w},${w}z" class="dc-weld"/>`; }
   else if(x.sec&&!x.gusset){ const s2=x.sec, d=s2.d||s2.b||5, w=(c.parts.weld[0]||{}).size||0.3; s+=`<rect x="${ox+t}" y="${-d/2}" width="${10*k}" height="${d}" class="dc-mem"/><path d="M${ox+t},${-d/2} l${w},0 l${-w},${-w}z M${ox+t},${d/2} l${w},0 l${-w},${w}z" class="dc-weld"/>`;
-    s+=`<line x1="${ox+t+w}" y1="${-d/2-w}" x2="${ox+t+12*k}" y2="${-d/2-10*k}" class="dc-ld"/><line x1="${ox+t+12*k}" y1="${-d/2-10*k}" x2="${ox+t+26*k}" y2="${-d/2-10*k}" class="dc-ld"/><path d="M${ox+t+17*k},${-d/2-10*k} l${2*k},${-2*k} l0,${2*k}z" class="dc-weld"/><text x="${ox+t+14*k}" y="${-d/2-11*k}" font-size="${2.2*k}">${fx(w*10,0)}</text><text x="${ox+t+20*k}" y="${-d/2-11*k}" font-size="${2.2*k}">E70XX ทุกด้าน</text>`; }
-  s+=(sx?'':dimLine(ox-a.hef,N/2+3*k,ox,N/2+3*k,'h<tspan baseline-shift="sub">ef</tspan> '+fx(a.hef*10,0),k,-6))+dimLine(ox,-N/2,ox+t,-N/2,'t '+fx(t*10,0),k,6);
+    s+=weldSym(ox+t+w*0.5,-d/2-w*0.5,10*k,-9*k,w,k); }   // v2.13.1 สัญลักษณ์ AWS A2.4
+  s+=(sx?'':dimLine(ox-a.hef,N/2+6*k,ox,N/2+6*k,'h<tspan baseline-shift="sub">ef</tspan> '+fx(a.hef*10,0),k,6))+dimLine(ox,-N/2,ox+t,-N/2,'t '+fx(t*10,0),k,-6);
+  s+=`<text x="${ox+t/2}" y="${-N/2-16*k}" font-size="${TXH.t*k}" text-anchor="middle" font-weight="700" text-decoration="underline">รูปตัด A–A</text>`;
   g+=s;
-  const x0=-B/2-16*k, x1=ox+t+30*k, y0=-N/2-22*k, y1=N/2+20*k;
-  return {w:x1-x0,h:y1-y0,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="${(x1-x0)/k}mm" height="${(y1-y0)/k}mm"><g stroke-width="${0.25*k}">${g}</g></svg>`};
+  const x0=-B/2-16*k, x1=Math.max(ox+t+40*k,nW+4*k), y0=-N/2-26*k, y1=N/2+nH+3*k;
+  return {w:x1-x0,h:y1-y0,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="${(x1-x0)/k}mm" height="${(y1-y0)/k}mm"><g stroke-width="${LW.thin*k}">${lwSvg(g,k)}</g></svg>`};
 }
-function autoScale(view,wmm,hmm){ for(const s of SCALES){ const v=view(s); if(v.w/(s/10)<=wmm&&v.h/(s/10)<=hmm) return s; } return SCALES[SCALES.length-1]; }
+function autoScale(view,wmm,hmm){ const L=(S.dwg&&S.dwg.iso===false)?SCALES:SCALES_ISO; for(const s of L){ const v=view(s); if(v.w/(s/10)<=wmm&&v.h/(s/10)<=hmm) return s; } return L[L.length-1]; }
 
 /* ---------------- รูป 3D แรเงา (offscreen canvas) ---------------- */
 function img3D(c,which){
@@ -14327,7 +14534,7 @@ function conDwg(c,aw,ah){ const its=conSel(c,'dwg'), full=(S.dwg.lvl||'full')===
     else { const xx=x||it.gp; if(xx){ const sc=S.dwg.scale.s4&&S.dwg.scale.s4!=='auto'?+S.dwg.scale.s4:autoScale(q=>plateSvg(c,xx,q),aw*0.56,ah*(full?0.62:0.36)); fig=view(`แบบขยาย ${esc(it.mark)}`,'1 : '+sc,plateSvg(c,xx,sc).svg()); } }
     const rows=conRows(c,it).concat(conRes(c,it).map(q=>[q[0],q[1]+' '+q[2]]));
     if(it.j){ const b=c.L.cfg.bolt||{}; rows.unshift(['ชนิดจุดต่อ',esc(it.j.type||'')],['Bolt',`${esc(b.d||'-')} ${esc(b.grade||'')} × ${b.n||2} ดอก · แผ่น t ${fx((b.tp||0)*10,0)} mm`]); }
-    const kp=key?view('ตำแหน่งในโครงเหล็ก (รูปจากหน้า Support)','1 : '+key.sc,key.svg,`เบอร์ ${esc(it.mark)}: ${esc(((x&&x.labels)||[it.j?it.j.label:'']).join(', '))}`):'';
+    const kp=key?view('ตำแหน่งในโครงเหล็ก (รูปจากหน้า Support)','1 : '+key.sc,key.svg,`เบอร์ ${esc(it.mark)}: ${esc(((x&&x.labels)||[it.j?it.j.label:'']).join(', '))}`,1):'';
     return `<div class="dw-con ${full?'dw-cfull':'dw-csum'}"><div class="dw-conv">${fig}</div><div class="dw-cont"><b>เบอร์ ${esc(it.mark)} — ${esc(it.t)}</b>${tbl(['รายการ','ค่า'],full?rows:rows.filter((r,k)=>k<3||/ผ่าน/.test(r[1])),'dw-ct')}${kp}</div></div>`; };
   const per=full?1:2;
   for(let i=0;i<its.length;i+=per){ const grp=its.slice(i,i+per);
@@ -14406,8 +14613,8 @@ function dwgSheet(c,pg,n,title,scaleTxt,content){
    <div class="dw-tb-c dw-tb-title"><small>ชื่อแผ่น</small>${ed('tb-t'+pg,esc(title))}</div><div class="dw-tb-c"><small>มาตราส่วน</small><b>${scaleTxt}</b></div>
    <div class="dw-tb-c"><small>ออกแบบ</small>${esc(pj.des||'-')}</div><div class="dw-tb-c"><small>ตรวจ / อนุมัติ</small>${esc(pj.chk||'-')}</div><div class="dw-tb-c"><small>วันที่</small>${esc(pj.date)}</div>
    <div class="dw-tb-c"><small>แก้ไขครั้งที่</small>${ed('tb-rev'+pg,'0')}</div><div class="dw-tb-c dw-tb-no"><small>แผ่นที่</small><b>S-${String(pg).padStart(2,'0')}</b><small> ${pg} / ${n}</small></div></div>`;
-  if(S.frame&&(S.tb2||{}).style!=='old') return `<div class="dc-sheet dc-dwg dc-framed dc-tb2" style="width:${W}mm;height:${H}mm;--k:${fx(W/420,4)}" data-pg="${pg}"><div class="dw-area">${content}</div>${tb2Html(c,pg,n,title,scaleTxt)}</div>`;
-  return `<div class="dc-sheet dc-dwg${S.frame?' dc-framed':''}" style="width:${W}mm;height:${H}mm" data-pg="${pg}"><div class="dw-area">${content}</div>${S.frame?tb:''}</div>`; }
+  if(S.frame&&(S.tb2||{}).style!=='old') return `<div class="dc-sheet dc-dwg dc-framed dc-tb2" style="width:${W}mm;height:${H}mm;--k:${fx(W/420,4)}" data-pg="${pg}" data-title="S-${String(pg).padStart(2,'0')} ${esc(title)}"><div class="dw-area">${content}</div>${tb2Html(c,pg,n,title,scaleTxt)}</div>`;
+  return `<div class="dc-sheet dc-dwg${S.frame?' dc-framed':''}" style="width:${W}mm;height:${H}mm" data-pg="${pg}" data-title="S-${String(pg).padStart(2,'0')} ${esc(title)}"><div class="dw-area">${content}</div>${S.frame?tb:''}</div>`; }
 /* v2.9.8 Title block แถบขวาแคบตามไฟล์ตัวอย่าง: หัวบริษัท · OWNER · ARCHITECTS · STRUCTURAL · ELECTRICAL · MECHANICAL · ENVIRONMENTAL · INDUSTRIAL · INTERIOR · CONTRACTOR · ARCHITECTS ·
    PROJECT NAME · LOCATION · DRAWING TITLE · SCALE · ISSUED/REVISION · DRAWING BY/DATE · APPROVED BY/DATE · JOB No · DRAWING No/TOTAL — ทุกขนาดคูณ --k = กว้างกระดาษ/420 (A3 = 1) */
 function tb2Html(c,pg,n,title,scaleTxt){
@@ -14438,7 +14645,7 @@ function tb2Html(c,pg,n,title,scaleTxt){
    <div class="tb2-r"><span class="tb2-l">JOB No :</span> <b>${esc(T.job||pj.no||'')}</b></div>
    <div class="tb2-2 tb2-no"><div><span class="tb2-l">DRAWING No.</span><b>${esc(no)}</b></div><div><span class="tb2-l">TOTAL :</span><b>${n}</b></div></div>
   </div>`; }
-function view(title,sc,svg,note){ return `<div class="dw-view"><div class="dw-fig">${svg}</div><div class="dw-vt"><b>${title}</b> <span>มาตราส่วน ${sc}</span>${note?`<br><small>${note}</small>`:''}</div></div>`; }
+function view(title,sc,svg,note,skip){ return `<div class="dw-view"${skip?' data-dxf="skip"':''}><div class="dw-fig">${svg}</div><div class="dw-vt"><b>${title}</b> <span>มาตราส่วน (SCALE) ${sc}</span>${note?`<br><small>${note}</small>`:''}</div></div>`; }
 function dwgHtml(c){
   const D=S.dwg, [W,H]=paperDim('dwg'), aw=W-(S.frame?95:24), ah=H-(S.frame?30:24), sh=[], P=c.parts;
   const scOf=(id,fn,w,h)=>{ const v=D.scale[id]; return v&&v!=='auto'?+v:autoScale(fn,w,h); };
@@ -14513,7 +14720,7 @@ function optsHtml(c){
   if(m==='calc') h+=`<div class="dc-og dc-lvl"><b>รูปแบบ</b><label><input type="radio" name="dcLvl" value="full"${S.lvl==='full'?' checked':''}> 📑 ละเอียด</label><label><input type="radio" name="dcLvl" value="sum"${S.lvl==='sum'?' checked':''}> 🧾 สรุป (ครบทุกหัวข้อ)</label></div>`;
   /* v2.9.8 การจัดหน้า: ต่อเนื่อง (ไม่เสียหน้ากระดาษ) / ไม่ต่อเนื่อง (ขึ้นหน้าใหม่ทุกบท) */
   if(m==='calc') h+=`<div class="dc-og dc-flowg"><b>จัดหน้า</b><label data-tip="ต่อเนื่อง|เนื้อหาต่อกันอัตโนมัติจนเต็มหน้า ไม่เว้นหน้าว่าง · ตารางยาวแยกข้ามหน้าพร้อมหัวตาราง · หัวข้อไม่ค้างท้ายหน้า"><input type="radio" name="dcFlow" value="cont"${S.flow!=='page'?' checked':''}> 📄 ต่อเนื่อง (ประหยัดกระดาษ)</label><label data-tip="ไม่ต่อเนื่อง|แต่ละบทหลักขึ้นหน้าใหม่"><input type="radio" name="dcFlow" value="page"${S.flow==='page'?' checked':''}> 📑 ไม่ต่อเนื่อง (ขึ้นหน้าใหม่ทุกบท)</label></div>`;
-  if(m==='dwg') h+=`<div class="dc-og"><label><input type="checkbox" data-dco="dims"${S.dwg.dims?' checked':''}> เส้นบอกระยะ</label> <label><input type="checkbox" data-dco="marks"${S.dwg.marks?' checked':''}> เบอร์ Mark</label></div>`;
+  if(m==='dwg') h+=`<div class="dc-og"><label><input type="checkbox" data-dco="dims"${S.dwg.dims?' checked':''}> เส้นบอกระยะ</label> <label><input type="checkbox" data-dco="marks"${S.dwg.marks?' checked':''}> เบอร์ Mark</label> <label data-tip="ใช้เฉพาะสเกลแนะนำ ISO 5455|1:1 · 1:2 · 1:5 · 1:10 · 1:20 · 1:50 · 1:100 · 1:200 (ไม่ติ๊ก = ใช้สเกลอื่นได้ เช่น 1:25 · 1:75)"><input type="checkbox" data-dco="iso"${S.dwg.iso!==false?' checked':''}> สเกลมาตรฐาน ISO</label></div><div class="dc-og"><label data-tip="หน่วยในไฟล์ DXF|ขนาดจริง = mm 1:1 วัดระยะใน CAD ได้ตรง (ตัวอักษรขยายตามสเกล) · ตามกระดาษ = mm บนแผ่นตามที่พิมพ์">DXF <select data-dco="dxf"><option value="model"${S.dwg.dxf!=='paper'?' selected':''}>ขนาดจริง (mm 1:1)</option><option value="paper"${S.dwg.dxf==='paper'?' selected':''}>ตามกระดาษ (mm)</option></select></label></div>`;
   if(m==='dwg'){ const T=Object.assign({},TB2D,S.tb2||{});
     h+=`<details class="dc-og dc-tb2f"${S.tb2open?' open':''}><summary><b>📋 Title block แบบ</b> — รูปแบบ <select data-dctb="style" aria-label="รูปแบบ Title block"><option value="pdf"${T.style!=='old'?' selected':''}>แถบขวาแคบ (ตามไฟล์ตัวอย่าง)</option><option value="old"${T.style==='old'?' selected':''}>แบบเดิม (กว้าง 68 mm)</option></select> · กรอบปรับขนาดตามกระดาษอัตโนมัติ</summary>
       <div class="dc-tb2g"><label class="dc-tb2w"><span>โลโก้ (PNG/JPG ≤ 300 KB)</span><input type="file" accept="image/*" data-dctb="logo">${T.logo?' <button type="button" class="action-btn" data-dca="tb2nologo">ลบโลโก้</button>':''}</label>
@@ -14526,6 +14733,7 @@ function build(){
      <span class="dc-sp"></span><button type="button" class="action-btn" data-dca="gen" data-tip="สร้างใหม่จากผลคำนวณล่าสุด|ข้อความที่แก้เองยังอยู่ (ล้างได้ด้วย ↺)">⚡ สร้างอัตโนมัติ</button>
      <button type="button" class="action-btn" data-dca="reset" data-tip="คืนข้อความอัตโนมัติ|ล้างข้อความที่แก้เองของเอกสารนี้">↺ คืนค่า</button>
      <button type="button" class="action-btn" data-dca="csv" data-tip="ส่งออก BOQ เป็น CSV (เปิดใน Excel)">📊 CSV</button>
+     <button type="button" class="action-btn" data-dca="dxf" data-tip="ส่งออกแบบเป็น DXF (AutoCAD R12)|เปิดใน AutoCAD / BricsCAD / LibreCAD ได้ — ต้องการ DWG ให้เปิด DXF ใน AutoCAD แล้วสั่ง SAVEAS เลือก .dwg">📐 DXF</button>
      <button type="button" class="action-btn" data-dca="save" data-tip="บันทึกเอกสารเป็นไฟล์ HTML|เปิดดู/พิมพ์ภายหลังได้โดยไม่ต้องใช้โปรแกรม">💾 บันทึก</button>
      <button type="button" class="action-btn primary" data-dca="print" data-tip="พิมพ์ / บันทึก PDF|เลือกเครื่องพิมพ์ “Save as PDF” เพื่อเก็บเป็นไฟล์ PDF">🖨️ พิมพ์ / PDF</button>
      <button type="button" class="sm-dx" data-dca="close" data-tip="ปิด (Esc)">✕</button></div>
@@ -14543,7 +14751,7 @@ function onClick(e){ const a=e.target.closest('[data-dca]'), m=e.target.closest(
   if(e.target===$('dcPop')){ close(); return; }
   if(m){ setMode(m.dataset.dcm); return; }
   if(!a) return; e.preventDefault(); const k=a.dataset.dca;
-  if(k==='close') close(); else if(k==='tb2nologo'){ S.tb2=Object.assign({},TB2D,S.tb2||{}); S.tb2.logo=''; S.tb2open=1; save(); render(); } else if(k==='rsreset'){ S.rs=Object.assign({},DEF.rs); save(); render(); } else if(k==='gen') render(); else if(k==='print') print(); else if(k==='save') saveFile(); else if(k==='csv') saveCsv();
+  if(k==='close') close(); else if(k==='tb2nologo'){ S.tb2=Object.assign({},TB2D,S.tb2||{}); S.tb2.logo=''; S.tb2open=1; save(); render(); } else if(k==='rsreset'){ S.rs=Object.assign({},DEF.rs); save(); render(); } else if(k==='gen') render(); else if(k==='print') print(); else if(k==='save') saveFile(); else if(k==='csv') saveCsv(); else if(k==='dxf') saveDxf();
   else if(k==='reset'){ Object.keys(S.edits).filter(x=>x.indexOf(S.mode+':')===0).forEach(x=>delete S.edits[x]); if(S.mode==='calc') S.notes=''; if(S.mode==='boq') S.boq.unit={}; save(); render(); }
   else if(k==='conall'){ const st=conSt(); st.pick='all'; save(); render(); }
   else if(k==='connone'){ const st=conSt(); st.pick='sel'; st.sel={}; st.lib=[]; save(); render(); }
@@ -14567,7 +14775,7 @@ function onChange(e){ const t=e.target;
   if(t.dataset.dco==='conpick'){ const id=t.value; if(!id) return; const st=conSt(); if(id.indexOf('L:')===0){ if(st.lib.indexOf(id)<0) st.lib.push(id); if(st.pick!=='sel'){ st.pick='sel'; st.sel={}; } } else { st.pick='sel'; st.sel={}; st.sel[id]=true; } save(); render(); return; }
   if(t.name==='dcFlow'){ S.flow=t.value==='page'?'page':'cont'; save(); render(); return; }
   const o=t.dataset.dco; if(o){ const v=t.type==='checkbox'?t.checked:t.value;
-    if(o==='src') S.src=v; else if(o==='frame') S.frame=v; else if(o==='tbpos') S.tbpos=v; else if(o==='tbo') S.tbo=Math.min(30,Math.max(3,parseFloat(v)||9)); else if(o==='zoom'){ S.zoom=v; save(); zoom(); return; } else if(o==='paper') S[S.mode].paper=v; else if(S.mode==='dwg'&&(o==='dims'||o==='marks')) S.dwg[o]=v; else if(S.mode==='boq') S.boq[o]=(t.type==='number')?(+v||0):v;
+    if(o==='src') S.src=v; else if(o==='frame') S.frame=v; else if(o==='tbpos') S.tbpos=v; else if(o==='tbo') S.tbo=Math.min(30,Math.max(3,parseFloat(v)||9)); else if(o==='zoom'){ S.zoom=v; save(); zoom(); return; } else if(o==='paper') S[S.mode].paper=v; else if(S.mode==='dwg'&&(o==='dims'||o==='marks'||o==='iso'||o==='dxf')) S.dwg[o]=v; else if(S.mode==='boq') S.boq[o]=(t.type==='number')?(+v||0):v;
     save(); render(); return; }
   if(t.dataset.dcpj){ const f=$(t.dataset.dcpj); if(f){ f.value=t.value; f.dispatchEvent(new Event('input',{bubbles:true})); f.dispatchEvent(new Event('change',{bubbles:true})); } render(); } }
 let edT=0;
@@ -14626,7 +14834,7 @@ let last={html:'',c:null};
 function render(){
   build(); const p=$('dcPop'), c=ctx(); last.c=c;
   p.querySelectorAll('[data-dcm]').forEach(b=>{ const on=b.dataset.dcm===S.mode; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
-  p.querySelector('[data-dca="csv"]').hidden=S.mode!=='boq';
+  p.querySelector('[data-dca="csv"]').hidden=S.mode!=='boq'; p.querySelector('[data-dca="dxf"]').hidden=S.mode!=='dwg';
   $('dcTree').innerHTML=treeHtml(c); $('dcOpts').innerHTML=optsHtml(c)+(c?conOpts(c):'');
   p.querySelectorAll('[data-dcpj]').forEach(i=>{ if(document.activeElement!==i) i.value=(($(i.dataset.dcpj)||{}).value)||''; });
   const z=p.querySelector('[data-dco="zoom"]'); if(z) z.value=S.zoom;
@@ -14654,12 +14862,19 @@ function docHtml(){ const pa=$('dcPaper'); const css=[...document.querySelectorA
 function download(name,data,type){ try{ const b=new Blob([data],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); return true; }catch(e){ return false; } }
 const fname=ext=>{ const pj=projData(); return ((pj.name||'Anchor-Support').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40))+'_'+({calc:S.lvl==='full'?'รายการคำนวณ':'รายการคำนวณ-สรุป',dwg:'แบบก่อสร้าง',boq:'BOQ'}[S.mode])+'.'+ext; };
 function saveFile(){ const h=docHtml(); download(fname('html'),h,'text/html;charset=utf-8'); return h; }
+/* v2.13.1 ส่งออก DXF: รวบรวมทุกรูป (svg) ในชุดแบบก่อสร้าง พร้อมชื่อรูป สเกล และชื่อแผ่น → DxfExport.build */
+function dxfViews(){ const v=$('dcView'); if(!v) return []; const out=[], seen=new Set();
+  v.querySelectorAll('.dw-view').forEach(el=>{ const svg=el.querySelector(':scope>.dw-fig svg'); if(!svg) return; const sig=svg.outerHTML; if(seen.has(sig)||el.dataset.dxf==='skip') return; seen.add(sig);   /* รูปซ้ำ/รูปบอกตำแหน่ง (ซ้ำกับรูปด้าน S-02) ไม่ส่งออก */ const vt=el.querySelector(':scope>.dw-vt'), b=vt&&vt.querySelector('b'), sp=vt&&vt.querySelector('span');
+    const m=/1\s*:\s*([\d.]+)/.exec(sp?sp.textContent:''), sh=el.closest('.dc-sheet'); out.push({svg,title:b?b.textContent.trim():'',scale:m?+m[1]:0,sheet:sh?(sh.dataset.title||('S-'+sh.dataset.pg)):''}); });
+  return out; }
+function saveDxf(){ if(S.mode!=='dwg') setMode('dwg'); if(!window.DxfExport) return ''; const vs=dxfViews(); if(!vs.length){ alert('ไม่มีรูปในชุดแบบก่อสร้างให้ส่งออก'); return ''; }
+  const t=DxfExport.build(vs,{mode:S.dwg.dxf==='paper'?'paper':'model'}); download(fname('dxf'),DxfExport.toBytes(t),'application/dxf'); return t; }   // ไบต์ ANSI_874 (ไทย)
 function saveCsv(){ const t=boqCsv(); download(fname('csv'),t,'text/csv;charset=utf-8'); return t; }
 function print(){ const pa=$('dcPaper'); if(!pa) return; let st=$('dcPageCss'); if(!st){ st=document.createElement('style'); st.id='dcPageCss'; document.head.appendChild(st); } st.textContent=pageCss();
   document.body.classList.add('dc-printing'); const z=pa.style.zoom; pa.style.zoom=1;
   setTimeout(()=>{ try{ window.print(); }catch(e){} setTimeout(()=>{ document.body.classList.remove('dc-printing'); pa.style.zoom=z; st.textContent=''; },600); },60); }
 
-window.DocCenter={open,close,render,setMode,ctx,parts:()=>ctx().parts,state:S,TREE,boqRows:()=>boqRows(ctx()),boqCsv,docHtml,saveFile,print,_elev:(s,o)=>elevSvg(ctx(),s,o||{}),plateSvg,autoScale,
+window.DocCenter={open,close,render,setMode,ctx,parts:()=>ctx().parts,state:S,TREE,boqRows:()=>boqRows(ctx()),boqCsv,docHtml,saveFile,print,saveDxf,dxfViews,_elev:(s,o)=>elevSvg(ctx(),s,o||{}),plateSvg,autoScale,
   get isOpen(){ const p=$('dcPop'); return !!(p&&p.classList.contains('open')); }};
 })();
 
