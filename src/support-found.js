@@ -237,8 +237,8 @@ function rows(R){ if(!R) return []; const F=R.F, out=[];
   R.res.forEach((x,i)=>{ const k=R.res.length>1?(i+1):'', nm=`C${k||1}`, cc=x.cc, fd=x.fd, gp=x.g.n>1?` (×${x.g.n})`:'';
     out.push([`เสา คสล. ${nm}${gp} — ${esc(x.g.name)} · P–M`,`${F.col.b}×${F.col.h} cm · ${F.col.nb}-${bn(F.col.db)} · ${bn(F.col.dt)}@${cc.s}`,'ACI 318-25 22.4 · '+esc(cc.gov?cc.gov.x.c.name:''),cc.pm||0]);
     out.push([`เสา คสล. ${nm} — เฉือน · เหล็กปลอก · ρ<sub>g</sub>`,`V<sub>u</sub> ${f0(cc.Vu)} kg`,'ACI 22.5 · 25.7.2 · 10.6.1',(cc.steps.every(s=>s.ok)?Math.min(1,cc.vr):Math.max(1.001,cc.vr))]);
-    if(F.type==='pile') out.push([`${fnm(F)} F${k||1}${gp} — เข็ม · ดัด · เฉือน`,`${f0(fd.G.Lx)}×${f0(fd.G.By)}×${fd.t} cm · ${esc((PILES[F.pile.k]||{}).n)}`,'กฎกระทรวงฐานราก 2566 · ACI 13.4',fd.ratio]);
-    else out.push([`${fnm(F)} F${k||1}${gp} — ดินแบกทาน · ดัด · เฉือน`,`${fd.B}×${fd.L}×${fd.t} cm · q<sub>max</sub> ${f2(fd.qmax*10)} t/m²`,'กฎกระทรวงฐานราก 2566 · ACI 13.2',fd.ratio]); });
+    if(F.type==='pile') out.push([`${fnm(F)} F${k||1}${gp} — เข็ม · ดัด · เฉือน · ระยะฝัง`,`${f0(fd.G.Lx)}×${f0(fd.G.By)}×${fd.t} cm · ${esc((PILES[F.pile.k]||{}).n)}`,'กฎกระทรวงฐานราก 2566 · ACI 13.4',fd.ratio]);
+    else out.push([`${fnm(F)} F${k||1}${gp} — ดินแบกทาน · ดัด · เฉือน · ระยะฝัง`,`${fd.B}×${fd.L}×${fd.t} cm · q<sub>max</sub> ${f2(fd.qmax*10)} t/m²`,'กฎกระทรวงฐานราก 2566 · ACI 13.2',fd.ratio]); });
   return out; }
 function stepsHtml(st){ return st.map(s=>`<div class="sp-step ${s.ok?'':'bad'}"><div class="sp-st">${s.ok?'✔':'✘'} ${s.t}</div><div class="sp-sb">${s.h}</div></div>`).join(''); }
 function detail(R){ if(!R) return ''; const F=R.F, P=phiOf(F);

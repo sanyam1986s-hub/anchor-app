@@ -113,13 +113,16 @@ function refreshKPI(){
   } else if(tab==='support'&&window.SupportUI&&SupportUI._st&&SupportUI._st.last){
     const L=SupportUI._st.last, cfg=L.cfg, SE=window.SupportEngine, mx=a=>a.length?Math.max(...a):0;
     const rm=mx(L.mcs.map(x=>x.chk.ratio)), rd=mx(L.dfs.map(x=>x.val/x.lim)), rp=mx(L.pcs.map(p=>Math.max(p.w.pc.ratio,p.w.wc.ratio))), rj=mx(L.jcs.map(j=>j.chk.ratio));
-    const all=Math.max(rm,rd,rp,rj), ok=all<=1+1e-9, c=x=>x<=1+1e-9?'ok':'ng';
+    const rv=mx((L.dcs||[]).map(x=>x.ratio)), F=L.fnd&&window.SupportFound?SupportFound.rows(L.fnd):[], rf=mx(F.map(x=>x[3]));   // v2.11.1
+    const all=Math.max(rm,rd,rp,rj,rv,rf), ok=all<=1+1e-9, c=x=>x<=1+1e-9?'ok':'ng';
     h+=kpi('สถานะรวม Support',ok?'✅ ผ่าน':'❌ ไม่ผ่าน',`อัตราส่วนสูงสุด ${f3(all)}`,ok?'ok':'ng','spVerdict',3);
     h+=kpi('รูปแบบ',cfg.tpl,esc(SE.TEMPLATES[cfg.tpl].name.replace(/^แบบ \d — /,'')),'','spTpls',1);
     h+=kpi('ชิ้นส่วนเหล็ก',f3(rm),L.mcs.map(x=>x.m.sec.name).join(' · '),c(rm),'sp-d-member',3);
     h+=kpi('การโก่งตัว (D+L)',f3(rd),'L/'+cfg.dlim,c(rd),'sp-d-defl',3);
     h+=kpi('แผ่นเหล็ก + รอยเชื่อม',f3(rp),L.pcs.map(p=>`${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)}มม.`).join(' · '),c(rp),'sp-d-plate',3);
     if(L.jcs.length) h+=kpi('จุดต่อ Bolt',f3(rj),`${cfg.bolt.n}-${cfg.bolt.d}`,c(rj),'sp-d-joint',3);
+    if(L.dcs&&L.dcs.length) h+=kpi('อุปกรณ์รับท่อ',f3(rv),L.dcs.length+' รายการ · NFPA 13 / AISC',c(rv),'spDetail',3);
+    if(F.length){ const fc=L.fnd.F; h+=kpi('เสา คสล. + ฐานราก',f3(rf),`${fc.col.b}×${fc.col.h} · ${fc.type==='pile'?'ฐานเข็ม':'ฐานแผ่'}`,c(rf),'fdBtn',3); }
     const p0=L.pcs[0]; if(p0) h+=kpi('แรงต่อ Anchor',`${f0(p0.w.Tanc)} / ${f0(p0.w.Vanc)}`,'Tu / Vu kg/ดอก → ส่งไปตรวจ ACI 17','','sp-anc',3);
     h+=kpi('วิเคราะห์ 2D',cfg.root==='fix'?'Fixed':'Pinned','จุด A · ไดอะแกรม M V N','','spSvg',2);
   }

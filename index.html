@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.11.0 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.11.1 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1767,7 +1767,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.11.0</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.11.1</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2009,7 +2009,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.11.0 (15 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.11.1 (15 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4826,6 +4826,11 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 <div class="hp-step"><span class="hp-n">4</span>BOQ: คอนกรีตเสา 0.810 m³ (ยาว H + D<sub>f</sub> − t = 4.00 m) · คอนกรีตฐาน 0.405 m³ · เหล็กเสา 112.6 kg · เหล็กฐาน 17.9 kg · ไม้แบบ 9.0 m² · ขุดดิน 3.375 m³ · หยาบ 0.041 m³</div>
 <div class="hp-step"><span class="hp-n">5</span>เปลี่ยนเป็น <b>ฐานเข็ม</b> (I-22, Q<sub>a</sub> 25,000 kg) → ⚙️ ได้เข็ม 2 ต้น @ 66 cm (3 × 22) ฐานหนา 60 cm · แบบ 1 (ผนัง) ได้เสา 30×30 6-DB16 ฐานแผ่ 80×120×45 cm หรือเข็ม 2 ต้น R<sub>max</sub> = 2,863 kg</div>
 <p class="hint">ข้อควรรู้: ค่า φ และหน่วยแรงตามกฎกระทรวงใส่ไว้เป็นตัวเลือก — ตรวจสอบกับฉบับราชกิจจานุเบกษาล่าสุดก่อนใช้งานจริง · ถ้ามีผลเจาะสำรวจดิน/ทดสอบเข็ม ให้ป้อน q<sub>a</sub> / Q<sub>a</sub> จริงแทน · เข็มต้นเดียวใช้ได้เมื่อไม่มีโมเมนต์ (หรือทำคานยึดหัวเข็ม 2 ทิศ)</p>
+<h4>ดูผลเสา + ฐานรากในผลย่อ และการ์ดสรุป (v2.11.1)</h4>
+<div class="hp-step"><span class="hp-n">1</span>หลังกด <b>✔ บันทึกและส่งกลับ Model</b> ตาราง <b>⚡ ย่อ — Ratio + รายการแก้ไข</b> จะมี 3 แถวต่อเสา: <b>เสา คสล. C1 · P–M</b> · <b>เฉือน · เหล็กปลอก · ρ<sub>g</sub></b> · <b>ฐานแผ่/ฐานเข็ม F1 — ดินแบกทาน · ดัด · เฉือน · ระยะฝัง</b> และการ์ดด้านบนมีการ์ด <b>เสา คสล. + ฐานราก</b> (กดแล้วเลื่อนไปที่ปุ่ม 🏛️)</div>
+<div class="hp-step"><span class="hp-n">2</span>การ์ด <b>สถานะรวม Support</b> ใช้อัตราส่วนสูงสุดของทุกรายการ รวมเสา/ฐานราก และอุปกรณ์รับท่อ — ค่าเท่ากับแถบสรุปเสมอ</div>
+<div class="hp-step"><span class="hp-n">3</span>ถ้าแถวเสา/ฐานรากไม่ผ่าน จะมีคำแนะนำแก้ไข และปุ่ม <b>✏️ แก้ไข</b> ที่เปิด Wizard เสา + ฐานรากให้ทันที → กด ⚙️ ออกแบบอัตโนมัติ หรือแก้ขนาดเอง</div>
+<div class="hp-step"><span class="hp-n">4</span>ตัวอย่างจริง (ทดสอบบนเว็บ แบบ 4 ค่าแรงตั้งต้น D+L): เสา 40×40 8-DB16 อัตราส่วน P–M 0.008 · ฐานแผ่ 80×80×45 DB12 q<sub>max</sub> = 0.482 ksc (4.82 t/m²) ≤ 10 t/m² → อัตราส่วน 0.482 · ระยะฝังเหล็กเสา l<sub>dc</sub> = max(0.24 × 392/√23.5, 0.043 × 392) × 1.6 = 31.0 cm ≤ ระยะที่มี 35.1 cm → อัตราส่วน 0.885 = ค่าวิกฤตของทั้ง Support (แสดงตรงกันทั้งแถบสรุป ผลย่อ และการ์ด)</div>
 </section>
 <section class="hp-sec" id="hp-cmd" data-title="รวมคำสั่งและปุ่มลัด">
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
@@ -4885,6 +4890,10 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.11.1"><b>v2.11.1 — 15 ธ.ค. 2569</b><ul>
+<li>แก้: ตาราง <b>⚡ ย่อ — Ratio + รายการแก้ไข</b> และการ์ด <b>สถานะรวม Support</b> ยังไม่นับเสา คสล./ฐานราก และอุปกรณ์รับท่อ (แถบสรุปบอก 0.885 แต่การ์ดบอก 0.184) — ตอนนี้ตรงกันทุกจุด</li>
+<li>เพิ่มการ์ด <b>เสา คสล. + ฐานราก</b> และ <b>อุปกรณ์รับท่อ</b> · คำแนะนำแก้ไข + ปุ่ม ✏️ เปิด Wizard เมื่อฐานรากไม่ผ่าน · ชื่อแถวฐานรากเพิ่ม "ระยะฝัง"</li>
+</ul></div>
 <div class="hp-ver" data-ver="2.11.0"><b>v2.11.0 — 15 ธ.ค. 2569</b><ul>
 <li>เพิ่มเงื่อนไขรองรับ <b>🏛️ เสา คสล. + ฐานราก</b> ให้ Support ทุกกลุ่ม (ผนัง · บนพื้น · แขวนใต้พื้น) — ตั้งค่า 3 ขั้น: ① เงื่อนไข/วัสดุ/เกณฑ์ φ ② เสา คสล. (P–M strain compatibility, เฉือน, ความชะลูด) ③ ฐานแผ่ หรือ ฐานเข็ม พร้อมรูป 2D/3D หมุนได้</li>
 <li>ออกแบบอัตโนมัติและแก้ค่าได้ · ✔ บันทึกและส่งกลับ Model → จุดยึดเปลี่ยนเป็นเสา คสล. ขนาดที่ออกแบบ · รายการคำนวณ (หมวด ช.) · แบบก่อสร้าง · BOQ ครบ</li>
@@ -8826,8 +8835,8 @@ function rows(R){ if(!R) return []; const F=R.F, out=[];
   R.res.forEach((x,i)=>{ const k=R.res.length>1?(i+1):'', nm=`C${k||1}`, cc=x.cc, fd=x.fd, gp=x.g.n>1?` (×${x.g.n})`:'';
     out.push([`เสา คสล. ${nm}${gp} — ${esc(x.g.name)} · P–M`,`${F.col.b}×${F.col.h} cm · ${F.col.nb}-${bn(F.col.db)} · ${bn(F.col.dt)}@${cc.s}`,'ACI 318-25 22.4 · '+esc(cc.gov?cc.gov.x.c.name:''),cc.pm||0]);
     out.push([`เสา คสล. ${nm} — เฉือน · เหล็กปลอก · ρ<sub>g</sub>`,`V<sub>u</sub> ${f0(cc.Vu)} kg`,'ACI 22.5 · 25.7.2 · 10.6.1',(cc.steps.every(s=>s.ok)?Math.min(1,cc.vr):Math.max(1.001,cc.vr))]);
-    if(F.type==='pile') out.push([`${fnm(F)} F${k||1}${gp} — เข็ม · ดัด · เฉือน`,`${f0(fd.G.Lx)}×${f0(fd.G.By)}×${fd.t} cm · ${esc((PILES[F.pile.k]||{}).n)}`,'กฎกระทรวงฐานราก 2566 · ACI 13.4',fd.ratio]);
-    else out.push([`${fnm(F)} F${k||1}${gp} — ดินแบกทาน · ดัด · เฉือน`,`${fd.B}×${fd.L}×${fd.t} cm · q<sub>max</sub> ${f2(fd.qmax*10)} t/m²`,'กฎกระทรวงฐานราก 2566 · ACI 13.2',fd.ratio]); });
+    if(F.type==='pile') out.push([`${fnm(F)} F${k||1}${gp} — เข็ม · ดัด · เฉือน · ระยะฝัง`,`${f0(fd.G.Lx)}×${f0(fd.G.By)}×${fd.t} cm · ${esc((PILES[F.pile.k]||{}).n)}`,'กฎกระทรวงฐานราก 2566 · ACI 13.4',fd.ratio]);
+    else out.push([`${fnm(F)} F${k||1}${gp} — ดินแบกทาน · ดัด · เฉือน · ระยะฝัง`,`${fd.B}×${fd.L}×${fd.t} cm · q<sub>max</sub> ${f2(fd.qmax*10)} t/m²`,'กฎกระทรวงฐานราก 2566 · ACI 13.2',fd.ratio]); });
   return out; }
 function stepsHtml(st){ return st.map(s=>`<div class="sp-step ${s.ok?'':'bad'}"><div class="sp-st">${s.ok?'✔':'✘'} ${s.t}</div><div class="sp-sb">${s.h}</div></div>`).join(''); }
 function detail(R){ if(!R) return ''; const F=R.F, P=phiOf(F);
@@ -10761,13 +10770,16 @@ function refreshKPI(){
   } else if(tab==='support'&&window.SupportUI&&SupportUI._st&&SupportUI._st.last){
     const L=SupportUI._st.last, cfg=L.cfg, SE=window.SupportEngine, mx=a=>a.length?Math.max(...a):0;
     const rm=mx(L.mcs.map(x=>x.chk.ratio)), rd=mx(L.dfs.map(x=>x.val/x.lim)), rp=mx(L.pcs.map(p=>Math.max(p.w.pc.ratio,p.w.wc.ratio))), rj=mx(L.jcs.map(j=>j.chk.ratio));
-    const all=Math.max(rm,rd,rp,rj), ok=all<=1+1e-9, c=x=>x<=1+1e-9?'ok':'ng';
+    const rv=mx((L.dcs||[]).map(x=>x.ratio)), F=L.fnd&&window.SupportFound?SupportFound.rows(L.fnd):[], rf=mx(F.map(x=>x[3]));   // v2.11.1
+    const all=Math.max(rm,rd,rp,rj,rv,rf), ok=all<=1+1e-9, c=x=>x<=1+1e-9?'ok':'ng';
     h+=kpi('สถานะรวม Support',ok?'✅ ผ่าน':'❌ ไม่ผ่าน',`อัตราส่วนสูงสุด ${f3(all)}`,ok?'ok':'ng','spVerdict',3);
     h+=kpi('รูปแบบ',cfg.tpl,esc(SE.TEMPLATES[cfg.tpl].name.replace(/^แบบ \d — /,'')),'','spTpls',1);
     h+=kpi('ชิ้นส่วนเหล็ก',f3(rm),L.mcs.map(x=>x.m.sec.name).join(' · '),c(rm),'sp-d-member',3);
     h+=kpi('การโก่งตัว (D+L)',f3(rd),'L/'+cfg.dlim,c(rd),'sp-d-defl',3);
     h+=kpi('แผ่นเหล็ก + รอยเชื่อม',f3(rp),L.pcs.map(p=>`${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)}มม.`).join(' · '),c(rp),'sp-d-plate',3);
     if(L.jcs.length) h+=kpi('จุดต่อ Bolt',f3(rj),`${cfg.bolt.n}-${cfg.bolt.d}`,c(rj),'sp-d-joint',3);
+    if(L.dcs&&L.dcs.length) h+=kpi('อุปกรณ์รับท่อ',f3(rv),L.dcs.length+' รายการ · NFPA 13 / AISC',c(rv),'spDetail',3);
+    if(F.length){ const fc=L.fnd.F; h+=kpi('เสา คสล. + ฐานราก',f3(rf),`${fc.col.b}×${fc.col.h} · ${fc.type==='pile'?'ฐานเข็ม':'ฐานแผ่'}`,c(rf),'fdBtn',3); }
     const p0=L.pcs[0]; if(p0) h+=kpi('แรงต่อ Anchor',`${f0(p0.w.Tanc)} / ${f0(p0.w.Vanc)}`,'Tu / Vu kg/ดอก → ส่งไปตรวจ ACI 17','','sp-anc',3);
     h+=kpi('วิเคราะห์ 2D',cfg.root==='fix'?'Fixed':'Pinned','จุด A · ไดอะแกรม M V N','','spSvg',2);
   }
@@ -11897,6 +11909,9 @@ function rows(){
   l.dfs.forEach(d=>r.push({k:'defl',t:d.name,c:'L/'+l.cfg.dlim,v:d.val/d.lim}));
   l.pcs.forEach(p=>{ r.push({k:'plate:'+p.node,t:p.label,c:'แผ่น · '+p.w.combo.name,v:p.w.pc.ratio}); r.push({k:'plate:'+p.node,t:'รอยเชื่อม จุด '+p.node,c:'AISC J2.4',v:p.w.wc.ratio}); });
   l.jcs.forEach(j=>r.push({k:'joint:'+j.node,t:j.label,c:(j.chk.geo?'AISC J3 พิกัดจริง':'AISC J3')+' · '+j.chk.combo,v:j.chk.ratio}));
+  const tx=h=>String(h==null?'':h).replace(/<[^>]+>/g,'');   // v2.11.1 อุปกรณ์รับท่อ + เสา คสล./ฐานราก ในผลย่อด้วย (ให้ตรงกับแถบสรุป)
+  (l.dcs||[]).forEach(x=>r.push({k:'dev',t:tx(x.label),c:x.combo?'LRFD φ · '+x.combo:'NFPA 13 / AISC',v:x.ratio}));
+  if(l.fnd&&window.SupportFound) SupportFound.rows(l.fnd).forEach(x=>r.push({k:'fnd',t:tx(x[0]),c:tx(x[2]),v:x[3]}));
   return r;
 }
 function state(){ const r=rows(); const bad=r.filter(x=>x.v>1+1e-9); return {ok:r.length>0&&!bad.length,bad,rows:r}; }
@@ -12351,7 +12366,7 @@ function build(){
   $('spResFull').append($('spSummary'),$('spReact'));
   if(verdict&&verdict!==rc&&!verdict.querySelector('#spVerdict')) verdict.remove();
   rc.addEventListener('click',e=>{ const v=e.target.closest('[data-rv]'); if(v){ setView(v.dataset.rv); return; }
-    const ed=e.target.closest('[data-sb-edit]'); if(ed&&window.SupportEditor){ const k=ed.dataset.sbEdit; SupportEditor.open(k==='defl'||k==='joint'?undefined:k); return; }
+    const ed=e.target.closest('[data-sb-edit]'); if(ed&&window.SupportEditor){ const k=ed.dataset.sbEdit; if(k==='fnd'&&window.SupportFound){ SupportFound.open(); return; } SupportEditor.open(k==='dev'?undefined:k==='defl'||k==='joint'?undefined:k); return; }
     if(e.target.closest('[data-sb-auto]')&&window.SupportEditor&&SupportEditor.auto){ SupportEditor.auto(); setTimeout(brief,30); } });
   /* ---- การ์ดล่าง: ผลการออกแบบและรายการคำนวณ ---- */
   const dc=cardWith('#spDetail'); if(dc){ const h=dc.querySelector('h2'); if(h) h.textContent='📑 ผลการออกแบบและรายการคำนวณ — สมการ + แทนค่า + ผล'; dc.id=dc.id||'spCalcCard';
@@ -12383,6 +12398,8 @@ function advice(k,mode){
   if(/^mem:/.test(k)) return mode==='design'?'หน้าตัดในคลังยังไม่พอ — ลดระยะยื่น/แรง หรือเพิ่มเหล็กยึดรั้ง (Tie) · เปลี่ยนชนิดเหล็กให้ F<sub>y</sub> สูงขึ้น':'เพิ่มขนาดหน้าตัด หรือหมุนเป็นแกนหลัก (⇕ เอวอยู่ในระนาบดัด) · หรือกด ⚙️ ให้โปรแกรมเลือกหน้าตัด (โหมดออกแบบ)';
   if(k==='defl') return 'เพิ่มหน้าตัดแขนให้ I มากขึ้น หรือลดระยะยื่น · เกณฑ์ L/'+((($('sp_dlim')||{}).value)||180);
   if(/^plate:/.test(k)) return 'เพิ่มความหนาแผ่น t<sub>p</sub> หรือขนาด B×N · เพิ่มจำนวน Anchor/ระยะขอบ · รอยเชื่อม: เพิ่มขนาด w หรือใช้ลวดเชื่อม F<sub>EXX</sub> สูงขึ้น';
+  if(k==='fnd') return 'เปิด 🏛️ เสา คสล. + ฐานราก แล้วกด ⚙️ ออกแบบอัตโนมัติ · หรือเพิ่มขนาดเสา/เหล็กยืน · ขยายฐาน/เพิ่มความหนา · เพิ่มจำนวนเข็ม';
+  if(k==='dev') return 'เปลี่ยนขนาดอุปกรณ์รับท่อ (Rod/Clamp/U-bolt) หรือเพิ่มจำนวนจุดแขวน/ค้ำยัน';
   if(k==='joint') return 'เพิ่มขนาด/จำนวน Bolt หรือความหนา Gusset ที่จุดต่อ';
   return '';
 }

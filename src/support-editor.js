@@ -142,6 +142,9 @@ function rows(){
   l.dfs.forEach(d=>r.push({k:'defl',t:d.name,c:'L/'+l.cfg.dlim,v:d.val/d.lim}));
   l.pcs.forEach(p=>{ r.push({k:'plate:'+p.node,t:p.label,c:'แผ่น · '+p.w.combo.name,v:p.w.pc.ratio}); r.push({k:'plate:'+p.node,t:'รอยเชื่อม จุด '+p.node,c:'AISC J2.4',v:p.w.wc.ratio}); });
   l.jcs.forEach(j=>r.push({k:'joint:'+j.node,t:j.label,c:(j.chk.geo?'AISC J3 พิกัดจริง':'AISC J3')+' · '+j.chk.combo,v:j.chk.ratio}));
+  const tx=h=>String(h==null?'':h).replace(/<[^>]+>/g,'');   // v2.11.1 อุปกรณ์รับท่อ + เสา คสล./ฐานราก ในผลย่อด้วย (ให้ตรงกับแถบสรุป)
+  (l.dcs||[]).forEach(x=>r.push({k:'dev',t:tx(x.label),c:x.combo?'LRFD φ · '+x.combo:'NFPA 13 / AISC',v:x.ratio}));
+  if(l.fnd&&window.SupportFound) SupportFound.rows(l.fnd).forEach(x=>r.push({k:'fnd',t:tx(x[0]),c:tx(x[2]),v:x[3]}));
   return r;
 }
 function state(){ const r=rows(); const bad=r.filter(x=>x.v>1+1e-9); return {ok:r.length>0&&!bad.length,bad,rows:r}; }

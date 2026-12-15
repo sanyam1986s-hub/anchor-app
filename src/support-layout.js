@@ -60,7 +60,7 @@ function build(){
   $('spResFull').append($('spSummary'),$('spReact'));
   if(verdict&&verdict!==rc&&!verdict.querySelector('#spVerdict')) verdict.remove();
   rc.addEventListener('click',e=>{ const v=e.target.closest('[data-rv]'); if(v){ setView(v.dataset.rv); return; }
-    const ed=e.target.closest('[data-sb-edit]'); if(ed&&window.SupportEditor){ const k=ed.dataset.sbEdit; SupportEditor.open(k==='defl'||k==='joint'?undefined:k); return; }
+    const ed=e.target.closest('[data-sb-edit]'); if(ed&&window.SupportEditor){ const k=ed.dataset.sbEdit; if(k==='fnd'&&window.SupportFound){ SupportFound.open(); return; } SupportEditor.open(k==='dev'?undefined:k==='defl'||k==='joint'?undefined:k); return; }
     if(e.target.closest('[data-sb-auto]')&&window.SupportEditor&&SupportEditor.auto){ SupportEditor.auto(); setTimeout(brief,30); } });
   /* ---- การ์ดล่าง: ผลการออกแบบและรายการคำนวณ ---- */
   const dc=cardWith('#spDetail'); if(dc){ const h=dc.querySelector('h2'); if(h) h.textContent='📑 ผลการออกแบบและรายการคำนวณ — สมการ + แทนค่า + ผล'; dc.id=dc.id||'spCalcCard';
@@ -92,6 +92,8 @@ function advice(k,mode){
   if(/^mem:/.test(k)) return mode==='design'?'หน้าตัดในคลังยังไม่พอ — ลดระยะยื่น/แรง หรือเพิ่มเหล็กยึดรั้ง (Tie) · เปลี่ยนชนิดเหล็กให้ F<sub>y</sub> สูงขึ้น':'เพิ่มขนาดหน้าตัด หรือหมุนเป็นแกนหลัก (⇕ เอวอยู่ในระนาบดัด) · หรือกด ⚙️ ให้โปรแกรมเลือกหน้าตัด (โหมดออกแบบ)';
   if(k==='defl') return 'เพิ่มหน้าตัดแขนให้ I มากขึ้น หรือลดระยะยื่น · เกณฑ์ L/'+((($('sp_dlim')||{}).value)||180);
   if(/^plate:/.test(k)) return 'เพิ่มความหนาแผ่น t<sub>p</sub> หรือขนาด B×N · เพิ่มจำนวน Anchor/ระยะขอบ · รอยเชื่อม: เพิ่มขนาด w หรือใช้ลวดเชื่อม F<sub>EXX</sub> สูงขึ้น';
+  if(k==='fnd') return 'เปิด 🏛️ เสา คสล. + ฐานราก แล้วกด ⚙️ ออกแบบอัตโนมัติ · หรือเพิ่มขนาดเสา/เหล็กยืน · ขยายฐาน/เพิ่มความหนา · เพิ่มจำนวนเข็ม';
+  if(k==='dev') return 'เปลี่ยนขนาดอุปกรณ์รับท่อ (Rod/Clamp/U-bolt) หรือเพิ่มจำนวนจุดแขวน/ค้ำยัน';
   if(k==='joint') return 'เพิ่มขนาด/จำนวน Bolt หรือความหนา Gusset ที่จุดต่อ';
   return '';
 }
