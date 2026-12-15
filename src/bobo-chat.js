@@ -14,7 +14,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cssEsc=v=>(window.CSS&&window.CSS.escape)?window.CSS.escape(String(v)):String(v).replace(/["\\\[\]]/g,'\\$&');
 const r3=x=>(typeof x==='number'&&isFinite(x))?+x.toFixed(3):x;
-const S={tok:'',msgs:[],busy:false,files:[],info:null,abort:null,rounds:0};
+const S={tok:'',msgs:[],busy:false,files:[],info:null,err:'',abort:null,rounds:0};
 const apiBase=()=>{ try{ return localStorage.getItem(LS_API)||API_DEF; }catch(e){ return API_DEF; } };
 
 /* ---------------- สถานะโปรแกรม (อ่านอย่างเดียว) ---------------- */
@@ -113,14 +113,16 @@ async function runTool(name,input){ const t=TOOLS.find(x=>x.name===name); if(!t)
 async function api(method,body){
   if(!S.tok) throw new Error('ยังไม่ได้เชื่อม Bobo — พิมพ์ /anchor ใน LINE แล้วแตะลิงก์ หรือวางลิงก์ใน ⚙️');
   S.abort=new AbortController();
-  const r=await fetch(`${apiBase()}/api/anchor/${S.tok}`,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:S.abort.signal});
+  let r; try{ r=await fetch(`${apiBase()}/api/anchor/${S.tok}`,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,signal:S.abort.signal}); }
+  catch(e){ if(e&&e.name==='AbortError') throw e; S.err='เชื่อมต่อ Bobo ไม่ได้ — ตรวจอินเทอร์เน็ต แล้วลองใหม่'; paintHead(); throw new Error(S.err); }
   let j=null; try{ j=await r.json(); }catch(e){}
-  if(!r.ok||!j||!j.ok) throw new Error((j&&j.error)||`เชื่อมต่อ Bobo ไม่ได้ (HTTP ${r.status})`);
-  return j;
+  if(r.status===401){ S.tok=''; S.info=null; try{ localStorage.removeItem(LS_TOK); }catch(e){} } // รหัสหมดอายุ/ผิด → ล้าง ให้ขอใหม่
+  if(!r.ok||!j||!j.ok){ S.err=(j&&j.error)||`เชื่อมต่อ Bobo ไม่ได้ (HTTP ${r.status})`; paintHead(); throw new Error(S.err); }
+  S.err=''; return j;
 }
 function parseTok(s){ const m=String(s||'').match(/(?:#bobo=|\/app\/|\/api\/anchor\/|^)([a-f0-9]{24})(?:\b|$)/i); return m?m[1].toLowerCase():''; }
-async function connect(s){ const t=parseTok(s); if(!t) throw new Error('ลิงก์/รหัสไม่ถูกต้อง — ใช้ลิงก์จากคำสั่ง /anchor ใน LINE'); S.tok=t; try{ localStorage.setItem(LS_TOK,t); }catch(e){} S.info=await api('GET'); paintHead(); return S.info; }
-function disconnect(){ S.tok=''; S.info=null; try{ localStorage.removeItem(LS_TOK); }catch(e){} paintHead(); }
+async function connect(s){ const t=parseTok(s); if(!t) throw new Error('ลิงก์/รหัสไม่ถูกต้อง — ใช้ลิงก์จากคำสั่ง /anchor ใน LINE'); S.tok=t; S.err=''; S.info=null; try{ localStorage.setItem(LS_TOK,t); }catch(e){} S.info=await api('GET'); paintHead(); return S.info; }
+function disconnect(){ S.tok=''; S.info=null; S.err=''; try{ localStorage.removeItem(LS_TOK); }catch(e){} paintHead(); }
 
 /* ---------------- ไฟล์แนบ ---------------- */
 const MAX_FILE=15*1024*1024;
@@ -181,12 +183,12 @@ function md(t){ let h=esc(t);
 function bubble(who,html){ const l=$('bbLog'); if(!l) return document.createElement('div'); const d=document.createElement('div'); d.className='bb-msg bb-'+who; d.innerHTML=html; l.appendChild(d); l.scrollTop=l.scrollHeight; return d; }
 function note(html){ return bubble('note',html); }
 function hello(){ bubble('bot',`สวัสดีครับ 🤖 <b>Bobo AI</b> ตัวเดียวกับใน LINE พร้อมช่วยออกแบบในโปรแกรมนี้<br>• แนบ PDF / รูป (📎) + พิมพ์คำสั่ง เช่น <i>“อ่านแรงจากแบบที่แนบ แล้วตั้งค่า Support แบบ 4 ให้ผ่าน”</i><br>• Bobo ตั้งค่า คำนวณ อ่านผล ออกแบบฐานราก และรายงานพร้อมการแทนค่าให้ในแชทนี้`); }
-function paintHead(){ const s=$('bbConn'); if(!s) return; s.className='bb-conn '+(S.info?'on':S.tok?'wait':'off'); s.textContent=S.info?`● เชื่อมแล้ว · Bobo ${S.info.version}`:S.tok?'● กำลังเชื่อม…':'● ยังไม่เชื่อม'; }
+function paintHead(){ const s=$('bbConn'); if(!s) return; s.className='bb-conn '+(S.info?'on':'off'); s.textContent=S.info?`● เชื่อมแล้ว · Bobo ${S.info.version}`:!S.tok?'● ยังไม่เชื่อม':S.err?'● เชื่อมไม่ได้':'● กำลังเชื่อม…'; s.title=S.err||''; }
 function paintFiles(){ const b=$('bbFiles'); if(!b) return; b.innerHTML=S.files.map((f,i)=>`<span class="bb-chip">${f.mt==='application/pdf'?'📄':'🖼️'} ${esc(f.name)} <small>${(f.size/1048576).toFixed(1)} MB</small><button type="button" data-bbrm="${i}" aria-label="เอาไฟล์ออก">✕</button></span>`).join(''); b.hidden=!S.files.length; }
 function setBusy(b){ S.busy=b; const p=$('bbPanel'); if(p) p.classList.toggle('busy',b); const s=$('bbSend'); if(s){ s.textContent=b?'⏹':'➤'; s.title=b?'หยุด':'ส่ง (Enter)'; } }
-const STYLE=`.bb-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1600;border:0;border-radius:999px;padding:11px 16px;font:600 14px/1 inherit;color:#fff;background:linear-gradient(135deg,#0b4d3b,#1b8a5a);box-shadow:0 6px 18px rgba(11,77,59,.35);cursor:pointer}
-.bb-fab:hover{filter:brightness(1.08)}
-.bb-panel{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:1650;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100vh - 110px));display:none;flex-direction:column;background:#fff;border:1px solid #cfe3d8;border-radius:16px;box-shadow:0 14px 40px rgba(6,30,24,.28);overflow:hidden;color:#173;font-size:14px}
+const STYLE=`.bb-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:100010;border:0;border-radius:999px;padding:11px 16px;font:600 14px/1 inherit;color:#fff;background:linear-gradient(135deg,#0b4d3b,#1b8a5a);box-shadow:0 6px 18px rgba(11,77,59,.35);cursor:pointer}
+#bbFab:hover,#bbFab:active,#bbFab:focus{filter:brightness(1.08);transform:none!important;color:#fff!important}
+.bb-panel{position:fixed;right:16px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:100020;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100vh - 110px));display:none;flex-direction:column;background:#fff;border:1px solid #cfe3d8;border-radius:16px;box-shadow:0 14px 40px rgba(6,30,24,.28);overflow:hidden;color:#173;font-size:14px}
 .bb-panel.open{display:flex}
 .bb-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0b4d3b;color:#eafff3}.bb-hd b{flex:1}.bb-hd button{background:transparent;border:0;color:#eafff3;font-size:16px;cursor:pointer;padding:2px 6px}
 .bb-conn{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.12)}.bb-conn.on{color:#9ff0c3}.bb-conn.off{color:#ffd59a}

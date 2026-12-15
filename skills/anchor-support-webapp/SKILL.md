@@ -271,3 +271,9 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - ฝั่ง worker: Bobo LINE bot v1.57.0 `src/web/anchorapi.ts` + คำสั่ง LINE `/anchor` (ผู้ดูแลเท่านั้น, ลิงก์ 29 วัน, 300 ครั้ง/วัน).
 - เทสต์ `tests/v2120.test.js` (mock fetch) · คู่มือ 9ซ (รูปที่ 51–52).
 - ระวัง: อย่าตั้งชื่อตัวแปร `CSS` ใน IIFE (บัง window.CSS.escape) — ใช้ helper cssEsc.
+
+## v2.12.1 (15 ธ.ค. 2569) — แก้จากทดสอบ Bobo AI บนเว็บจริง
+- `.bb-fab` z-index 100010, `.bb-panel` 100020 (เดิมถูก #spGallery z 9000 บัง กดไม่ได้)
+- `#bbFab:hover/:active/:focus{transform:none!important;color:#fff!important}` กัน ui24.css hover scale
+- `S.err`: fetch ล้ม → "● เชื่อมไม่ได้" (title = สาเหตุ, รหัสยังอยู่) · 401 → ล้าง S.tok/boboTok → "● ยังไม่เชื่อม"
+- tests/v2120.test.js +3 รายการ · Help 9ซ.5 ความหมายสถานะ · regression 42/42
