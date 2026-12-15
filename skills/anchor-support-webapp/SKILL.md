@@ -264,7 +264,10 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-editor hook: `onDbl('mount:k')` → `SupportUI.mountOpen(k)` (ระวัง: บรรทัด hook ต่อเนื่อง ห้ามใส่ // comment กลางบรรทัด)
 - ทดสอบ: tests/v2912.test.js (f'c รายจุด popup/แผง/ส่ง Anchor/ส่งกลับ/รายงาน + 3D ดับเบิลคลิก) · v299 ปรับให้ f'c ในแผงเป็นของจุดยึด
 
-## v2.10.3
-- T7/T8 plateDef sp_pN 15→20: 2 anchors at s = N − 2ed = 10 cm ≥ 6da (M12 7.2 cm, ACI 17.9.2). Old 15×15 gave 5 cm → Anchor page ❌.
-- support-send.js: install row shows 'ยึดท้องพื้น/ใต้คาน (แขวนคว่ำ)' for face ceil; plateData adds sMin + ad; checks() adds item 7 (anchor spacing vs AnchorLayout.minGeom, type/size from pl.ad or Anchor page) → 'warn'. API._ancSpacing. v28send now expects 7 checks.
-- tests/v2103.test.js added to release.sh. v295 can fail 1–2 popup checks under parallel load only; passes alone.
+## v2.11.0 — เสา คสล. + ฐานราก (15 ธ.ค. 2569)
+- `src/support-found.js` (window.SupportFound): ค่าใน `<input id="sp_found">` JSON ต่อแบบ {T1:{on,type:'spread'|'pile',H,Df,phi,fc,fy,fyt,e,soil,qa,gs,col,ft,pile}} · 0 = อัตโนมัติ
+- แรงบนเสา = −Reaction · ผนัง = เสาเดียวทุกจุดยึด · บนพื้น/แขวน = เสาต่อจุด ใช้ค่าวิกฤต · P–M strain compatibility + φ ตาม ε_t (ACI / กฎกระทรวง QC / ไม่มี QC)
+- ฐานแผ่: q_max ใช้งาน (รวมฐาน+ดิน) · FS ≥ 1.5 · ดัด/เฉือน/ทะลุ/แบกทาน/l_dc · ฐานเข็ม: R = N/n ± Mx/Σx² · เยื้อง 75 mm · ถอน · ACI 13.4.2.5 · เข็มต้นเดียวรับโมเมนต์ไม่ได้
+- step.cmp = ข้อกำหนด (ρg, ปลอก, ขนาดขั้นต่ำ, กฎหมาย) ไม่นำมาเป็นอัตราส่วนสูงสุดเมื่อผ่าน
+- Hook: support-ui render rows + detail หมวด ช. + ปุ่ม #fdBtn ใน #spMdlBar · Wizard #fdPop 3 ขั้น · apply → mounts rcCol b×h (ผนัง side, พื้น top)
+- doc-center: calc 'des-found' · dwg 's6' · BOQ 'b-found' · test `tests/v2110.test.js` (58 ข้อ)

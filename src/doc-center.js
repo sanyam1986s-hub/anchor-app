@@ -55,7 +55,7 @@ const TREE={
   {id:'load',t:'น้ำหนักและแรงกระทำ',main:1,kids:[{id:'load-case',t:'Load Case และน้ำหนักที่จุด',src:'s'},{id:'load-combo',t:'Load Combination',src:'s'},{id:'load-member',t:'แรงบน Member',src:'s'},{id:'load-wt',t:'น้ำหนักโครงสร้าง (Self weight)'},{id:'load-anc',t:'แรงที่ Anchor (Load Case)',src:'a'}]},
   {id:'fig',t:'รูปแบบจำลอง',main:1,kids:[{id:'fig-2d',t:'รูป 2D แบบจำลอง (รูปด้าน · ระยะ · เบอร์)'},{id:'fig-3d',t:'รูป 3D แรเงา'},{id:'fig-diag',t:'แผนภาพผลวิเคราะห์ (ตามที่แสดงบนจอ)',src:'s'}]},
   {id:'ana',t:'ผลการวิเคราะห์โครงสร้าง',main:1,src:'s',kids:[{id:'ana-react',t:'แรงปฏิกิริยาที่จุดรองรับ'},{id:'ana-force',t:'แรงภายในสูงสุดของ Member'},{id:'ana-cmb',t:'ตารางสรุปแรงออกแบบ × Load Combination'},{id:'ana-plf',t:'แรงที่แผ่นยึด / Anchor ทุก Combination'},{id:'ana-diag',t:'แผนภาพ G · D · M · V · N ทุก Combination'},{id:'ana-defl',t:'การโก่งตัว'}]},
-  {id:'des',t:'ผลการออกแบบ Support (AISC 360-22)',main:1,src:'s',kids:[{id:'des-mem',t:'Member (แรงดึง · อัด · ดัด · เฉือน · แรงร่วม)'},{id:'des-plate',t:'แผ่นยึด (Base / Wall plate)'},{id:'des-joint',t:'จุดต่อ (Bolt · Gusset · รอยเชื่อม)'},{id:'des-dev',t:'อุปกรณ์รับท่อ · เกณฑ์ NFPA 13 / MSS SP-58 (v2.10)'}]},
+  {id:'des',t:'ผลการออกแบบ Support (AISC 360-22)',main:1,src:'s',kids:[{id:'des-mem',t:'Member (แรงดึง · อัด · ดัด · เฉือน · แรงร่วม)'},{id:'des-plate',t:'แผ่นยึด (Base / Wall plate)'},{id:'des-joint',t:'จุดต่อ (Bolt · Gusset · รอยเชื่อม)'},{id:'des-dev',t:'อุปกรณ์รับท่อ · เกณฑ์ NFPA 13 / MSS SP-58 (v2.10)'},{id:'des-found',t:'เสา คสล. + ฐานราก (ACI 318-25 · กฎกระทรวง 2566) v2.11'}]},
   {id:'anc',t:'ผลการออกแบบ Anchor (ACI 318-25 บทที่ 17)',main:1,src:'a',kids:[{id:'anc-in',t:'ข้อมูลออกแบบ Anchor'},{id:'anc-fig',t:'ผังแปลน Anchor 2D'},{id:'anc-res',t:'ผลตรวจทุก Load Case · เปรียบเทียบโหมด'},{id:'anc-detail',t:'รายการคำนวณ (สมการ + แทนค่า)'}]},
   {id:'con',t:'แบบขยายจุดต่อ — รายการคำนวณทีละเบอร์',main:1,kids:[{id:'con-geo',t:'ข้อมูลจุดต่อ (ขนาด · Anchor · คอนกรีต · พิกัด)'},{id:'con-fig',t:'รูปขยายจุดต่อ'},{id:'con-dir',t:'ทิศแรง Reaction → แรงบน Anchor',src:'s'},{id:'con-pl',t:'ตรวจแผ่นยึด · รอยเชื่อม · Bolt (AISC)'},{id:'con-anc',t:'Anchor ACI 318-25 บทที่ 17 (สมการ + แทนค่าเต็ม)'}]},
   {id:'sum',t:'สรุปผลการออกแบบ',main:1},
@@ -65,10 +65,11 @@ const TREE={
   {id:'s2',t:'แผ่นที่ 2 รูปด้าน (Elevation)',sc:1,kids:[{id:'s2-mk',t:'ตารางเบอร์ชิ้นส่วน + รายละเอียด (ข้างรูปด้าน)'}]},
   {id:'s3',t:'แผ่นที่ 3 รูปตัดชิ้นส่วน (Sections)',sc:1},
   {id:'s4',t:'แผ่นที่ 4 แบบขยายจุดต่อทีละเบอร์ (ตามที่เลือก · ละเอียด/สรุป)',sc:1},
-  {id:'s5',t:'แผ่นที่ 5 รูป 3D แรเงา (Isometric)'}],
+  {id:'s5',t:'แผ่นที่ 5 รูป 3D แรเงา (Isometric)'},
+  {id:'s6',t:'แผ่นที่ 6 เสา คสล. + ฐานราก (หน้าตัด · แปลน · รูปตัด · 3D)'}],
  boq:[
   {id:'b-mem',t:'1. งานเหล็กรูปพรรณ (Member)'},{id:'b-pl',t:'2. งานแผ่นเหล็ก'},{id:'b-anc',t:'3. Anchor / พุก'},
-  {id:'b-bolt',t:'4. Bolt จุดต่อ'},{id:'b-weld',t:'5. งานเชื่อม'},{id:'b-paint',t:'6. งานสีกันสนิม'},{id:'b-grout',t:'7. ปูนเกราต์ (Non-shrink)'},{id:'b-dev',t:'9. อุปกรณ์รับท่อ (Pipe attachments)'},{id:'b-lab',t:'8. ค่าแรงติดตั้ง'}]};
+  {id:'b-bolt',t:'4. Bolt จุดต่อ'},{id:'b-weld',t:'5. งานเชื่อม'},{id:'b-paint',t:'6. งานสีกันสนิม'},{id:'b-grout',t:'7. ปูนเกราต์ (Non-shrink)'},{id:'b-dev',t:'9. อุปกรณ์รับท่อ (Pipe attachments)'},{id:'b-found',t:'10. งานเสา คสล. + ฐานราก'},{id:'b-lab',t:'8. ค่าแรงติดตั้ง'}]};
 const MODES=[['calc','📑','รายการคำนวณ'],['dwg','📐','แบบก่อสร้าง'],['boq','💰','BOQ ปริมาณวัสดุ']];
 const isOn=(id)=>!S[S.mode].off[id];
 
@@ -402,6 +403,7 @@ function calcSections(c){
     h+=sub('des-plate','แผ่นยึด',tbl(['Mark','ตำแหน่ง','B×N×t (mm)','Ratio','ผล'],pr)+adt+dirt+(full?(L.pcs||[]).map(p=>{ const st=(p.chk&&p.chk.steps)||(p.w&&p.w.pc&&p.w.pc.steps); return (st?`<div class="dc-blk"><h4>${esc(p.label)}</h4>${p.mnt?mtx(p):''}${stepsHtml(st)}</div>`:'')+(p.sb&&p.sb.steps?`<div class="dc-blk"><h4>Bolt ยึดแผ่นกับ${esc(c.SE.mountName?c.SE.mountName(p.mnt):'เหล็ก')} ${esc(p.mnt.sec)} (AISC 360-22 J3)</h4>${stepsHtml(p.sb.steps)}</div>`:''); }).join(''):''));
     if((L.jcs||[]).length) h+=sub('des-joint','จุดต่อ',tbl(['จุดต่อ','ชนิด','P<sub>u</sub> (kg)','Combo','Ratio','ผล'],L.jcs.map(j=>[esc(j.label),j.type,fx(j.chk.Pu,0),esc(j.chk.combo||''),fx(j.chk.ratio,3),okb(j.chk.ok)]))+(full?L.jcs.map(j=>`<div class="dc-blk"><h4>${esc(j.label)}</h4>${stepsHtml(j.chk.steps)}</div>`).join(''):''));
     if((L.dcs||[]).length) h+=sub('des-dev','อุปกรณ์รับท่อ / เกณฑ์ท่อดับเพลิง–ท่อสตีม',tbl(['รายการ','ค่าออกแบบ','เกณฑ์','Ratio','ผล'],L.dcs.map(x=>[x.label,x.N!=null?`N<sub>u</sub> ${fx(x.N,0)} · H<sub>u</sub> ${fx(x.H,0)} kg`:'—',x.combo?'LRFD φ · '+esc(x.combo):'NFPA 13 / MSS SP-58 / AISC',fx(x.ratio,3),okb(x.ok)]))+(L.cfg&&L.cfg.dev?`<p class="dc-sm">วัสดุ: เหล็กเส้นแขวน ${esc(L.cfg.dev.rg)} M${L.cfg.dev.rd} · U-bolt ${esc(L.cfg.dev.ug)} · Pipe shoe ${esc(L.cfg.dev.pm)}</p>`:'')+(full?L.dcs.map(x=>`<div class="dc-blk"><h4>${x.label}</h4>${stepsHtml(x.steps)}</div>`).join(''):''));
+    if(L.fnd&&window.SupportFound){ const R=L.fnd, F=R.F; h+=sub('des-found','เสา คสล. + ฐานราก (v2.11)',tbl(['รายการ','ขนาด','เกณฑ์','Ratio','ผล'],SupportFound.rows(R).map(r=>[r[0],r[1],r[2],fx(r[3],3),okb(r[3]<=1+1e-9)]))+(full?SupportFound.detail(R):'')); }   // v2.11.0
     add('des',h); }
   // Anchor
   if(c.hasA){ let h=''; const I=AR&&AR.inputs||{};
@@ -651,6 +653,8 @@ function dwgHtml(c){
     const sc=D.scale.s4&&D.scale.s4!=='auto'?+D.scale.s4:Math.max(...pl.map(x=>autoScale(s=>plateSvg(c,x,s),cw,chh)));
     sh.push(['แบบขยายจุดยึด · แผ่นเหล็ก (Details)','1 : '+sc,`<div class="dw-grid dw-g2">${pl.map(x=>view(`แบบขยาย ${x.mark} — ${esc((x.labels||[]).join(', '))}`,'1 : '+sc,plateSvg(c,x,sc).svg(),`แผ่น ${fx(x.B*10,0)}×${fx(x.N*10,0)}×${fx(x.tp*10,0)} mm · จำนวน ${x.n} แผ่น · Anchor ${esc((P.anc[0]||{}).size||'')} ${x.nb} ดอก/แผ่น`)).join('')}</div>`]); }
   if(isOn('s5')){ const u=c.hasS?img3D(c,'s'):'', v=c.hasA?img3D(c,'a'):''; sh.push(['รูป 3D แรเงา (Isometric)','ไม่มีมาตราส่วน',`<div class="dw-grid dw-g2">${c.hasS?view('ภาพ 3D โครง Support','NTS',imgOr(u,'ภาพ 3D Support')):''}${c.hasA?view('ภาพ 3D Anchor','NTS',imgOr(v,'ภาพ 3D Anchor')):''}</div>`]); }
+  if(isOn('s6')&&c.L&&c.L.fnd&&window.SupportFound){ const R=c.L.fnd, F=R.F; R.res.forEach((x,i)=>{ const fs=SupportFound.footSvg(F,x);   // v2.11.0
+    sh.push([`เสา คสล. C${i+1} + ${F.type==='pile'?'ฐานเข็ม':'ฐานแผ่'} F${i+1}${x.g.n>1?' (×'+x.g.n+')':''}`,'NTS',`<div class="dw-grid dw-g2">${view('หน้าตัดเสา C'+(i+1),'NTS',SupportFound.colSvg(F,3),`${F.col.b}×${F.col.h} cm · ${F.col.nb} เส้น · ปลอก @ ${x.cc.s} cm · f'c ${F.fc} ksc`)}${view('แปลนฐานราก F'+(i+1),'NTS',fs.plan,'')}${view('รูปตัดฐานราก F'+(i+1),'NTS',fs.sec,`D<sub>f</sub> ${F.Df} cm · หุ้ม ${F.type==='pile'?F.pile.cov:F.ft.cov} cm`)}${view('ภาพ 3D','NTS',SupportFound.iso(F,x,35),'')}</div>`]); }); }
   return sh.map((s,i)=>dwgSheet(c,i+1,sh.length,s[0],s[1],s[2])).join('');
 }
 
@@ -669,6 +673,7 @@ function boqRows(c){
   if(isOn('b-grout')) P.grout.forEach(x=>row('b-grout','grout',x.mark,`Non-shrink grout หนา ${x.th} cm`,x.area*x.th*2.1e-3*k,'kg',PRICE.grout*40));
   if(isOn('b-dev')) (P.dev||[]).forEach((x,i)=>{ const pr=/รอยเชื่อม/.test(x.item)?PRICE.weld:/PTFE/.test(x.item)?650:/spring/i.test(x.item)?4500:/roller/i.test(x.item)?1200:/Clevis/.test(x.item)?380:/U-bolt/.test(x.item)?60:/shoe/i.test(x.item)?(x.kg||2)*PRICE.pl:/ฉาก/.test(x.item)?(x.kg||1)*PRICE.pl:300;
     if(x.unit==='cm') row('b-dev','dev:weld','D'+(i+1),x.item+' — จุด '+esc(x.pt),x.qty/100*k,'m',pr); else row('b-dev','dev:'+x.item.split(' ')[0],'D'+(i+1),x.item+' — จุด '+esc(x.pt),x.qty*k,x.unit,pr); });
+  if(isOn('b-found')&&c.L&&c.L.fnd&&window.SupportFound) SupportFound.boq(c.L.fnd).forEach(x=>row('b-found','fd:'+x.key,x.mark,x.desc,x.qty*k,x.unit,x.price));   // v2.11.0
   return rows;
 }
 function boqHtml(c){

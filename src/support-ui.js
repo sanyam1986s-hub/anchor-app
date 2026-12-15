@@ -110,7 +110,7 @@ function shell(){
      </div>
    </div>
    <div class="card"><h2>3. จุดต่อ: แผ่นเหล็กยึดคอนกรีต รอยเชื่อม และ Bolt</h2>
-     <input type="hidden" id="sp_mounts" value=""><input type="hidden" id="sp_anc" value=""><div id="spMountBar" class="spm-bar"></div>
+     <input type="hidden" id="sp_mounts" value=""><input type="hidden" id="sp_anc" value=""><input type="hidden" id="sp_found" value=""><div id="spMountBar" class="spm-bar"></div>
      <h3>แผ่นเหล็กหลัก (จุด A) — B ตามแนวนอน, N ตามแนวแขนดัด</h3>
      <div class="row3">
        <div class="field"><label>B (cm)</label><input type="number" id="sp_pB" value="20" step="1"></div>
@@ -1192,6 +1192,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   const dcs=window.SupportPipe?SupportPipe.devChecks(cfg,an,{ult:UB(cfg),pipeOf:k=>{ const o=ldtGet(k); return o.t!=='gen'?SE.pipeWeight(o.pipe,1,o.sch).name:($('sp_pipe')?SE.pipeWeight($('sp_pipe').value,1).name:null); }}).concat(SupportPipe.tplChecks(cfg,an,{mcs})):[];
   st.last.dcs=dcs;
   dcs.forEach(x=>rows.push([x.label,x.N!=null?`N<sub>u</sub> ${f0(x.N)} · H<sub>u</sub> ${f0(x.H)} kg`:'—',x.combo?'LRFD φ · '+x.combo:'NFPA 13 / AISC',x.ratio]));
+  const fnd=window.SupportFound?SupportFound.compute(cfg,an,pcs):null; st.last.fnd=fnd; if(fnd) SupportFound.rows(fnd).forEach(r=>rows.push(r));   // v2.11.0 เสา คสล. + ฐานราก
   jcs.forEach(j=>rows.push([j.label,`${cfg.bolt.n}-${cfg.bolt.d}`+(j.type==='endplate'?` / t ${(cfg.bolt.tp*10).toFixed(0)} มม.`:''),'AISC J3 · '+j.chk.combo,j.chk.ratio]));
   const allOk=rows.every(r=>r[3]<=1+1e-9);
   const worst=rows.reduce((a,b)=>b[3]>a[3]?b:a,rows[0]);
@@ -1221,7 +1222,9 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   jcs.forEach(j=>{ d+=`<details><summary>จ. ${j.label} — ${okTag(j.chk.ok)} (${f3(j.chk.ratio)})</summary>${j.chk.Pu!==undefined?`<div class="sp-sb">แรงตามแกน Tie/ค้ำยัน P<sub>u</sub> = ${f0(j.chk.Pu)} kg (${j.chk.combo})</div>`:''}${stepsHtml(j.chk.steps)}</details>`; });
   d+=methodBlock(cfg)+`<p class="hint">อ้างอิง: ${METH(cfg)==='ASD89'?'AISC ASD 1989 9th Ed. (D1, E2, F1, F2, F3, F4, H1, H2, J2.5, J9, Table B5.1) · ':''}AISC 360-22 (D2, E3, B4.1, F2, F3, F7, G2, G4, H1, J2.4, J3.6, J3.7, J3.11, J8, App.8) · AISC Design Guide 1 (3rd Ed.) · ACI 318-25 บทที่ 17 (ตรวจ Anchor ในแท็บ Anchor) · ชุดผสมแรง: ${(SE.ANCHOR_SETS[cfg.aset]||SE.ANCHOR_SETS.TH).ref} — วิศวกรผู้ออกแบบต้องตรวจสอบรายละเอียดการต่อ ระยะขอบ Bolt (J3.4) และ Block Shear (J4.3) ประกอบ</p>`;
   if(st.last.dcs&&st.last.dcs.length) d+=`<details open><summary>ฉ. อุปกรณ์รับท่อ / เกณฑ์ท่อดับเพลิง–ท่อสตีม (v2.10)</summary>${st.last.dcs.map(x=>`<div class="sp-step"><div class="sp-st">${x.label} — ${okTag(x.ok)} อัตราส่วน ${f3(x.ratio)}</div>${stepsHtml(x.steps.map(s=>({t:s.t,h:s.h,ok:s.ok})))}</div>`).join('')}</details>`;
+  if(st.last.fnd) d+=SupportFound.detail(st.last.fnd);   // v2.11.0
   $('spDetail').innerHTML=d;
+  if(window.SupportFound) SupportFound.mountBtn();
 }
 const ancCb=w=>{ const t=w.cT&&w.cT.name, v=w.cV&&w.cV.name; return !t?(w.combo&&w.combo.name)||'':(t===v?t:'T: '+t+' · V: '+v); };
 /* v2.9.11 กล่องแบบรอยต่อคอนกรีตที่รับจากหน้า Anchor (ใช้ทั้งผลย่อ · รายการคำนวณ) — ค่าเดียวกับที่ตรวจ ACI 17 ในหน้า Anchor */
