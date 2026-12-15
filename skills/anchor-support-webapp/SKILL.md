@@ -264,5 +264,7 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-editor hook: `onDbl('mount:k')` → `SupportUI.mountOpen(k)` (ระวัง: บรรทัด hook ต่อเนื่อง ห้ามใส่ // comment กลางบรรทัด)
 - ทดสอบ: tests/v2912.test.js (f'c รายจุด popup/แผง/ส่ง Anchor/ส่งกลับ/รายงาน + 3D ดับเบิลคลิก) · v299 ปรับให้ f'c ในแผงเป็นของจุดยึด
 
-## v2.10.2
-- elevSvg: face ceil วางระยะแนวนอนใต้โครง (เหมือน wall) — B.ceil จาก bboxS
+## v2.10.3
+- T7/T8 plateDef sp_pN 15→20: 2 anchors at s = N − 2ed = 10 cm ≥ 6da (M12 7.2 cm, ACI 17.9.2). Old 15×15 gave 5 cm → Anchor page ❌.
+- support-send.js: install row shows 'ยึดท้องพื้น/ใต้คาน (แขวนคว่ำ)' for face ceil; plateData adds sMin + ad; checks() adds item 7 (anchor spacing vs AnchorLayout.minGeom, type/size from pl.ad or Anchor page) → 'warn'. API._ancSpacing. v28send now expects 7 checks.
+- tests/v2103.test.js added to release.sh. v295 can fail 1–2 popup checks under parallel load only; passes alone.

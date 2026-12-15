@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.10.2 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.10.3 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1767,7 +1767,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.10.2</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.10.3</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2009,7 +2009,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.10.2 (15 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.10.3 (15 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4780,7 +4780,7 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 <line x1="235" y1="27" x2="235" y2="66" stroke="#c0392b" stroke-width="3"/><line x1="265" y1="27" x2="265" y2="66" stroke="#c0392b" stroke-width="3"/>
 <line x1="205" y1="27" x2="205" y2="53" stroke="#333"/><text x="180" y="44" font-size="9">hef 90</text><text x="290" y="60" font-size="9">t 9</text><text x="190" y="140">S-04 รูปตัดข้าง (ติดท้องพื้น)</text>
 </svg><figcaption>รูปที่ 48 — แผ่นยึดใต้ท้องพื้น: คอนกรีตอยู่บน แผ่นอยู่ใต้ Anchor ฝังขึ้น</figcaption></figure>
-<p><b>ตัวอย่างจริง (ค่าเริ่มต้นแบบ 7):</b> จุด A แผ่น PL 150×150×9 mm · Anchor M12 Adhesive h<sub>ef</sub> = 90 mm · แรงดึงถอนที่แผ่น P = −160.7 kg (V = 0, M = 0) · จุด D แผ่น 200×200×6 mm, P = −145.7 kg · ผลรวม ✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.378 (จุด D) — แบบ S-02 แสดงพื้นหนา 150 mm เหนือแผ่น และ Anchor ยาวขึ้นไปในพื้น 90 mm ตรงกับรายการคำนวณ</p>
+<p><b>ตัวอย่างจริง (ค่าเริ่มต้นแบบ 7):</b> จุด A แผ่น PL 150×200×9 mm (v2.10.3 — Anchor 2 ดอกห่าง s = 200 − 2×50 = 100 mm ≥ 6d<sub>a</sub> = 72 mm) · Anchor M12 Adhesive h<sub>ef</sub> = 90 mm · แรงดึงถอนที่แผ่น P = −160.7 kg (V = 0, M = 0) · จุด D แผ่น 200×200×6 mm, P = −145.7 kg · ผลรวม ✅ ผ่านทุกรายการ อัตราส่วนสูงสุด 0.378 (จุด D) — แบบ S-02 แสดงพื้นหนา 150 mm เหนือแผ่น และ Anchor ยาวขึ้นไปในพื้น 90 mm ตรงกับรายการคำนวณ</p>
 </section>
 
 <section class="hp-sec" id="hp-cmd" data-title="รวมคำสั่งและปุ่มลัด">
@@ -4841,6 +4841,10 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.10.3"><b>v2.10.3 — 15 ธ.ค. 2569</b><ul>
+<li>แผ่นยึดตั้งต้นแบบ 7 (Trapeze) และแบบ 8 (Sway brace) เปลี่ยนจาก 150×150 เป็น 150×200 มม. — Anchor 2 ดอกห่าง 10 cm ≥ s<sub>min</sub> = 6d<sub>a</sub> = 7.2 cm (M12, ACI 318-25 ตาราง 17.9.2(a)) เดิมห่างเพียง 5 cm หน้า Anchor ขึ้น ❌ ตรวจระยะ — พบจากการทดสอบบนเว็บจริง v2.10.2</li>
+<li>หน้าต่าง 🚀 ส่งค่าไปออกแบบ Anchor: แถว “การติดตั้ง” แสดง <b>ยึดท้องพื้น/ใต้คาน (แขวนคว่ำ)</b> สำหรับแผ่นใต้พื้น (เดิมขึ้นว่า ยึดพื้น/ฐาน) และเพิ่มรายการตรวจข้อ 7 <b>ระยะห่าง Anchor ต่ำสุด</b> เทียบ s<sub>min</sub> ตามชนิด/ขนาด Anchor (Cast-in 4d<sub>a</sub> · Post-installed 6d<sub>a</sub>) — ถ้าไม่ผ่านขึ้น ⚠ พร้อมวิธีแก้</li>
+</ul></div>
 <div class="hp-ver" data-ver="2.10.2"><b>v2.10.2 — 15 ธ.ค. 2569</b><ul>
 <li>รูปด้าน S-02 ของ Support ติดท้องพื้น: ย้ายเส้นบอกระยะแนวนอนไปไว้ใต้โครง (เดิมลากผ่านพื้น คสล.) — พบจากการทดสอบบนเว็บจริง v2.10.1</li>
 </ul></div>
@@ -5401,18 +5405,19 @@ const TEMPLATES = {
       plateDef:{sp_pB:25,sp_pN:20,sp_ptp:0.9,sp_pn:2,sp_ha:20,sp_cedge:10}, pipe:true, mountPos:true, mountDef:[{type:'rcBeam',b:20,h:40}]},
   /* v2.10.0 แบบ 7 — Trapeze hanger ท่อดับเพลิง/ท่อทั่วไป (NFPA 13 · MSS SP-58): เหล็กเส้นเกลียว 2 เส้นแขวนจากใต้พื้น/คาน คสล. (แผ่นยึดใต้พื้น face 'ceil' → Anchor รับแรงดึง)
      + คานเหล็ก C/L/H รับท่อ 1–2 ท่อ · เหล็กแขวนรับแรงดึงอย่างเดียว (truss) · จุด B มีจุดค้ำกันโยกด้านข้าง (ระบบ sway brace แบบ 8) */
+  /* v2.10.3 แผ่นตั้งต้น 15×20 cm: Anchor 2 ดอกห่าง 10 cm ≥ s_min = 6d_a (M12 = 7.2 cm, ACI 318-25 ตาราง 17.9.2(a)) — เดิม 15×15 ห่างเพียง 5 cm */
   T7:{grp:'fire',name:'แบบ 7 — Trapeze hanger: เหล็กแขวน 2 เส้นจากใต้พื้น + คานรับท่อ', mount:'ceil',
       params:[['S','ระยะห่างเหล็กแขวน ซ้าย–ขวา (S)',80],['H','ความยาวเหล็กแขวน ใต้พื้น → คาน (H)',60],['a1','เหล็กแขวนซ้าย → ท่อ 1 (a1)',25],['a2','เหล็กแขวนซ้าย → ท่อ 2 (a2)',55]],
       groups:{arm:'คาน Trapeze (รับท่อ)',rod:'เหล็กแขวน (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
       defSec:{arm:'C-100x50x5x7.5',rod:'RB-12'}, loadKeys:[['P','P1 (ท่อ 1, จุด P)'],['P2','P2 (ท่อ 2, จุด Q)']],
-      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, nfTrap:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+      plateDef:{sp_pB:15,sp_pN:20,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, nfTrap:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
   /* v2.10.0 แบบ 8 — Seismic sway brace (NFPA 13 บทค้ำยันแผ่นดินไหว): เหล็กแขวนดิ่ง A–P + ค้ำยันเฉียง D–P ขึ้นไปยึดใต้พื้น
      แรงราบ F_pw = C_p·W_p (W_p = 1.15 × ท่อเต็มน้ำในระยะอิทธิพล) · มุมค้ำยันจากแนวดิ่ง ≥ 30° · l/r ≤ 300 */
   T8:{grp:'fire',name:'แบบ 8 — Sway brace: เหล็กแขวน + ค้ำยันเฉียงกันแผ่นดินไหว (NFPA 13)', mount:'ceil',
       params:[['H','ความยาวเหล็กแขวน ใต้พื้น → ท่อ (H)',60],['Lb','ระยะราบ เหล็กแขวน → จุดยึดค้ำยัน (Lb)',60]],
       groups:{rod:'เหล็กแขวน (Hanger rod)',brace:'ค้ำยันเฉียง (Sway brace)'}, rootOpt:false, rootDefault:'pin',
       defSec:{rod:'RB-12',brace:'L-50x50x5'}, loadKeys:[['P','P (จุดยึดท่อ, จุด P)']],
-      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, sway:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+      plateDef:{sp_pB:15,sp_pN:20,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, sway:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
   /* v2.10.0 แบบ 9 — Pipe rack โครงรูป ∏ (ท่อสตีม/ท่อร้อน): เสา 2 ต้น + คาน · ท่อวางบนคาน 3 ตำแหน่ง · แรงราบในระนาบ = แรงกันข้าง (guide)/แรงเสียดทาน
      แรงตามแนวท่อ (นอกระนาบ) ตรวจเสาดัดแกนรองแยก (support-pipe.js) */
   T9:{grp:'steam',name:'แบบ 9 — Pipe rack รูป ∏: เสา 2 ต้น + คาน (ท่อสตีม/ท่อร้อน)', mount:'floor',
@@ -12370,12 +12375,12 @@ const clearT=()=>{ S.timers.forEach(clearTimeout); S.timers=[]; };
 function plateData(p,cfg){
   const AW=(p.w.ancT&&p.w.ancT.Tanc>0)?p.w.ancT:(p.w.anc||p.w);   // v2.9.9 ใช้ชุดแรง Anchor (ประลัย) ที่แรงดึงสูงสุด — ไม่ใช่ชุดใช้งานของแผ่น (ASD)
   const pl=p.pl, pc=AW.pc, pf=AW.pf, face=p.face;
-  let nAll=2*(pl.nPerRow||0), nT=nAll;
-  try{ nAll=SE.anchorLayout(face,pl).length; nT=(pc.both||!(pc.Tu>0))?nAll:SE.tensionAnchors(face,pl,pf.tensionSide).length; }catch(e){}
+  let nAll=2*(pl.nPerRow||0), nT=nAll, sMin=Infinity;
+  try{ const pts=SE.anchorLayout(face,pl); nAll=pts.length; pts.forEach((a,i)=>pts.forEach((b,k)=>{ if(k>i) sMin=Math.min(sMin,Math.hypot(a.x-b.x,a.y-b.y)); })); nT=(pc.both||!(pc.Tu>0))?nAll:SE.tensionAnchors(face,pl,pf.tensionSide).length; }catch(e){}
   const Nua=pc.both?pc.Tall:Math.max(0,isFinite(pc.Tu)?pc.Tu:0);
   const mc=SE.mountConcrete?SE.mountConcrete(p.mnt,face,pl,{ha:cfg.ha,cedge:cfg.cedge}):{W:(face==='wall'?pl.B:pl.N)+2*cfg.cedge,H:(face==='wall'?pl.N:pl.B)+2*cfg.cedge,ha:cfg.ha,c:cfg.cedge}, W=mc.W, H=mc.H;
   return {label:p.label,face,sec:(p.sec&&p.sec.name)||'',B:pl.B,N:pl.N,tp:pl.tp,nAll,nT,Nua,Vua:Math.abs(pf.V||0),dir:pf.shearDir||'',
-    eN:pc.both?(pc.eN||0):0,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(AW.combo&&AW.combo.name)||'',W,H,ha:mc.ha,fc:+(pl.fc!=null?pl.fc:cfg.fc),ce:+(+mc.c).toFixed(1),merged:!!p.merged,steel:!!p.sb};
+    eN:pc.both?(pc.eN||0):0,sMin,ad:pl.ad||null,Tanc:p.w.Tanc,Vanc:p.w.Vanc,combo:(AW.combo&&AW.combo.name)||'',W,H,ha:mc.ha,fc:+(pl.fc!=null?pl.fc:cfg.fc),ce:+(+mc.c).toFixed(1),merged:!!p.merged,steel:!!p.sb};
 }
 function gather(){
   const U=window.SupportUI; const L=U&&U._st&&U._st.last; if(!L||!L.pcs||!L.pcs.length) return null;
@@ -12397,9 +12402,20 @@ function checks(G,sel){
   add(ha>0?'ok':'ng',ha>0?`ความหนาคอนกรีต h<sub>a</sub> = ${f1(ha)} cm · ระยะขอบแผ่นถึงขอบคอนกรีต ${f1(G.cfg.cedge)} cm`:`ความหนาคอนกรีต h<sub>a</sub> ไม่ถูกต้อง`);
   const geo=ds.filter(d=>!(d.B>0&&d.N>0&&d.tp>0));
   add(geo.length?'ng':'ok',geo.length?`ขนาดแผ่นยึดไม่ครบ: ${geo.map(d=>d.label).join(', ')}`:`แผ่นยึด: ${ds.map(d=>`${d.B}×${d.N}×${f0(d.tp*10)} มม.`).join(' · ')} → คอนกรีต ${ds.map(d=>`${f1(d.W)}×${f1(d.H)} cm`).join(' · ')}`);
+  /* v2.10.3 ระยะห่าง Anchor ต่ำสุด ACI 318-25 ตาราง 17.9.2(a) — ชนิด/ขนาดจากแบบรอยต่อเดิม (ถ้ามี) หรือค่าปัจจุบันในหน้า Anchor */
+  const sp=ancSpacing(ds);
+  if(sp) add(sp.bad.length?'warn':'ok',sp.bad.length?`ระยะห่าง Anchor ${sp.bad.map(x=>`${esc(x.d.label.replace(/^.*ที่จุด\s*/,'จุด '))} s = ${f1(x.d.sMin)} cm`).join(' · ')} &lt; s<sub>min</sub> = ${sp.bad[0].g.sTxt} = ${f1(sp.bad[0].g.smin)} cm (${esc(sp.bad[0].size)}, ACI 17.9.2) — เพิ่มขนาดแผ่น N/B หรือลดระยะขอบแผ่นในหน้า Support หรือกด ⚙️ ออกแบบอัตโนมัติในหน้า Anchor`:`ระยะห่าง Anchor ต่ำสุด ${sp.ok.map(x=>f1(x.d.sMin)+' cm').join(' · ')} ≥ s<sub>min</sub> = ${sp.ok[0].g.sTxt} = ${f1(sp.ok[0].g.smin)} cm (${esc(sp.ok[0].size)}, ACI 17.9.2)`);
   const vb=$('spVerdict'), vng=vb&&vb.classList.contains('ng');
   add(vng?'warn':'ok',vng?`Support ยังมีรายการไม่ผ่าน (${esc((vb.textContent||'').replace(/^❌\s*/,''))}) — ส่งไปตรวจ Anchor ได้ แต่ควรแก้ Support ด้วย`:'ผลออกแบบ Support ผ่านทุกรายการ');
   return out;
+}
+function ancSpacing(ds){
+  const AL=window.AnchorLayout; if(!AL||!AL.minGeom||typeof ANCHOR_SIZES==='undefined') return null;
+  const v=id=>{ const e=$(id); return e?e.value:''; };
+  const L=ds.filter(d=>!d.steel&&d.nAll>1&&isFinite(d.sMin)).map(d=>{ const tk=(d.ad&&d.ad.tk)||v('anchorType')||'Adhesive', size=(d.ad&&d.ad.size)||v('anchorSize')||'M12', S0=ANCHOR_SIZES[size]; if(!S0) return null;
+    const g=AL.minGeom(tk,S0.da); return {d,g,size,ok:d.sMin>=g.smin-1e-6}; }).filter(Boolean);
+  if(!L.length) return null;
+  return {ok:L,bad:L.filter(x=>!x.ok)};
 }
 const DIR={up:'↑ ขึ้น (+Y)',down:'↓ ลง (−Y)',left:'← ซ้าย (−X)',right:'→ ขวา (+X)'};
 const dirTH=d=>DIR[d]||d||'';
@@ -12436,7 +12452,7 @@ function render(anim){
   const ix=sel(G);
   $('ssPick').innerHTML=G.list.length>1?`<span class="ss-pl">ส่งจุดยึด:</span>`+G.list.map((d,k)=>`<button type="button" class="ss-chip${S.view==='one'&&S.i===k?' on':''}" data-ssp="${k}">📍 ${esc(d.label)}</button>`).join('')+
     `<button type="button" class="ss-chip${S.view==='all'?' on':''}" data-ssp="all">📊 ทุกจุด (${G.list.length}) แสดงพร้อมกัน</button>`:'';
-  const rows=[['รูปแบบ Support',d=>esc(G.tpl+(G.tname?' '+G.tname:''))],['การติดตั้ง',d=>d.face==='wall'?'ยึดผนัง (แนวดิ่ง)':'ยึดพื้น/ฐาน (แนวราบ)'],['หน้าตัดที่ยึด',d=>esc(d.sec)||'–'],
+  const rows=[['รูปแบบ Support',d=>esc(G.tpl+(G.tname?' '+G.tname:''))],['การติดตั้ง',d=>d.face==='wall'?'ยึดผนัง (แนวดิ่ง)':d.face==='ceil'?'ยึดท้องพื้น/ใต้คาน (แขวนคว่ำ)':'ยึดพื้น/ฐาน (แนวราบ)'],['หน้าตัดที่ยึด',d=>esc(d.sec)||'–'],
     ['แผ่นยึด B × N × t',d=>`${d.B} × ${d.N} cm × ${f0(d.tp*10)} มม.${d.merged?' (แผ่นรวม)':''}`],['จำนวน Anchor',d=>`${d.nAll} ดอก · รับดึง ${d.nT} ดอก`],
     ['N<sub>ua</sub> กลุ่มรับดึง',d=>`<b>${f0(d.Nua)}</b> kg${d.eN?` · e'<sub>N</sub> ${d.eN.toFixed(2)} cm`:''}`],['V<sub>ua</sub> แรงเฉือน',d=>`<b>${f0(d.Vua)}</b> kg ${esc(dirTH(d.dir))}`],
     ['ต่อดอก T<sub>u</sub> / V<sub>u</sub>',d=>`${f0(d.Tanc)} / ${f0(d.Vanc)} kg`],['Load Case วิกฤต',d=>esc(d.combo)+' <span class="hint">(ส่งทุกชุดประลัย)</span>'],
@@ -12515,7 +12531,7 @@ function hook(){
 function init(){ hook(); mountBtn(); setTimeout(mountBtn,0); }
 Object.assign(API,{open,close,ok,back,gather,checks:(v)=>{ const G=gather(); return G?checks(G,v||sel(G)):[]; }});
 Object.defineProperty(API,'state',{get:()=>S}); Object.defineProperty(API,'isOpen',{get:()=>{ const p=$('ssPop'); return !!(p&&p.classList.contains('open')); }});
-API.dirTH=dirTH; window.SupportSend=API;
+API.dirTH=dirTH; API._ancSpacing=ancSpacing; window.SupportSend=API;
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 

@@ -27,7 +27,7 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  const th=[...P.querySelectorAll('.ss-tbl thead th')].map(x=>x.textContent); ok(th.length===3&&th[1]===pcs[0].label&&th[2]===pcs[1].label,'ตารางค่าที่ส่ง: '+th.join(' | '));
  const rowsT=[...P.querySelectorAll('.ss-tbl tbody tr')].map(r=>r.cells[0].textContent);
  ['แผ่นยึด','จำนวน Anchor','Nua','Vua','คอนกรีต','f\'c'].forEach(k=>ok(rowsT.some(t=>t.includes(k)),'ตารางมีแถว '+k));
- const ci=[...P.querySelectorAll('.ss-ci')]; ok(ci.length===6&&ci.every(e=>e.classList.contains('show')),'รายการตรวจค่า 6 ข้อ แสดงครบ: '+ci.map(e=>e.textContent.trim().slice(0,2)).join(' '));
+ const ci=[...P.querySelectorAll('.ss-ci')]; ok(ci.length===7&&ci.every(e=>e.classList.contains('show')),'รายการตรวจค่า 7 ข้อ (v2.10.3 + ระยะห่าง Anchor ACI 17.9.2) แสดงครบ: '+ci.map(e=>e.textContent.trim().slice(0,2)).join(' '));
  ok(!P.querySelector('[data-ss="ok"]').disabled&&/พร้อมส่ง/.test($('ssStatus').textContent),'ตรวจผ่าน → ปุ่ม ✔ ตกลง ใช้ได้: '+$('ssStatus').textContent.trim());
  ok(P.querySelectorAll('#ssStages .done').length===2&&P.querySelector('#ssStages .on').dataset.sg==='3','สถานะ ① ✓ ② ✓ ③ พร้อม');
  // values = formula of loadPlate

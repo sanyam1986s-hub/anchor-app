@@ -328,18 +328,19 @@ const TEMPLATES = {
       plateDef:{sp_pB:25,sp_pN:20,sp_ptp:0.9,sp_pn:2,sp_ha:20,sp_cedge:10}, pipe:true, mountPos:true, mountDef:[{type:'rcBeam',b:20,h:40}]},
   /* v2.10.0 แบบ 7 — Trapeze hanger ท่อดับเพลิง/ท่อทั่วไป (NFPA 13 · MSS SP-58): เหล็กเส้นเกลียว 2 เส้นแขวนจากใต้พื้น/คาน คสล. (แผ่นยึดใต้พื้น face 'ceil' → Anchor รับแรงดึง)
      + คานเหล็ก C/L/H รับท่อ 1–2 ท่อ · เหล็กแขวนรับแรงดึงอย่างเดียว (truss) · จุด B มีจุดค้ำกันโยกด้านข้าง (ระบบ sway brace แบบ 8) */
+  /* v2.10.3 แผ่นตั้งต้น 15×20 cm: Anchor 2 ดอกห่าง 10 cm ≥ s_min = 6d_a (M12 = 7.2 cm, ACI 318-25 ตาราง 17.9.2(a)) — เดิม 15×15 ห่างเพียง 5 cm */
   T7:{grp:'fire',name:'แบบ 7 — Trapeze hanger: เหล็กแขวน 2 เส้นจากใต้พื้น + คานรับท่อ', mount:'ceil',
       params:[['S','ระยะห่างเหล็กแขวน ซ้าย–ขวา (S)',80],['H','ความยาวเหล็กแขวน ใต้พื้น → คาน (H)',60],['a1','เหล็กแขวนซ้าย → ท่อ 1 (a1)',25],['a2','เหล็กแขวนซ้าย → ท่อ 2 (a2)',55]],
       groups:{arm:'คาน Trapeze (รับท่อ)',rod:'เหล็กแขวน (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
       defSec:{arm:'C-100x50x5x7.5',rod:'RB-12'}, loadKeys:[['P','P1 (ท่อ 1, จุด P)'],['P2','P2 (ท่อ 2, จุด Q)']],
-      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, nfTrap:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+      plateDef:{sp_pB:15,sp_pN:20,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, nfTrap:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
   /* v2.10.0 แบบ 8 — Seismic sway brace (NFPA 13 บทค้ำยันแผ่นดินไหว): เหล็กแขวนดิ่ง A–P + ค้ำยันเฉียง D–P ขึ้นไปยึดใต้พื้น
      แรงราบ F_pw = C_p·W_p (W_p = 1.15 × ท่อเต็มน้ำในระยะอิทธิพล) · มุมค้ำยันจากแนวดิ่ง ≥ 30° · l/r ≤ 300 */
   T8:{grp:'fire',name:'แบบ 8 — Sway brace: เหล็กแขวน + ค้ำยันเฉียงกันแผ่นดินไหว (NFPA 13)', mount:'ceil',
       params:[['H','ความยาวเหล็กแขวน ใต้พื้น → ท่อ (H)',60],['Lb','ระยะราบ เหล็กแขวน → จุดยึดค้ำยัน (Lb)',60]],
       groups:{rod:'เหล็กแขวน (Hanger rod)',brace:'ค้ำยันเฉียง (Sway brace)'}, rootOpt:false, rootDefault:'pin',
       defSec:{rod:'RB-12',brace:'L-50x50x5'}, loadKeys:[['P','P (จุดยึดท่อ, จุด P)']],
-      plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, sway:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+      plateDef:{sp_pB:15,sp_pN:20,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, sway:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
   /* v2.10.0 แบบ 9 — Pipe rack โครงรูป ∏ (ท่อสตีม/ท่อร้อน): เสา 2 ต้น + คาน · ท่อวางบนคาน 3 ตำแหน่ง · แรงราบในระนาบ = แรงกันข้าง (guide)/แรงเสียดทาน
      แรงตามแนวท่อ (นอกระนาบ) ตรวจเสาดัดแกนรองแยก (support-pipe.js) */
   T9:{grp:'steam',name:'แบบ 9 — Pipe rack รูป ∏: เสา 2 ต้น + คาน (ท่อสตีม/ท่อร้อน)', mount:'floor',
