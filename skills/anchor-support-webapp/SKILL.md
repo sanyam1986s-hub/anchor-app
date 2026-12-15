@@ -264,8 +264,10 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - support-editor hook: `onDbl('mount:k')` → `SupportUI.mountOpen(k)` (ระวัง: บรรทัด hook ต่อเนื่อง ห้ามใส่ // comment กลางบรรทัด)
 - ทดสอบ: tests/v2912.test.js (f'c รายจุด popup/แผง/ส่ง Anchor/ส่งกลับ/รายงาน + 3D ดับเบิลคลิก) · v299 ปรับให้ f'c ในแผงเป็นของจุดยึด
 
-## v2.11.1 (15 ธ.ค. 2569) — ผลย่อ + การ์ด KPI นับเสา คสล./ฐานราก + อุปกรณ์รับท่อ
-- พบจากทดสอบบนเว็บจริง v2.11.0: แถบสรุปบอก 0.885 (ฐานแผ่ ระยะฝัง l_dc) แต่การ์ด "สถานะรวม Support" บอก 0.184 และตาราง ⚡ ย่อ ไม่มีแถวเสา/ฐานราก
-- แก้ `support-editor.js rows()` เพิ่ม k 'dev' (L.dcs) + 'fnd' (SupportFound.rows, ตัดแท็ก HTML) ; `console.js refreshKPI` รวม rv/rf + การ์ด "เสา คสล. + ฐานราก" (data-go fdBtn) และ "อุปกรณ์รับท่อ"
-- `support-layout.js`: advice('fnd'|'dev') + ปุ่ม ✏️ ของ fnd เปิด SupportFound.open()
-- ชื่อแถวฐานราก "… ดินแบกทาน · ดัด · เฉือน · ระยะฝัง" ; test ใหม่ tests/v2111.test.js (26 ข้อ) ; regression 41 ไฟล์ 1618 PASS
+## v2.12.0 — 🤖 Bobo AI ในโปรแกรม (15 ธ.ค. 2569)
+- `src/bobo-chat.js` (build.py ต่อท้าย ui-tips.js): ปุ่มลอย + แผงแชท · ไฟล์แนบ PDF/รูป (ย่อรูป > 3.5 MB) · เชื่อม `#bobo=<24hex>` → localStorage `boboTok` (ลบ hash) · API `https://bobo-line-bot.sanyam1986s.workers.dev/api/anchor/<tok>` (override localStorage `boboApi`).
+- วนรอบ stateless: POST {messages, tools} → worker คืน {done, appended, pending, serverResults}; client รัน app_* แล้ว POST ต่อ (≤15 รอบ) · ประวัติ append-only · หลัง stop "turns" รวมผล tool + ข้อความใหม่เป็น user เดียว · error → ตัดประวัติกลับจุดปลอดภัย.
+- 13 tool: app_get_state, app_list_templates, app_set_template, app_show_tab, app_list_inputs, app_set_inputs (เฉพาะ #anchorApp/#supportApp, ไม่แตะ file/password), app_get_loads, app_set_loads, app_run, app_get_results, app_foundation (design/off/open), app_get_boq, app_open.
+- ฝั่ง worker: Bobo LINE bot v1.57.0 `src/web/anchorapi.ts` + คำสั่ง LINE `/anchor` (ผู้ดูแลเท่านั้น, ลิงก์ 29 วัน, 300 ครั้ง/วัน).
+- เทสต์ `tests/v2120.test.js` (mock fetch) · คู่มือ 9ซ (รูปที่ 51–52).
+- ระวัง: อย่าตั้งชื่อตัวแปร `CSS` ใน IIFE (บัง window.CSS.escape) — ใช้ helper cssEsc.

@@ -1316,6 +1316,64 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 <div class="hp-step"><span class="hp-n">3</span>ถ้าแถวเสา/ฐานรากไม่ผ่าน จะมีคำแนะนำแก้ไข และปุ่ม <b>✏️ แก้ไข</b> ที่เปิด Wizard เสา + ฐานรากให้ทันที → กด ⚙️ ออกแบบอัตโนมัติ หรือแก้ขนาดเอง</div>
 <div class="hp-step"><span class="hp-n">4</span>ตัวอย่างจริง (ทดสอบบนเว็บ แบบ 4 ค่าแรงตั้งต้น D+L): เสา 40×40 8-DB16 อัตราส่วน P–M 0.008 · ฐานแผ่ 80×80×45 DB12 q<sub>max</sub> = 0.482 ksc (4.82 t/m²) ≤ 10 t/m² → อัตราส่วน 0.482 · ระยะฝังเหล็กเสา l<sub>dc</sub> = max(0.24 × 392/√23.5, 0.043 × 392) × 1.6 = 31.0 cm ≤ ระยะที่มี 35.1 cm → อัตราส่วน 0.885 = ค่าวิกฤตของทั้ง Support (แสดงตรงกันทั้งแถบสรุป ผลย่อ และการ์ด)</div>
 </section>
+<section class="hp-sec" id="hp-v2120" data-title="v2.12.0 🤖 Bobo AI ในโปรแกรม — แชทสั่งงาน แนบ PDF/รูป (Bobo ตัวเดียวกับ LINE)">
+<h2>9ซ. เครื่องมือใหม่ v2.12.0 — 🤖 Bobo AI ในโปรแกรม: แชทสั่งงานด้วยภาษาไทย แนบ PDF / รูปได้ (Bobo ตัวเดียวกับใน LINE)</h2>
+<p>ปุ่ม <b>🤖 Bobo AI</b> มุมขวาล่างเปิดแผงแชท พิมพ์สั่งงานเป็นภาษาไทยได้ เช่น "อ่านแรงจากแบบที่แนบ แล้วตั้งค่า Support แบบ 4 ให้ผ่าน" — Bobo จะ <b>อ่านไฟล์ → ตั้งค่า → คำนวณ → อ่านผล → ปรับแก้ → รายงานพร้อมการแทนค่าและผ่าน/ไม่ผ่าน</b> ในแชท และค่าที่ตั้งจะอยู่ในโปรแกรมจริง (ดูผล ⚡ ย่อ · 📑 รายการคำนวณ · 📐 แบบ · 💰 BOQ ต่อได้ทันที)</p>
+<p><b>Bobo ตัวเดียวกับใน LINE</b>: ใช้ Bobo LINE bot (v1.57.0 ขึ้นไป) เป็นตัวกลางเรียก Claude — ความรู้ เครื่องคำนวณ (เหล็ก AISC, คสล. ACI 318, พื้น/ผนัง, ฐานราก, เสถียรภาพ, อัดแรง) และค่าใช้จ่าย API อยู่ที่บัญชี Bobo เดิม · ใช้ได้เฉพาะ <b>ผู้ดูแลระบบ</b> (userId อยู่ใน ADMIN_USER_IDS) · จำกัด 300 ครั้งเรียก Claude ต่อวัน (ตั้ง ANCHOR_CALLS_PER_DAY ได้)</p>
+<h3>9ซ.1 เชื่อมต่อครั้งแรก (ทำครั้งเดียว ใช้ได้ 29 วัน)</h3>
+<div class="hp-step"><span class="hp-n">1</span>ใน LINE แชทกับ <b>Bobo AI</b> (แชทส่วนตัว) พิมพ์ <b>/anchor</b> → Bobo ส่งลิงก์ <code>https://sanyam1986s-hub.github.io/anchor-app/#bobo=xxxxxxxxxxxxxxxxxxxxxxxx</code> กลับมา (ผู้ใช้ที่ไม่ใช่ผู้ดูแลจะได้ข้อความว่าใช้ได้เฉพาะผู้ดูแล)</div>
+<div class="hp-step"><span class="hp-n">2</span>แตะลิงก์ (มือถือ) หรือคัดลอกไปเปิดในเบราว์เซอร์คอมพิวเตอร์ → โปรแกรมเปิดแผงแชทเอง แสดง <b>● เชื่อมแล้ว · Bobo v1.57.0</b> · รหัสถูกจำในเบราว์เซอร์นั้นและลบออกจากแถบที่อยู่ทันที (ไม่ติดไปกับลิงก์ที่แชร์ต่อ)</div>
+<div class="hp-step"><span class="hp-n">3</span>ถ้าเปิดโปรแกรมจากที่คั่นหน้า/ไฟล์ในเครื่อง: กด 🤖 → <b>⚙️</b> → วางลิงก์หรือรหัส 24 ตัว → <b>🔌 เชื่อม</b> · <b>ยกเลิกการเชื่อม</b> ลบรหัสออกจากเบราว์เซอร์นั้น · ลิงก์หมดอายุ → พิมพ์ /anchor ใหม่</div>
+<figure class="hp-fig"><svg viewBox="0 0 540 120" width="100%" style="max-width:640px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="6" y="20" width="140" height="80" rx="12" fill="#eaf7ef" stroke="#06c755"/><text x="20" y="42" font-weight="bold" fill="#06c755">LINE · Bobo AI</text><text x="20" y="62">ฉัน: /anchor</text><text x="20" y="82">Bobo: 🔩 ลิงก์ …#bobo=…</text>
+<path d="M150 60 H195" stroke="#167a5a" stroke-width="2" marker-end="url(#a1)"/><defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#167a5a"/></marker></defs>
+<rect x="200" y="20" width="150" height="80" rx="12" fill="#fff" stroke="#167a5a"/><text x="212" y="42" font-weight="bold" fill="#145">Anchor &amp; Support Design</text><text x="212" y="62">🤖 แชท + tool app_*</text><text x="212" y="82">(ทำงานในเบราว์เซอร์)</text>
+<path d="M355 50 H400" stroke="#167a5a" stroke-width="2" marker-end="url(#a1)"/><path d="M400 72 H355" stroke="#167a5a" stroke-width="2" marker-end="url(#a1)"/>
+<rect x="404" y="20" width="130" height="80" rx="12" fill="#0b4d3b"/><text x="414" y="42" font-weight="bold" fill="#eafff3">Bobo worker</text><text x="414" y="62" fill="#eafff3">/api/anchor → Claude</text><text x="414" y="82" fill="#eafff3">+ เครื่องคำนวณ Bobo</text>
+</svg><figcaption>รูปที่ 51 — การเชื่อมต่อ: ขอลิงก์จาก LINE → โปรแกรมคุยกับ Bobo worker (Claude + เครื่องคำนวณ) และสั่งงานโปรแกรมในเบราว์เซอร์ของคุณ</figcaption></figure>
+<h3>9ซ.2 ส่วนประกอบแผงแชท</h3>
+<figure class="hp-fig"><svg viewBox="0 0 300 330" width="100%" style="max-width:360px" xmlns="http://www.w3.org/2000/svg" font-size="11">
+<rect x="4" y="4" width="292" height="322" rx="14" fill="#f6fbf8" stroke="#cfe3d8"/><rect x="4" y="4" width="292" height="34" rx="14" fill="#0b4d3b"/><text x="14" y="26" fill="#eafff3" font-weight="bold">🤖 Bobo AI</text><text x="90" y="26" fill="#9ff0c3" font-size="10">● เชื่อมแล้ว · Bobo v1.57.0</text><text x="226" y="26" fill="#eafff3">🆕 ⚙️ ✕</text>
+<rect x="14" y="48" width="200" height="40" rx="10" fill="#fff" stroke="#dcefe4"/><text x="22" y="66">สวัสดีครับ 🤖 Bobo AI …</text><text x="22" y="80" font-size="10">แนบ PDF/รูป + พิมพ์คำสั่ง</text>
+<rect x="96" y="98" width="190" height="34" rx="10" fill="#d8f5e3"/><text x="104" y="114">ออกแบบ Support แบบ 4 …</text><text x="104" y="127" font-size="10">📄 แบบ.pdf</text>
+<text x="80" y="150" font-size="10" fill="#466">⚙️ เลือกรูปแบบ Support · ⚙️ ป้อนแรง · ⚙️ ออกแบบเสา + ฐานราก</text>
+<rect x="14" y="160" width="230" height="90" rx="10" fill="#fff" stroke="#dcefe4"/><text x="22" y="178" font-weight="bold">สรุป</text><text x="22" y="196">Base plate ratio 0.954 ✅ ผ่าน</text><text x="22" y="214">ฐานแผ่ 120×90×50 · 0.968 ✅</text><text x="22" y="232">BOQ รวม 15,415.14 บาท</text>
+<text x="110" y="264" font-size="10" fill="#466">≈ ค่าใช้จ่ายรอบนี้ (บาท)</text>
+<rect x="14" y="276" width="168" height="22" rx="11" fill="#eef7f2" stroke="#cfe3d8"/><text x="22" y="291" font-size="10">📄 site-loads.pdf 1.2 MB ✕</text>
+<rect x="4" y="300" width="292" height="26" fill="#fff"/><text x="12" y="318">📎</text><rect x="34" y="303" width="214" height="20" rx="8" fill="#fff" stroke="#bcd9c9"/><text x="40" y="317" font-size="10" fill="#889">พิมพ์คำสั่ง …</text><rect x="254" y="302" width="34" height="22" rx="8" fill="#0b4d3b"/><text x="265" y="317" fill="#fff">➤</text>
+</svg><figcaption>รูปที่ 52 — แผงแชท Bobo AI: แถบสถานะการเชื่อม · ข้อความ · กิจกรรมที่ Bobo สั่งงานโปรแกรม (⚙️) · ไฟล์แนบ · ช่องพิมพ์</figcaption></figure>
+<div class="hp-step"><span class="hp-n">1</span><b>📎 แนบไฟล์</b>: PDF (≤ 15 MB/ไฟล์), PNG / JPG / WEBP / GIF (รูปเกิน 3.5 MB ย่อด้านยาวเหลือ 2000 px ให้เอง) · ลากไฟล์มาวางในแผง หรือวางรูปจากคลิปบอร์ด (Ctrl+V) ได้ · กด ✕ ที่ชิปเพื่อเอาไฟล์ออกก่อนส่ง · รวมทุกไฟล์ต่อครั้งไม่เกิน 25 MB</div>
+<div class="hp-step"><span class="hp-n">2</span><b>ส่ง</b>: Enter (Shift+Enter ขึ้นบรรทัดใหม่) หรือ ➤ · ระหว่างทำงานปุ่มเปลี่ยนเป็น <b>⏹ หยุด</b> · ทุกครั้งที่ส่ง โปรแกรมแนบ <b>สถานะปัจจุบัน</b> (แท็บ · แบบ Support · ratio สูงสุด · DCR Anchor) ให้ Bobo อัตโนมัติ</div>
+<div class="hp-step"><span class="hp-n">3</span>บรรทัด <b>⚙️ …</b> = Bobo กำลังสั่งงานโปรแกรม (เห็นทุกขั้น) · บรรทัด ≈ … บาท = ค่าใช้จ่าย Claude ของรอบนั้น · <b>🆕</b> เริ่มแชทใหม่ (ประวัติแชทอยู่ในหน้านี้เท่านั้น ปิดหน้า = เริ่มใหม่)</div>
+<h3>9ซ.3 คำสั่งที่ Bobo ใช้สั่งงานโปรแกรม (13 คำสั่ง) พร้อมตัวอย่างคำพูด</h3>
+<table class="hp-t"><thead><tr><th>คำสั่ง (tool)</th><th>ทำอะไร</th><th>ตัวอย่างที่พิมพ์ในแชท</th></tr></thead><tbody>
+<tr><td>app_get_state</td><td>อ่านสถานะ: แท็บ · แบบ Support · ratio สูงสุด · รายการไม่ผ่าน · เสา/ฐานราก · DCR Anchor</td><td>"ตอนนี้ผ่านไหม ค่าไหนวิกฤต"</td></tr>
+<tr><td>app_list_templates</td><td>รายการแบบ Support ทั้ง 9 แบบ (ทั่วไป · ดับเพลิง · สตีม)</td><td>"มีแบบ Support อะไรบ้าง"</td></tr>
+<tr><td>app_set_template</td><td>เลือกแบบ Support แล้วคำนวณ</td><td>"ใช้แบบ 7 แขวนท่อดับเพลิง"</td></tr>
+<tr><td>app_show_tab</td><td>เปิดแท็บ Support / Anchor / คู่มือ</td><td>"ไปหน้า Anchor"</td></tr>
+<tr><td>app_list_inputs</td><td>อ่านช่องป้อนค่าของแท็บ (id · ป้าย · ค่า · ตัวเลือก)</td><td>"ตอนนี้ตั้งค่า hef เท่าไร"</td></tr>
+<tr><td>app_set_inputs</td><td>ตั้งค่าหลายช่องพร้อมกันแล้วคำนวณใหม่ (ไม่แตะช่องไฟล์/รหัสผ่าน และช่องนอกโปรแกรม)</td><td>"เปลี่ยน f'c เป็น 300 ksc"</td></tr>
+<tr><td>app_get_loads / app_set_loads</td><td>อ่าน / ป้อนแรง D · L · H (kg) ที่จุดรับแรงของ Support</td><td>"จุด P รับ D 500 L 300 kg"</td></tr>
+<tr><td>app_run</td><td>คำนวณแท็บที่เปิดอยู่ใหม่</td><td>"คำนวณใหม่"</td></tr>
+<tr><td>app_get_results</td><td>ผลตรวจละเอียดทุกรายการ (Support) / ทุก Load Case + โหมดวิบัติ (Anchor)</td><td>"สรุปผลทุกรายการพร้อม ratio"</td></tr>
+<tr><td>app_foundation</td><td>ออกแบบเสา คสล. + ฐานแผ่/ฐานเข็มอัตโนมัติ แล้วส่งกลับ Model · ยกเลิก · เปิด Wizard</td><td>"ทำฐานแผ่ ดินแข็ง qa 10 t/m²"</td></tr>
+<tr><td>app_get_boq</td><td>ตาราง BOQ + ราคารวม</td><td>"ถอดปริมาณและราคา"</td></tr>
+<tr><td>app_open</td><td>เปิดศูนย์เอกสาร · คู่มือ · หน้าแก้ไข Support · Wizard ฐานราก ให้คุณดูต่อ</td><td>"เปิดรายการคำนวณให้ดู"</td></tr>
+</tbody></table>
+<p class="hint">นอกจากนี้ Bobo ใช้เครื่องคำนวณของตัวเองบนเซิร์ฟเวอร์ได้ (เช่น ออกแบบคานเหล็ก AISC, คาน/เสา คสล. ACI 318, ฐานราก, ตรวจการพลิกคว่ำ) — ผลจะแสดงในแชทพร้อมการแทนค่า</p>
+<h3>9ซ.4 ตัวอย่างจริง — ป้อนแรงหน้างาน + ออกแบบฐานแผ่ + BOQ ด้วยคำสั่งเดียว</h3>
+<p>พิมพ์: <i>"ใช้ Support แบบ 4 จุด P รับท่อ D 500 kg L 300 kg ตั้งบนเสา คสล. ใหม่ ฐานแผ่ ดินเหนียวแข็ง แล้วสรุปผลกับ BOQ"</i> — ค่าด้านล่างเป็นผลจริงที่ได้จากโปรแกรม v2.12.0 (ทดสอบอัตโนมัติ tests/v2120.test.js ด้วยลำดับคำสั่งเดียวกับที่ Bobo ใช้)</p>
+<div class="hp-step"><span class="hp-n">1</span>⚙️ <b>เลือกรูปแบบ Support</b> → แบบ 4 — เสาตั้งพื้น + แขนยื่น (รูป Γ) · ⚙️ <b>อ่านแรง</b> → จุด P (ปลายแขน, จุด C) ค่าเดิม D 200 · L 500 kg</div>
+<div class="hp-step"><span class="hp-n">2</span>⚙️ <b>ป้อนแรง</b> P: D = 500, L = 300, H = 0 kg → คำนวณใหม่ 7 รายการ ผ่านทั้งหมด · ค่าวิกฤต <b>แผ่นฐานเสา (Base Plate) บนพื้นคอนกรีต ที่จุด A · TS1: D+L (ใช้งาน) ratio = 0.954 ✔</b></div>
+<div class="hp-step"><span class="hp-n">3</span>⚙️ <b>ออกแบบเสา + ฐานราก</b> (ฐานแผ่ · ดินแข็ง q<sub>a</sub> = 10 t/m² · H = 300 cm · D<sub>f</sub> = 150 cm · f'c 240 ksc) → เสา <b>50×50 cm 8-DB20 ปลอก RB9 @ 30 cm</b> P–M ratio 0.027 ✔ · ฐานแผ่ <b>120 × 90 × 50 cm DB12 2 ทิศ</b> q<sub>max</sub> = 0.768 ksc = 7.68 t/m² ≤ 10 t/m² ✔ · ratio รวมฐานราก (แบกทาน · ดัด · เฉือน · ระยะฝัง) 0.968 ✔ → ratio สูงสุดทั้งระบบ 0.968 ผ่าน 10/10 รายการ</div>
+<div class="hp-step"><span class="hp-n">4</span>⚙️ <b>อ่าน BOQ</b> 14 รายการ: เหล็ก H-175×90×5×8 ยาว 2.10 m = 38.69 kg · แผ่น 200×400×19 mm 12.53 kg · Anchor M12 4 ชุด · Bolt M12 4 ชุด · คอนกรีตเสา 0.50 × 0.50 × 4.00 = 1.00 m³ · คอนกรีตฐาน 1.20 × 0.90 × 0.50 = 0.54 m³ · เหล็กเสริมเสา 114.22 kg · เหล็กฐาน 22.37 kg · ไม้แบบ 10.1 m² · ขุด/ถม 4.05 m³ → <b>รวม 15,415.14 บาท</b> (ราคาตั้งต้นโดยประมาณ แก้ได้ใน 💰 BOQ)</div>
+<div class="hp-step"><span class="hp-n">5</span>Bobo สรุปในแชท แล้วคุณกด 📑 / 📐 / 💰 ดูเอกสารเต็มได้ทันที เพราะค่าทั้งหมดถูกตั้งในโปรแกรมแล้ว (หรือพิมพ์ "เปิดรายการคำนวณให้ดู")</div>
+<h3>9ซ.5 ข้อควรรู้ / แก้ปัญหา</h3>
+<div class="hp-step"><span class="hp-n">1</span>ผลจาก Bobo เป็นตัวช่วย — <b>วิศวกรผู้ออกแบบต้องตรวจทานและลงนามเอง</b> · ไฟล์ที่แนบถูกส่งไป Bobo worker และ Claude API เพื่ออ่าน (ไม่เก็บถาวรใน Bobo) — อย่าแนบเอกสารลับที่ไม่ได้รับอนุญาต</div>
+<div class="hp-step"><span class="hp-n">2</span>"🔌 ยังไม่ได้เชื่อม" → พิมพ์ /anchor ใน LINE · "ลิงก์หมดอายุหรือไม่ถูกต้อง" → ขอลิงก์ใหม่ · "ใช้ได้เฉพาะผู้ดูแลระบบ" → เพิ่ม userId ใน ADMIN_USER_IDS ของ Bobo</div>
+<div class="hp-step"><span class="hp-n">3</span>"ใช้ครบโควตาวันนี้" → รอวันถัดไป หรือเพิ่ม ANCHOR_CALLS_PER_DAY · "งานนี้หลายขั้นเกินรอบเดียว" → พิมพ์ <b>ต่อ</b> · ข้อความ error จาก Claude (เครดิตหมด/คีย์ผิด) → เติมเครดิตที่ platform.claude.com</div>
+<div class="hp-step"><span class="hp-n">4</span>ปุ่ม 🤖 ไม่แสดงเวลาพิมพ์ (print) · บนมือถือปุ่มอยู่เหนือแถบเมนูล่าง แผงแชทกางเกือบเต็มจอ</div>
+</section>
 <section class="hp-sec" id="hp-cmd" data-title="รวมคำสั่งและปุ่มลัด">
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
@@ -1374,6 +1432,11 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.12.0"><b>v2.12.0 — 15 ธ.ค. 2569</b><ul>
+<li>เพิ่มปุ่ม <b>🤖 Bobo AI</b> (มุมขวาล่าง) — แชทสั่งงานโปรแกรมด้วยภาษาไทย แนบ <b>PDF / รูป</b> ได้ · Bobo ตัวเดียวกับใน LINE (ต้องเป็นผู้ดูแล พิมพ์ <b>/anchor</b> ใน LINE เพื่อรับลิงก์เชื่อม)</li>
+<li>Bobo สั่งงานโปรแกรมได้ 13 คำสั่ง: อ่านสถานะ · เลือกรูปแบบ Support · ป้อนค่า/ป้อนแรง · คำนวณ · อ่านผลทุกรายการ · ออกแบบเสา คสล. + ฐานราก · อ่าน BOQ · เปิดเอกสาร/คู่มือ + เครื่องคำนวณของ Bobo (เหล็ก คสล. ฐานราก เสถียรภาพ อัดแรง)</li>
+<li>Bobo LINE bot v1.57.0: endpoint ใหม่ /api/anchor (รับเฉพาะเว็บโปรแกรมนี้ · ผู้ดูแลเท่านั้น · จำกัด 300 ครั้ง/วัน)</li>
+</ul></div>
 <div class="hp-ver" data-ver="2.11.1"><b>v2.11.1 — 15 ธ.ค. 2569</b><ul>
 <li>แก้: ตาราง <b>⚡ ย่อ — Ratio + รายการแก้ไข</b> และการ์ด <b>สถานะรวม Support</b> ยังไม่นับเสา คสล./ฐานราก และอุปกรณ์รับท่อ (แถบสรุปบอก 0.885 แต่การ์ดบอก 0.184) — ตอนนี้ตรงกันทุกจุด</li>
 <li>เพิ่มการ์ด <b>เสา คสล. + ฐานราก</b> และ <b>อุปกรณ์รับท่อ</b> · คำแนะนำแก้ไข + ปุ่ม ✏️ เปิด Wizard เมื่อฐานรากไม่ผ่าน · ชื่อแถวฐานรากเพิ่ม "ระยะฝัง"</li>
