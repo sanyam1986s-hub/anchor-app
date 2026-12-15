@@ -41,7 +41,9 @@ let S=load(); let saveT=0;
 function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(LK,JSON.stringify(S)); }catch(e){} },120); }
 const PAPER={A4:[210,297],A3:[297,420],A2:[420,594]};
 const SCALES=[1,2,2.5,5,10,15,20,25,30,40,50,75,100,150,200];
-const SCALES_ISO=[1,2,5,10,20,50,100,200];   /* v2.13.1 สเกลแนะนำ ISO 5455 (1:1 · 1:2 · 1:5 · 1:10 · 1:20 · 1:50 · 1:100 · 1:200) */
+const SCALES_ISO=[1,2,5,10,20,50,100,200];
+  /* v2.13.2: รายการสเกลรายแผ่นตามโหมด — ติ๊ก ISO = เฉพาะ ISO 5455 (1:1,2,5,10,20,50,100,200); ไม่ติ๊ก = ครบชุด · ถ้าแผ่นนั้นเคยเลือกค่านอก ISO ไว้ ให้ยังแสดงค่านั้นเพื่อไม่ให้หายเงียบ ๆ */
+  const scaleList=cur=>{ const L=(S.dwg&&S.dwg.iso===false)?SCALES:SCALES_ISO; const c=Number(cur); return (c&&L.indexOf(c)<0)?L.concat([c]).sort((a,b)=>a-b):L; };   /* v2.13.1 สเกลแนะนำ ISO 5455 (1:1 · 1:2 · 1:5 · 1:10 · 1:20 · 1:50 · 1:100 · 1:200) */
 const LW={thick:0.5,thin:0.25,fine:0.18};   /* v2.13.1 น้ำหนักเส้น ISO 128 (กระดาษ A3/A4: หนา 0.5 : บาง 0.25 = 2:1) */
 const TXH={n:2.5,t:3.5};   /* v2.13.1 ความสูงตัวอักษร ISO 3098: ทั่วไป 2.5 mm · หัวข้อรูป 3.5 mm */
 const lwSvg=(g,k)=>g.replace(/class="(dc-pl|dc-mem|dc-sec|dc-stl|dc-grout)"/g,(m)=>m+` stroke-width="${LW.thick*k}"`).replace(/class="(dc-cl|dc-hl)"/g,(m)=>m+` stroke-width="${LW.fine*k}"`);
@@ -719,7 +721,7 @@ function boqCsv(){ const c=ctx(), rows=boqRows(c); const q=s=>'"'+String(s).repl
 /* ======================= Popup ======================= */
 function treeHtml(c){
   const m=S.mode, off=S[m].off, avail=t=>!t.src||(t.src==='s'?c.hasS:c.hasA);
-  const item=(t,kid)=>{ const av=avail(t), on=!off[t.id]&&av; const sc=m==='dwg'&&t.sc?`<select class="dc-sc" data-dcsc="${t.id}"><option value="auto">อัตโนมัติ</option>${SCALES.map(s=>`<option value="${s}"${String(S.dwg.scale[t.id])===String(s)?' selected':''}>1 : ${s}</option>`).join('')}</select>`:'';
+  const item=(t,kid)=>{ const av=avail(t), on=!off[t.id]&&av; const sc=m==='dwg'&&t.sc?`<select class="dc-sc" data-dcsc="${t.id}"><option value="auto">อัตโนมัติ</option>${scaleList(S.dwg.scale[t.id]).map(s=>`<option value="${s}"${String(S.dwg.scale[t.id])===String(s)?' selected':''}>1 : ${s}</option>`).join('')}</select>`:'';
     return `<label class="dc-ti${kid?' dc-kid':''}${av?'':' dc-na'}"><input type="checkbox" data-dct="${t.id}"${on?' checked':''}${av?'':' disabled'}> <span>${esc(t.t)}</span>${av?'':' <small>(ไม่มีข้อมูล)</small>'}</label>${sc}`; };
   return TREE[m].map(t=>`<div class="dc-tg">${item(t)}${(t.kids||[]).map(k=>item(k,1)).join('')}</div>`).join(''); }
 function optsHtml(c){

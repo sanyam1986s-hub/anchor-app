@@ -12,14 +12,14 @@ let seed=253; const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147
  const AL=w.AnchorLayout; ok(!!AL&&typeof AL.autoDesign==='function','AnchorLayout.autoDesign พร้อม');
  const lcRows=()=>[...d.querySelectorAll('#lcTable tbody tr')];
  function setLC(N,V,dir){ const r=lcRows(); r.forEach((tr,i)=>{ tr.querySelector('.lc-Nua').value=i===0?N:Math.round(N*0.6); tr.querySelector('.lc-Vua').value=i===0?V:Math.round(V*1.2); tr.querySelector('.lc-dir').value=dir; tr.querySelector('.lc-eN').value=0; tr.querySelector('.lc-eV').value=0; }); }
- let nPass=0,nFail=0,nRestore=0,bad=[],tMax=0;
+ let nPass=0,nFail=0,nRestore=0,bad=[],tMax=0,tSum=0;
  for(let i=0;i<24;i++){ if(process.env.ONLY&&+process.env.ONLY!==i+1){ for(let k=0;k<9;k++) rnd(); continue; }
   const c={atype:pick(['Adhesive','Castin','Mechanical']),fc:pick([180,210,240,280,320]),W:pick([40,60,80,120,200]),H:pick([40,60,80,120,200]),ha:pick([15,20,30,45,60]),
     cond:pick(['cracked','uncr_dry']),N:Math.round(500+rnd()*7500),V:Math.round(300+rnd()*4700),dir:pick(['down','left','right','up'])};
   $('anchorType').value=c.atype; $('fc').value=c.fc; $('panelW').value=c.W; $('panelH').value=c.H; $('ha').value=c.ha; $('concreteCond').value=c.cond;
   setLC(c.N,c.V,c.dir); w.update();
   const before=JSON.stringify([...d.querySelectorAll('.bx,.by')].map(e=>e.value))+$('anchorSize').value+$('hef').value;
-  const t0=Date.now(); const r=AL.autoDesign({quiet:true}); const dt=Date.now()-t0; tMax=Math.max(tMax,dt);
+  const t0=Date.now(); const r=AL.autoDesign({quiet:true}); const dt=Date.now()-t0; tMax=Math.max(tMax,dt); tSum+=dt;
   const tag=`#${i+1} ${c.atype} fc${c.fc} ${c.W}×${c.H} ha${c.ha} ${c.cond} N${c.N} V${c.V} ${c.dir}`;
   if(!r){ bad.push(tag+': คืนค่า null'); continue; }
   const A=w.calculateAll();
@@ -39,7 +39,11 @@ let seed=253; const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147
  ok(!bad.length,`Anchor ปรับอัตโนมัติ 24 กรณีสุ่ม: ผ่าน ${nPass} · หาไม่ได้ ${nFail} (คงค่าเดิม + คำแนะนำ ${nRestore}/${nFail}) · นานสุด ${tMax} ms`+(bad.length?'\n   '+bad.join('\n   '):''));
  ok(nPass>=12,'อย่างน้อยครึ่งหนึ่งหาชุดที่ผ่านได้ ('+nPass+'/24)');
  /* v2.9.5: เวลาใน jsdom ขึ้นกับความเร็วเครื่องทดสอบ (profile v2.9.4 กับ v2.9.5 เท่ากัน ~60% เป็นการค้น DOM ของ jsdom) → เกณฑ์ 45 s · เวลาจริงวัดในเบราว์เซอร์ตอนทดสอบบนเว็บ */
- ok(tMax<45000,'แต่ละกรณีไม่เกิน 45 วินาทีใน jsdom — เบราว์เซอร์จริงเร็วกว่าหลายเท่า ('+tMax+' ms)');
+ /* v2.13.2: เกณฑ์เดิม 45 s ล้มบนเครื่อง CI/คอนเทนเนอร์ที่ช้า (วัดได้ ~65 s ทั้งรันเดี่ยวและขนาน) ทั้งที่ผลคำนวณผ่านครบ →
+    เกณฑ์นี้มีไว้จับ "ค้นไม่จบ/วนไม่รู้จบ" เท่านั้น จึงตั้ง 120 s (ปรับได้ด้วย env V253_TMAX_MS) และเช็กค่าเฉลี่ยแยกเพื่อจับการช้าลงทั้งชุด */
+ const tLim=Number(process.env.V253_TMAX_MS)||120000;
+ ok(tMax<tLim,'แต่ละกรณีไม่เกิน '+(tLim/1000)+' วินาทีใน jsdom (กันค้นไม่จบ) — เบราว์เซอร์จริงเร็วกว่าหลายเท่า ('+tMax+' ms)');
+ ok(tSum/24<tLim/2,'เวลาเฉลี่ยต่อกรณีไม่เกินครึ่งเกณฑ์ ('+Math.round(tSum/24)+' ms)');
 
  /* ---------------- Support ---------------- */
  w.showAppTab('support'); await sleep(400);

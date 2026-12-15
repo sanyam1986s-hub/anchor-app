@@ -1,0 +1,33 @@
+// v2.13.2: ช่องเลือกสเกลรายแผ่นตามโหมด ISO 5455 (ติ๊ก = เฉพาะ ISO · ไม่ติ๊ก = ครบชุด · ค่าที่เคยเลือกไม่หาย)
+const {load}=require(__dirname+'/harness2.js');
+const {w,errors}=load(process.argv[2],'https://app.test/index.html'); const d=w.document;
+let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) fails++;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(id);
+const ISO=[1,2,5,10,20,50,100,200];
+const opts=sel=>[...sel.options].map(o=>o.value).filter(v=>v!=='auto').map(Number);
+const fire=(el,v)=>{ if(el.type==='checkbox') el.checked=v; else el.value=v; el.dispatchEvent(new w.Event('change',{bubbles:true})); };
+(async()=>{
+ await sleep(900); const DC=w.DocCenter;
+ d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(400);
+ DC.open(); await sleep(150); DC.setMode('dwg'); await sleep(300);
+ let sels=[...d.querySelectorAll('select.dc-sc')]; ok(sels.length>0,`มีช่องเลือกสเกลรายแผ่น ${sels.length} ช่อง`);
+ ok(DC.state.dwg.iso!==false,'ค่าเริ่มต้น: ติ๊กสเกลมาตรฐาน ISO');
+ ok(sels.every(s=>{const o=opts(s); return o.length===ISO.length&&o.every(v=>ISO.includes(v));}),'ติ๊ก ISO: รายการมีเฉพาะ 1:1, 1:2, 1:5, 1:10, 1:20, 1:50, 1:100, 1:200 ('+opts(sels[0]).join(',')+')');
+ ok(sels.every(s=>!opts(s).includes(2.5)&&!opts(s).includes(15)),'ติ๊ก ISO: ไม่มี 1:2.5 และ 1:15');
+ const cb=d.querySelector('[data-dco="iso"]'); ok(!!cb,'มีช่องติ๊ก "สเกลมาตรฐาน ISO"');
+ fire(cb,false); await sleep(300); sels=[...d.querySelectorAll('select.dc-sc')];
+ ok(DC.state.dwg.iso===false&&sels.every(s=>opts(s).includes(2.5)&&opts(s).includes(15)&&opts(s).length===15),'ไม่ติ๊ก ISO: รายการครบ 15 ค่า (มี 1:2.5, 1:15)');
+ const id=sels[0].dataset.dcsc; fire(sels[0],'15'); await sleep(300);
+ ok(String(DC.state.dwg.scale[id])==='15','เลือก 1:15 ให้แผ่น '+id+' ได้');
+ fire(d.querySelector('[data-dco="iso"]'),true); await sleep(300);
+ const s0=d.querySelector(`select.dc-sc[data-dcsc="${id}"]`), o0=opts(s0);
+ ok(o0.includes(15)&&s0.value==='15','ติ๊ก ISO กลับ: ค่า 1:15 ที่เลือกไว้ยังแสดงอยู่ ไม่หายเงียบ ๆ');
+ ok(o0.filter(v=>!ISO.includes(v)).join()==='15','ติ๊ก ISO กลับ: นอกจากค่าที่เคยเลือกแล้ว มีแต่ ISO');
+ const other=[...d.querySelectorAll('select.dc-sc')].filter(s=>s.dataset.dcsc!==id);
+ ok(other.every(s=>opts(s).every(v=>ISO.includes(v))),'แผ่นอื่นยังเป็น ISO ล้วน');
+ fire(s0,'auto'); await sleep(300); ok(opts(d.querySelector(`select.dc-sc[data-dcsc="${id}"]`)).every(v=>ISO.includes(v)),'กลับเป็น "อัตโนมัติ" แล้ว 1:15 หายจากรายการ');
+ ok(/2\.13\.2/.test(d.title),'ชื่อหน้าเป็น v2.13.2 ('+d.title+')');
+ DC.close();
+ ok(!errors.filter(e=>!/favicon|sw\.js|serviceWorker/i.test(e)).length,'ไม่มี error ในหน้า: '+errors.slice(0,3).join(' | '));
+ console.log(fails?`\n${fails} FAIL`:'\nALL PASS'); process.exit(fails?1:0);
+})();

@@ -291,3 +291,10 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - ตรวจ DXF นอกเบราว์เซอร์: `pip install ezdxf cairosvg` → `ezdxf.recover.readfile` (errors/fixes = 0) + render ด้วย drawing addon svg backend. ตัวเรนเดอร์ใน sandbox ไม่มีฟอนต์ไทยจึงเห็นเป็นกล่อง แต่สตริงถอดรหัสถูก.
 - เทสต์ tests/v2131.test.js (88 ข้อ, ใน release.sh) — stub `URL.createObjectURL` + `HTMLAnchorElement.prototype.click` เพื่อจับไฟล์ดาวน์โหลดใน jsdom. v295 รอ 1200 ms หลังแก้ค่าใน popup (เครื่องช้า). v253auto/v251editor/v291 ไม่ผ่านเป็นครั้งคราวเมื่อรันขนาน 4 ตัว (timing) — รันเดี่ยวผ่าน.
 - คู่มือ 9ญ รูปที่ 58–60 + ตัวอย่างจริง T4 PL1 19×200×350 @1:10, T3 PL1 8×200×300 @1:5, J1 PL 6×150×150 @1:2.
+
+## v2.13.2 — ตรวจเว็บซ้ำ + สเกลรายแผ่นตาม ISO + แก้เกณฑ์เวลา v253auto (15 ธ.ค. 2569)
+- doc-center: `scaleList(cur)` คืน `SCALES_ISO` เมื่อ `S.dwg.iso!==false` (ค่าเริ่มต้น undefined = ISO) ไม่งั้น `SCALES` · ถ้าแผ่นเคยเลือกค่านอกรายการ (เช่น 15) จะเติมค่านั้นต่อท้ายแล้ว sort เพื่อไม่ให้ select เปลี่ยนค่าเงียบ ๆ · `item()` ใน list ใช้ `scaleList(S.dwg.scale[t.id])` แทน `SCALES.map` · ช่องติ๊ก `data-dco="iso"` เรียก render ใหม่อยู่แล้ว.
+- เทสต์ใหม่ tests/v2132.test.js (14 ข้อ, ใน release.sh บรรทัด 11 เป็นตัวแรก): ISO only / ปิด ISO ครบ 15 ค่า / ค่า 1:15 ค้างแสดง / กลับเป็นอัตโนมัติแล้วหาย / title v2.13.2. ยิง change ด้วย `el.dispatchEvent(new w.Event('change',{bubbles:true}))`.
+- tests/v253auto: เกณฑ์ `tMax` ใช้ `V253_TMAX_MS` (ค่าเริ่ม 120000) เพราะคอนเทนเนอร์ช้าวัดได้ ~65 s ทั้งที่ผลผ่าน · เพิ่มเช็กค่าเฉลี่ย `tSum/24 < tLim/2` เพื่อจับการช้าลงทั้งชุด. เกณฑ์นี้มีไว้กันค้นไม่จบเท่านั้น.
+- คู่มือ 9ญ.6 (ตารางสเกล ISO/ไม่ ISO + ขั้นตอน + ตัวอย่างแบบ 3 PL1 1:15) + changelog 2.13.2.
+- เว็บจริงทดสอบผ่าน remote browser (bash proxy บล็อก github.io): ชื่อ v2.13.2, หน้า 📐 ชุดแบบก่อสร้าง, dropdown สเกลเฉพาะ ISO, ปุ่ม DXF.

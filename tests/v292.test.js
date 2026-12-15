@@ -55,8 +55,9 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const sc0=(/มาตราส่วน 1 : (\d+)/.exec(ds[1].textContent)||[])[1];
  const ss=pop.querySelector('[data-dcsc="s2"]'); ss.value='50'; ev(ss,'change'); await sleep(80);
  const ds2=[...$('dcView').querySelectorAll('.dc-sheet.dc-dwg')], w50=parseFloat(ds2[1].querySelector('svg.dc-svg').getAttribute('width'));
- const ss2=pop.querySelector('[data-dcsc="s2"]'); ss2.value='25'; ev(ss2,'change'); await sleep(80); const w25=parseFloat($('dcView').querySelectorAll('.dc-sheet.dc-dwg')[1].querySelector('svg.dc-svg').getAttribute('width'));
- ok(w25>w50*1.2&&/1 : 25/.test($('dcView').querySelectorAll('.dc-sheet.dc-dwg')[1].textContent),`ปรับสเกลได้: อัตโนมัติ 1:${sc0} → 1:50 กว้าง ${w50.toFixed(0)} mm → 1:25 กว้าง ${w25.toFixed(0)} mm`);
+ /* v2.13.2: ติ๊ก ISO เป็นค่าเริ่มต้น → dropdown ไม่มี 1:25 แล้ว ใช้ 1:20 (ISO 5455) แทน */
+ const ss2=pop.querySelector('[data-dcsc="s2"]'); ss2.value='20'; ev(ss2,'change'); await sleep(80); const w25=parseFloat($('dcView').querySelectorAll('.dc-sheet.dc-dwg')[1].querySelector('svg.dc-svg').getAttribute('width'));
+ ok(w25>w50*1.2&&/1 : 20/.test($('dcView').querySelectorAll('.dc-sheet.dc-dwg')[1].textContent),`ปรับสเกลได้: อัตโนมัติ 1:${sc0} → 1:50 กว้าง ${w50.toFixed(0)} mm → 1:20 (ISO) กว้าง ${w25.toFixed(0)} mm`);
  const ss3=pop.querySelector('[data-dcsc="s2"]'); ss3.value='auto'; ev(ss3,'change'); await sleep(60);
  const mk=pop.querySelector('[data-dco="marks"]'); mk.checked=false; ev(mk,'change'); await sleep(60);
  ok($('dcView').querySelectorAll('.dc-sheet.dc-dwg')[1].querySelectorAll('.dc-mk').length===0,'ปิดเบอร์ Mark ได้'); mk.checked=true; ev(mk,'change'); await sleep(60);
