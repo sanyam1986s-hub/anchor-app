@@ -186,7 +186,7 @@ function create(canvas){
       ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
     if(scene.ov) drawOv(scene.ov);
     if(scene.title) halo(scene.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
-    const hint=(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม · แตะ=เลือก · แตะ 2 ครั้ง=แก้ไข':'ลากหมุน · ล้อซูม · คลิก=เลือก · ดับเบิลคลิก=แก้ไข'; ctx.font='11px Sarabun, sans-serif'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif');
+    const hint=(root.matchMedia&&root.matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · แตะค้างแล้วลาก=เลื่อน · 2 นิ้วซูม · แตะ=เลือก':'ลากหมุน · กดค้าง/คลิกขวาแล้วลาก=เลื่อน · ล้อซูม · ดับเบิลคลิก=แก้ไข'; ctx.font='11px Sarabun, sans-serif'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif');
   }
   /* v2.9.8 ซ้อนผลวิเคราะห์ในระนาบดัด (y = 0): ไดอะแกรม M V N · รูปโก่ง · ลูกศรแรงตามทิศจริง + ค่า · Reaction
      พิกัดแบบจำลอง (x, y) → โลก [x, 0, y] ; ลูกศร: หาง = จุด − d·len, หัว = จุด (แรงกระทำเข้าหาจุด) */
@@ -208,11 +208,11 @@ function create(canvas){
   const pinchStart=()=>{ const a=[...P2.values()]; pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2,zoom:st.zoom}; drag=null; };
   const pinchMove=()=>{ const a=[...P2.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1, cx=(a[0].x+a[1].x)/2, cy=(a[0].y+a[1].y)/2;
     st.zoom=Math.max(0.3,Math.min(6,pinch.zoom*d/pinch.d)); st.panX+=cx-pinch.cx; st.panY+=cy-pinch.cy; pinch.cx=cx; pinch.cy=cy; draw(); };
-  let down=null; // จุดกดล่าสุด → แยก 'คลิกเลือก' ออกจาก 'ลากหมุน'
-  canvas.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY}; P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(P2.size===2){ pinchStart(); canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); return; } if(P2.size>2) return; drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2}; canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove',e=>{ if(P2.has(e.pointerId)) P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pinch&&P2.size>=2){ pinchMove(); return; } if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+  let holdT=0, heldPan=false; let down=null; // จุดกดล่าสุด → แยก 'คลิกเลือก' ออกจาก 'ลากหมุน'
+  canvas.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY}; P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(P2.size===2){ pinchStart(); canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); return; } if(P2.size>2) return; drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,mv:false,pan:e.shiftKey||e.button===2||e.button===1}; heldPan=false; clearTimeout(holdT); /* v2.15.3 กดค้างแล้วลาก = เลื่อนรูปทั้งกรอบ (เมาส์ + นิ้ว) */ if(!drag.pan) holdT=setTimeout(()=>{ if(drag&&!drag.mv&&!drag.pan&&P2.size<2){ drag.pan=true; heldPan=true; canvas.style.cursor='move'; } },api.holdMs); canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove',e=>{ if(P2.has(e.pointerId)) P2.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pinch&&P2.size>=2){ pinchMove(); return; } if(!drag) return; if(!drag.pan&&!drag.mv){ if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6) return; drag.mv=true; clearTimeout(holdT); } const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
     if(drag.pan){ st.panX+=dx; st.panY+=dy; } else { st.yaw-=dx*0.008; st.el=Math.max(-10*DEG,Math.min(90*DEG,st.el+dy*0.008)); } draw(); });
-  const end=e=>{ if(e&&e.pointerId!=null) P2.delete(e.pointerId); if(P2.size<2) pinch=null; drag=null; }; canvas.addEventListener('pointerup',end); canvas.addEventListener('pointerleave',end); canvas.addEventListener('pointercancel',end);
+  const end=e=>{ clearTimeout(holdT); if(e&&e.pointerId!=null) P2.delete(e.pointerId); if(P2.size<2) pinch=null; drag=null; }; canvas.addEventListener('pointerup',end); canvas.addEventListener('pointerleave',end); canvas.addEventListener('pointercancel',end);
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('wheel',e=>{ e.preventDefault(); st.zoom=Math.max(0.3,Math.min(6,st.zoom*(e.deltaY<0?1.12:1/1.12))); draw(); },{passive:false});
   /* v2.5.1 คลิก = เลือก · ดับเบิลคลิก = เปิดหน้าแก้ไข (ที่ว่าง = รีเซ็ตมุมมอง) */
@@ -221,9 +221,9 @@ function create(canvas){
     for(const solid of [true,false]) for(let k=drawn.length-1;k>=0;k--){ const it=drawn[k]; if(!it.p.key||((it.p.alpha>=0.6)!==solid)) continue; const q=it.sp; let c=false;
       for(let i=0,j=q.length-1;i<q.length;j=i++){ if(((q[i][1]>y)!==(q[j][1]>y))&&(x<(q[j][0]-q[i][0])*(y-q[i][1])/((q[j][1]-q[i][1])||1e-9)+q[i][0])) c=!c; }
       if(c) return it.p.key; } return null; }
-  canvas.addEventListener('click',e=>{ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5) return; const k=pickAt(e.clientX,e.clientY); if(api.onPick) api.onPick(k,e); });
+  canvas.addEventListener('click',e=>{ if(heldPan){ heldPan=false; return; } if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5) return; const k=pickAt(e.clientX,e.clientY); if(api.onPick) api.onPick(k,e); });
   canvas.addEventListener('dblclick',e=>{ const k=pickAt(e.clientX,e.clientY); if(k&&api.onDbl){ api.onDbl(k,e); return; } if(api.onDblEmpty&&api.onDblEmpty(e)) return; api.setView('iso'); });
-  const api={
+  const api={ holdMs:320, pan(dx,dy){ st.panX+=dx; st.panY+=dy; draw(); }, get panXY(){ return [st.panX,st.panY]; },
     setScene(s){ scene=s; build(); draw(); }, redraw(){ draw(); },
     select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     setView(v){ const V={iso:[-38,22],front:[0,0],top:[0,90],side:[-90,0],end:[90,8]}[v]||[-38,22]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },

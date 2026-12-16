@@ -56,7 +56,7 @@ const COL={ok:'#1a7f37',ng:'#b42318',warn:'#b26a00',na:'#98a2b3',in:'#0B2545'};
 function drawSvg(){
   const svg=$('dualPlan'); if(!svg) return;
   const old=svg.querySelector('#dtSvg'); if(old) old.remove();
-  const vb0=svg.dataset.vb0||svg.getAttribute('viewBox'); svg.dataset.vb0=vb0;
+  const vb0=svg.dataset.vb0||(svg.__pzBase!=null?svg.__pzBase:svg.getAttribute('viewBox')); svg.dataset.vb0=vb0;
   const [x0,y0,W,H]=vb0.split(/[\s,]+/).map(Number);
   if(!on){ svg.setAttribute('viewBox',vb0); return; }
   const R=rowData(getAll()); if(!R.length){ svg.setAttribute('viewBox',vb0); return; }

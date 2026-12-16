@@ -13,10 +13,13 @@ const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
 const MENU=[['file','📁','ไฟล์'],['input','📝','ป้อนค่า'],['view','📊','แสดงผล'],['doc','📑','เอกสาร'],['help','❓','ช่วยเหลือ']];
 let mtab=LS.get('rbTab','file');
+/* v2.15.3 แถบคำสั่ง (Ribbon) ซ่อนอัตโนมัติ + 📌 ปักหมุด — เริ่มต้นซ่อน (เห็นแค่แถบเมนู) · กดแท็บเมนู/▾ = แสดงแถบลงมาทับหน้า
+   คลิกนอกแถบ · กดคำสั่ง · เมาส์ออกจากแถบ = ซ่อนเอง · 📌 = ค้างไว้ตลอด (จำค่า) — ใช้ได้ทั้งโหมดทีละขั้น/อิสระ */
+let pin=LS.get('rbPin','0')==='1', shown=false, hideT=0, shownAt=0;
 const B=(id,ic,tx,tip)=>`<button type="button" class="rb-btn" data-rb="${id}" data-tip="${tip||tx}"><span class="rb-ic">${ic}</span><span class="rb-tx">${tx}</span></button>`;
 const G=(app,tab,label,inner,id)=>`<div class="rb-grp" data-rbapp="${app}" data-rbtab="${tab}"${id?` id="${id}"`:''}><div class="rb-items">${inner}</div><div class="rb-gl">${label}</div></div>`;
 function html(){
-  return `<div class="rb-menu" role="tablist"><span class="rb-logo">🏗️ <b>Anchor · Support</b> <small>Ribbon</small></span>${MENU.map(([k,ic,t])=>`<button type="button" class="rb-mt" role="tab" data-rbt="${k}">${ic} ${t}</button>`).join('')}</div>
+  return `<div class="rb-menu" role="tablist"><span class="rb-logo">🏗️ <b>Anchor · Support</b> <small>Ribbon</small></span>${MENU.map(([k,ic,t])=>`<button type="button" class="rb-mt" role="tab" data-rbt="${k}">${ic} ${t}</button>`).join('')}<span class="rb-sp"></span><button type="button" class="rb-tg" data-rbshow="1" aria-expanded="false" data-tip="แสดง/ซ่อนแถบคำสั่ง|แถบคำสั่งซ่อนอัตโนมัติ — กดเพื่อแสดง (หรือกดชื่อแท็บเมนู) · คลิกนอกแถบ/กดคำสั่งแล้วซ่อนเอง">▾ <span class="rb-tgtx">แสดงแถบคำสั่ง</span></button><button type="button" class="rb-pin" data-rbpin="1" aria-pressed="false" data-tip="📌 ปักหมุดแถบคำสั่ง|ปักหมุด = แถบคำสั่งแสดงค้างตลอด · ไม่ปัก = ซ่อนอัตโนมัติ (จำค่าไว้ในเครื่อง)">📌</button></div>
   <div class="rb-tool">
    ${G('anchor','file','โครงการ',B('proj','📋','ข้อมูลโครงการ','ข้อมูลโครงการและผู้ออกแบบ|ชื่อโครงการ ชิ้นส่วน เลขที่รายการคำนวณ ผู้ออกแบบ ผู้ตรวจ วันที่ — ใช้ในหัวรายงานและการพิมพ์'))}
    ${G('anchor','file','พิมพ์ · ส่งต่อ','','rbAnOut')}
@@ -43,6 +46,10 @@ function app(){ const a=document.querySelector('.app-tab.active'); return a?a.da
 function paint(){
   const r=$('rbBar'); if(!r) return; const ap=app(); r.hidden=ap==='help';
   r.querySelectorAll('.rb-mt').forEach(b=>{ const on=b.dataset.rbt===mtab; b.classList.toggle('active',on); b.setAttribute('aria-selected',on); });
+  const op=pin||shown; r.classList.add('rb-auto-ok'); r.classList.toggle('rb-auto',!pin); r.classList.toggle('rb-open',op); r.classList.toggle('rb-pinned',pin);
+  const pb=r.querySelector('[data-rbpin]'); if(pb){ pb.classList.toggle('on',pin); pb.setAttribute('aria-pressed',pin); }
+  const tg=r.querySelector('[data-rbshow]'); if(tg){ tg.hidden=pin; tg.setAttribute('aria-expanded',op); tg.firstChild.nodeValue=op?'▴ ':'▾ '; const tx=tg.querySelector('.rb-tgtx'); if(tx) tx.textContent=op?'ซ่อนแถบคำสั่ง':'แสดงแถบคำสั่ง'; }
+  r.querySelectorAll('.rb-mt').forEach(b=>{ if(!op) b.classList.remove('active'); });
   r.querySelectorAll('.rb-grp').forEach(g=>{ g.hidden=g.dataset.rbtab!==mtab||!(g.dataset.rbapp==='all'||g.dataset.rbapp===ap)||(!g.querySelector('.rb-btn,.ss-backbar.on')); });
   document.body.classList.add('rb-on');
 }
@@ -69,6 +76,8 @@ function adopt(){
     d.addEventListener('click',e=>{ if(e.target===d||e.target.closest('[data-rbx]')) proj(false); }); }
   paint();
 }
+function show(on){ clearTimeout(hideT); if(on&&!shown) shownAt=Date.now(); shown=!!on; paint(); }
+function setPin(on){ pin=!!on; LS.set('rbPin',pin?'1':'0'); shown=false; paint(); }
 function proj(on){ const d=$('rbProj'); if(!d) return; d.classList.toggle('open',!!on); if(on){ const i=$('projName'); if(i) setTimeout(()=>i.focus(),30); } }
 function sm(k){ const b=document.querySelector('#spMdlBar [data-sm="'+k+'"]'); if(b) b.click(); }
 function scrollTo(el){ if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -98,8 +107,16 @@ function act(id){
 function build(){
   if($('rbBar')) return true; const nav=document.querySelector('.app-tabs'); if(!nav) return false;
   const r=document.createElement('div'); r.id='rbBar'; r.className='rb'; r.innerHTML=html(); nav.after(r);
-  r.addEventListener('click',e=>{ const t=e.target.closest('[data-rbt]'); if(t){ mtab=t.dataset.rbt; LS.set('rbTab',mtab); paint(); return; }
-    const b=e.target.closest('[data-rb]'); if(b) act(b.dataset.rb); });
+  r.addEventListener('click',e=>{ const t=e.target.closest('[data-rbt]'); if(t){ const same=t.dataset.rbt===mtab; mtab=t.dataset.rbt; LS.set('rbTab',mtab); if(!pin){ shown=(same&&shown&&Date.now()-shownAt>600)?false:true; if(shown) shownAt=Date.now(); } paint(); return; }
+    if(e.target.closest('[data-rbpin]')){ setPin(!pin); return; }
+    if(e.target.closest('[data-rbshow]')){ show(!shown); return; }
+    const b=e.target.closest('[data-rb]'); if(b){ act(b.dataset.rb); if(!pin) show(false); } });
+  /* ซ่อนอัตโนมัติ: คลิกนอกแถบ · เมาส์ออกจากแถบ (ค้างไว้ 0.7 วิ) */
+  document.addEventListener('pointerdown',e=>{ if(pin||!shown) return; const t=e.target; if(t&&t.closest&&(t.closest('#rbBar')||t.closest('.rb-dlg'))) return; show(false); },true);
+  r.addEventListener('pointerleave',e=>{ if(pin||!shown||e.pointerType!=='mouse') return; clearTimeout(hideT); hideT=setTimeout(()=>show(false),700); });
+  r.addEventListener('pointerenter',()=>clearTimeout(hideT));
+  { let et=0; const m=r.querySelector('.rb-menu'); if(m){ m.addEventListener('pointerenter',e=>{ if(pin||shown||e.pointerType!=='mouse') return; clearTimeout(et); et=setTimeout(()=>show(true),220); }); m.addEventListener('pointerleave',()=>clearTimeout(et)); } }  // เลื่อนเมาส์ผ่านแถบเมนู = แสดงแถบคำสั่ง
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&shown&&!pin&&!document.querySelector('.rb-dlg.open')) show(false); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('rbProj')&&$('rbProj').classList.contains('open')){ proj(false); e.stopPropagation(); } },true);
   if(!MENU.some(m=>m[0]===mtab)) mtab='file';
   adopt(); return true;
@@ -107,6 +124,62 @@ function build(){
 function hook(){ const sat=window.showAppTab; if(typeof sat==='function'&&!sat._rb){ const fn=function(n){ const r=sat.apply(this,arguments); setTimeout(()=>{ adopt(); paint(); },0); return r; };
   Object.keys(sat).forEach(k=>{ fn[k]=sat[k]; }); fn._rb=1; window.showAppTab=fn; } }
 function init(){ build(); hook(); setTimeout(()=>{ hook(); adopt(); },0); setTimeout(adopt,400); }
-window.Ribbon={act,proj,paint,adopt,get tab(){ return mtab; },set tab(v){ mtab=v; paint(); }};
+window.Ribbon={act,proj,paint,adopt,show,setPin,get pinned(){ return pin; },get shown(){ return pin||shown; },get tab(){ return mtab; },set tab(v){ mtab=v; paint(); }};
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+/* =====================================================================
+   v2.15.3 AutoHide — แถบด้านบนซ่อนอัตโนมัติ + 📌 ปักหมุด (ทั้งโหมด 🧭 ทีละขั้น และ 🗂️ อิสระ)
+   - หัวเรื่อง (header ACI 318-25 Chapter 17 · ชื่อโปรแกรม · รุ่น · TH/EN) และแถบขั้นตอน/คำสั่ง (#cmdBar: Input ·
+     Analysis/Design · Results · Auto/Manual · คำนวณ · 3D · พิมพ์ …)
+   - เริ่มต้นซ่อน → เหลือแถบบาง (strip) ที่มีปุ่ม ▾ แสดง และ 📌
+   - เลื่อนเมาส์ผ่านแถบบาง = แถบเต็มเลื่อนลงมาทับหน้า · เมาส์ออก/คลิกนอกแถบ/Esc = ซ่อนเอง
+   - กด ▾ = แสดง/ซ่อน (ใช้กับนิ้วได้) · 📌 = ค้างแถบไว้ตลอด (จำค่าในเครื่อง) — กด 📌 อีกครั้ง = กลับเป็นซ่อนอัตโนมัติ
+   ไม่แตะการคำนวณ: ซ่อนด้วย class เท่านั้น (id และปุ่มเดิมทั้งหมดยังอยู่)
+   ===================================================================== */
+(function(){
+'use strict';
+const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
+const BARS={};
+const DEF={
+  hdr:{sel:'header',label:'หัวเรื่องโปรแกรม',sum:()=>{ const h=document.querySelector('header h1'); return (h?h.textContent.replace(/\s+/g,' ').trim():'Anchor to Concrete Design')+' · ACI 318-25 Chapter 17'; }},
+  cmd:{sel:'#cmdBar',label:'แถบขั้นตอน · คำสั่ง',sum:()=>{ const t=document.getElementById('cmdStatusT'); return 'Input · Analysis/Design · Results · คำนวณ — '+(t?t.textContent.trim():''); }}
+};
+function attach(key){
+  const d=DEF[key]; if(BARS[key]) return BARS[key]; const el=document.querySelector(d.sel); if(!el) return null;
+  const st={key,el,pin:LS.get('ahPin_'+key,'0')==='1',show:false,t:0,ent:0,at:0};
+  const s=document.createElement('div'); s.className='ah-strip ah-'+key; s.dataset.ah=key;
+  s.innerHTML=`<button type="button" class="ah-show" data-ahshow="1" aria-expanded="false" data-tip="แสดง${d.label}|เลื่อนเมาส์ผ่านแถบนี้ หรือกด ▾ เพื่อแสดง · ออกจากแถบ/คลิกนอกแถบ = ซ่อนเอง">▾ <b>${d.label}</b></button><span class="ah-sum"></span><button type="button" class="ah-pinb" data-ahpin="1" aria-pressed="false" data-tip="📌 ปักหมุด${d.label}|ค้างแถบไว้ตลอด · ไม่ปัก = ซ่อนอัตโนมัติ (จำค่าไว้ในเครื่อง)">📌</button>`;
+  el.before(s);
+  const pb=document.createElement('button'); pb.type='button'; pb.className='ah-pinb ah-inpin'; pb.dataset.ahpin='1'; pb.setAttribute('data-tip','📌 ปักหมุด|ปัก = แถบนี้แสดงค้างตลอด · เลิกปัก = ซ่อนอัตโนมัติ'); pb.textContent='📌'; el.appendChild(pb);
+  st.strip=s; st.pb=pb; BARS[key]=st;
+  const onClick=e=>{ if(e.target.closest('[data-ahpin]')){ e.stopPropagation(); setPin(key,!st.pin); return; } if(e.target.closest('[data-ahshow]')) show(key,!(st.show&&Date.now()-st.at>600)); };
+  s.addEventListener('click',onClick); pb.addEventListener('click',onClick);
+  const enter=e=>{ clearTimeout(st.t); if(st.pin||st.show||(e&&e.pointerType&&e.pointerType!=='mouse')) return; st.ent=setTimeout(()=>show(key,true),140); };
+  const leave=e=>{ clearTimeout(st.ent); if(st.pin||!st.show||(e&&e.pointerType&&e.pointerType!=='mouse')) return; clearTimeout(st.t); st.t=setTimeout(()=>show(key,false),600); };
+  s.addEventListener('pointerenter',enter); s.addEventListener('pointerleave',leave);
+  el.addEventListener('pointerenter',()=>clearTimeout(st.t)); el.addEventListener('pointerleave',leave);
+  paint(key); return st;
+}
+function place(st){ if(!st.show||st.pin) return; const r=st.strip.getBoundingClientRect(); const e=st.el.style;
+  e.top=Math.max(0,r.top)+'px'; e.left=r.left+'px'; e.width=r.width+'px'; }
+function paint(key){ const st=BARS[key]; if(!st) return; const el=st.el, s=st.strip, op=st.pin||st.show;
+  el.classList.add('ah-bar'); el.classList.toggle('ah-off',!op); el.classList.toggle('ah-pop',!st.pin&&st.show); el.classList.toggle('ah-pinned',st.pin);
+  s.hidden=st.pin; const sb=s.querySelector('[data-ahshow]'); if(sb){ sb.setAttribute('aria-expanded',op); sb.firstChild.nodeValue=st.show?'▴ ':'▾ '; }
+  const sm=s.querySelector('.ah-sum'); if(sm){ try{ sm.textContent=DEF[key].sum(); }catch(e){} }
+  [s.querySelector('[data-ahpin]'),st.pb].forEach(b=>{ if(b){ b.classList.toggle('on',st.pin); b.setAttribute('aria-pressed',st.pin); } });
+  if(!(!st.pin&&st.show)){ el.style.top=el.style.left=el.style.width=''; } else place(st);
+  document.body.classList.toggle('ah-'+key+'-off',!st.pin);
+}
+function show(key,on){ const st=BARS[key]; if(!st) return; clearTimeout(st.t); clearTimeout(st.ent); if(on&&!st.show) st.at=Date.now(); st.show=!!on; paint(key); }
+function setPin(key,on){ const st=BARS[key]; if(!st) return; st.pin=!!on; st.show=false; LS.set('ahPin_'+key,st.pin?'1':'0'); paint(key); }
+function hideAll(except){ Object.keys(BARS).forEach(k=>{ const st=BARS[k]; if(k!==except&&st.show&&!st.pin) show(k,false); }); }
+document.addEventListener('pointerdown',e=>{ const t=e.target; Object.keys(BARS).forEach(k=>{ const st=BARS[k]; if(!st.show||st.pin) return;
+  if(t&&t.closest&&(st.el.contains(t)||st.strip.contains(t)||t.closest('[role="dialog"],.rb-dlg,.ui-tip,.tip-pop,.cmd-pop'))) return; show(k,false); }); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') hideAll(); });
+window.addEventListener('scroll',()=>Object.values(BARS).forEach(place),{passive:true});
+window.addEventListener('resize',()=>Object.values(BARS).forEach(place));
+function init(){ let n=0; const go=()=>{ Object.keys(DEF).forEach(attach); if(Object.keys(BARS).length<Object.keys(DEF).length&&n++<40) setTimeout(go,250); }; go();
+  setInterval(()=>{ Object.keys(BARS).forEach(k=>{ const st=BARS[k]; if(!st.pin&&!st.show){ const sm=st.strip.querySelector('.ah-sum'); if(sm){ try{ const v=DEF[k].sum(); if(sm.textContent!==v) sm.textContent=v; }catch(e){} } } }); },1500); }
+window.AutoHide={attach,show,setPin,paint,get bars(){ return BARS; },state:k=>BARS[k]?{pin:BARS[k].pin,show:BARS[k].show}:null};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

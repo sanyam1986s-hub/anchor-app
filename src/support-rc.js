@@ -47,7 +47,7 @@ const integ=(f,a,b,n)=>{ if(b<=a) return 0; n=n||200; const h=(b-a)/n; let s=0; 
    ===================================================================== */
 /* ---------- ค่าตั้งต้นของชิ้นส่วนแต่ละชนิด ---------- */
 function newMember(t,o){
-  o=o||{}; const base={id:'',name:'',type:t,user:false,cond:'FF',orient:'par',cov:4,wD:0,wL:0,nrep:1,srep:150,pts:[],a0:null};
+  o=o||{}; const base={id:'',name:'',type:t,user:false,cond:'FF',orient:'par',cov:4,wD:0,wL:0,nrep:1,srep:150,pts:[],a0:null,xP:[],hzP:0,hzK:0,ez:0,imp:null};
   let m;
   if(t==='beam') m=Object.assign(base,{b:20,h:40,L:400,cond:'FF',bars:[{face:'bot',layer:1,n:2,db:1.2},{face:'top',layer:1,n:2,db:1.2}],st:{db:0.9,legs:2,s:15}});
   else if(t==='col') m=Object.assign(base,{b:30,h:30,L:300,cond:'FF',bars:[{face:'bot',layer:1,n:2,db:1.6},{face:'top',layer:1,n:2,db:1.6}],st:{db:0.9,legs:2,s:15}});
@@ -162,22 +162,64 @@ function torsion(L,cond,Ts){ // แรงบิดตามแนว (ปลา�
   if(cond==='CT') return x=>Ts.reduce((s,q)=>s+(q.a>x?q.T:0),0);
   const TA=Ts.reduce((s,q)=>s+q.T*(L-q.a)/L,0); return x=>TA-Ts.reduce((s,q)=>s+(q.a<x?q.T:0),0);
 }
+/* ---------- v2.15.3 แรงนอกระนาบที่จุดต่อ ----------
+   คาน (แนวขนานระนาบ, ยึดผิวบน/ล่าง): H<sub>z</sub> ดัดแกนอ่อน · T = |R<sub>y</sub>|e<sub>z</sub> + H<sub>z</sub>(h/2)
+   คาน (ยึดผิวข้าง): T = |R<sub>y</sub>|e<sub>z</sub> (H<sub>z</sub> ขนานแกนคาน ไม่ทำให้ดัด)
+   เสา (ยึดผิวหน้า): H<sub>z</sub> ดัดแกนรอง · M<sub>y</sub> = |N|e<sub>z</sub> · T = H<sub>z</sub>(h/2) */
+function oopOf(m,BT,Ry,N,h){ const hz=(+m.hzP||0)/100*Math.abs(Ry)+(+m.hzK||0), ez=+m.ez||0, o={Hz:0,Tc:0,My:0,hz,arm:h/2};
+  if(BT==='beam'&&m.type!=='slab'){ if(m.face==='wall') o.Tc=Math.abs(Ry)*ez; else if(m.orient!=='perp'){ o.Hz=hz; o.Tc=Math.abs(Ry)*ez+hz*h/2; } }
+  else if(BT==='col'){ o.Hz=hz; o.My=Math.abs(N)*ez; o.Tc=m.face==='wall'?hz*h/2:0; o.arm=m.face==='wall'?h/2:0; }   // เสา: แผ่นยึดข้างเสา → Hz กระทำที่ผิวเสา แขนบิด h/2
+  return o; }
+/* ---------- v2.15.3 นำเข้าแรงภายในจากผลวิเคราะห์โครงสร้าง (STAAD.Pro / ETABS / CSV) ----------
+   วางตาราง (Tab / , / ; / ช่องว่าง) ที่มีหัวคอลัมน์ · แปลงหน่วยเป็น kg, kg-cm, cm
+   ETABS "Element Forces - Frames": Station, P, V2, V3, T, M2, M3 (P ลบ = อัด)
+   STAAD.Pro "Beam Force Detail" / "Beam End Forces": Dist (d), Fx, Fy, Fz, Mx, My, Mz (Fx บวก = อัด)
+   ไม่มีหัวคอลัมน์ → ลำดับ x, N, V, Vz, T, My, Mz */
+const IMP_U={'kN-m':{n:'kN, kN-m, m',f:101.97162,x:100},'tonf-m':{n:'tonf, tonf-m, m',f:1000,x:100},'kgf-m':{n:'kgf, kgf-m, m',f:1,x:100},'kgf-cm':{n:'kgf, kgf-cm, cm',f:1,x:1},'N-mm':{n:'N, N-mm, mm',f:0.10197162,x:0.1}};
+const IMP_K={x:['station','dist','distance','d','x','loc','location','sta'],N:['p','fx','n','axial'],V:['v2','fy','vy','v','shear'],Vz:['v3','fz','vz'],T:['t','mx','torsion'],My:['m2','my'],Mz:['m3','mz','m','moment'],cs:['outputcase','case','l/c','lc','loadcase','combo','combination','load'],mem:['beam','member','frame','column','uniquename','label','element']};
+function impHead(c){ return String(c).toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/\b(kn|kgf|tonf|tf|n|kg|m|mm|cm|kn-m|knm|kn·m)\b$/,'').replace(/[\s_]/g,'').replace(/kn-?m$|tonf-?m$|kgf-?m$|kgf-?cm$|n-?mm$/,''); }
+function parseImp(text,o){ o=o||{}; const lines=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^[-=*]+$/.test(l));
+  if(!lines.length) return {rows:[],err:'ไม่มีข้อมูล'};
+  const split=l=>l.indexOf('\t')>=0?l.split('\t'):l.indexOf(';')>=0?l.split(';'):l.indexOf(',')>=0?l.split(','):l.split(/\s{1,}/);
+  const isNum=v=>/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(String(v).trim());
+  let hi=-1, map=null, src=o.src||'', unit=o.unit||'';
+  for(let i=0;i<Math.min(lines.length,12);i++){ const c=split(lines[i]); if(c.filter(isNum).length>=c.length/2) continue; const h=c.map(impHead), mp={};
+    Object.keys(IMP_K).forEach(k=>{ let j=-1; for(const nm of IMP_K[k]){ j=h.findIndex((v,ii)=>v===nm&&!Object.values(mp).includes(ii)); if(j>=0) break; } if(j>=0) mp[k]=j; });
+    if(mp.x!=null||mp.Mz!=null||mp.N!=null){ hi=i; map=mp; if(!src) src=h.some(v=>/^(m3|v2|p|station)$/.test(v))?'ETABS':h.some(v=>/^(mz|fy|fx)$/.test(v))?'STAAD':'CSV';
+      if(!unit){ const t=lines[i].toLowerCase()+' '+(lines[i+1]||'').toLowerCase(); unit=/kn/.test(t)?'kN-m':/tonf|\btf\b/.test(t)?'tonf-m':/kgf-?cm|kg-cm/.test(t)?'kgf-cm':/kgf|\bkg\b/.test(t)?'kgf-m':/n-mm|\bmm\b/.test(t)?'N-mm':''; } break; } }
+  if(!map){ map={x:0,N:1,V:2,Vz:3,T:4,My:5,Mz:6}; src=src||'CSV'; }
+  unit=IMP_U[unit]?unit:'kN-m'; const U=IMP_U[unit], nsg=o.nsg!=null?o.nsg:(src==='ETABS'?-1:1), rows=[];
+  for(let i=hi+1;i<lines.length&&rows.length<600;i++){ const c=split(lines[i]).map(v=>v.trim()); const g=k=>map[k]!=null&&isNum(c[map[k]])?+c[map[k]]:null;
+    if(g('x')==null&&g('Mz')==null&&g('N')==null) continue;
+    rows.push({x:(g('x')||0)*U.x,N:(g('N')||0)*U.f*nsg,V:(g('V')||0)*U.f,Vz:(g('Vz')||0)*U.f,T:(g('T')||0)*U.f*U.x,My:(g('My')||0)*U.f*U.x,Mz:(g('Mz')||0)*U.f*U.x,
+      cs:map.cs!=null?String(c[map.cs]||''):'',mem:map.mem!=null?String(c[map.mem]||''):''}); }
+  const keys=[...new Set(rows.map(r=>(r.mem?r.mem+' / ':'')+r.cs))];
+  let sel=o.sel&&keys.includes(o.sel)?o.sel:'', best=-1; if(!sel) keys.forEach(k=>{ const v=Math.max(0,...rows.filter(r=>(r.mem?r.mem+' / ':'')+r.cs===k).map(r=>Math.abs(r.Mz)+Math.abs(r.My)*0.5+Math.abs(r.N)*1e-3)); if(v>best){ best=v; sel=k; } });
+  return {src,unit,nsg,rows,keys,sel,err:rows.length?'':'อ่านแถวตัวเลขไม่ได้ — ตรวจหัวคอลัมน์/ตัวคั่น'}; }
+function impRows(m){ const I=m&&m.imp; if(!I||!Array.isArray(I.rows)) return []; const k=I.sel||''; const r=I.rows.filter(q=>!k||((q.mem?q.mem+' / ':'')+(q.cs||''))===k); return r.slice().sort((a,b)=>a.x-b.x); }
+function impFns(m){ const I=m&&m.imp; if(!I||I.off) return null; const r=impRows(m); if(!r.length) return null;
+  const X=Math.max(...r.map(q=>q.x)), sc=X>1e-6&&Math.abs(X-m.L)>0.02*m.L?X/m.L:1, fl=I.flip?-1:1;
+  const at=(k,z)=>{ const zz=z*sc; if(r.length===1||zz<=r[0].x) return r[0][k]; for(let i=1;i<r.length;i++) if(zz<=r[i].x){ const a=r[i-1],b=r[i],t=b.x-a.x>1e-9?(zz-a.x)/(b.x-a.x):1; return a[k]+(b[k]-a[k])*t; } return r[r.length-1][k]; };
+  return {Mz:z=>fl*at('Mz',z),V:z=>at('V',z),T:z=>at('T',z),My:z=>at('My',z),Vz:z=>at('Vz',z),N:z=>at('N',z),Nmax:Math.max(...r.map(q=>q.N)),xs:r.map(q=>Math.min(m.L,q.x/sc)),sc,n:r.length,X,
+    mx:{Mz:Math.max(...r.map(q=>Math.abs(q.Mz))),V:Math.max(...r.map(q=>Math.abs(q.V))),T:Math.max(...r.map(q=>Math.abs(q.T))),My:Math.max(...r.map(q=>Math.abs(q.My))),N:Math.max(...r.map(q=>q.N))}}; }
 /* ---------- แรงจากจุดยึด → แรงบนชิ้นส่วน (ชุดแรง c) ---------- */
 function memLoads(R,m,an,c,cfg){
   const res=an.res[c.id]; if(!res) return null; const nodes=an.model.nodes, nd=id=>nodes.find(n=>n.id===id)||{x:0,y:0};
-  const mx=nodes.reduce((s,n)=>s+n.x,0)/Math.max(1,nodes.length), gD=cF(c,'D'), gL=cF(c,'L'), h=m.h, out={P:[],M:[],T:[],H:[],N:0,w:0,pts:[]};
-  const T=baseT(m), reps=(T==='beam'&&m.orient==='perp'&&m.nrep>1)?Array.from({length:Math.min(12,m.nrep|0)},(_,i)=>i*(+m.srep||0)):[0];
+  const mx=nodes.reduce((s,n)=>s+n.x,0)/Math.max(1,nodes.length), gD=cF(c,'D'), gL=cF(c,'L'), h=m.h, out={P:[],M:[],T:[],H:[],MY:[],N:0,w:0,pts:[],xp:[]};
+  const BT=baseT(m), reps=(BT==='beam'&&m.orient==='perp'&&m.nrep>1)?Array.from({length:Math.min(12,m.nrep|0)},(_,i)=>i*(+m.srep||0)):[0];
   m.pts.forEach(q=>{ const Rr=res.reactions[q.node]; if(!Rr) return; const Rx=+Rr.Rx||0, Ry=+Rr.Ry||0, Mz=+Rr.Mz||0;
     const s=nd(q.node).x<=mx?1:-1, top=m.face!=='ceil', yr=top?h/2:-h/2;
     let P=0,M0=0,T=0,H=0,N=0;
-    if(T==='wall'||(T==='col'&&m.face==='wall')){ P=-s*Rx; M0=-s*Mz-(h/2)*Ry; N=Ry; }
-    else if(T==='col'){ P=-Rx; M0=-Mz; N=Ry; }
-    else if(T==='beam'&&m.face==='wall'){ P=Ry; T=-s*Mz-(m.b/2)*Ry; H=-s*Rx; }
+    if(BT==='wall'||(BT==='col'&&m.face==='wall')){ P=-s*Rx; M0=-s*Mz-(h/2)*Ry; N=Ry; }
+    else if(BT==='col'){ P=-Rx; M0=-Mz; N=Ry; }
+    else if(BT==='beam'&&m.face==='wall'){ P=Ry; T=-s*Mz-(m.b/2)*Ry; H=-s*Rx; }
     else if(m.orient==='perp'){ P=Ry; T=-Mz+yr*Rx; H=-Rx; }
     else { P=Ry; M0=-Mz+yr*Rx; }
     if(m.type==='slab'&&m.orient==='perp'){ T=0; H=0; }
-    out.pts.push({node:q.node,a:q.a,Rx,Ry,Mz,P,M0,T,H,N,c1:q.N||20,c2:q.B||20,Msc:Math.abs(m.type==='slab'&&m.orient==='perp'?(-Mz+yr*Rx):M0)+Math.abs(T)});
-    reps.forEach(dx=>{ const a=Math.max(0,Math.min(m.L,q.a+dx)); if(P) out.P.push({a,P}); if(M0) out.M.push({a,M:M0}); if(T) out.T.push({a,T}); if(H) out.H.push({a,P:H}); });
+    /* v2.15.3 แรงนอกระนาบจากจุดต่อ: Hz = (hzP/100)|Ry| + hzK · เยื้องศูนย์ e_z ของแรงตั้งฉาก */
+    const oop=oopOf(m,BT,Ry,N,h); T+=(T<0?-1:1)*oop.Tc;
+    out.pts.push({node:q.node,a:q.a,Rx,Ry,Mz,P,M0,T,H,N,Hz:oop.Hz,Tc:oop.Tc,My:oop.My,hz:oop.hz,arm:oop.arm,c1:q.N||20,c2:q.B||20,Msc:Math.abs(m.type==='slab'&&m.orient==='perp'?(-Mz+yr*Rx):M0)+Math.abs(T)});
+    reps.forEach(dx=>{ const a=Math.max(0,Math.min(m.L,q.a+dx)); if(P) out.P.push({a,P}); if(M0) out.M.push({a,M:M0}); if(T) out.T.push({a,T}); if(H) out.H.push({a,P:H}); if(oop.Hz) out.H.push({a,P:oop.Hz}); if(oop.My) out.MY.push({a,M:oop.My}); });
     out.N+=N*reps.length; });
   /* น้ำหนักตัวเอง + น้ำหนักบรรทุกเดิม */
   const sw=isSt(m)?((secOf(m)||{}).w||0)/100:0;   // kg/cm ของหน้าตัดเหล็ก
@@ -187,6 +229,9 @@ function memLoads(R,m,an,c,cfg){
   else if(m.type==='slab'){ out.wpa=(GC*m.h)*gD+((+m.wD||0)*gD+(+m.wL||0)*gL)/1e4; }   // kg/cm² ต่อพื้นที่
   else if(m.type==='col'){ out.N+=GC*m.b*m.h*m.L*gD+(+m.wD||0)*gD+(+m.wL||0)*gL; }
   else { out.Nsw=GC*m.h*m.L*gD; }   // ผนัง: kg ต่อความกว้าง 1 cm
+  /* v2.15.3 น้ำหนักบรรทุกเพิ่ม (แรงจุด D/L): คาน = แรงตั้งฉากที่ระยะ a · เสา = แรงอัดเพิ่ม */
+  (m.xP||[]).forEach(q=>{ const Pu=(+q.D||0)*gD+(+q.L||0)*gL; if(!Pu) return; const a=Math.max(0,Math.min(m.L,+q.a||0)); out.xp.push({a,D:+q.D||0,L:+q.L||0,Pu});
+    if(BT==='beam') out.P.push({a,P:Pu}); else if(BT==='col') out.N+=Pu; });
   out.gD=gD; out.gL=gL; return out;
 }
 /* ---------- ความกว้างประสิทธิผล (พื้น/ผนัง รับแรงเฉพาะจุด) ---------- */
@@ -202,16 +247,20 @@ const gRatio=st=>Math.max(0,...st.filter(x=>!x.cmp).map(x=>isFinite(x.r)?x.r:99)
 const sqf=fc=>sq(fc);
 const kOf=c=>c==='CT'?2.0:1.0;
 const hminCoef=fy=>(0.4+fy*MPA/700);
-function sample(m,ld){ const xs=[]; for(let i=0;i<=48;i++) xs.push(m.L*i/48); [...(ld.P||[]),...(ld.M||[])].forEach(q=>{ xs.push(Math.max(0,q.a-1e-6),Math.min(m.L,q.a+1e-6)); }); return xs.sort((a,b)=>a-b); }
+function sample(m,ld){ const xs=[]; for(let i=0;i<=48;i++) xs.push(m.L*i/48); const I=impFns(m); if(I) I.xs.forEach(z=>xs.push(Math.max(0,Math.min(m.L,z)))); [...(ld.P||[]),...(ld.M||[])].forEach(q=>{ xs.push(Math.max(0,q.a-1e-6),Math.min(m.L,q.a+1e-6)); }); return xs.sort((a,b)=>a-b); }
 /* ---------- ตรวจชิ้นส่วน ---------- */
 function analyzeAll(R,m,cfg,an){
   const cs=[]; combos(cfg).forEach(c=>{ const ld=memLoads(R,m,an,c,cfg); if(!ld) return; cs.push({c,ld}); }); return cs;
 }
 function envelope(m,cs,getLd){
   let Mp={v:0},Mn={v:0},Vm={v:0},Tm={v:0},Hm={v:0}; const diag=[];
-  cs.forEach(x=>{ const ld=getLd(x), sol=solve(m.L,m.cond,ld), lat=x.ld.H.length?solve(m.L,m.cond,{P:x.ld.H}):null, tor=x.ld.T.length?torsion(m.L,m.cond,x.ld.T):null;
-    x.sol=sol; x.lat=lat; x.tor=tor; const xs=sample(m,ld); const dg={c:x.c,pts:[]};
-    xs.forEach(z=>{ const M=sol.M(z), V=Math.abs(sol.V(Math.min(m.L-1e-6,Math.max(1e-6,z)))), T=tor?Math.abs(tor(z)):0, H=lat?Math.abs(lat.M(z)):0; dg.pts.push([z,M]);
+  const I=impFns(m);
+  cs.forEach(x=>{ const ld=getLd(x), s0=solve(m.L,m.cond,ld), MY=x.ld.MY||[], l0=(x.ld.H.length||MY.length)?solve(m.L,m.cond,{P:x.ld.H,M:MY}):null, t0=x.ld.T.length?torsion(m.L,m.cond,x.ld.T):null;
+    /* v2.15.3 รวมแรงภายในที่นำเข้าจากผลวิเคราะห์ (superposition) */
+    const sol=I?Object.assign({},s0,{M:z=>s0.M(z)+I.Mz(z),V:z=>s0.V(z)+I.V(z)}):s0, lat=I&&I.mx.My>1e-9?{M:z=>(l0?l0.M(z):0)+I.My(z)}:l0, tor=I&&I.mx.T>1e-9?(z=>(t0?t0(z):0)+I.T(z)):t0;
+    if(I&&!x.ld._imp){ x.ld._imp=1; if(baseT(m)==='col') x.ld.N=(+x.ld.N||0)+I.Nmax; }
+    x.sol=sol; x.lat=lat; x.tor=tor; x.s0=s0; const xs=sample(m,ld); const dg={c:x.c,pts:[],lat:[],tor:[]};
+    xs.forEach(z=>{ const M=sol.M(z), V=Math.abs(sol.V(Math.min(m.L-1e-6,Math.max(1e-6,z)))), T=tor?Math.abs(tor(z)):0, H=lat?Math.abs(lat.M(z)):0; dg.pts.push([z,M]); if(lat) dg.lat.push([z,lat.M(z)]); if(tor) dg.tor.push([z,tor(z)]);
       if(M>Mp.v) Mp={v:M,x:z,c:x.c,H,T}; if(M<Mn.v) Mn={v:M,x:z,c:x.c,H,T}; if(V>Vm.v) Vm={v:V,x:z,c:x.c,T}; if(T>Tm.v) Tm={v:T,x:z,c:x.c,V}; if(H>Hm.v) Hm={v:H,x:z,c:x.c}; });
     diag.push(dg); });
   return {Mp,Mn,Vm,Tm,Hm,diag};
@@ -257,9 +306,9 @@ function beamCheck(R,m,cs){
     `V<sub>u</sub> = <b>${f0(Vu)}</b> kg · d = ${f1(d)} cm · ${withAv?`A<sub>v</sub> ≥ A<sub>v,min</sub> → V<sub>c</sub> = 0.17λ√f'c b d = ${f2(vc.vcA)} × ${b} × ${f1(d)}`:`A<sub>v</sub> < A<sub>v,min</sub> → V<sub>c</sub> = 0.66λ<sub>s</sub>λ(ρ<sub>w</sub>)<sup>1/3</sup>√f'c b d = ${f2(vc.vcB)} × ${b} × ${f1(d)}`} = ${f0(Vc)} kg (≤ 0.42√f'c b d)<br>V<sub>s</sub> = A<sub>v</sub>f<sub>yt</sub>d/s = ${f3(Av)} × ${fyt} × ${f1(d)} / ${s} = ${f0(Vs)} kg (≤ 0.66√f'c b d) → φV<sub>n</sub> = ${P.v} × (${f0(Vc)} + ${f0(Vs)}) = <b>${f0(phV)}</b> kg → V<sub>u</sub>/φV<sub>n</sub> = <b>${f3(Vu/phV)}</b>${torOn?` · เหล็กปลอกที่ต้องการรวมบิด (A<sub>v</sub>/s + 2A<sub>t</sub>/s) = ${f3(AvS)} + 2 × ${f3(AtS)} = ${f3(need)} cm²/cm เทียบ ${f3(prov)} cm²/cm`:''} → อัตราส่วน <b>${f3(vr)}</b>`,
     `V<sub>u</sub> ${f0(Vu)} / φV<sub>n</sub> ${f0(phV)} kg`,vr<=1+1e-9,vr));
   if(Tu>1e-6){ const lim=Math.sqrt(Math.pow(Vu/(b*d),2)+Math.pow(Tu*ph/(1.7*Aoh*Aoh),2)), cap=P.v*(Vc/(b*d)+0.66*KS*sqf(fc)), tr=torOn?lim/cap:Tu/(P.v*Tth);
-    const Al=AtS*ph*fyt/fy, AlMin=torOn?Math.max(0,0.42*KS*sqf(fc)*Acp/fy-Math.max(AtS,0.175/MPA*b/fyt)*ph*fyt/fy):0, Ast=pts.reduce((a,q)=>a+q.A,0), used=(fP?asReq(fP.Mu,b,fP.dd,fc,fy,P.f):0)+(fN?asReq(fN.Mu,b,fN.dd,fc,fy,P.f):0), avail=Math.max(0,Ast-used), lr=torOn?Math.max(Al,AlMin)/Math.max(avail,1e-9):0;
+    const Al=AtS*ph*fyt/fy, AlMin=torOn?Math.max(0,0.42*KS*sqf(fc)*Acp/fy-Math.max(AtS,0.175/MPA*b/fyt)*ph*fyt/fy):0, Ast=pts.reduce((a,q)=>a+q.A,0), used=(fP?asReq(fP.Mu,b,fP.dd,fc,fy,P.f):0)+(fN?asReq(fN.Mu,b,fN.dd,fc,fy,P.f):0), avail=Math.max(0,Ast-used), lr=torOn?(used+Math.max(Al,AlMin))/Math.max(Ast,1e-9):0;   // v2.15.3 รวมเหล็กยืนที่ต้องใช้ (ดัด + บิด) เทียบที่ใส่จริง — เดิมหารด้วยเหล็กเหลือ 0 → อัตราส่วนล้น
     st.push(stp(`แรงบิด (ACI 318-25 22.7.4 เกณฑ์ · 22.7.6 เหล็ก · 22.7.7 ขนาดหน้าตัด) — ${env.Tm.c?esc(env.Tm.c.name):'-'}`,
-      `T<sub>u</sub> = <b>${fm(Tu)}</b> kg-m · A<sub>cp</sub> = ${f0(Acp)} cm² · p<sub>cp</sub> = ${f0(pcp)} cm · T<sub>th</sub> = 0.083λ√f'c A<sub>cp</sub>²/p<sub>cp</sub> = ${fm(Tth)} kg-m · φT<sub>th</sub> = ${fm(P.v*Tth)} kg-m → ${torOn?'<b>ต้องออกแบบเหล็กรับบิด</b>':'น้อยกว่าเกณฑ์ ไม่ต้องคิดผลบิด ✔'}${torOn?`<br>A<sub>oh</sub> = ${f1(x1)} × ${f1(y1)} = ${f0(Aoh)} cm² · p<sub>h</sub> = ${f1(ph)} cm · A<sub>o</sub> = 0.85A<sub>oh</sub> = ${f0(Ao)} cm² · θ = 45°<br>A<sub>t</sub>/s = T<sub>u</sub>/(φ 2A<sub>o</sub> f<sub>yt</sub>) = ${f0(Tu)}/(${P.v} × 2 × ${f0(Ao)} × ${fyt}) = ${f3(AtS)} cm²/cm · A<sub>ℓ</sub> = (A<sub>t</sub>/s)p<sub>h</sub>f<sub>yt</sub>/f<sub>y</sub> = ${f2(Al)} cm² (≥ A<sub>ℓ,min</sub> ${f2(AlMin)}) · เหล็กยืนเหลือหลังรับดัด ${f2(avail)} cm² → ${f3(lr)}<br>ขนาดหน้าตัด √[(V<sub>u</sub>/bd)² + (T<sub>u</sub>p<sub>h</sub>/1.7A<sub>oh</sub>²)²] = ${f2(lim)} ksc ≤ φ(V<sub>c</sub>/bd + 0.66√f'c) = ${f2(cap)} ksc → ${f3(lim/cap)}`:''} → อัตราส่วน <b>${f3(Math.max(tr,lr))}</b>`,
+      `T<sub>u</sub> = <b>${fm(Tu)}</b> kg-m · A<sub>cp</sub> = ${f0(Acp)} cm² · p<sub>cp</sub> = ${f0(pcp)} cm · T<sub>th</sub> = 0.083λ√f'c A<sub>cp</sub>²/p<sub>cp</sub> = ${fm(Tth)} kg-m · φT<sub>th</sub> = ${fm(P.v*Tth)} kg-m → ${torOn?'<b>ต้องออกแบบเหล็กรับบิด</b>':'น้อยกว่าเกณฑ์ ไม่ต้องคิดผลบิด ✔'}${torOn?`<br>A<sub>oh</sub> = ${f1(x1)} × ${f1(y1)} = ${f0(Aoh)} cm² · p<sub>h</sub> = ${f1(ph)} cm · A<sub>o</sub> = 0.85A<sub>oh</sub> = ${f0(Ao)} cm² · θ = 45°<br>A<sub>t</sub>/s = T<sub>u</sub>/(φ 2A<sub>o</sub> f<sub>yt</sub>) = ${f0(Tu)}/(${P.v} × 2 × ${f0(Ao)} × ${fyt}) = ${f3(AtS)} cm²/cm · A<sub>ℓ</sub> = (A<sub>t</sub>/s)p<sub>h</sub>f<sub>yt</sub>/f<sub>y</sub> = ${f2(Al)} cm² (≥ A<sub>ℓ,min</sub> ${f2(AlMin)}) · เหล็กยืนที่ต้องใช้รวม A<sub>s,ดัด</sub> + A<sub>ℓ</sub> = ${f2(used)} + ${f2(Math.max(Al,AlMin))} = ${f2(used+Math.max(Al,AlMin))} cm² เทียบที่ใส่ ΣA<sub>s</sub> = ${f2(Ast)} cm² → ${f3(lr)}<br>ขนาดหน้าตัด √[(V<sub>u</sub>/bd)² + (T<sub>u</sub>p<sub>h</sub>/1.7A<sub>oh</sub>²)²] = ${f2(lim)} ksc ≤ φ(V<sub>c</sub>/bd + 0.66√f'c) = ${f2(cap)} ksc → ${f3(lim/cap)}`:''} → อัตราส่วน <b>${f3(Math.max(tr,lr))}</b>`,
       `T<sub>u</sub> ${fm(Tu)} kg-m ${torOn?'ออกแบบเหล็กรับบิด':'< φT<sub>th</sub> '+fm(P.v*Tth)}`,Math.max(tr,lr)<=1+1e-9,Math.max(tr,lr))); }
   /* เหล็กปลอก */
   const vsHi=Vs>0.33*KS*sqf(fc)*b*d, smax=Math.min(vsHi?d/4:d/2,vsHi?30:60,torOn?Math.min(ph/8,30):1e9), sOk=s<=smax+1e-9, avOk=Av>=AvMin-1e-9||Vu<=0.5*P.v*Vc;
@@ -346,17 +395,28 @@ function colCheck(R,m,cs){
   st.push(stp('เหล็กยืน ρ<sub>g</sub> (ACI 318-25 10.6.1.1 : 0.01 ≤ ρ<sub>g</sub> ≤ 0.08)',`A<sub>st</sub> = ${pts.length} เส้น = ${f2(Ast)} cm² · A<sub>g</sub> = ${b} × ${h} = ${f0(Ag)} cm² → ρ<sub>g</sub> = <b>${(rho*100).toFixed(2)}%</b> ${rOk?'✔':'✘'}`,`ρ<sub>g</sub> ${(rho*100).toFixed(2)}%`,rOk,rOk?rho/0.08:Math.max(0.01/rho,rho/0.08),1));
   const env=envelope(m,cs,x=>({P:x.ld.P,M:x.ld.M,w:0}));
   const cvP=secCurve(R,m,1), cvN=secCurve(R,m,-1), Ec=15100*sq(fc), Ig=b*h*h*h/12, EI=0.4*Ec*Ig/1.6, k=kOf(m.cond), r=0.3*h, klr=k*m.L/r, Pc=Math.PI*Math.PI*EI/Math.pow(k*m.L,2), lim=m.cond==='CT'?22:34;
-  let gov=null;
-  cs.forEach(x=>{ const sol=x.sol, Nu=x.ld.N, dl=klr<=lim?1:(Nu>=0.75*Pc?Infinity:Math.max(1,1/(1-Math.max(0,Nu)/(0.75*Pc))));
+  let gov=null; const biax=cs.some(x=>x.lat), cvY1=biax?secCurve(R,m,1,true):null, cvY2=biax?secCurve(R,m,-1,true):null;
+  const Igy=h*b*b*b/12, EIy=0.4*Ec*Igy/1.6, klry=k*m.L/(0.3*b), Pcy=Math.PI*Math.PI*EIy/Math.pow(k*m.L,2);
+  cs.forEach(x=>{ const sol=x.sol, Nu=x.ld.N, dl=klr<=lim?1:(Nu>=0.75*Pc?Infinity:Math.max(1,1/(1-Math.max(0,Nu)/(0.75*Pc)))), dly=klry<=lim?1:(Nu>=0.75*Pcy?Infinity:Math.max(1,1/(1-Math.max(0,Nu)/(0.75*Pcy))));
     sample(m,{P:x.ld.P,M:x.ld.M}).forEach(z=>{ const M=sol.M(z), Mmin=Math.max(0,Nu)*(1.5+0.03*h), Mu=Math.max(Math.abs(M),Mmin)*dl, rr=pmRatio(M>=0?cvN:cvP,Nu,Mu);
-      if(!gov||rr.r>gov.rr.r) gov={x,z,M,Mu,Nu,dl,rr,Mmin}; }); });
+      const My=x.lat?x.lat.M(z):0, Muy=Math.abs(My)*dly; let ry=null, rb=rr.r, how='';
+      if(Muy>1e-6){ ry=pmRatio(My>=0?cvY2:cvY1,Nu,Muy); const P0=P.c*cvP.P0;
+        if(Nu>=0.1*fc*Ag&&rr.phiPn>0&&ry.phiPn>0){ const Pni=1/(1/rr.phiPn+1/ry.phiPn-1/P0); rb=Nu/Pni; how=`Bresler (P<sub>u</sub> ≥ 0.1f'cA<sub>g</sub>): 1/φP<sub>ni</sub> = 1/φP<sub>nx</sub> + 1/φP<sub>ny</sub> − 1/φP<sub>o</sub> = 1/${f0(rr.phiPn)} + 1/${f0(ry.phiPn)} − 1/${f0(P0)} → φP<sub>ni</sub> = <b>${f0(Pni)}</b> kg → P<sub>u</sub>/φP<sub>ni</sub> = ${f0(Nu)}/${f0(Pni)} = <b>${f3(rb)}</b>`; }
+        else { rb=rr.r+ry.r; how=`แรงอัดน้อย (P<sub>u</sub> < 0.1f'cA<sub>g</sub> = ${f0(0.1*fc*Ag)} kg) → M<sub>ux</sub>/φM<sub>nx</sub> + M<sub>uy</sub>/φM<sub>ny</sub> = ${f3(rr.r)} + ${f3(ry.r)} = <b>${f3(rb)}</b>`; } }
+      if(!gov||rb>gov.rb) gov={x,z,M,Mu,Nu,dl,rr,Mmin,My,Muy,dly,ry,rb,how}; }); });
   st.push(stp(`ความชะลูด (ACI 318-25 6.2.5 · 6.6.4 · k = ${k})`,`kℓ<sub>u</sub>/r = ${k} × ${f0(m.L)} / (0.3 × ${h}) = <b>${f1(klr)}</b> ${klr<=lim?`≤ ${lim} → ไม่ต้องขยายโมเมนต์`:`> ${lim} → EI = 0.4E<sub>c</sub>I<sub>g</sub>/(1 + β<sub>dns</sub>) = ${(EI/1e9).toFixed(3)}×10⁹ kg-cm² · P<sub>c</sub> = π²EI/(kℓ<sub>u</sub>)² = <b>${f0(Pc)}</b> kg · δ = C<sub>m</sub>/(1 − P<sub>u</sub>/0.75P<sub>c</sub>) (C<sub>m</sub> = 1.0) = <b>${gov&&isFinite(gov.dl)?f3(gov.dl):'∞'}</b>`}`,klr<=lim?'ไม่ชะลูด':`δ = ${gov&&isFinite(gov.dl)?f3(gov.dl):'∞'}`,gov?isFinite(gov.dl)&&klr<=100:true,gov&&isFinite(gov.dl)?0:Infinity));
   if(gov){ const g=gov, ok=g.rr.r<=1+1e-9;
-    st.push(stp(`แรงอัดร่วมดัด P–M (ACI 318-25 22.4 · strain compatibility 22.2) — ${esc(g.x.c.name)}`,`P<sub>u</sub> = <b>${f0(g.Nu)}</b> kg (จุดยึด + น้ำหนักเสา + น้ำหนักจากชั้นบน) · M<sub>u</sub> = max(|M|, M<sub>min</sub>) × δ = max(${fm(Math.abs(g.M))}, ${fm(g.Mmin)}) × ${isFinite(g.dl)?f3(g.dl):'∞'} = <b>${fm(g.Mu)}</b> kg-m ที่ระดับ ${f0(g.z)} cm · M<sub>min</sub> = P<sub>u</sub>(1.5 + 0.03h) (6.6.4.5.4)<br>φP<sub>n,max</sub> = 0.80φ[0.85f'c(A<sub>g</sub> − A<sub>st</sub>) + f<sub>y</sub>A<sub>st</sub>] = 0.80 × ${P.c} × [0.85 × ${fc} × (${f0(Ag)} − ${f2(Ast)}) + ${fy} × ${f2(Ast)}] = <b>${f0(cvP.cap)}</b> kg (22.4.2.1)<br>ตามแนว e = M<sub>u</sub>/P<sub>u</sub>: φP<sub>n</sub> = ${f0(g.rr.phiPn)} kg · φM<sub>n</sub> = <b>${fm(g.rr.phiMn)}</b> kg-m (φ = ${f3(g.rr.phi)}) → <b>${f3(g.rr.r)}</b>`,`P<sub>u</sub> ${f0(g.Nu)} kg · M<sub>u</sub> ${fm(g.Mu)} / φM<sub>n</sub> ${fm(g.rr.phiMn)} kg-m`,ok,g.rr.r)); }
+    st.push(stp(`แรงอัดร่วมดัด P–M (ACI 318-25 22.4 · strain compatibility 22.2) — ${esc(g.x.c.name)}`,`P<sub>u</sub> = <b>${f0(g.Nu)}</b> kg (จุดยึด + น้ำหนักเสา + น้ำหนักจากชั้นบน) · M<sub>u</sub> = max(|M|, M<sub>min</sub>) × δ = max(${fm(Math.abs(g.M))}, ${fm(g.Mmin)}) × ${isFinite(g.dl)?f3(g.dl):'∞'} = <b>${fm(g.Mu)}</b> kg-m ที่ระดับ ${f0(g.z)} cm · M<sub>min</sub> = P<sub>u</sub>(1.5 + 0.03h) (6.6.4.5.4)<br>φP<sub>n,max</sub> = 0.80φ[0.85f'c(A<sub>g</sub> − A<sub>st</sub>) + f<sub>y</sub>A<sub>st</sub>] = 0.80 × ${P.c} × [0.85 × ${fc} × (${f0(Ag)} − ${f2(Ast)}) + ${fy} × ${f2(Ast)}] = <b>${f0(cvP.cap)}</b> kg (22.4.2.1)<br>ตามแนว e = M<sub>u</sub>/P<sub>u</sub>: φP<sub>n</sub> = ${f0(g.rr.phiPn)} kg · φM<sub>n</sub> = <b>${fm(g.rr.phiMn)}</b> kg-m (φ = ${f3(g.rr.phi)}) → <b>${f3(g.rr.r)}</b>${g.ry?`<br><b>ดัด 2 แกน</b> (แรงนอกระนาบ H<sub>z</sub> / เยื้องศูนย์ e<sub>z</sub> / M<sub>y</sub> จากผลวิเคราะห์): kℓ<sub>u</sub>/r<sub>y</sub> = ${k} × ${f0(m.L)}/(0.3 × ${b}) = ${f1(klry)} → δ<sub>y</sub> = ${isFinite(g.dly)?f3(g.dly):'∞'} · M<sub>uy</sub> = |${fm(g.My)}| × ${isFinite(g.dly)?f3(g.dly):'∞'} = <b>${fm(g.Muy)}</b> kg-m · แกนรอง (ความลึก b = ${b} cm): φP<sub>ny</sub> = ${f0(g.ry.phiPn)} kg · φM<sub>ny</sub> = ${fm(g.ry.phiMn)} kg-m → ${f3(g.ry.r)}<br>${g.how} (ACI 318-25 R22.4 · วิธี Bresler)`:''}`,`P<sub>u</sub> ${f0(g.Nu)} kg · M<sub>u</sub> ${fm(g.Mu)}${g.ry?' + M<sub>uy</sub> '+fm(g.Muy):''} kg-m → ${f3(g.rb)}`,g.rb<=1+1e-9,g.rb)); }
   let Vu=0,Nu=0; cs.forEach(x=>{ sample(m,{P:x.ld.P,M:x.ld.M}).forEach(z=>{ const v=Math.abs(x.sol.V(Math.min(m.L-1e-6,Math.max(1e-6,z)))); if(v>Vu){ Vu=v; Nu=x.ld.N; } }); });
   const d=Math.max(cvP.dmax,0.8*h), vc=shearVc(R,b,d,0,Math.max(0,Nu),Ag,true), Av=m.st.legs*barA(m.st.db), s=m.st.s, Vs=Math.min(Av*fyt*d/s,0.66*KS*sqf(fc)*b*d), phV=P.v*(vc.Vc+Vs), vr=Vu/phV;
   st.push(stp('แรงเฉือนเสา (ACI 318-25 22.5.6.1 · 22.5.8.5)',`V<sub>u</sub> = <b>${f0(Vu)}</b> kg · d = ${f1(d)} cm · V<sub>c</sub> = [0.17λ√f'c + N<sub>u</sub>/(6A<sub>g</sub>)] b d = ${f2(vc.vcA)} × ${b} × ${f1(d)} = ${f0(vc.Vc)} kg · V<sub>s</sub> = ${f3(Av)} × ${fyt} × ${f1(d)} / ${s} = ${f0(Vs)} kg → φV<sub>n</sub> = <b>${f0(phV)}</b> kg → <b>${f3(vr)}</b>`,`V<sub>u</sub> ${f0(Vu)} / φV<sub>n</sub> ${f0(phV)} kg`,vr<=1+1e-9,vr));
-  const dbl=Math.max(...m.bars.map(L=>L.db||0)), smax=Math.min(16*dbl,48*m.st.db,Math.min(b,h)), sOk=s<=smax+1e-9;
+  /* v2.15.3 แรงบิดในเสา (ACI 318-25 22.7.4.1(b) มีแรงอัด · 22.7.6 · 22.7.7) */
+  const Tu=env.Tm.v; let torOn=false;
+  if(Tu>1e-6){ const NuT=Math.max(0,Nu), Acp=b*h, pcp=2*(b+h), lam=KS*sqf(fc), Tth=0.083*lam*Acp*Acp/pcp*Math.sqrt(1+NuT/(0.33*Ag*lam)); torOn=Tu>P.v*Tth;
+    const c1=m.cov+m.st.db/2, x1=b-2*c1, y1=h-2*c1, Aoh=x1*y1, ph=2*(x1+y1), Ao=0.85*Aoh, AtS=torOn?Tu/(P.v*2*Ao*fyt):0, AvS=Math.max(0,(Vu/P.v-vc.Vc))/(fyt*d), need=AvS+2*AtS, prov=Av/s;
+    const lim2=Math.sqrt(Math.pow(Vu/(b*d),2)+Math.pow(Tu*ph/(1.7*Aoh*Aoh),2)), cap=P.v*(vc.Vc/(b*d)+0.66*KS*sqf(fc)), Al=AtS*ph*fyt/fy, tr=torOn?Math.max(lim2/cap,need/Math.max(prov,1e-9)):Tu/(P.v*Tth);
+    st.push(stp(`แรงบิดเสา (ACI 318-25 22.7.4.1 · 22.7.6 · 22.7.7) — ${env.Tm.c?esc(env.Tm.c.name):'-'}`,`T<sub>u</sub> = <b>${fm(Tu)}</b> kg-m (จาก H<sub>z</sub> × h/2 ที่จุดต่อ${impFns(m)?' + ผลวิเคราะห์':''}) · A<sub>cp</sub> = ${f0(Acp)} cm² · p<sub>cp</sub> = ${f0(pcp)} cm · N<sub>u</sub> = ${f0(NuT)} kg<br>T<sub>th</sub> = 0.083λ√f'c (A<sub>cp</sub>²/p<sub>cp</sub>) √(1 + N<sub>u</sub>/(0.33A<sub>g</sub>λ√f'c)) = 0.083 × ${f2(lam)} × ${f0(Acp*Acp/pcp)} × √(1 + ${f0(NuT)}/(0.33 × ${f0(Ag)} × ${f2(lam)})) = ${fm(Tth)} kg-m · φT<sub>th</sub> = ${fm(P.v*Tth)} kg-m → ${torOn?'<b>ต้องออกแบบเหล็กรับบิด</b>':'น้อยกว่าเกณฑ์ ✔'}${torOn?`<br>A<sub>oh</sub> = ${f1(x1)} × ${f1(y1)} = ${f0(Aoh)} cm² · A<sub>o</sub> = 0.85A<sub>oh</sub> = ${f0(Ao)} cm² · p<sub>h</sub> = ${f1(ph)} cm · A<sub>t</sub>/s = T<sub>u</sub>/(φ2A<sub>o</sub>f<sub>yt</sub>) = ${f0(Tu)}/(${P.v} × 2 × ${f0(Ao)} × ${fyt}) = ${f3(AtS)} cm²/cm<br>ปลอกที่ต้องการ A<sub>v</sub>/s + 2A<sub>t</sub>/s = ${f3(AvS)} + 2 × ${f3(AtS)} = ${f3(need)} เทียบที่ใส่ ${f3(prov)} cm²/cm · A<sub>ℓ</sub> = (A<sub>t</sub>/s)p<sub>h</sub>f<sub>yt</sub>/f<sub>y</sub> = ${f2(Al)} cm² (เหล็กยืนเพิ่มกระจายรอบหน้าตัด)<br>ขนาดหน้าตัด √[(V<sub>u</sub>/bd)² + (T<sub>u</sub>p<sub>h</sub>/1.7A<sub>oh</sub>²)²] = ${f2(lim2)} ≤ φ(V<sub>c</sub>/bd + 0.66√f'c) = ${f2(cap)} ksc`:''} → อัตราส่วน <b>${f3(tr)}</b>`,`T<sub>u</sub> ${fm(Tu)} kg-m → ${f3(tr)}`,tr<=1+1e-9,tr)); }
+  const dbl=Math.max(...m.bars.map(L=>L.db||0)), smax=Math.min(16*dbl,48*m.st.db,Math.min(b,h),torOn?Math.min(2*(b+h-4*m.cov)/8,30):1e9), sOk=s<=smax+1e-9;
   st.push(stp('เหล็กปลอกเสา (ACI 318-25 25.7.2.1)',`${bn(m.st.db)} @ ${s} cm · s ≤ min(16d<sub>b</sub>, 48d<sub>t</sub>, b<sub>min</sub>) = min(${f1(16*dbl)}, ${f1(48*m.st.db)}, ${Math.min(b,h)}) = <b>${f1(smax)}</b> cm ${sOk?'✔':'✘'}`,`${bn(m.st.db)}@${s} ≤ ${f1(smax)}`,sOk,s/smax,1));
   const mn=Math.min(b,h)>=20; st.push(stp('ขนาดเสาขั้นต่ำ (วสท. / แนวปฏิบัติ ≥ 20 cm)',`มิติเล็กสุด ${Math.min(b,h)} cm ${mn?'≥ 20 ✔':'< 20 ✘'}`,`b<sub>min</sub> ${Math.min(b,h)} cm`,mn,20/Math.min(b,h),1));
   spacingSteps(m,st);
@@ -374,21 +434,38 @@ function steelCheck(R,m,cs,cfg){
   (o.steps||[]).forEach(x=>st.push(stp(x.t+' (AISC 360-22 LRFD)',x.h,plain(x.t),x.ok!==false,0,1)));
   (o.ratios||[]).forEach(r=>st.push(stp(`อัตราส่วน ${r[0]} (AISC 360-22)`,`${esc(r[0])} = <b>${f3(r[1])}</b> ${r[1]<=1?'≤ 1.0 ✔':'> 1.0 ✘'}`,esc(r[0]),r[1]<=1+1e-9,r[1])));
   /* ดัดแกนอ่อน + บิด (คานรับแรงตั้งฉาก / แรงบิดจากจุดยึด) */
-  if(!col&&(env.Hm.v>1e-6||env.Tm.v>1e-6)&&o.phiMn){
+  if((env.Hm.v>1e-6||env.Tm.v>1e-6)&&o.phiMn){
     const Fy=mt.Fy, bf=s.bf||s.width, Sy=s.Iy/(bf/2), Zy=s.Zy||Sy, phiMny=0.9*Math.min(Fy*Zy,1.6*Fy*Sy), closed=s.type==='RHS';
     const ho=s.ho||s.d, tf=s.tf||s.t||1, phiMf=0.9*Fy*tf*bf*bf/4, Ct=closed?2*(s.d-s.t)*(s.d-s.t)*s.t-4.5*(4-Math.PI)*Math.pow(s.t,3):0, phiTn=closed?0.9*0.6*Fy*Ct:0;
-    let best={r:0};
-    cs.forEach(x=>{ const fl=!closed&&x.ld.T.length?solve(m.L,m.cond,{P:x.ld.T.map(q=>({a:q.a,P:q.T/ho}))}):null;
-      sample(m,{P:x.ld.P,M:x.ld.M}).forEach(z=>{ const Mux=Math.abs(x.sol.M(z)), Muy=x.lat?Math.abs(x.lat.M(z)):0, Mf=fl?Math.abs(fl.M(z)):0, Tu=x.tor?Math.abs(x.tor(z)):0;
-        const Vz=closed&&o.phiVn?Math.abs(x.sol.V(Math.min(m.L-1e-6,Math.max(1e-6,z)))):0, r=Mux/o.phiMn+Muy/phiMny+(closed?Math.pow(Vz/Math.max(o.phiVn||1e9,1e-9)+Tu/Math.max(phiTn,1e-9),2):Mf/phiMf); if(r>best.r) best={r,z,c:x.c,Mux,Muy,Mf,Tu,Vz}; }); });
-    st.push(stp(`ดัด 2 แกน + บิด (AISC 360-22 H1-1b · ${closed?'H3-6 หน้าตัดปิด':'Design Guide 9 แบบปีกรับแรงดัดข้าง'})${best.c?' — '+esc(best.c.name):''}`,
-      `ที่ x = ${f0(best.z)} cm : M<sub>ux</sub> = ${fm(best.Mux)} kg-m · M<sub>uy</sub> = ${fm(best.Muy)} kg-m · φM<sub>ny</sub> = 0.90·min(F<sub>y</sub>Z<sub>y</sub>, 1.6F<sub>y</sub>S<sub>y</sub>) = ${fm(phiMny)} kg-m`+
+    let best={r:0}; const Iy=s.Iy||1, Pe1y=Math.PI*Math.PI*ES*Iy/Math.pow(K*m.L,2);
+    const I=impFns(m), Ti=[]; if(I&&I.mx.T>1e-9){ const xs=I.xs; for(let i=1;i<xs.length;i++){ const dT=I.T(xs[i-1])-I.T(xs[i]); if(Math.abs(dT)>1e-9) Ti.push({a:(xs[i-1]+xs[i])/2,T:dT}); } }
+    cs.forEach(x=>{ const Tq=x.ld.T.concat(Ti), fl=!closed&&Tq.length?solve(m.L,m.cond,{P:Tq.map(q=>({a:q.a,P:q.T/ho}))}):null, Pr=col?Math.max(0,+x.ld.N||0):0, Pc=col&&o.phiPc?o.phiPc:0, B1y=col?(Pr>=Pe1y?Infinity:1/(1-Pr/Pe1y)):1;
+      sample(m,{P:x.ld.P,M:x.ld.M}).forEach(z=>{ const Mux=Math.abs(x.sol.M(z)), Muy=(x.lat?Math.abs(x.lat.M(z)):0)*B1y, Tu=x.tor?Math.abs(x.tor(z)):0, Mfz=fl?Math.abs(fl.M(z)):0, Hf=fl?Tq.map(q=>({a:q.a,T:q.T,H:q.T/ho})):[], Vz=closed&&o.phiVn?Math.abs(x.sol.V(Math.min(m.L-1e-6,Math.max(1e-6,z)))):0;
+        const pr=Pc>0?Pr/Pc:0, mm=Mux/o.phiMn+Muy/phiMny, h1=pr>=0.2?pr+8/9*mm:pr/2+mm, tq=closed?(Tu>0.2*phiTn?Math.pow(Vz/Math.max(o.phiVn||1e9,1e-9)+Tu/Math.max(phiTn,1e-9),2):0):Mfz/phiMf, r=h1+tq;
+        if(r>best.r) best={r,z,c:x.c,Mux,Muy,Mf:Mfz,Tu,Vz,Pr,Pc,pr,h1,tq,B1y,Hf}; }); });
+    st.push(stp(`${col?'แรงอัด + ':''}ดัด 2 แกน + บิด (AISC 360-22 ${col?'H1-1a/b · ':'H1-1b · '}${closed?'H3-6 หน้าตัดปิด':'Design Guide 9 แบบปีกรับแรงดัดข้าง'})${best.c?' — '+esc(best.c.name):''}`,
+      `ที่ x = ${f0(best.z)} cm : M<sub>ux</sub> = ${fm(best.Mux)} kg-m · M<sub>uy</sub> = ${fm(best.Muy)} kg-m${col?` (รวม B<sub>1y</sub> = 1/(1 − P<sub>r</sub>/P<sub>e1y</sub>) = 1/(1 − ${f0(best.Pr)}/${f0(Pe1y)}) = ${isFinite(best.B1y)?f3(best.B1y):'∞'} · P<sub>e1y</sub> = π²EI<sub>y</sub>/(KL)² · C<sub>m</sub> = 1.0)`:''} · φM<sub>ny</sub> = 0.90·min(F<sub>y</sub>Z<sub>y</sub>, 1.6F<sub>y</sub>S<sub>y</sub>) = ${fm(phiMny)} kg-m`+
+      (col?`<br>P<sub>r</sub> = ${f0(best.Pr)} kg · φP<sub>c</sub> = ${f0(best.Pc)} kg → P<sub>r</sub>/P<sub>c</sub> = ${f3(best.pr)} ${best.pr>=0.2?'≥ 0.2 → H1-1a: P<sub>r</sub>/P<sub>c</sub> + 8/9(M<sub>rx</sub>/M<sub>cx</sub> + M<sub>ry</sub>/M<sub>cy</sub>)':'< 0.2 → H1-1b: P<sub>r</sub>/2P<sub>c</sub> + (M<sub>rx</sub>/M<sub>cx</sub> + M<sub>ry</sub>/M<sub>cy</sub>)'} = <b>${f3(best.h1)}</b>`:`<br>H1-1b: M<sub>ux</sub>/φM<sub>nx</sub> + M<sub>uy</sub>/φM<sub>ny</sub> = ${fm(best.Mux)}/${fm(o.phiMn)} + ${fm(best.Muy)}/${fm(phiMny)} = <b>${f3(best.h1)}</b>`)+
       (closed?`<br>T<sub>u</sub> = ${fm(best.Tu)} kg-m · C = 2(B−t)(H−t)t − 4.5(4−π)t³ = ${f1(Ct)} cm³ · φT<sub>n</sub> = 0.90×0.6F<sub>y</sub>C = ${fm(phiTn)} kg-m · V<sub>u</sub> = ${f0(best.Vz||0)} kg · φV<sub>n</sub> = ${f0(o.phiVn||0)} kg`
-        :`<br>แรงบิดแทนด้วยแรงข้างที่ปีก H<sub>f</sub> = T/h<sub>o</sub> (h<sub>o</sub> = ${f2(ho)} cm) → M<sub>f</sub> = ${fm(best.Mf)} kg-m · φM<sub>f</sub> = 0.90·F<sub>y</sub>·t<sub>f</sub>b<sub>f</sub>²/4 = ${fm(phiMf)} kg-m`)+
-      `<br>M<sub>ux</sub>/φM<sub>nx</sub> + M<sub>uy</sub>/φM<sub>ny</sub> + ${closed?'(V<sub>u</sub>/φV<sub>n</sub> + T<sub>u</sub>/φT<sub>n</sub>)²':'M<sub>f</sub>/φM<sub>f</sub>'} = <b>${f3(best.r)}</b> ${best.r<=1?'≤ 1.0 ✔':'> 1.0 ✘'}`,
+        :`<br>T<sub>u</sub> = ${fm(best.Tu)} kg-m (แรงบิดภายใน) · แรงบิดเฉพาะจุดแทนด้วยแรงข้างที่ปีก H<sub>f,i</sub> = T<sub>i</sub>/h<sub>o</sub> (h<sub>o</sub> = ${f2(ho)} cm): ${(best.Hf||[]).slice(0,6).map(q=>`${fm(Math.abs(q.T))} kg-m @ ${f0(q.a)} cm → ${f0(Math.abs(q.H))} kg`).join(' · ')||'-'}${(best.Hf||[]).length>6?' …':''} → ปีกเป็นคานรับแรงข้าง (ปลายยึดหมุน, ไม่คิดส่วนต้านบิด St. Venant — ปลอดภัย) M<sub>f</sub> = ${fm(best.Mf)} kg-m · φM<sub>f</sub> = 0.90·F<sub>y</sub>·t<sub>f</sub>b<sub>f</sub>²/4 = 0.90 × ${f0(Fy)} × ${f2(tf)} × ${f2(bf)}²/4 = ${fm(phiMf)} kg-m`)+
+      `<br>รวม ${col?'H1-1':'H1-1b'} + ${closed?'(V<sub>u</sub>/φV<sub>n</sub> + T<sub>u</sub>/φT<sub>n</sub>)² (คิดเมื่อ T<sub>u</sub> > 0.2φT<sub>n</sub>)':'M<sub>f</sub>/φM<sub>f</sub>'} = ${f3(best.h1)} + ${f3(best.tq)} = <b>${f3(best.r)}</b> ${best.r<=1?'≤ 1.0 ✔':'> 1.0 ✘'}`,
       `ดัด 2 แกน + บิด ${f3(best.r)}`,best.r<=1+1e-9,best.r)); }
   return {st,env,o};
 }
+/* ---------- v2.15.3 ขั้นตอน "น้ำหนักบรรทุกและแรงจากจุดต่อ" (แทนค่าเต็ม) ---------- */
+function loadStep(m,cs){ const BT=baseT(m); if(BT!=='beam'&&BT!=='col'||m.type==='slab') return null;
+  const x=cs.slice().sort((a,b)=>{ const t=q=>q.ld.pts.reduce((s,p)=>s+Math.abs(p.Ry)+Math.abs(p.Rx),0)+(+q.ld.N||0); return t(b)-t(a); })[0]; if(!x) return null;
+  const ld=x.ld, gD=ld.gD, gL=ld.gL, st=isSt(m), unit=BT==='beam'?'kg/m':'kg', I=impFns(m); let h=`ชุดแรงแสดง: <b>${esc(x.c.name)}</b> (γ<sub>D</sub> = ${gD} · γ<sub>L</sub> = ${gL}) · ${BT==='col'?'ความสูง':'ช่วง'} ℓ = <b>${f0(m.L)}</b> cm · ${esc(COND[m.cond])}`;
+  if(BT==='beam'){ const sw=st?((secOf(m)||{}).w||0):GC*m.b*m.h*100; h+=`<br>น้ำหนักแผ่: w<sub>u</sub> = γ<sub>D</sub>(w<sub>sw</sub> + w<sub>D</sub>) + γ<sub>L</sub>w<sub>L</sub> = ${gD} × (${f1(sw)} + ${+m.wD||0}) + ${gL} × ${+m.wL||0} = <b>${f1(ld.w*100)}</b> kg/m${st?'':` (w<sub>sw</sub> = 2,400 × ${m.b/100} × ${m.h/100})`}`; }
+  else { const sw=st?((secOf(m)||{}).w||0)*m.L/100:GC*m.b*m.h*m.L; h+=`<br>แรงอัดจากชั้นบน + น้ำหนักตัวเอง: γ<sub>D</sub>(W<sub>sw</sub> + P<sub>D</sub>) + γ<sub>L</sub>P<sub>L</sub> = ${gD} × (${f0(sw)} + ${+m.wD||0}) + ${gL} × ${+m.wL||0} = ${f0(gD*(sw+(+m.wD||0))+gL*(+m.wL||0))} kg`; }
+  if(ld.xp.length) h+=`<br>น้ำหนักบรรทุกเพิ่ม (${BT==='beam'?'แรงจุดตั้งฉากคาน':'แรงอัดเพิ่ม'}): `+ld.xp.map((q,i)=>`P${i+1} @ a = ${f0(q.a)} cm: ${gD} × ${f0(q.D)} + ${gL} × ${f0(q.L)} = <b>${f0(q.Pu)}</b> kg`).join(' · ');
+  ld.pts.forEach(q=>{ h+=`<br>จุดต่อ ${esc(q.node)} @ a = ${f0(q.a)} cm: R<sub>x</sub> = ${f0(q.Rx)} · R<sub>y</sub> = ${f0(q.Ry)} kg · M<sub>z</sub> = ${fm(q.Mz)} kg-m → ${BT==='col'?`P<sub>ข้าง</sub> = ${f0(q.P)} kg · M = ${fm(q.M0)} kg-m · N = ${f0(q.N)} kg`:`P = ${f0(q.P)} kg${q.M0?` · M = ${fm(q.M0)} kg-m`:''}${q.H&&!q.Hz?` · H = ${f0(q.H)} kg`:''}`}`;
+    if(+m.hzP||+m.hzK) h+=` · H<sub>z</sub> = (${+m.hzP||0}/100) × |${f0(q.Ry)}| + ${+m.hzK||0} = <b>${f0(q.hz)}</b> kg${q.Hz?' (ดัดแกนอ่อน)':' (ขนานแกนชิ้นส่วน — ไม่ทำให้ดัดข้าง)'}`;
+    if(q.Tc) h+=` · T<sub>ต่อ</sub> = ${BT==='col'?`H<sub>z</sub>(h/2) = ${f0(q.Hz)} × ${f1(q.arm)}`:(q.Hz?`|R<sub>y</sub>|e<sub>z</sub> + H<sub>z</sub>(h/2) = ${f0(Math.abs(q.Ry))} × ${+m.ez||0} + ${f0(q.Hz)} × ${f1(q.arm)}`:`|R<sub>y</sub>|e<sub>z</sub> = ${f0(Math.abs(q.Ry))} × ${+m.ez||0}`)} = <b>${fm(q.Tc)}</b> kg-m`;
+    if(q.My) h+=` · M<sub>y</sub> = |N|e<sub>z</sub> = ${f0(Math.abs(q.N))} × ${+m.ez||0} = <b>${fm(q.My)}</b> kg-m`;
+    if(q.T) h+=` · T รวม = <b>${fm(q.T)}</b> kg-m`; });
+  if(I){ const im=m.imp; h+=`<br><b>แรงภายในจากผลวิเคราะห์ (${esc(im.src||'CSV')}, หน่วย ${esc((IMP_U[im.unit]||{}).n||im.unit)}${im.sel?', '+esc(im.sel):''})</b> ${I.n} ตำแหน่ง · บวกซ้อน (superposition) กับแรงจากจุดต่อทุกชุดแรง: |M<sub>z</sub>|<sub>max</sub> = ${fm(I.mx.Mz)} · |V|<sub>max</sub> = ${f0(I.mx.V)} kg · |T|<sub>max</sub> = ${fm(I.mx.T)} · |M<sub>y</sub>|<sub>max</sub> = ${fm(I.mx.My)} kg-m${BT==='col'?` · N<sub>max</sub> (อัด +) = ${f0(I.mx.N)} kg`:''}${I.sc!==1?` · ความยาวในผลวิเคราะห์ ${f0(I.X)} cm ≠ ℓ → ปรับตำแหน่งตามสัดส่วน ×${f3(1/I.sc)}`:''}${im.flip?' · กลับเครื่องหมาย M':''}`; }
+  return stp('น้ำหนักบรรทุกและแรงจากจุดต่อ / ผลวิเคราะห์ (ข้อมูลนำเข้า)',h,`ℓ ${f0(m.L)} cm · ${ld.pts.length} จุดต่อ${ld.xp.length?' · แรงเพิ่ม '+ld.xp.length:''}${I?' · นำเข้า '+I.n+' แถว':''}`,true,0,1); }
 /* ---------- ตรวจหนึ่งชิ้นส่วน ---------- */
 function ready(m){ if(isSt(m)) return m.L>0&&!!stDims(m); return m&&m.h>0&&m.L>0&&(strip(m)||m.b>0)&&Array.isArray(m.bars)&&m.bars.length>0; }
 function check(R,m,cfg,an){
@@ -398,6 +475,7 @@ function check(R,m,cfg,an){
   if(!cs.length) return {m,ok:true,ratio:0,st:[],cs,none:true};
   let o; try{ o=isSt(m)?steelCheck(R,m,cs,cfg):m.type==='beam'?beamCheck(R,m,cs):m.type==='slab'?slabCheck(R,m,cs):m.type==='wall'?wallCheck(R,m,cs):colCheck(R,m,cs); }
   catch(e){ return {m,ok:false,ratio:Infinity,st:[stp('คำนวณไม่สำเร็จ',esc(e.message),'ผิดพลาด',false,Infinity)],cs}; }
+  try{ const ls=loadStep(m,cs); if(ls) o.st.unshift(ls); }catch(e){}
   const ok=o.st.every(s=>s.ok), r=gRatio(o.st), ratio=ok?Math.min(r,1):Math.max(r,1.001), worst=o.st.filter(s=>!s.cmp).sort((a,b)=>b.r-a.r)[0]||o.st[0];
   return Object.assign(o,{m,ok,ratio,cs,gov:worst});
 }
@@ -451,7 +529,7 @@ function detail(R){ if(!R) return ''; const P=phiOf(R.R), ok=R.res.every(x=>x.ok
   return `<details open><summary>ซ. ชิ้นส่วนรองรับจุดยึด — คสล. เสา · คาน · พื้น · ผนัง (ACI 318-25) · เหล็ก คาน · เสา (AISC 360-22) · ${R.R.split?'แยกทีละจุดยึด':'รวมตามชนิด'} : ${ok?'<b class="ok">✔ ผ่าน</b>':'<b class="ng">✘ ไม่ผ่าน</b>'}</summary>
    <div class="sp-sb">f'c = ${R.R.fc} ksc · f<sub>y</sub> = ${R.R.fy} ksc · f<sub>yt</sub> = ${R.R.fyt} ksc · φ: ${esc(P.n)} (ดัด ${P.f} · อัด ${P.c} · เฉือน/บิด ${P.v}) · แรงที่กระทำต่อชิ้นส่วน = −R ของ Support ทุกชุดแรงประลัย + น้ำหนักตัวเอง + น้ำหนักบรรทุกเดิม (w<sub>D</sub>, w<sub>L</sub>)</div>
    <h4>แบบย่อ</h4>${briefTable(R)}
-   <h4>แบบละเอียด</h4>${R.res.map(x=>`<details class="rc-det"><summary>${esc(x.m.name||x.m.id)} — ${x.ok?'<b class="ok">✔</b>':'<b class="ng">✘</b>'} ${x.none?'':f3(x.ratio)}</summary><div class="rc-figs">${secSvg(x.m)}${elevSvg(x.m,x)}</div>${memInfo(x.m)}${stepsHtml(x.st)}</details>`).join('')}</details>`; }
+   <h4>แบบละเอียด</h4>${R.res.map(x=>`<details class="rc-det"><summary>${esc(x.m.name||x.m.id)} — ${x.ok?'<b class="ok">✔</b>':'<b class="ng">✘</b>'} ${x.none?'':f3(x.ratio)}</summary><div class="rc-figs">${secSvg(x.m)}${elevSvg(x.m,x)}${loadSecSvg(x.m,x)}</div>${memInfo(x.m)}${stepsHtml(x.st)}</details>`).join('')}</details>`; }
 function memInfo(m){ if(isSt(m)){ const s=secOf(m)||{}; return `<div class="sp-sb">${TYPES[m.type].n} ${esc(m.sec)} (${f1(s.w)} kg/m) · ${m.type==='scol'?'ความสูง':'ช่วง'} ℓ = ${f0(m.L)} cm · ${esc(COND[m.cond])}${m.type==='sbeam'?` · แนวช่วง ${m.orient==='perp'?'ตั้งฉากกับระนาบ Support':'ขนานระนาบ Support'}`:''} · จุดยึด ${m.pts.map(q=>`${esc(q.node)} @ ${f0(q.a)} cm`).join(', ')}${(+m.wD||+m.wL)?` · w<sub>D</sub> = ${m.wD} · w<sub>L</sub> = ${m.wL} ${m.type==='sbeam'?'kg/m':'kg'}`:''}</div>`; } return `<div class="sp-sb">${TYPES[m.type].n} · ${strip(m)?`หนา h = ${m.h} cm`:`b × h = ${m.b} × ${m.h} cm`} · ${m.type==='col'||m.type==='wall'?'ความสูง':'ช่วง'} ℓ = ${f0(m.L)} cm · ${esc(COND[m.cond])}${m.type==='beam'||m.type==='slab'?` · แนวช่วง ${m.orient==='perp'?'ตั้งฉากกับระนาบ Support':'ขนานระนาบ Support'}`:''} · ระยะหุ้ม ${m.cov} cm · จุดยึด ${m.pts.map(q=>`${esc(q.node)} @ ${f0(q.a)} cm`).join(', ')}${(+m.wD||+m.wL)?` · w<sub>D</sub> = ${m.wD} · w<sub>L</sub> = ${m.wL} ${m.type==='beam'?'kg/m':m.type==='col'?'kg (จากชั้นบน)':'kg/m²'}`:''}${m.type==='beam'&&m.orient==='perp'&&m.nrep>1?` · Support ซ้ำ ${m.nrep} ชุด @ ${m.srep} cm`:''}</div>`; }
 /* =====================================================================
    รูป SVG : หน้าตัด (คลิกเหล็กได้) · รูปด้าน (แรง + เหล็กเมน + เหล็กปลอก + แผนภาพโมเมนต์)
@@ -476,7 +554,8 @@ function secSvg(m,sel){
   return `<svg class="rc-svg rc-sec" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="หน้าตัด ${esc(m.id)}">${g}</svg>`;
 }
 function elevSvg(m,x){
-  const W=520, x0=40, Lp=W-80, kx=Lp/m.L, hh=Math.max(18,Math.min(56,m.h*kx*(strip(m)?3:1.5))), y0=46, ky=hh/m.h, E=ENDS[m.type];
+  const W=560, x0=44, Lp=W-90, kx=Lp/m.L, BT=baseT(m), ext=!strip(m), hh=Math.max(18,Math.min(56,m.h*kx*(strip(m)?3:1.5))), y0=ext?92:46, ky=hh/m.h, E=ENDS[m.type];
+  const ld=x&&x.cs&&x.cs[0]?x.cs[0].ld:null, xps=(m.xP||[]).filter(q=>(+q.D||0)||(+q.L||0)), hz=(+m.hzP||0)||(+m.hzK||0), ez=+m.ez||0;
   let g=`<rect class="${isSt(m)?'rc-stS':'rc-conc'}" x="${x0}" y="${y0}" width="${Lp}" height="${hh.toFixed(1)}"/>`;
   const sup=(xx,end)=>{ const cd=m.cond, fix=cd==='FF'||(cd==='FP'&&end==='A')||(cd==='CT'&&end==='A'), free=cd==='CT'&&end==='B';
     if(free) return ''; if(fix) return `<rect class="rc-fix" x="${end==='A'?xx-8:xx}" y="${y0-12}" width="8" height="${hh+24}"/>`;
@@ -486,20 +565,49 @@ function elevSvg(m,x){
     g+=`<line class="rc-bl" data-li="${li}" x1="${x0+3}" y1="${y.toFixed(1)}" x2="${x0+Lp-3}" y2="${y.toFixed(1)}" stroke="${COL[li%8]}" stroke-width="2"/>`; });
   if(strip(m)) m.bars.forEach((L,li)=>{ if(L.dir!=='dist'||!(L.s>0)) return; const yy=layerY(m,li), y=L.face==='top'?y0+yy*ky:y0+hh-yy*ky; for(let s=L.s/2;s<m.L;s+=L.s) g+=`<circle cx="${(x0+s*kx).toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${COL[li%8]}"/>`; });
   if(m.st&&m.st.s>0) for(let s=m.st.s/2;s<m.L;s+=m.st.s) g+=`<line class="rc-stl" x1="${(x0+s*kx).toFixed(1)}" y1="${y0+2}" x2="${(x0+s*kx).toFixed(1)}" y2="${(y0+hh-2).toFixed(1)}"/>`;
-  m.pts.forEach(q=>{ const xx=x0+q.a*kx; g+=`<line class="rc-ld" x1="${xx}" y1="${y0-30}" x2="${xx}" y2="${y0-3}" marker-end="url(#rcAr)"/><text class="rc-t" x="${xx}" y="${y0-33}" text-anchor="middle">จุด ${esc(q.node)}</text>`; });
-  g+=`<text class="rc-t" x="${x0}" y="${y0+hh+26}">${E[0]}</text><text class="rc-t" x="${x0+Lp}" y="${y0+hh+26}" text-anchor="end">${E[1]}</text><text class="rc-t" x="${x0+Lp/2}" y="${y0+hh+26}" text-anchor="middle">ℓ = ${f0(m.L)} cm${baseT(m)==='col'||m.type==='wall'?' (แสดงแนวนอน ฐาน ➜ บน)':''}</text>`;
-  /* แผนภาพโมเมนต์ (ซองทุกชุดแรง) */
-  let mh=0; if(x&&x.env&&x.env.diag&&x.env.diag.length){ const by=y0+hh+46, A=36, all=x.env.diag.flatMap(d=>d.pts.map(p=>Math.abs(p[1]))), mx=Math.max(...all,1e-9);
+  /* v2.15.3 น้ำหนักแผ่ w (คาน) */
+  if(ext&&BT==='beam'){ const sw=isSt(m)?((secOf(m)||{}).w||0):GC*m.b*m.h*100; g+=`<line class="rc-wl" x1="${x0}" y1="${y0-16}" x2="${x0+Lp}" y2="${y0-16}"/>`;
+    for(let i=0;i<=16;i++){ const xx=x0+Lp*i/16; g+=`<line class="rc-wl" x1="${xx.toFixed(1)}" y1="${y0-16}" x2="${xx.toFixed(1)}" y2="${y0-2}" marker-end="url(#rcArW)"/>`; }
+    g+=`<text class="rc-t" x="${x0+Lp}" y="${y0-19}" text-anchor="end" fill="#16a085">w: น้ำหนักตัวเอง ${f0(sw)} + w<tspan font-size="7">D</tspan> ${+m.wD||0} · w<tspan font-size="7">L</tspan> ${+m.wL||0} kg/m</text>`; }
+  if(ext&&BT==='col'&&((+m.wD||0)||(+m.wL||0)||xps.length)){ const tot=xps.reduce((s,q)=>s+(+q.D||0)+(+q.L||0),0); g+=`<line class="rc-xl" x1="${x0+Lp+40}" y1="${y0+hh/2}" x2="${x0+Lp+3}" y2="${y0+hh/2}" marker-end="url(#rcArX)"/><text class="rc-t" x="${x0+Lp+42}" y="${y0+hh/2-6}" text-anchor="end" fill="#8e44ad">P<tspan font-size="7">D</tspan>+P<tspan font-size="7">L</tspan> ${f0((+m.wD||0)+(+m.wL||0)+tot)} kg</text>`; }
+  /* แรงจุดเพิ่ม (คาน) */
+  if(BT==='beam') xps.forEach((q,i)=>{ const xx=x0+Math.max(0,Math.min(m.L,+q.a||0))*kx; g+=`<line class="rc-xl" stroke-dasharray="4 2" x1="${xx}" y1="${y0-44}" x2="${xx}" y2="${y0-3}" marker-end="url(#rcArX)"/><text class="rc-t" x="${xx+3}" y="${y0-46}" fill="#8e44ad">P${i+1} ${f0(+q.D||0)}/${f0(+q.L||0)}</text>`; });
+  /* จุดต่อ + แรงนอกระนาบ + แรงบิด */
+  m.pts.forEach(q=>{ const xx=x0+q.a*kx; g+=`<line class="rc-ld" x1="${xx}" y1="${y0-30}" x2="${xx}" y2="${y0-3}" marker-end="url(#rcAr)"/><text class="rc-t" x="${xx}" y="${y0-33}" text-anchor="middle">จุด ${esc(q.node)}</text>`;
+    if(ext&&hz){ g+=`<circle class="rc-hz" cx="${xx+11}" cy="${y0-22}" r="5"/><circle cx="${xx+11}" cy="${y0-22}" r="1.6" fill="#d35400"/><text class="rc-t" x="${xx+18}" y="${y0-19}" fill="#d35400">H<tspan font-size="7">z</tspan></text>`; }
+    if(ext&&(hz||ez||(ld&&ld.pts.some(p=>p.node===q.node&&p.T)))){ const cy=y0+hh/2; g+=`<path class="rc-tq" d="M${xx-9} ${cy-7} A 11 9 0 1 0 ${xx+9} ${cy-7}" marker-end="url(#rcArT)"/><text class="rc-t" x="${xx+12}" y="${cy+14}" fill="#b7950b">T</text>`; } });
+  /* แนวบอกระยะ (dimension chain) */
+  if(ext){ const ps=[0,m.L].concat(m.pts.map(q=>+q.a||0),BT==='beam'?xps.map(q=>+q.a||0):[]).map(v=>Math.max(0,Math.min(m.L,v))).sort((a,b)=>a-b).filter((v,i,a)=>i===0||v-a[i-1]>0.5), dy=12;
+    g+=`<line class="rc-dim" x1="${x0}" y1="${dy}" x2="${x0+Lp}" y2="${dy}"/>`; ps.forEach(v=>{ const xx=x0+v*kx; g+=`<line class="rc-dim" x1="${xx}" y1="${dy-4}" x2="${xx}" y2="${dy+4}"/>`; });
+    for(let i=1;i<ps.length;i++){ const mid=x0+(ps[i-1]+ps[i])/2*kx; g+=`<text class="rc-t" x="${mid.toFixed(1)}" y="${dy-3}" text-anchor="middle">${f0(ps[i]-ps[i-1])}</text>`; } }
+  g+=`<text class="rc-t" x="${x0}" y="${y0+hh+26}">${E[0]}</text><text class="rc-t" x="${x0+Lp}" y="${y0+hh+26}" text-anchor="end">${E[1]}</text><text class="rc-t" x="${x0+Lp/2}" y="${y0+hh+26}" text-anchor="middle">ℓ = ${f0(m.L)} cm${BT==='col'||m.type==='wall'?' (แสดงแนวนอน ฐาน ➜ บน)':''}${impFns(m)?' · + แรงจากผลวิเคราะห์':''}</text>`;
+  /* แผนภาพโมเมนต์ (ซองทุกชุดแรง) + ดัดข้าง M_y + แรงบิด T */
+  let by=y0+hh+46; const diag=(key,cls,lab,unit)=>{ const D=x&&x.env&&x.env.diag||[]; const all=D.flatMap(d=>(d[key]||[]).map(p=>Math.abs(p[1]))); if(!all.length) return; const A=30, mx=Math.max(...all,1e-9); if(mx<1e-6) return;
     g+=`<line class="rc-ax" x1="${x0}" y1="${by}" x2="${x0+Lp}" y2="${by}"/>`;
-    x.env.diag.forEach((d,i)=>{ g+=`<polyline class="rc-md" points="${d.pts.map(p=>`${(x0+p[0]*kx).toFixed(1)},${(by+p[1]/mx*A).toFixed(1)}`).join(' ')}" style="opacity:${i?0.45:1}"/>`; });
-    g+=`<text class="rc-t" x="${x0+Lp+4}" y="${by+4}">M</text><text class="rc-t" x="${x0}" y="${by+A+14}">M<sub></sub>+ max ${fm(x.env.Mp.v)} · M− max ${fm(Math.abs(x.env.Mn.v))} kg-m (ค่าบวกวาดด้านล่าง)</text>`; mh=A+30; }
-  const Ht=y0+hh+40+mh+8;
-  return `<svg class="rc-svg rc-elev" viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="รูปด้าน ${esc(m.id)}"><defs><marker id="rcAr" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L5 10 L10 0 z" fill="#c0392b"/></marker></defs>${g}</svg>`;
+    D.forEach((d,i)=>{ if(!(d[key]||[]).length) return; g+=`<polyline class="${cls}" points="${d[key].map(p=>`${(x0+p[0]*kx).toFixed(1)},${(by+p[1]/mx*A).toFixed(1)}`).join(' ')}" style="opacity:${i?0.45:1}"/>`; });
+    g+=`<text class="rc-t" x="${x0+Lp+4}" y="${by+4}">${lab}</text><text class="rc-t" x="${x0}" y="${by+A+14}">${lab} max ${fm(mx)} ${unit}</text>`; by+=A+30; };
+  if(x&&x.env&&x.env.diag&&x.env.diag.length){ diag('pts','rc-md','M','kg-m (ค่าบวกวาดด้านล่าง)'); diag('lat','rc-my','M<tspan font-size="7">y</tspan> ดัดข้าง','kg-m'); diag('tor','rc-tg2','T บิด','kg-m'); }
+  const Ht=Math.max(y0+hh+40,by-38)+8;
+  return `<svg class="rc-svg rc-elev" viewBox="0 0 ${W} ${Ht}" width="${W}" height="${Ht}" role="img" aria-label="รูปด้าน ${esc(m.id)}"><defs><marker id="rcAr" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L5 10 L10 0 z" fill="#c0392b"/></marker><marker id="rcArW" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L5 10 L10 0 z" fill="#16a085"/></marker><marker id="rcArX" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L5 10 L10 0 z" fill="#8e44ad"/></marker><marker id="rcArT" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b7950b"/></marker></defs>${g}</svg>`;
 }
+/* v2.15.3 รูปหน้าตัดแสดงแรงที่จุดต่อ: R_y (เยื้อง e_z) · H_z นอกระนาบ · แรงบิด T */
+function loadSecSvg(m,x){ if(strip(m)) return ''; const BT=baseT(m), b=m.b||10, h=m.h||10, k=Math.min(4.5,150/Math.max(b,h)), W=b*k+170, H=h*k+92, cx=70+b*k/2, top=46, cy=top+h*k/2, ez=+m.ez||0, hzOn=(+m.hzP||0)||(+m.hzK||0);
+  const ld=x&&x.cs&&x.cs.length?x.cs.map(c=>c.ld).filter(Boolean):[], pt=ld.flatMap(l=>l.pts).sort((a,b)=>Math.abs(b.Tc||0)+Math.abs(b.Ry)-Math.abs(a.Tc||0)-Math.abs(a.Ry))[0];
+  let g=isSt(m)?`<rect class="rc-stS" x="${cx-b*k/2}" y="${top}" width="${b*k}" height="${h*k}" fill-opacity=".25"/>`:`<rect class="rc-conc" x="${cx-b*k/2}" y="${top}" width="${b*k}" height="${h*k}"/>`;
+  g+=`<line class="rc-dim" x1="${cx}" y1="${top-8}" x2="${cx}" y2="${top+h*k+8}" stroke-dasharray="3 2"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#333"/>`;
+  const py=BT==='col'?cy:(m.face==='ceil'?top+h*k:top), plate=BT==='col'?`<rect x="${cx-b*k/2-5}" y="${cy-14}" width="5" height="28" fill="#555"/>`:`<rect x="${cx+ez*k-16}" y="${m.face==='ceil'?py:py-5}" width="32" height="5" fill="#555"/>`; g+=plate;
+  if(BT==='col'){ g+=`<circle cx="${cx-b*k/2+ez*k}" cy="${cy}" r="6" class="rc-hz" style="stroke:#c0392b"/><circle cx="${cx-b*k/2+ez*k}" cy="${cy}" r="2" fill="#c0392b"/><text class="rc-t" x="${cx-b*k/2+ez*k+8}" y="${cy-8}" fill="#c0392b">N</text>`; }
+  else { const ax=cx+ez*k; g+=`<line class="rc-ld" x1="${ax}" y1="${m.face==='ceil'?py+34:py-34}" x2="${ax}" y2="${m.face==='ceil'?py+6:py-6}" marker-end="url(#rsAr)"/><text class="rc-t" x="${ax+4}" y="${m.face==='ceil'?py+40:py-36}" fill="#c0392b">R<tspan font-size="7">y</tspan>${pt?' '+f0(Math.abs(pt.Ry))+' kg':''}</text>`;
+    if(ez) g+=`<line class="rc-dim" x1="${cx}" y1="${top+h*k+16}" x2="${ax}" y2="${top+h*k+16}"/><text class="rc-t" x="${(cx+ax)/2}" y="${top+h*k+28}" text-anchor="middle">e<tspan font-size="7">z</tspan> = ${ez} cm</text>`; }
+  if(hzOn){ const hy=BT==='col'?cy+20:py, hx=BT==='col'?cx-b*k/2-4:cx-b*k/2-46; g+=`<line class="rc-hz" x1="${hx}" y1="${hy}" x2="${hx+40}" y2="${hy}" marker-end="url(#rsArH)" style="stroke:#d35400"/><text class="rc-t" x="${hx}" y="${hy-5}" fill="#d35400">H<tspan font-size="7">z</tspan>${pt?' '+f0(pt.hz)+' kg':''}</text>`;
+    g+=`<line class="rc-dim" x1="${cx+b*k/2+14}" y1="${cy}" x2="${cx+b*k/2+14}" y2="${BT==='col'?cy:py}"/><text class="rc-t" x="${cx+b*k/2+18}" y="${(cy+(BT==='col'?cy:py))/2+4}">h/2 = ${f1(h/2)}</text>`; }
+  if(pt&&pt.T) g+=`<path class="rc-tq" d="M${cx-16} ${cy+10} A 20 16 0 1 1 ${cx+16} ${cy+10}" marker-end="url(#rsArT)"/><text class="rc-t" x="${cx+20}" y="${cy+20}" fill="#b7950b">T ${fm(Math.abs(pt.T))} kg-m</text>`;
+  g+=`<text class="rc-t" x="${cx}" y="${H-6}" text-anchor="middle">หน้าตัดที่จุดต่อ${pt?' '+esc(pt.node):''} · ${isSt(m)?esc(m.sec):b+'×'+h+' cm'}</text>`;
+  return `<svg class="rc-svg rc-lsec" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="หน้าตัดแสดงแรงที่จุดต่อ ${esc(m.id)}"><defs><marker id="rsAr" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L5 10 L10 0 z" fill="#c0392b"/></marker><marker id="rsArH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d35400"/></marker><marker id="rsArT" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b7950b"/></marker></defs>${g}</svg>`; }
 /* =====================================================================
    หน้าจอ: popup คลิกชิ้นส่วน → แก้หน้าตัด · ชั้นเหล็ก · ตำแหน่ง → ผลตรวจทันที
    ===================================================================== */
-const W={R:null,i:0,li:null,mode:'brief',hist:[],fut:[],sel:[],msg:''};
+const W={R:null,i:0,li:null,mode:'brief',hist:[],fut:[],sel:[],msg:'',unit:'kN-m'};
 function css(){ if($('rcCss')) return; const s=document.createElement('style'); s.id='rcCss'; s.textContent=`
 .rc-pop{position:fixed;inset:0;z-index:9000;background:rgba(15,30,25,.45);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 8px}
 .rc-pop.open{display:flex}.rc-box{background:var(--card,#fff);color:inherit;border-radius:14px;max-width:1180px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:14px 16px}
@@ -517,7 +625,10 @@ function css(){ if($('rcCss')) return; const s=document.createElement('style'); 
 .rc-brief{display:grid;grid-template-columns:1.4fr 1.2fr 60px;gap:6px;align-items:center}.rc-tb{border-collapse:collapse;width:100%;font-size:.85rem}.rc-tb td,.rc-tb th{border:1px solid #dde7e2;padding:3px 5px}.rc-tb .ok{color:#11663f}.rc-tb .ng{color:#a32a1a}
 .rc-tg{display:inline-flex;border:1px solid #9bc4b4;border-radius:999px;overflow:hidden}.rc-tg button{border:0;background:#fff;padding:3px 10px;cursor:pointer;font:inherit}.rc-tg button.on{background:#167a5a;color:#fff}
 .rc-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}.rc-btn{border:1px solid #167a5a;background:#fff;color:#167a5a;border-radius:10px;padding:5px 11px;cursor:pointer;font:inherit}.rc-btn.pri{background:#167a5a;color:#fff}.rc-btn.dg{border-color:#a32a1a;color:#a32a1a}
-.rc-ed{border:0;background:none;cursor:pointer;padding:0 2px;font-size:1rem}.rc-sec h4,.rc-pane h4{margin:8px 0 4px}`; document.head.appendChild(s); }
+.rc-ed{border:0;background:none;cursor:pointer;padding:0 2px;font-size:1rem}
+.rc-lp{border:1px solid #cfe1d9;border-radius:10px;padding:6px 10px;margin:8px 0;background:#f8fcfa}.rc-lp summary{cursor:pointer;font-weight:600}.rc-lp h5{margin:8px 0 4px;font-size:.88rem}
+.rc-lp textarea{width:100%;box-sizing:border-box;font:12px/1.35 ui-monospace,Consolas,monospace;min-height:64px}.rc-lp .hint{font-size:.78rem;color:#567;margin:2px 0}.rc-imp{max-height:220px;overflow:auto}
+.rc-xl{stroke:#8e44ad;stroke-width:1.8}.rc-wl{stroke:#16a085;stroke-width:1}.rc-dim{stroke:#555;stroke-width:.8}.rc-hz{fill:none;stroke:#d35400;stroke-width:1.6}.rc-tq{fill:none;stroke:#b7950b;stroke-width:1.6}.rc-my{fill:none;stroke:#d35400;stroke-width:1.4}.rc-tg2{fill:none;stroke:#b7950b;stroke-width:1.4}.rc-sec h4,.rc-pane h4{margin:8px 0 4px}`; document.head.appendChild(s); }
 function cur(){ const U=window.SupportUI; if(!U||!U._st) return null; if(!U._st.last) try{ U.compute(); }catch(e){} return U._st.last; }
 const opt=(arr,v)=>arr.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(v)?' selected':''}>${esc(o[1])}</option>`).join('');
 const num=(k,lab,v,step,ext)=>`<label>${lab}<input type="number" data-rcf="${k}" value="${v==null?'':v}" step="${step||1}" ${ext||''}></label>`;
@@ -539,6 +650,7 @@ function draw(){ const box=$('rcBody'); if(!box) return; const L=cur(), R=W.R, r
       ${num('cov','ระยะหุ้ม (cm)',m.cov,0.5)}${strip(m)?num('Bs',t==='wall'?'ความยาวผนัง (cm)':'ความกว้างพื้นที่มี (cm)',m.Bs,10):''}
       ${num('wD',t==='beam'?'w<sub>D</sub> เดิม (kg/m)':t==='col'?'P<sub>D</sub> จากชั้นบน (kg)':'w<sub>D</sub> เดิม (kg/m²)',m.wD,10)}${num('wL',t==='beam'?'w<sub>L</sub> (kg/m)':t==='col'?'P<sub>L</sub> จากชั้นบน (kg)':'w<sub>L</sub> (kg/m²)',m.wL,10)}
       ${t==='beam'&&m.orient==='perp'?num('nrep','จำนวน Support ซ้ำตามคาน',m.nrep,1,'min="1" max="12"')+num('srep','ระยะ Support ซ้ำ (cm)',m.srep,10):''}</div>`}
+     ${strip(m)?'':loadPane(m)}
      <h4>จุดยึดบนชิ้นส่วน (ระยะ a จากปลาย ${ENDS[t][0]})</h4><table class="rc-bt"><tr><th>จุดยึด</th><th>a (cm)</th><th>แผ่น B×N</th><th></th></tr>${m.pts.map((q,pi)=>`<tr><td><select data-rcp="${pi}.node">${opt(nodes,q.node)}</select></td><td><input type="number" data-rcp="${pi}.a" value="${f1(q.a)}" step="5"></td><td>${q.B}×${q.N}</td><td><button type="button" class="rc-btn dg" data-rca="delpt" data-pi="${pi}">🗑</button></td></tr>`).join('')}</table><button type="button" class="rc-btn" data-rca="addpt">➕ จุดยึด</button>
      ${isSt(m)?'':`<h4>เหล็กเสริม (คลิกเหล็กในรูปเพื่อเลือกชั้น) · ระยะ y = ศูนย์กลางเหล็กจากผิว (ว่าง = อัตโนมัติ)</h4>
      <table class="rc-bt"><tr><th>ด้าน</th>${strip(m)?'<th>ทิศ</th>':''}<th>ชั้น</th><th>${strip(m)?'@ s (cm)':'จำนวน'}</th><th>ขนาด</th><th>y (cm)</th><th></th></tr>
@@ -546,13 +658,30 @@ function draw(){ const box=$('rcBody'); if(!box) return; const L=cur(), R=W.R, r
        <td><input type="number" data-rcb="${li}.${strip(m)?'s':'n'}" value="${strip(m)?B.s:B.n}" step="${strip(m)?2.5:1}" min="${strip(m)?5:0}"></td><td><select data-rcb="${li}.db">${opt(BARS.map(d=>[d,bn(d)]),B.db)}</select></td><td><input type="number" data-rcb="${li}.y" value="${B.y!=null&&B.y!==''?B.y:''}" placeholder="${f2(layerY(m,li))}" step="0.5"></td><td><button type="button" class="rc-btn dg" data-rca="delbar" data-li="${li}">🗑</button></td></tr>`).join('')}</table>
      <button type="button" class="rc-btn" data-rca="addbar">➕ ชั้นเหล็ก</button>
      ${strip(m)?'':`<div class="rc-grid" style="margin-top:6px"><label>เหล็กปลอก<select data-rcs="db">${opt(BARS.filter(d=>d<=1.6).map(d=>[d,bn(d)]),m.st.db)}</select></label><label>จำนวนขา<input type="number" data-rcs="legs" value="${m.st.legs}" min="2" step="1"></label><label>ระยะ s (cm)<input type="number" data-rcs="s" value="${m.st.s}" step="2.5" min="5"></label></div>`}`}
-     <div class="rc-figs">${secSvg(m,W.li)}${elevSvg(m,x)}</div>
+     <div class="rc-figs">${secSvg(m,W.li)}${elevSvg(m,x)}${loadSecSvg(m,x)}</div>
      <h4>ผลตรวจอัตโนมัติ <span class="rc-tg"><button type="button" data-rcmode="brief" class="${W.mode==='brief'?'on':''}">แบบย่อ</button><button type="button" data-rcmode="full" class="${W.mode==='full'?'on':''}">แบบละเอียด</button></span></h4>
      ${x?(x.none?'<p class="hint">ชิ้นส่วนนี้ยังไม่มีแรงจากจุดยึด (ตรวจหมายเลขจุดยึด)</p>':stepsHtml(x.st,W.mode)):''}
      <div class="rc-foot" style="justify-content:flex-start"><button type="button" class="rc-btn" data-rca="auto">⚙️ ออกแบบอัตโนมัติ (ชิ้นนี้)</button><button type="button" class="rc-btn dg" data-rca="delm">🗑 ลบชิ้นส่วนนี้</button></div></div>`; }
   box.innerHTML=`<div class="rc-main"><div>${list}</div>${pane}</div>`;
   const u=$('rcUndo'), r=$('rcRedo'); if(u) u.disabled=!W.hist.length; if(r) r.disabled=!W.fut.length;
 }
+/* v2.15.3 แผงน้ำหนักบรรทุกเพิ่ม · แรงนอกระนาบจากจุดต่อ · แรงจากผลวิเคราะห์ (คาน/เสา คสล. และเหล็ก) */
+function loadPane(m){ const BT=baseT(m), im=m.imp, rr=im?impRows(m):[], idx=im?rr.map(q=>im.rows.indexOf(q)):[];
+  return `<details class="rc-lp" open><summary>➕ น้ำหนักบรรทุกเพิ่ม · แรงนอกระนาบจากจุดต่อ (บิด/ดัดข้าง) · แรงจากผลวิเคราะห์โครงสร้าง</summary>
+   <h5>แรงนอกระนาบที่จุดต่อ (ทุกจุดยึดของชิ้นนี้)</h5><div class="rc-grid">${num('hzP','H<sub>z</sub> นอกระนาบ (% ของ |R<sub>y</sub>|)',+m.hzP||0,5,'min="0"')}${num('hzK','H<sub>z</sub> เพิ่ม (kg ประลัย)',+m.hzK||0,10,'min="0"')}${num('ez',BT==='col'?'e<sub>z</sub> เยื้องศูนย์ของ N (cm)':'e<sub>z</sub> เยื้องศูนย์ของ R<sub>y</sub> (cm)',+m.ez||0,1,'min="0"')}</div>
+   <p class="hint">${BT==='col'?'เสา: H<sub>z</sub> → ดัดแกนรอง + บิด T = H<sub>z</sub>·h/2 · M<sub>y</sub> = |N|·e<sub>z</sub> → ตรวจดัด 2 แกน':'คาน: H<sub>z</sub> → ดัดด้านข้าง (แกนอ่อน) · บิด T = |R<sub>y</sub>|·e<sub>z</sub> + H<sub>z</sub>·h/2'}</p>
+   <h5>${BT==='col'?'แรงอัดเพิ่ม (เช่น คาน/พื้นที่ต่อเข้าเสา)':'น้ำหนักบรรทุกจุดเพิ่มบนคาน'} — ใช้ค่าใช้งาน D / L (คูณ γ ตามชุดแรง)</h5>
+   <table class="rc-bt"><tr><th>#</th><th>a (cm)</th><th>D (kg)</th><th>L (kg)</th><th></th></tr>${(m.xP||[]).map((q,i)=>`<tr><td>P${i+1}</td><td><input type="number" data-rcxp="${i}.a" value="${q.a}" step="5"></td><td><input type="number" data-rcxp="${i}.D" value="${q.D}" step="50"></td><td><input type="number" data-rcxp="${i}.L" value="${q.L}" step="50"></td><td><button type="button" class="rc-btn dg" data-rca="delxp" data-xi="${i}">🗑</button></td></tr>`).join('')}</table>
+   <button type="button" class="rc-btn" data-rca="addxp">➕ ${BT==='col'?'แรงอัดเพิ่ม':'แรงจุดเพิ่ม'}</button>
+   <h5>แรงภายในจากผลวิเคราะห์ (STAAD.Pro / ETABS / CSV) — บวกซ้อนกับแรงจากจุดต่อ</h5>
+   <p class="hint">ETABS: Display ▸ Show Tables ▸ Analysis Results ▸ Element Output ▸ Frame Output ▸ <b>Element Forces - Frames</b> (Station, P, V2, V3, T, M2, M3) · STAAD.Pro: Postprocessing ▸ Beam ▸ <b>Beam Force Detail</b> / Beam End Forces (Dist/d, Fx, Fy, Fz, Mx, My, Mz) · หรือไฟล์ CSV — คัดลอกทั้งตารางพร้อมหัวคอลัมน์ แล้ววาง</p>
+   <textarea id="rcImpTx" placeholder="Station	P	V2	V3	T	M2	M3&#10;0	-12.5	18.2	0.4	0.35	0.2	-14.8&#10;2	-12.5	2.1	0.4	0.35	0.6	9.6&#10;4	-12.5	-14.0	0.4	0.35	1.0	-12.1">${esc(im&&im.raw||'')}</textarea>
+   <div class="rc-grid"><label>หน่วยในตาราง<select data-rcio="unit">${opt(Object.keys(IMP_U).map(k=>[k,IMP_U[k].n]),im?im.unit:'kN-m')}</select></label><label>หรือเปิดไฟล์ .csv/.txt<input type="file" accept=".csv,.txt,.tsv" data-rcimf="1"></label></div>
+   <div class="rc-mg" style="margin:6px 0"><button type="button" class="rc-btn" data-rca="impparse">📥 อ่านตาราง</button>${im?`<button type="button" class="rc-btn dg" data-rca="impclr">🗑 ล้างค่านำเข้า</button>`:''}<button type="button" class="rc-btn" data-rca="addim">➕ ป้อนแถวเอง</button></div>
+   ${im?`<div class="rc-grid"><label>ชุดแรง / ชิ้นส่วนในตาราง<select data-rcio="sel">${opt((im.keys||[]).map(k=>[k,k||'(ทั้งหมด)']),im.sel||'')}</select></label><label><span><input type="checkbox" data-rcio="flip" ${im.flip?'checked':''}> กลับเครื่องหมาย M<sub>z</sub> (บวก = ท้องรับดึง)</span></label><label><span><input type="checkbox" data-rcio="off" ${im.off?'checked':''}> ไม่ใช้ค่านำเข้า (ชั่วคราว)</span></label></div>
+   <p class="hint">อ่านได้ ${im.rows.length} แถว · แหล่ง ${esc(im.src||'-')} · ${im.src==='ETABS'?'P ลบ = อัด → N = −P':'Fx บวก = อัด'} · แสดงเป็น kg, kg-m, cm · แก้ค่าในตารางได้</p>
+   <div class="rc-imp"><table class="rc-bt"><tr><th>x (cm)</th><th>N อัด+ (kg)</th><th>V (kg)</th><th>T (kg-m)</th><th>M<sub>y</sub> (kg-m)</th><th>M<sub>z</sub> (kg-m)</th><th></th></tr>${rr.map((q,j)=>{ const i=idx[j], c=(k,v,stp)=>`<td><input type="number" data-rcim="${i}.${k}" value="${f1(v)}" step="${stp}"></td>`; return `<tr>${c('x',q.x,10)}${c('N',q.N,100)}${c('V',q.V,100)}${c('T',q.T/100,10)}${c('My',q.My/100,10)}${c('Mz',q.Mz/100,10)}<td><button type="button" class="rc-btn dg" data-rca="delim" data-ii="${i}">🗑</button></td></tr>`; }).join('')}</table></div>`:''}
+  </details>`; }
 function stPane(m,L){ const E=SE(), list=stSections(m).map(x=>[x.name,`${x.name} (${f1(x.w)} kg/m)`]), mats=[['','วัสดุเดียวกับ Support']].concat(E&&E.STEEL_MAT?Object.keys(E.STEEL_MAT).filter(k=>!/SR24/.test(k)).map(k=>[k,k.split(' (')[0]]):[]);
   const types=[['H','H-beam'],['C','รางน้ำ C'],['RHS','ท่อเหลี่ยม']].filter(t=>E&&E.sectionsOfTypes&&E.sectionsOfTypes([t[0]]).length), s0=secOf(m)||{};
   return `<div class="rc-grid"><label>ชื่อ<input type="text" data-rcf="name" value="${esc(m.name)}"></label>
@@ -577,6 +706,11 @@ function regroup(L){ const R=W.R; R.members=R.members.filter(m=>m.user&&!m.grp);
   W.msg=R.split?'✂️ จัดชิ้นส่วนใหม่: แยกทีละจุดยึด (ทุกแผ่น/แผ่นที่รวมแล้ว = 1 ชิ้น)':'🔗 จัดชิ้นส่วนใหม่: รวมจุดยึดตามชนิดและผิวที่ยึด'; }
 function snap(){ W.hist.push(JSON.stringify(W.R)); if(W.hist.length>60) W.hist.shift(); W.fut=[]; }
 function touch(){ const m=W.R.members[W.i]; if(m) m.user=true; }
+function impLoad(m,raw,unit){ const r=parseImp(raw,{unit}); if(!r.rows.length){ W.msg='⚠️ '+(r.err||'อ่านตารางไม่ได้'); return; }
+  const old=m.imp||{}; m.imp={raw:String(raw).slice(0,60000),unit:r.unit,src:r.src,nsg:r.nsg,rows:r.rows,keys:r.keys,sel:r.sel,flip:!!old.flip,off:false};
+  const X=Math.max(...impRows(m).map(q=>q.x)); let msg=`📥 อ่านแรงจาก ${r.src} ${r.rows.length} แถว (หน่วย ${IMP_U[r.unit].n})${r.keys.length>1?' · เลือกชุดแรง '+esc(r.sel)+' (|M| มากสุด)':''}`;
+  if(X>1&&Math.abs(X-m.L)>0.02*m.L){ msg+=` · ปรับ ℓ จาก ${f0(m.L)} เป็น ${f0(X)} cm ตามผลวิเคราะห์`; m.L=Math.round(X); const L2=cur(); if(L2) place(m,id=>L2.an.model.nodes.find(n=>n.id===id)||{x:0,y:0}); }
+  W.msg=msg; }
 function setP(o,p,v){ const a=p.split('.'); let t=o; while(a.length>1) t=t[a.shift()]; t[a[0]]=v; }
 const val=i=>i.type==='checkbox'?i.checked:(i.type==='number'?(i.value===''?'':+i.value):(/^-?[\d.]+$/.test(i.value)?+i.value:i.value));
 /* v2.15.0 ข้อมูลเหล็กเสริมสำหรับภาพ 3D ของจุดยึด (node) — ชิ้นส่วนที่ออกแบบแล้ว หรือค่าตั้งต้นตามชนิดจุดยึด */
@@ -602,6 +736,7 @@ function open(i){ css(); const L=cur(); if(!L) return; const R=get(); R.on=true;
       const md=e.target.closest('[data-rcmode]'); if(md){ W.mode=md.dataset.rcmode; draw(); return; }
       const a=e.target.closest('[data-rca]'); if(!a) return; act(a.dataset.rca,a); });
     p.addEventListener('change',e=>{ const t=e.target, m=W.R.members[W.i];
+      if(t.dataset.rcimf&&m&&t.files&&t.files[0]&&typeof FileReader!=='undefined'){ const fr=new FileReader(); fr.onload=()=>{ snap(); touch(); impLoad(m,String(fr.result||''),(m.imp&&m.imp.unit)||W.unit); draw(); }; fr.readAsText(t.files[0]); return; }
       if(t.dataset.rcg){ snap(); if(t.dataset.rcg==='split'){ W.R.split=t.value==='1'; regroup(cur()); } else W.R[t.dataset.rcg]=val(t); globals(); draw(); return; }
       if(t.dataset.rcsel!=null){ const i=+t.dataset.rcsel; W.sel=t.checked?W.sel.concat(i).filter((v,k,a)=>a.indexOf(v)===k):W.sel.filter(v=>v!==i); W.msg=''; draw(); return; }
       if(t.dataset.rcst&&m){ snap(); touch(); const E=SE(), l=E&&E.sectionsOfTypes?E.sectionsOfTypes([t.value]):[]; if(l.length){ m.sec=l[0].name; stDims(m); } draw(); return; }
@@ -610,6 +745,9 @@ function open(i){ css(); const L=cur(); if(!L) return; const R=get(); R.on=true;
       else if(t.dataset.rcb){ const [li,k]=t.dataset.rcb.split('.'); m.bars[+li][k]=k==='face'||k==='dir'?t.value:(t.value===''?(k==='y'?null:0):+t.value); W.li=+li; }
       else if(t.dataset.rcs){ m.st[t.dataset.rcs]=+t.value; }
       else if(t.dataset.rcp){ const [pi,k]=t.dataset.rcp.split('.'); if(k==='a'){ m.pts[+pi].a=+t.value; m.pts[+pi].auto=false; } else m.pts[+pi][k]=t.value; }
+      else if(t.dataset.rcxp){ const [i,k]=t.dataset.rcxp.split('.'); if(m.xP&&m.xP[+i]) m.xP[+i][k]=+t.value||0; }
+      else if(t.dataset.rcim&&m.imp){ const [i,k]=t.dataset.rcim.split('.'), r=m.imp.rows[+i]; if(r) r[k]=(+t.value||0)*(k==='T'||k==='My'||k==='Mz'?100:1); }
+      else if(t.dataset.rcio){ const k=t.dataset.rcio; if(k==='unit'){ if(m.imp&&m.imp.raw) impLoad(m,m.imp.raw,t.value); else W.unit=t.value; } else if(m.imp){ m.imp[k]=t.type==='checkbox'?t.checked:t.value; } }
       draw(); });
     p.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); }); }
   globals(); p.classList.add('open'); draw(); }
@@ -632,6 +770,13 @@ function act(k,a){ const R=W.R, m=R.members[W.i], L=cur();
   else if(k==='delbar'&&m){ touch(); m.bars.splice(+a.dataset.li,1); W.li=null; }
   else if(k==='addpt'&&m&&L){ touch(); const n=L.an.model.nodes[0]; m.pts.push({node:n?n.id:'',a:m.L/2,B:20,N:20,auto:false}); }
   else if(k==='delpt'&&m){ touch(); m.pts.splice(+a.dataset.pi,1); }
+  else if(k==='addxp'&&m){ touch(); m.xP=m.xP||[]; m.xP.push({a:Math.round(m.L/2),D:0,L:0}); }
+  else if(k==='delxp'&&m&&m.xP){ touch(); m.xP.splice(+a.dataset.xi,1); }
+  else if(k==='impparse'&&m){ touch(); const tx=$('rcImpTx'); impLoad(m,tx?tx.value:'',(m.imp&&m.imp.unit)||W.unit); }
+  else if(k==='impclr'&&m){ touch(); m.imp=null; W.msg='ล้างแรงจากผลวิเคราะห์แล้ว'; }
+  else if(k==='addim'&&m){ touch(); if(!m.imp) m.imp={raw:'',unit:W.unit||'kN-m',src:'ป้อนเอง',nsg:1,rows:[],keys:[''],sel:'',flip:false,off:false}; const k2=m.imp.sel||'', pr=k2.split(' / '), last=impRows(m).slice(-1)[0];
+    m.imp.rows.push({x:last?Math.min(m.L,last.x+m.L/4):0,N:0,V:0,Vz:0,T:0,My:0,Mz:0,cs:pr.length>1?pr[1]:pr[0],mem:pr.length>1?pr[0]:''}); }
+  else if(k==='delim'&&m&&m.imp){ touch(); m.imp.rows.splice(+a.dataset.ii,1); }
   draw(); }
 function close(){ const p=$('rcPop'); if(p) p.classList.remove('open'); }
 function apply(){ const R=W.R; set(R); close(); const U=window.SupportUI; if(U&&U.compute) U.compute(); }
@@ -641,5 +786,5 @@ function mountBtn(){ const bar=$('spMdlBar'); if(!bar||$('rcBtn')) return; css()
   b.innerHTML='<span class="ss-bi">🧱</span><span><b>ชิ้นส่วนรองรับ</b><small>คสล.·เหล็ก · รวม/แยก</small></span>'; b.addEventListener('click',()=>open(0));
   const s=$('fdBtn')||$('ssBtn'); bar.insertBefore(b,s?s.nextSibling:bar.firstChild); }
 if(typeof document!=='undefined') document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-rc-open]'); if(!b||e.target.closest('#rcPop')) return; e.preventDefault(); open(+b.dataset.rcOpen); });
-window.SupportRC={rebarFor,openNode,isSt,steelCheck,secOf,stDims,mergeSel,splitCur,regroup,sync,get,set,compute,rows,detail,open,close,apply,off,mountBtn,last:()=>LAST,check,autoDesign,autoMembers,newMember,solve,torsion,barPts,layerY,pmc,pmRatio,secSvg,elevSvg,bEff,memLoads,sizeTxt,briefTable,stepsHtml,PHI,TYPES,_W:W,css};
+window.SupportRC={rebarFor,openNode,isSt,steelCheck,secOf,stDims,mergeSel,splitCur,regroup,sync,get,set,compute,rows,detail,open,close,apply,off,mountBtn,last:()=>LAST,check,autoDesign,autoMembers,newMember,solve,torsion,barPts,layerY,pmc,pmRatio,secSvg,elevSvg,bEff,memLoads,sizeTxt,briefTable,stepsHtml,PHI,TYPES,_W:W,css,parseImp,impFns,impRows,impLoad,oopOf,loadStep,loadPane,loadSecSvg,IMP_U};
 })();

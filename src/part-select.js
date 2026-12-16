@@ -137,25 +137,53 @@ function lassoSelect(P,addMode){ const s=planSvg(); if(!s||!s.__aeMap) return []
 
 let D=null;   // สถานะตัวชี้ปัจจุบัน
 const NS='http://www.w3.org/2000/svg';
-function down(e){ if(e.button>0) return; const svg=e.currentTarget, app=appOf(svg), C=CFG[app]; lastApp=app;
+/* v2.15.3 เลื่อนรูป 2D ทั้งกรอบ: กดค้าง (ไม่ขยับ) แล้วลาก · ปุ่มกลางเมาส์ลาก · โหมด ✋ · นิ้วลาก — เลื่อนด้วย CSS translate จึงคงอยู่แม้ภาพวาดใหม่ */
+const PAN=new WeakMap();
+function panOf(svg){ return PAN.get(svg)||{x:0,y:0}; }
+function vbArr(v){ const a=String(v||'').trim().split(/[\s,]+/).map(Number); return a.length===4&&a.every(isFinite)?a:null; }
+function pzScale(svg,b){ let w=0,h=0; try{ const r=svg.getBoundingClientRect(); w=r.width; h=r.height; }catch(_){} return (w>0&&h>0)?Math.max(b[2]/w,b[3]/h):1; }
+/* เลื่อนด้วย viewBox (ภาพอยู่ในกรอบเดิม ไม่ทับแถบเครื่องมือ) · จำ viewBox ฐานไว้ที่ svg.__pzBase — โค้ดอื่นที่เขียน viewBox ใหม่ → รับเป็นฐานใหม่แล้วเลื่อนต่อ */
+function panApply(svg){ const p=panOf(svg), on=Math.abs(p.x)+Math.abs(p.y)>0.5;
+  if(svg.__pzBase==null) svg.__pzBase=svg.getAttribute('viewBox');
+  const b=vbArr(svg.__pzBase);
+  if(b){ const k=pzScale(svg,b), v=on?`${(b[0]-p.x*k).toFixed(2)} ${(b[1]-p.y*k).toFixed(2)} ${b[2]} ${b[3]}`:svg.__pzBase; svg.__pzOwn=v; if(svg.getAttribute('viewBox')!==v) svg.setAttribute('viewBox',v); }
+  if(!svg.__pzObs&&typeof MutationObserver!=='undefined'){ svg.__pzObs=new MutationObserver(()=>{ const cur=svg.getAttribute('viewBox'); if(cur===svg.__pzOwn) return; svg.__pzBase=cur; const q=panOf(svg); if(Math.abs(q.x)+Math.abs(q.y)>0.5) panApply(svg); }); svg.__pzObs.observe(svg,{attributes:true,attributeFilter:['viewBox']}); }
+  svg.classList.toggle('pz-on',on);
+  const h=svg.parentElement; if(h){ let bt=h.querySelector(':scope > .pz-reset');
+    if(on&&!bt){ try{ if(getComputedStyle(h).position==='static') h.style.position='relative'; }catch(_){}
+      bt=document.createElement('button'); bt.type='button'; bt.className='pz-reset'; bt.textContent='⟲ จัดรูปกลับที่เดิม'; bt.title='เลื่อนรูปกลับตำแหน่งเดิม'; bt.addEventListener('click',ev=>{ ev.stopPropagation(); panReset(svg); }); h.appendChild(bt); }
+    else if(!on&&bt) bt.remove(); } }
+function pzBase(svg){ return svg&&svg.__pzBase!=null?svg.__pzBase:(svg?svg.getAttribute('viewBox'):null); }
+function panBy(svg,dx,dy){ if(!svg) return; const p=panOf(svg); p.x+=dx; p.y+=dy; PAN.set(svg,p); panApply(svg); return [p.x,p.y]; }
+function panReset(svg){ if(!svg) return; PAN.set(svg,{x:0,y:0}); panApply(svg); }
+function down(e){ const svg=e.currentTarget, app=appOf(svg), C=CFG[app]; lastApp=app;
+  if(e.button===1){ e.preventDefault&&e.preventDefault(); D={svg,app,k:null,mode:'pan',c0:{x:e.clientX,y:e.clientY},last:{x:e.clientX,y:e.clientY},pts:[],pid:e.pointerId}; svg.classList.add('ps-busy'); try{ svg.setPointerCapture&&svg.setPointerCapture(e.pointerId); }catch(_){} return; }
+  if(e.button>0) return;
   const h=e.target.closest&&e.target.closest(CFG[app].hit), k=keyOf(h,app), add_=e.ctrlKey||e.metaKey||e.shiftKey;
-  D={svg,app,k,add:add_,p0:toUser(svg,e),c0:{x:e.clientX,y:e.clientY},mode:null,pts:[],lasso:e.altKey?G.mode!=='lasso':G.mode==='lasso',held:false};
-  if(k&&C.move(k)&&(has(k,app)||!C.bg(k))) D.canMove=true;
-  D.t=setTimeout(()=>{ if(!D||D.mode) return; D.held=true; if(k){ if(D.add){ if(!has(k,app)) add([k],app); } else if(!has(k,app)) set([k],app); eatUntil=Date.now()+700; svg.classList.add('ps-hold'); } },450);
+  const touch=e.pointerType==='touch';
+  D={svg,app,k,add:add_,p0:toUser(svg,e),c0:{x:e.clientX,y:e.clientY},last:{x:e.clientX,y:e.clientY},mode:null,pts:[],lasso:e.altKey?G.mode!=='lasso':G.mode==='lasso',held:false,touch,forcePan:G.mode==='pan'||(touch&&G.mode!=='lasso')};
+  if(k&&C.move(k)&&(has(k,app)||!C.bg(k))&&!D.forcePan) D.canMove=true;
+  const movable=k&&C.move(k)&&(has(k,app)||!C.bg(k));
+  D.t=setTimeout(()=>{ if(!D||D.mode) return; D.held=true;
+    if(movable&&(D.canMove||touch)){ D.canMove=true; D.forcePan=false; if(D.add){ if(!has(k,app)) add([k],app); } else if(!has(k,app)) set([k],app); eatUntil=Date.now()+700; svg.classList.add('ps-hold'); }
+    else { D.panReady=true; svg.classList.add('ps-panready'); } },movable?450:PartSelect.holdMs);
   D.pid=e.pointerId; }   // v2.9.9 ไม่จับ pointer ตอนกด (Chrome จะส่ง click ไปที่ svg แทนชิ้นส่วน → คลิกเลือกไม่ติด) — จับเมื่อเริ่มลากเท่านั้น
 function move(e){ if(!D||D.svg!==e.currentTarget) return; const p=toUser(D.svg,e);
   if(!D.mode){ if(Math.hypot(e.clientX-D.c0.x,e.clientY-D.c0.y)<5) return; clearTimeout(D.t);
-    if(D.canMove){ D.mode='drag'; if(!has(D.k,D.app)){ if(D.add) add([D.k],D.app); else set([D.k],D.app); } }
+    if(D.panReady||D.forcePan){ D.mode='pan'; }
+    else if(D.canMove){ D.mode='drag'; if(!has(D.k,D.app)){ if(D.add) add([D.k],D.app); else set([D.k],D.app); } }
     else { D.mode=D.lasso?'lasso':'box'; D.el=document.createElementNS(NS,D.lasso?'polygon':'rect'); D.el.setAttribute('class','ps-band'); D.svg.appendChild(D.el); }
     D.svg.classList.add('ps-busy'); if(D.svg.setPointerCapture&&D.pid!=null){ try{ D.svg.setPointerCapture(D.pid); }catch(_){} } }
   e.preventDefault&&e.preventDefault();
+  if(D.mode==='pan'){ panBy(D.svg,e.clientX-D.last.x,e.clientY-D.last.y); D.last={x:e.clientX,y:e.clientY}; tip(D.svg,''); return; }
   if(D.mode==='drag'){ const m=D.svg.__aeMap; if(!m) return; const p0=posOf(D.k); if(!p0) return;
     const s=snap(p0.x+(p.x-D.p0.x)/m.sc,p0.y-(p.y-D.p0.y)/m.sc,D.k); D.to=s; const du=(s.x-p0.x)*m.sc, dv=-(s.y-p0.y)*m.sc;
     D.svg.querySelectorAll('.ae-hit [data-part]').forEach(el=>{ const kk=el.dataset.part; const on=SETS.an.includes('plate')?(kk==='plate'||/^bolt:/.test(kk)):SETS.an.includes(kk)&&/^bolt:/.test(kk); if(on) el.setAttribute('transform',`translate(${du.toFixed(2)},${dv.toFixed(2)})`); });
     tip(D.svg,`${D.k==='plate'?'แผ่น':'Bolt #'+(+D.k.split(':')[1]+1)} → X ${s.x} · Y ${s.y} cm (Δ ${r3(s.x-p0.x)}, ${r3(s.y-p0.y)})`); }
   else if(D.mode==='box'){ const x=Math.min(p.x,D.p0.x), y=Math.min(p.y,D.p0.y); D.el.setAttribute('x',x); D.el.setAttribute('y',y); D.el.setAttribute('width',Math.abs(p.x-D.p0.x)); D.el.setAttribute('height',Math.abs(p.y-D.p0.y)); D.p1=p; }
   else if(D.mode==='lasso'){ D.pts.push(p); D.el.setAttribute('points',[D.p0].concat(D.pts).map(q=>q.x.toFixed(1)+','+q.y.toFixed(1)).join(' ')); } }
-function up(e){ if(!D) return; const d=D; D=null; clearTimeout(d.t); d.svg.classList.remove('ps-busy','ps-hold'); if(d.el) d.el.remove(); tip(d.svg,'');
+function up(e){ if(!D) return; const d=D; D=null; clearTimeout(d.t); d.svg.classList.remove('ps-busy','ps-hold','ps-panready');
+  if(!d.mode&&d.panReady&&d.k){ if(d.add){ if(!has(d.k,d.app)) add([d.k],d.app); } else if(!has(d.k,d.app)) set([d.k],d.app); eatUntil=Date.now()+700; } if(d.el) d.el.remove(); tip(d.svg,'');
   if(d.mode) eatUntil=Date.now()+400;
   if(d.mode==='drag'){ d.svg.querySelectorAll('.ae-hit [transform]').forEach(el=>el.removeAttribute('transform')); if(d.to) dragTo(d.k,d.to.x,d.to.y); }
   else if(d.mode==='box'&&d.p1) boxSelectSvg(d.svg,d.p0,d.p1,d.add);
@@ -166,13 +194,13 @@ function onClick(e,k,app){ app=app||'an'; lastApp=app; if(e.type!=='click') retu
   if(Date.now()<eatUntil){ eatUntil=0; return true; }
   if(e.ctrlKey||e.metaKey||e.shiftKey){ if(k) toggle(k,app); return true; }
   return false; }
-function wire(svg){ if(!svg||svg.dataset.ps) return; svg.dataset.ps='1'; svg.addEventListener('pointerdown',down); svg.addEventListener('pointermove',move); svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up); }
+function wire(svg){ if(!svg||svg.dataset.ps) return; svg.dataset.ps='1'; svg.addEventListener('pointerdown',down); svg.addEventListener('pointermove',move); svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up); svg.style.touchAction='pinch-zoom'; svg.addEventListener('auxclick',e=>{ if(e.button===1) e.preventDefault(); }); }
 
 /* ---------------- แถบคำสั่ง (ผัง Anchor) ---------------- */
 function msg(t){ const m=$('psMsg'); if(m){ m.textContent=t; clearTimeout(msg.t); msg.t=setTimeout(()=>{ if(m.textContent===t) m.textContent=''; },3500); } }
 function bar(){ const host=$('dualTools'); if(!host) return; let b=$('psBar');
   if(!b){ b=document.createElement('div'); b.id='psBar'; b.className='ps-bar'; b.setAttribute('role','toolbar'); b.setAttribute('aria-label','เครื่องมือเลือก/ย้ายชิ้นส่วน');
-    b.innerHTML=`<span class="ps-g"><button type="button" data-ps="mode|box" data-tip="เลือกด้วยกรอบ|ลากบนพื้นที่ว่าง = กรอบสี่เหลี่ยม เลือกทุกชิ้นที่อยู่ในกรอบ · Ctrl ค้าง = เพิ่มเข้าชุด">▭ กรอบ</button><button type="button" data-ps="mode|lasso" data-tip="เลือกแบบอิสระ (Lasso)|ลากวาดเส้นรอบชิ้นส่วนที่ต้องการ · หรือกด Alt ค้างขณะลาก">➰ อิสระ</button></span>
+    b.innerHTML=`<span class="ps-g"><button type="button" data-ps="mode|pan" data-tip="เลื่อนรูป (Pan)|ลากเพื่อเลื่อนรูปทั้งกรอบ · ทุกโหมด: กดค้างที่พื้นที่ว่าง/คอนกรีต ~0.3 วิ แล้วลาก หรือกดล้อเมาส์ลาก = เลื่อนรูป">✋ เลื่อน</button><button type="button" data-ps="pzreset" data-tip="จัดรูปกลับที่เดิม|ยกเลิกการเลื่อนรูปทั้งผัง 2D">⟲</button><button type="button" data-ps="mode|box" data-tip="เลือกด้วยกรอบ|ลากบนพื้นที่ว่าง = กรอบสี่เหลี่ยม เลือกทุกชิ้นที่อยู่ในกรอบ · Ctrl ค้าง = เพิ่มเข้าชุด">▭ กรอบ</button><button type="button" data-ps="mode|lasso" data-tip="เลือกแบบอิสระ (Lasso)|ลากวาดเส้นรอบชิ้นส่วนที่ต้องการ · หรือกด Alt ค้างขณะลาก">➰ อิสระ</button></span>
       <span class="ps-g"><label class="ps-ck" data-tip="แสดง Grid จุด|จุดตามระยะ Grid X, Y นับจากศูนย์แผ่น"><input type="checkbox" id="psShow"> ⠿ Grid</label><label>X <input type="number" id="psGx" step="0.5" min="0.1"> </label><label>Y <input type="number" id="psGy" step="0.5" min="0.1"> cm</label><label class="ps-ck" data-tip="Snap|ลากย้ายแล้วตำแหน่งปัดเข้าจุด Grid ที่ใกล้ที่สุด"><input type="checkbox" id="psSnap"> 🧲 Snap</label></span>
       <span class="ps-g"><b id="psCnt"></b><button type="button" data-ps="all" data-tip="เลือก Bolt ทั้งหมด (Ctrl+A)">⊞ ทั้งหมด</button><button type="button" data-ps="add" data-tip="เพิ่ม Bolt|ที่จุด Grid ว่างใกล้ศูนย์แผ่นที่สุด">➕ Bolt</button><button type="button" data-ps="del" data-tip="ลบ Bolt ที่เลือก (Delete)">🗑 ลบ</button><button type="button" data-ps="clr" data-tip="ล้างการเลือก (Esc)">✖</button></span>
       <span class="ps-g"><label>ΔX <input type="number" id="psDx" step="0.5" value="0"></label><label>ΔY <input type="number" id="psDy" step="0.5" value="0"></label><button type="button" data-ps="mv" data-tip="ย้ายชิ้นที่เลือกตามระยะ ΔX, ΔY (cm) · พิมพ์สูตรได้">↔ ย้าย</button></span>
@@ -180,7 +208,7 @@ function bar(){ const host=$('dualTools'); if(!host) return; let b=$('psBar');
     host.appendChild(b);
     b.addEventListener('click',e=>{ const t=e.target.closest('[data-ps]'); if(!t) return; const [a,v]=t.dataset.ps.split('|');
       if(a==='mode') setGrid({mode:v}); else if(a==='all') selectAllBolts(); else if(a==='add'){ const k=addBolt(); if(k) msg('เพิ่ม Bolt #'+(+k.split(':')[1]+1)); }
-      else if(a==='del'){ const n=delBolts(); if(n) msg('ลบ Bolt '+n+' ดอก'); } else if(a==='clr') clear('an');
+      else if(a==='del'){ const n=delBolts(); if(n) msg('ลบ Bolt '+n+' ดอก'); } else if(a==='clr') clear('an'); else if(a==='pzreset'){ ['diagram','dualPlan'].forEach(id=>panReset($(id))); msg('จัดรูปกลับที่เดิมแล้ว'); }
       else if(a==='mv'){ if(!moveBy(parseFloat($('psDx').value),parseFloat($('psDy').value))) msg('เลือก Bolt หรือแผ่นก่อน แล้วป้อน ΔX / ΔY'); } });
     b.addEventListener('change',e=>{ const t=e.target; if(t.id==='psShow') setGrid({show:t.checked}); else if(t.id==='psSnap') setGrid({snap:t.checked}); else if(t.id==='psGx') setGrid({gx:parseFloat(t.value)}); else if(t.id==='psGy') setGrid({gy:parseFloat(t.value)}); }); }
   else if(b.parentNode!==host) host.appendChild(b);
@@ -203,5 +231,5 @@ function init(){ ['diagram','dualPlan','spSvg'].forEach(id=>wire($(id))); hookSp
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
 setInterval(()=>{ ['diagram','dualPlan','spSvg'].forEach(id=>wire($(id))); hookSp(); if(!$('psBar')) bar(); },1500);
 
-window.PartSelect={keys,set,toggle,clear,has,add,boxSelect,lassoSelect,boxSelectSvg,lassoSelectSvg,moveBy,dragTo,snap,setGrid,get grid(){ return Object.assign({},G); },addBolt,delBolts,selectAllBolts,applySection,onClick,decorate,repaint,init,_down:down,_move:move,_up:up};
+window.PartSelect={keys,set,toggle,clear,has,add,boxSelect,lassoSelect,boxSelectSvg,lassoSelectSvg,moveBy,dragTo,snap,setGrid,get grid(){ return Object.assign({},G); },addBolt,delBolts,selectAllBolts,applySection,onClick,decorate,repaint,init,_down:down,_move:move,_up:up,holdMs:320,panBy,panReset,panOf,pzBase};
 })();

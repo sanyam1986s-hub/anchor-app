@@ -441,3 +441,19 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - แก้: กฎท้าย support.css `html body :is(#aSide,#spSide).vs-side input:is([data-dv],[data-dt],[type=checkbox]){display:inline-block!important;width:15px!important;...}` + `label.vd-ck{display:inline-flex!important}` · **ห้ามใช้ selector แบบ attribute ล้วน (`[data-dv]`) กับสไตล์ปุ่ม — ให้ระบุ tag `button[data-dv]`**
 - เทสต์: v2151 ข้อ 4b ตรวจ getComputedStyle ของช่องติกทุกช่อง (jsdom คำนวณ cascade ได้ จับบั๊กนี้ได้)
 - Google Drive: ตั้งแต่ 16 ธ.ค. 2569 เก็บไฟล์ HTML + SKILL.md ไว้ในโฟลเดอร์ "01_Anchor Support Design" (ใน "Bobo Engineering Suite") ไม่ใช่ราก Drive
+- ไฟล์ HTML ใหญ่เกิน 7.5 MB (ขีดต่อครั้งของ Drive connector) → zip (deflate 9) แล้วอัปโหลดเป็น .zip ลงโฟลเดอร์เดียวกัน (v2.15.2: 7.6 MB → zip 3.1 MB)
+## v2.15.3 — คาน/เสารองรับ: ช่วง + น้ำหนักบรรทุกเพิ่ม · บิด + ดัดข้างจากจุดต่อ · ดึงแรง STAAD/ETABS · กดค้างลากเลื่อนรูป · แถบบนซ่อนอัตโนมัติ + 📌 (16 ธ.ค. 2569)
+- `support-rc.js`: member เพิ่ม `xP[{a,D,L}]` (คาน = แรงจุด, เสา = บวก N) · `hzP` (% |Ry|) · `hzK` (kg) · `ez` (cm) · `imp` (ตารางนำเข้า {rows,src,unit,sel,flip,off})
+  - `oopOf(m,BT,pt)`: คานหน้า 'wall' → Hz ขนานแกนคาน (ไม่ดัดข้าง) T = |Ry|·ez · เสาทุก face → Hz ดัดแกนอ่อน, My = |N|·ez, Tc = Hz·h/2 (face wall) — **บั๊กเดิม: เสา face 'wall' ไม่ได้ Hz**
+  - envelope บวก (superpose) แรงนำเข้าทุกชุดแรง · ความยาวนำเข้าต่างจาก ℓ > 2% → scale ระยะ
+  - ขั้นรายการคำนวณแรก `loadStep` (cmp=1 ไม่นับอัตราส่วน) แทนค่า wu, Pu จุดเพิ่ม, จุดต่อ, Hz, Tต่อ, สรุปแรงนำเข้า
+  - คาน คสล. บิด 22.7: อัตราส่วนเหล็กยืน = (As,ดัด + max(Aℓ,Aℓmin))/ΣAs — **บั๊กเดิมหารด้วยเหล็กที่เหลือหลังดัด (=0) → 3.27e9**
+  - เสา คสล.: Bresler (Pu ≥ 0.1f'cAg) หรือผลรวมอัตราส่วน · Tth คูณ √(1+Nu/(0.33Agλ√f'c))
+  - เหล็ก: H1-1a/b สองแกน (เสา B1y) + DG9 ปีกเป็นคานรับ Hf,i = Ti/ho (แสดงรายการแต่ละจุด) · HSS H3-6
+- นำเข้า `parseImp(text,{unit})`: ETABS Element Forces - Frames (P−=อัด), STAAD Beam Force Detail/End Forces (Fx+=อัด), CSV/TSV/space/; ไม่มีหัว = x,N,V,Vz,T,My,Mz · หน่วย `IMP_U` kN-m/tonf-m/kgf-m/kgf-cm/N-mm (อ่านจากหัวคอลัมน์) · เลือก case |M| มากสุด · flip/off
+- เลื่อนรูป: `anchor3d.js`/`support3d.js` กดค้าง `holdMs` 320 ms ไม่ขยับ → pan (คลิกขวา/ล้อ/Shift ทันที) · ลากทันที = หมุน · `part-select.js` 2D pan ด้วย viewBox + `svg.__pzBase` (MutationObserver คืน pan หลังวาดใหม่) — โค้ดที่อ่าน viewBox ฐาน (restable, copyPlan, dxf) ต้องใช้ `__pzBase`
+- แถบบนซ่อนอัตโนมัติ (ท้าย `ribbon.js` IIFE `AutoHide`): `header` + `#cmdBar` → แถบบาง `.ah-strip` (▾ + สรุป + 📌) · hover 140 ms แสดงแบบ `position:fixed` ทับ (`.ah-pop`) · ออก 600 ms/คลิกนอก/Esc ซ่อน · 📌 = `localStorage ahPin_hdr/ahPin_cmd` · ปุ่ม 📌 ในแถบ `.ah-inpin` · พิมพ์ยังพิมพ์ header
+  - Ribbon: `rb-auto` ซ่อนแถบไอคอน (เห็นแถบเมนู) · hover แถบเมนู 220 ms / กดแท็บ / ▾ = แสดง · กดคำสั่ง = ซ่อน · 📌 `rbPin` · กดแท็บซ้ำ <600 ms หลัง hover ไม่สลับปิด (`shownAt`)
+  - แผง 📝 ป้อนค่า: `anDockPin`/`spDockPin` · ปักแล้ว pointerdown นอกแผงไม่ปิด · เริ่มต้นซ่อนเสมอถ้าไม่ปัก
+- คู่มือ 9ณ (9ณ.1–9ณ.7) ตัวอย่างค่าจริงจาก engine (ตรวจด้วยสคริปต์ก่อนเขียน — อย่าเดาตัวเลข)
+- เทสต์ใหม่: `v2153.test.js` (engine/import/pan) · `v2153b.test.js` (autohide + pin ทั้ง 2 โหมด) · regression รัน `xargs -P 3` timeout 520 (P 4 + 280 s timeout เกินบ่อย)

@@ -1461,3 +1461,47 @@ html body .ae-vside :is(.dimbtn,[data-view]){font-size:13.5px!important;white-sp
 html body :is(#aSide,#spSide).vs-side input:is([data-dv],[data-dt],[type=checkbox]){display:inline-block!important;width:15px!important;height:15px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:2px 0 0!important;flex:none!important;font-size:inherit!important;}
 html body :is(#aSide,#spSide).vs-side input:is([data-dv],[data-dt])::before{content:none!important;display:none!important;}
 html body :is(#aSide,#spSide).vs-side .vs-disp label.vd-ck{display:inline-flex!important;align-items:flex-start;gap:6px;width:auto!important;min-height:0;padding:2px 0!important;overflow-wrap:normal;word-break:normal;}
+/* v2.15.3 เลื่อนรูป 2D (กดค้างแล้วลาก) */
+svg.ps-panready,svg.ps-panready *{cursor:move!important}
+svg.pz-on{outline:1px dashed rgba(37,99,235,.35);outline-offset:-1px}
+.pz-reset{position:absolute;right:8px;bottom:8px;z-index:5;font:600 12px Sarabun,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.pz-reset:hover{background:#dbeafe}
+/* ===== v2.15.3 Ribbon ซ่อนอัตโนมัติ + 📌 ปักหมุด ===== */
+.rb-sp{flex:1 1 auto;min-width:6px}
+.rb-tg,.rb-pin{padding:4px 10px;border:1px solid #55637a;border-radius:6px;background:#3a4659;color:#e8eef7;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;margin-left:4px}
+.rb-tg:hover,.rb-pin:hover{background:#4a5973;color:#fff}
+.rb-tg[hidden]{display:none!important}
+.rb-pin{padding:4px 8px;filter:grayscale(1);opacity:.75}
+.rb-pin.on{filter:none;opacity:1;background:#fdfdfe;color:#1d2a3d;border-color:#fdfdfe}
+.rb.rb-auto{position:relative;overflow:visible;z-index:70}
+.rb.rb-auto .rb-menu{border-radius:11px}
+.rb.rb-auto .rb-tool{display:none}
+.rb.rb-auto.rb-open .rb-menu{border-radius:11px 11px 0 0}
+.rb.rb-auto.rb-open .rb-tool{display:flex;position:absolute;left:-1px;right:-1px;top:100%;border:1px solid #1c222c;border-radius:0 0 12px 12px;box-shadow:0 10px 24px rgba(20,30,50,.28);animation:rbDrop .14s ease-out}
+@keyframes rbDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media print{.rb-tg,.rb-pin{display:none!important}}
+/* ===== v2.15.3 AutoHide แถบด้านบน (หัวเรื่อง · แถบขั้นตอน/คำสั่ง) ===== */
+.ah-bar.ah-off{display:none!important}
+.ah-bar.ah-pop{position:fixed!important;z-index:95!important;margin:0!important;max-width:none!important;box-shadow:0 14px 34px rgba(10,30,40,.35)!important;animation:ahDrop .16s ease-out}
+@keyframes ahDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.ah-strip{display:flex;align-items:center;gap:8px;min-height:26px;padding:2px 10px;font-size:12px;cursor:default;user-select:none}
+.ah-strip[hidden]{display:none!important}
+.ah-strip .ah-sum{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.ah-strip button{font:inherit;font-size:12px;cursor:pointer;border-radius:6px;padding:2px 10px;white-space:nowrap}
+.ah-hdr{background:linear-gradient(120deg,var(--navy,#0b2545) 0%,var(--navy2,#13315c) 60%,var(--navy3,#1d4e89) 100%);color:#e8f0fb}
+body.theme-sci .ah-hdr{background:linear-gradient(120deg,#063b2d 0%,#0b5a43 50%,#12906a 100%)}
+.ah-hdr button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.ah-hdr button:hover{background:rgba(255,255,255,.24)}
+.ah-cmd{position:sticky;top:52px;z-index:18;max-width:1500px;margin:6px auto 0;border:1px solid #cfe1d9;border-radius:10px;background:linear-gradient(#fbfefc,#eef6f1);color:#1f3b33;box-shadow:0 2px 8px rgba(20,50,40,.08)}
+.ah-cmd button{background:#fff;color:#1f3b33;border:1px solid #b9d3c7}
+.ah-cmd button:hover{background:#e7f4ec}
+.ah-pinb{padding:2px 8px!important;filter:grayscale(1);opacity:.7}
+.ah-pinb.on{filter:none;opacity:1;box-shadow:0 0 0 2px rgba(240,180,40,.55)}
+.ah-inpin{position:absolute;top:6px;right:8px;z-index:3;font-size:13px;line-height:1;border-radius:7px;border:1px solid rgba(120,140,160,.45);background:rgba(255,255,255,.85);cursor:pointer}
+header .ah-inpin{top:6px;right:8px}
+body.in-help .ah-cmd{display:none!important}
+@media(max-width:700px){.ah-cmd{top:46px;border-radius:0}.ah-strip .ah-sum{display:none}}
+@media print{.ah-strip,.ah-inpin{display:none!important}.ah-bar.ah-off{display:block!important}#cmdBar.ah-off{display:none!important}}
+/* v2.15.3 📌 ปักหมุดแผงป้อนค่า */
+.sm-dx.sm-pin{filter:grayscale(1);opacity:.7}
+.sm-dx.sm-pin.on{filter:none;opacity:1;background:#fff6dc;border-color:#e8b23d;box-shadow:0 0 0 2px rgba(232,178,61,.35)}

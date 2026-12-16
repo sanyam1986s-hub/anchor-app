@@ -103,7 +103,7 @@ const bbox=P=>{ let a=[1e18,1e18,-1e18,-1e18]; const add=(x,y)=>{ if(isFinite(x)
 /* ---------- ประกอบไฟล์ DXF ----------
    views: [{svg, title, scale (ตัวหาร หรือ 0 = NTS), sheet}] · opts: {mode:'model'|'paper', name} */
 function build(views,opts){ opts=opts||{}; const model=opts.mode!=='paper'; const ents=[]; let cy=0, rowH=0, cx=0, sheet=null, ltsc=[];
-  const vb=svg=>{ const v=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number); return v.length===4&&v.every(isFinite)?v:null; };
+  const vb=svg=>{ const v=((svg.__pzBase!=null?svg.__pzBase:svg.getAttribute('viewBox'))||'').split(/[\s,]+/).map(Number); return v.length===4&&v.every(isFinite)?v:null; };
   const mmW=svg=>{ const w=svg.getAttribute('width')||''; return /mm$/.test(w)?parseFloat(w):(/^[\d.]+$/.test(w)?parseFloat(w)*0.2646:0); };
   views.forEach((V,vi)=>{ const svg=V.svg, v=vb(svg); if(!v||!(v[2]>0)) return; const pw=mmW(svg)||150, isDc=/\bdc-svg\b/.test(svg.getAttribute('class')||'')&&V.scale>0;
     const paper=pw/v[2];                       // mm บนกระดาษ ต่อ 1 หน่วย SVG
