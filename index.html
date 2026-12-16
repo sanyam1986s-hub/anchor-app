@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.14.1 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.14.2 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1393,6 +1393,23 @@ body.theme-sci .viewbtn.sp-dg:not(.active){background:#fff!important;}
 @media (prefers-reduced-motion:reduce){ .sp-fadein{animation:none;} .sp-vp>.sp-3dwrap>canvas.sp-3d{transition:none;} }
 @media (max-width:700px){ .sp-vpbar .sp-dim{margin-left:0;} .sp-vpbar .sp-dim::after{display:none;} }
 
+/* ===== v2.14.2: แถบคำสั่งแสดงผลลอยอยู่ "ในภาพ" ทั้งโหมด 2D และ 3D (ผู้ใช้ขอ: ย้ายเข้าไปในจอแสดงภาพ) =====
+   - กรอบภาพ (.sp-vp) = พื้นภาพเดียวกับรูป · แถบบน = G/D/M/V/N/3D + ชุดแรง ลอยทับมุมบนของภาพ (กระจกใส)
+   - แถบล่าง (เฉพาะ 3D) = มุมมอง iso/หน้า/บน/ตามแขน + แรง/Reaction ลอยทับขอบล่างของภาพ
+   - เว้นที่บน/ล่างของรูปเท่าความสูงแถบ (--ovt/--ovb คำนวณจากความสูงจริง) รูปจึงไม่ถูกบัง */
+.sp-vp.sp-ovl{padding:var(--ovt,60px) 0 var(--ovb,0);background:radial-gradient(circle at 1px 1px,rgba(100,116,139,.13) 1px,transparent 1.2px) 0 0/22px 22px,linear-gradient(180deg,#fbfdff,#f1f6fb);border:2.5px solid #93a8c2;border-radius:16px;}
+.sp-vp.sp-ovl[data-dim="3d"]{border-color:#22a6c4;background:linear-gradient(180deg,#f7fcfe,#e8f3f8);}
+.sp-vp.sp-ovl>.sp-svg{border:0!important;border-radius:0;background:transparent!important;}
+.sp-vp.sp-ovl>.sp-3dwrap{background:transparent;}
+.sp-vp.sp-ovl>.viewbar.sp-vpbar{position:absolute;top:8px;left:8px;right:8px;z-index:4;margin:0;padding:6px 8px;border:1px solid rgba(148,163,184,.55);border-radius:12px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(15,23,42,.10);}
+.sp-vp.sp-ovl>.viewbar.sp-vpbar::before{content:'👁 แสดง';font-weight:800;font-size:12px;color:#334155;margin-right:2px;}
+.sp-vp.sp-ovl>.sp-vp3bar{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;margin:0;border:1px solid rgba(34,166,196,.55);border-radius:12px;background:rgba(236,250,253,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 -2px 12px rgba(8,145,178,.12);}
+.sp-vp.sp-ovl>.sp-vp3bar[hidden]{display:none;}
+.sp-vp.sp-ovl .sp-cmbsel{max-width:340px;}
+.sp-vp.sp-ovl+.se-hint{margin-top:-4px;font-size:12px;}
+@media (max-width:700px){ .sp-vp.sp-ovl>.viewbar.sp-vpbar{top:6px;left:6px;right:6px;gap:5px;padding:5px 6px;} .sp-vp.sp-ovl .sp-cmbsel{max-width:none;} .sp-vp.sp-ovl>.viewbar.sp-vpbar::before{display:none;} }
+@media print{ .sp-vp.sp-ovl>.viewbar.sp-vpbar,.sp-vp.sp-ovl>.sp-vp3bar{display:none!important;} .sp-vp.sp-ovl{padding:0;} }
+
 /* ===== v2.2: ธีม Sci-tech สีเขียวอ่อน + ปุ่มนูนทอง + แถบคำสั่ง/สถานะ ===== */
 body.theme-sci{
   --navy:#0b4d3b; --navy2:#11684f; --navy3:#1a8a68; --accent:#2fbf71; --accent-light:#b6f0cf;
@@ -1805,7 +1822,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.14.1</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.14.2</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2047,7 +2064,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.14.1 (16 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.14.2 (16 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4992,6 +5009,15 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 <div class="hp-step"><span class="hp-n">6</span>กด <b>🧊 3D</b> อีกครั้ง → กลับเป็นรูป 2D ที่แสดงผลเดียวกับที่เลือกล่าสุดใน 3D</div>
 <div class="hp-tip"><b>ตัวอย่างจริง (แบบ T1 ค่าเริ่มต้น):</b> 2D แสดง M ชุดแรง U2 → กด 🧊 3D: ภาพ 3D ขึ้นในกรอบเดียว ปุ่ม M (แดง ✓) และ 🧊 3D (ฟ้า ✓) เลือกพร้อมกัน ชุดแรงยังเป็น U2 → กด V: ภาพ 3D เปลี่ยนเป็นแรงเฉือน V → กด 🧊 3D อีกครั้ง: กลับ 2D และแสดง V ต่อทันที</div>
 <p class="hint">หมายเหตุ: แทนแบบเดิม v2.9.7 ที่ย้ายแถบคำสั่งไปเป็นแผงด้านซ้ายตอนดู 3D (หัวข้อ 9ข.1) · ต้องการภาพใหญ่เต็มจอ ใช้ Ribbon 📝 ป้อนค่า → 🔍 แก้ไขเต็มจอ</p>
+<h3>9ฐ.2 แถบคำสั่งลอยอยู่ในภาพ — ทั้งโหมด 2D และ 3D (v2.14.2)</h3>
+<p>ตั้งแต่ v2.14.2 กรอบภาพคือ “จอภาพ” ทั้งกรอบ (พื้นตารางจุดจาง ๆ) แถบคำสั่งแสดงผลไม่เป็นแถบแยกเหนือรูปแล้ว แต่ <b>ลอยทับอยู่ที่ขอบบนของภาพ</b> แบบกระจกใส และโปรแกรมเว้นที่ให้รูปพอดีกับความสูงแถบ รูปจึงไม่ถูกบัง · คำแนะนำการคลิก/ดับเบิลคลิก ย้ายไปไว้ใต้กรอบภาพ</p>
+<figure class="hp-fig"><svg viewBox="0 0 520 210" width="100%" style="max-width:620px" xmlns="http://www.w3.org/2000/svg" font-size="11" font-weight="700"><rect x="1" y="1" width="250" height="208" rx="12" fill="#f6f9fc" stroke="#93a8c2" stroke-width="2.5"/><rect x="8" y="8" width="236" height="44" rx="9" fill="#fff" fill-opacity=".85" stroke="#cbd5e1"/><text x="14" y="24" fill="#334155">👁 แสดง</text><rect x="58" y="13" width="38" height="16" rx="8" fill="#fff" stroke="#475569" stroke-dasharray="3 2"/><text x="62" y="25" fill="#475569" font-size="9">○ รูป</text><rect x="100" y="13" width="36" height="16" rx="8" fill="#dc2626"/><text x="104" y="25" fill="#fff" font-size="9">✓ M</text><rect x="140" y="13" width="30" height="16" rx="8" fill="#fff" stroke="#2563eb" stroke-dasharray="3 2"/><text x="144" y="25" fill="#2563eb" font-size="9">○ V</text><rect x="174" y="13" width="30" height="16" rx="8" fill="#fff" stroke="#0891b2" stroke-dasharray="3 2"/><text x="177" y="25" fill="#0891b2" font-size="9">○ 3D</text><rect x="14" y="33" width="120" height="15" rx="5" fill="#fff7e6" stroke="#f59e0b"/><text x="18" y="44" fill="#92400e" font-size="9">ชุดแรง T1 ▾</text><line x1="40" y1="80" x2="40" y2="190" stroke="#64748b" stroke-width="6"/><line x1="40" y1="160" x2="210" y2="160" stroke="#1d4ed8" stroke-width="4"/><line x1="40" y1="90" x2="150" y2="160" stroke="#1d4ed8" stroke-width="2"/><path d="M40 160 Q95 190 150 160 L150 135 Q180 150 210 160" fill="#bfdbfe" fill-opacity=".6" stroke="#2563eb"/><text x="70" y="203" fill="#475569" font-weight="400">โหมด 2D</text><rect x="269" y="1" width="250" height="208" rx="12" fill="#eef7fb" stroke="#22a6c4" stroke-width="2.5"/><rect x="276" y="8" width="236" height="44" rx="9" fill="#fff" fill-opacity=".85" stroke="#cbd5e1"/><text x="282" y="24" fill="#334155">👁 แสดง</text><rect x="326" y="13" width="36" height="16" rx="8" fill="#dc2626"/><text x="330" y="25" fill="#fff" font-size="9">✓ M</text><rect x="366" y="13" width="38" height="16" rx="8" fill="#0891b2"/><text x="369" y="25" fill="#fff" font-size="9">✓ 3D</text><rect x="282" y="33" width="120" height="15" rx="5" fill="#fff7e6" stroke="#f59e0b"/><text x="286" y="44" fill="#92400e" font-size="9">ชุดแรง T1 ▾</text><path d="M320 150 L420 120 L470 140 L370 170 Z" fill="#cbd5e1" stroke="#475569"/><line x1="320" y1="150" x2="320" y2="70" stroke="#475569" stroke-width="5"/><rect x="276" y="168" width="236" height="34" rx="9" fill="#ecfafd" fill-opacity=".9" stroke="#22a6c4"/><text x="282" y="189" fill="#0e7490" font-size="10">🧊 มุมมอง: ไอโซ · หน้า · บน · ตามแขน ☑แรง ☑R</text></svg><figcaption>รูปที่ 9ฐ-3 แถบคำสั่งลอยอยู่ในภาพ: ซ้าย = โหมด 2D · ขวา = โหมด 3D (แถบมุมมอง 3D ลอยที่ขอบล่างของภาพ)</figcaption></figure>
+<div class="hp-step"><span class="hp-n">1</span>ดูที่ขอบบนของภาพ: แถบ <b>👁 แสดง</b> มีปุ่ม รูปแบบ/ระยะ · การโก่งตัว · M · V · N · 🧊 3D และช่องชุดแรง (สีอำพัน) — ปุ่มที่แสดงอยู่ = สีเต็ม ✓ · ไม่แสดง = ขาว ขอบเส้นประ ○</div>
+<div class="hp-step"><span class="hp-n">2</span>กดปุ่มผลที่ต้องการ → รูปในกรอบเดียวกันเปลี่ยนทันที แถบไม่เลื่อนหนี</div>
+<div class="hp-step"><span class="hp-n">3</span>กด <b>🧊 3D</b> → ภาพเปลี่ยนเป็น 3D ในกรอบเดิม แถบบนเหมือนเดิม และมีแถบ <b>มุมมอง 3D</b> ลอยขึ้นที่ขอบล่างของภาพ (ไอโซ / ด้านหน้า / ด้านบน / มองตามแนวแขน · ☑ แรงกระทำ · ☑ Reaction) · กด 🧊 3D อีกครั้งกลับ 2D แถบล่างหายไป</div>
+<div class="hp-step"><span class="hp-n">4</span>ใช้ได้ทั้งโหมดแสดงขั้นตอน 🧭 ลำดับขั้นตอน และ 🗂️ อิสระ (การ์ดแบบจำลองอยู่ในขั้นที่ ①)</div>
+<div class="hp-tip"><b>ตัวอย่างจริง (แบบ T1 ค่าเริ่มต้น):</b> เปิดโปรแกรม → ภาพ 2D แสดง M ชุดแรง T1: 1.4D+1.7L โมเมนต์สูงสุด −0.6 kg-m ที่จุด B · แถบ 👁 แสดง ลอยอยู่ขอบบนของภาพ M เป็นสีแดงเต็ม ✓ · กด 🧊 3D → ภาพ 3D ในกรอบเดียว ปุ่ม 🧊 3D ฟ้าเต็ม ✓ และแถบมุมมอง 3D ขึ้นขอบล่าง · กด 🧊 3D อีกครั้ง → กลับ 2D ยังแสดง M เหมือนเดิม</div>
+<div class="hp-tip"><b>ยังเห็นแถบแบบเก่า (ปุ่มเขียวอ่อน ไม่มี ○/✓ ชุดแรงเป็นบรรทัดแยกด้านล่าง)?</b> แปลว่าเครื่องเปิดฉบับเก่าอยู่ ดูเลขเวอร์ชันที่หัวโปรแกรม ต้องเป็น v2.14.2 ขึ้นไป · เปิดจากเว็บ: กด <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (มือถือ/แอปที่ติดตั้ง: ปิดแอปแล้วเปิดใหม่ 2 ครั้ง) · เปิดจากไฟล์ใน D: หรือ Google Drive: ไฟล์นั้นคือเวอร์ชันที่บันทึกไว้ ให้เปิดไฟล์ใหม่ Anchor_Support_Design_v2.14.2.html หรือเปิดจากลิงก์เว็บ · ตั้งแต่ v2.14.2 โปรแกรมตรวจเลขเวอร์ชันกับเว็บเองทุกครั้งที่เปิด ถ้าเก่ากว่าจะอัปเดตเอง (เปิดจากไฟล์จะขึ้นปุ่ม เปิดเวอร์ชันล่าสุด)</div>
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
 <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>ทุกหน้า</td><td>▶ คำนวณใหม่ (ทั้ง 2 โหมด)</td></tr>
@@ -5049,6 +5075,7 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.14.2"><b>v2.14.2 — 16 ธ.ค. 2569</b><ul><li>Support: แถบคำสั่งแสดงผล (รูปแบบ/การโก่งตัว/M/V/N/🧊 3D + ชุดแรง) <b>ลอยอยู่ในภาพ</b> ที่ขอบบน ทั้งโหมด 2D และ 3D · แถบมุมมอง 3D ลอยที่ขอบล่างของภาพ · กรอบภาพเป็นพื้นเดียวกับรูป · คำแนะนำการคลิกย้ายไปใต้กรอบ — ดูหัวข้อ 9ฐ.2</li><li>ตรวจเลขเวอร์ชันกับเว็บทุกครั้งที่เปิดโปรแกรม (ไฟล์ version.json): หน้าเก่ากว่าเว็บ → ล้างแคชและโหลดใหม่เอง · เปิดจากไฟล์ในเครื่องที่เก่ากว่า → ขึ้นปุ่ม เปิดเวอร์ชันล่าสุด</li></ul></div>
 <div class="hp-ver" data-ver="2.14.1"><b>v2.14.1 — 16 ธ.ค. 2569</b><ul><li>แก้ “เปิดโปรแกรมแล้วเด้งหน้าเก่าขึ้นก่อน”: ตัวจัดการออฟไลน์ (Service Worker) รุ่นใหม่ทำงานทันทีที่ติดตั้ง ลบแคชเวอร์ชันเก่า และหน้าที่เปิดอยู่โหลดใหม่เป็นเวอร์ชันล่าสุดเอง (ถ้ามีค่าที่ป้อนค้างอยู่จะขึ้นปุ่ม อัปเดตเลย แทน) — ดูหัวข้อ 9ฏ</li><li>หน้าโปรแกรมดึงจากเว็บแบบไม่ใช้แคชเก่า และตรวจไฟล์ sw.js ใหม่ทุกครั้งที่เปิด</li><li>Support: ย้ายแถบปุ่ม รูปแบบ/การโก่งตัว/M/V/N/3D และช่องชุดแรง เข้าไปอยู่ในจอแสดงภาพ ใส่สีประจำปุ่ม เลือกแสดง = สีเต็ม ✓ · ไม่เลือก = ขอบเส้นประ ○ — ดูหัวข้อ 9ฐ</li><li>Support: 2D ⇄ 3D อยู่ในกรอบจอภาพเดียว สลับด้วยปุ่ม 🧊 3D ผลที่เลือก (G/D/M/V/N) ชุดแรง และมุมกล้องใช้ร่วมกัน จอไม่กระโดด · แถบมุมมอง 3D อยู่ในกรอบรูป — ดูหัวข้อ 9ฐ.1</li><li>เอาปุ่ม 🔍 เปิดหน้าแก้ไขเต็มจอ ออกจากหัวการ์ดแบบจำลอง (ยังเข้าได้จาก Ribbon และดับเบิลคลิก)</li><li>ตรวจโค้ดทั้งหมด: ลบฟังก์ชันที่ไม่มีที่ใช้ 3 ตัว และโฟลเดอร์ส่วนเสริมรุ่นแรก (webapp_v1_addon) ที่ไม่ได้ใช้แล้ว</li></ul></div>
 <div class="hp-ver" data-ver="2.14.0"><b>v2.14.0 — 16 ธ.ค. 2569</b><ul><li>เพิ่มกลุ่ม 💧 Support ท่อน้ำประปา 6 แบบ (แบบ 15–20) และกลุ่ม 🏭 Pipe Rack 5 แบบ (แบบ 21–25) — ดูหัวข้อ 9ฎ</li><li>ใช้งานได้ทั้งออนไลน์และออฟไลน์ (PWA) + อัปเดตเป็นเวอร์ชันล่าสุดอัตโนมัติทุกครั้งที่มีการปรับแก้ — ดูหัวข้อ 9ฏ</li></ul></div>
 <div class="hp-ver" data-ver="2.13.6"><b>v2.13.6 — 16 ธ.ค. 2569</b><ul><li>ปุ่ม 🆕 สร้างงานใหม่ สีทอง เด่นชัด อยู่หน้าสุดของแถบด้านบน (ติดหัวจอ) · มือถือเป็นปุ่มลอย 🆕 งานใหม่ มุมขวาบน · ปุ่ม 🆕 ในแถบงานเป็นสีทองเช่นกัน</li><li>เปิดโปรแกรม/สร้างงานใหม่เป็น popup 3 ขั้น: ① เลือกกลุ่ม ② เลือกแบบ ③ popup ตั้งค่างาน (ชื่องาน + ระยะ วัสดุ หน้าตัด แผ่นเหล็ก/Anchor แรง) ก่อนเข้าหน้าหลัก · ชื่องานต้องใส่ ถ้าว่างโปรแกรมเตือนและไม่ไปต่อ</li><li>รวมการแก้ของ v2.13.5 (การ์ดกลุ่มไม่มีรูปย่อย)</li></ul></div>
@@ -7585,7 +7612,7 @@ function shell(){
   </div>
   <div>
    <div class="card"><h2>แบบจำลองและผลวิเคราะห์ 2D (Direct Stiffness)</h2>
-     <div class="sp-vp" id="spVp" data-dim="2d"><!-- v2.14.1: ชุดคำสั่งแสดงผลทั้งหมดอยู่ในกรอบจอภาพ · 2D/3D จอเดียว ใช้ผลที่เลือก + ชุดแรงร่วมกัน -->
+     <div class="sp-vp sp-ovl" id="spVp" data-dim="2d"><!-- v2.14.2: ชุดคำสั่งแสดงผลทั้งหมดลอยอยู่ "ในภาพ" (ทับบนพื้นภาพ) ทั้งโหมด 2D และ 3D · แถบบน = ผลที่แสดง + ชุดแรง · แถบล่าง (เฉพาะ 3D) = มุมมอง -->
      <div class="viewbar sp-vpbar" role="toolbar" aria-label="เลือกผลที่แสดงในจอภาพ (ใช้ร่วมกันทั้ง 2D และ 3D)">
        ${[['G','📐 รูปแบบ/ระยะ'],['D','〰️ การโก่งตัว'],['M','M — โมเมนต์'],['V','V — เฉือน'],['N','N — แรงตามแกน']].map(([k,t])=>`<button type="button" class="viewbtn sp-dg" data-dg="${k}">${t}</button>`).join('')}
        <button type="button" class="viewbtn sp-dg sp-dim" data-dg="3D" title="สลับ 2D ⇄ 3D ในจอเดียวกัน — ผลที่เลือก (G/D/M/V/N) ชุดแรง และมุมกล้อง 3D คงเดิม">🧊 3D</button>
@@ -8524,7 +8551,13 @@ function stage3D(is3){ const svg=$('spSvg'), w3=$('sp3dWrap'), b3=$('sp3dBar'), 
   const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; if(vp) vp.dataset.dim=is3?'3d':'2d';
   if(is3){ const cv=$('sp3d'), vh=(window.innerHeight||900)*0.8; if(cv) cv.style.height=Math.round(Math.min(Math.max(st.vpH||430,380),Math.max(380,vh)))+'px';
     if(!r3o&&window.ResizeObserver&&cv){ r3o=new ResizeObserver(()=>{ if(viewer3&&st.diag==='3D'&&viewer3.redraw) viewer3.redraw(); }); r3o.observe(cv); } }
-  if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); }
+  if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); fitOvl(); }
+/* v2.14.2: แถบคำสั่งลอยอยู่ในภาพ (2D และ 3D) — เว้นที่บน/ล่างของภาพเท่าความสูงแถบ เพื่อไม่ให้บังรูป */
+let ovo=null;
+function fitOvl(){ const vp=$('spVp'); if(!vp) return; const tb=vp.querySelector('.sp-vpbar'), b3=$('sp3dBar');
+  const t=tb?Math.ceil(tb.getBoundingClientRect().height||0)+16:0, b=(b3&&!b3.hidden)?Math.ceil(b3.getBoundingClientRect().height||0)+14:0;
+  vp.style.setProperty('--ovt',Math.max(t,16)+'px'); vp.style.setProperty('--ovb',b+'px');
+  if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(tb) ovo.observe(tb); if(b3) ovo.observe(b3); } }
 function drawModel(cfg,an){
   const is3=st.diag==='3D'; stage3D(is3);
   if(is3){ draw3D(cfg,an); return; }
@@ -12183,7 +12216,9 @@ function wire(){ const s=$('spSvg'); if(s&&!s.dataset.se){ s.dataset.se='1'; s.a
   const card=s&&s.closest('.card'), h=card&&card.querySelector('h2');
   /* v2.14.1: ไม่แสดงปุ่ม 🔍 เปิดหน้าแก้ไขเต็มจอ ในหัวการ์ดแล้ว (ผู้ใช้ขอ) — เข้าเต็มจอได้จาก Ribbon 🔍 แก้ไขเต็มจอ หรือดับเบิลคลิกในรูป */
   if(h){ const ob=h.querySelector('.ae-open-btn[data-se-open]'); if(ob) ob.remove(); }
-  if(s&&!document.querySelector('.se-hint')) s.insertAdjacentHTML('beforebegin','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นนั้น · ดับเบิลคลิกแท่นคอนกรีต/ชิ้นส่วนรองรับ = popup แก้ชนิด ขนาด ระยะ และ f\'c ของจุดยึด · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขทั้งโครง</p>');
+  /* v2.14.2: คำแนะนำย้ายไปใต้กรอบภาพ ให้ในภาพมีแต่รูป + แถบคำสั่ง */
+  const hv=s&&(s.closest('.sp-vp')||s);
+  if(hv&&!document.querySelector('.se-hint')) hv.insertAdjacentHTML(hv===s?'beforebegin':'afterend','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นนั้น · ดับเบิลคลิกแท่นคอนกรีต/ชิ้นส่วนรองรับ = popup แก้ชนิด ขนาด ระยะ และ f\'c ของจุดยึด · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขทั้งโครง</p>');
   viewers().forEach(hook);
 }
 
@@ -15701,6 +15736,22 @@ function registerSW(){
     if(!touched) return reloadNow();
     toast('มีเวอร์ชันใหม่ของโปรแกรม (ค่าที่ป้อนค้างไว้ยังอยู่จนกว่าจะกดอัปเดต)','อัปเดตเลย',reloadNow); });
 }
+/* v2.14.2 ตรวจเวอร์ชันกับเว็บทุกครั้งที่เปิด/กลับมาที่แอป (กันกรณีเครื่องยังค้างหน้าเก่า)
+   - เปิดจากเว็บ: เว็บใหม่กว่า → ล้างแคช + ถอด Service Worker เก่า แล้วโหลดใหม่ทันที (ถ้ายังไม่ป้อนค่า) หรือแจ้งให้กด "อัปเดตเลย"
+   - เปิดจากไฟล์ในเครื่อง (D:/Drive): แจ้งว่าไฟล์นี้เป็นเวอร์ชันเก่า พร้อมปุ่มเปิดเวอร์ชันล่าสุดบนเว็บ */
+const vNum=v=>String(v||'').split('.').map(x=>parseInt(x,10)||0);
+const vNewer=(a,b)=>{ const x=vNum(a),y=vNum(b); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
+function hardRefresh(to){ try{ sessionStorage.setItem('swUpd',appVer()); sessionStorage.setItem('verHeal',to); }catch(e){}
+  const go=()=>{ const u=new URL(location.href); u.searchParams.set('v',to); location.replace(u.toString()); };
+  Promise.all([ (window.caches&&caches.keys?caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('anchor-design-')).map(k=>caches.delete(k)))):Promise.resolve()),
+    (navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))):Promise.resolve()) ]).catch(()=>{}).then(go,go); }
+function verCheck(){ if(navigator.onLine===false||typeof fetch!=='function') return;
+  const web=/^https?:$/.test(location.protocol), url=(web?'version.json':LIVE_URL+'version.json')+'?t='+Date.now();
+  fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ const nv=j&&j.version, cur=appVer(); if(!nv||!cur||!vNewer(nv,cur)) return;
+    if(!web) return toast('ไฟล์นี้เป็น v'+cur+' · เวอร์ชันล่าสุดบนเว็บคือ v'+nv,'เปิดเวอร์ชันล่าสุด',()=>window.open(LIVE_URL+'?v='+nv,'_blank'));
+    let tried=''; try{ tried=sessionStorage.getItem('verHeal')||''; }catch(e){} if(tried===nv) return;
+    if(!touched) return hardRefresh(nv);
+    toast('มีเวอร์ชันใหม่ v'+nv+' (ค่าที่ป้อนค้างไว้ยังอยู่จนกว่าจะกดอัปเดต)','อัปเดตเลย',()=>hardRefresh(nv)); }).catch(()=>{}); }
 function netWatch(){ netBadge();
   window.addEventListener('offline',()=>{ netBadge(); toast('📴 ออฟไลน์ — ใช้งานต่อได้จากฉบับที่เก็บในเครื่อง'); });
   window.addEventListener('online',()=>{ netBadge(); toast('🌐 กลับมาออนไลน์ — กำลังตรวจหาเวอร์ชันใหม่'); });
@@ -15719,12 +15770,13 @@ function init(){
   const h=(location.hash||'').slice(1); if(TABS.some(t=>t[0]===h)&&typeof window.showAppTab==='function') window.showAppTab(h);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
   registerSW(); try{ netWatch(); }catch(e){}
+  try{ setTimeout(verCheck,1500); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') verCheck(); }); }catch(e){}
 }
 function matchMediaSafe(q){ try{ return !!(window.matchMedia&&window.matchMedia(q).matches); }catch(e){ return false; } }
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; showBtns(); });
 window.addEventListener('appinstalled',()=>{ deferred=null; document.documentElement.classList.add('is-app'); showBtns(); toast('ติดตั้งแอปเรียบร้อย ✅'); });
 
-window.MobileApp={platform,isStandalone,openInstall,closeSheet,sync,toast,LIVE_URL,netBadge,appVer};
+window.MobileApp={platform,isStandalone,openInstall,closeSheet,sync,toast,LIVE_URL,netBadge,appVer,verCheck,vNewer};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 

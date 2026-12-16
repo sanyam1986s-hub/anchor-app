@@ -154,7 +154,7 @@ function shell(){
   </div>
   <div>
    <div class="card"><h2>แบบจำลองและผลวิเคราะห์ 2D (Direct Stiffness)</h2>
-     <div class="sp-vp" id="spVp" data-dim="2d"><!-- v2.14.1: ชุดคำสั่งแสดงผลทั้งหมดอยู่ในกรอบจอภาพ · 2D/3D จอเดียว ใช้ผลที่เลือก + ชุดแรงร่วมกัน -->
+     <div class="sp-vp sp-ovl" id="spVp" data-dim="2d"><!-- v2.14.2: ชุดคำสั่งแสดงผลทั้งหมดลอยอยู่ "ในภาพ" (ทับบนพื้นภาพ) ทั้งโหมด 2D และ 3D · แถบบน = ผลที่แสดง + ชุดแรง · แถบล่าง (เฉพาะ 3D) = มุมมอง -->
      <div class="viewbar sp-vpbar" role="toolbar" aria-label="เลือกผลที่แสดงในจอภาพ (ใช้ร่วมกันทั้ง 2D และ 3D)">
        ${[['G','📐 รูปแบบ/ระยะ'],['D','〰️ การโก่งตัว'],['M','M — โมเมนต์'],['V','V — เฉือน'],['N','N — แรงตามแกน']].map(([k,t])=>`<button type="button" class="viewbtn sp-dg" data-dg="${k}">${t}</button>`).join('')}
        <button type="button" class="viewbtn sp-dg sp-dim" data-dg="3D" title="สลับ 2D ⇄ 3D ในจอเดียวกัน — ผลที่เลือก (G/D/M/V/N) ชุดแรง และมุมกล้อง 3D คงเดิม">🧊 3D</button>
@@ -1093,7 +1093,13 @@ function stage3D(is3){ const svg=$('spSvg'), w3=$('sp3dWrap'), b3=$('sp3dBar'), 
   const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; if(vp) vp.dataset.dim=is3?'3d':'2d';
   if(is3){ const cv=$('sp3d'), vh=(window.innerHeight||900)*0.8; if(cv) cv.style.height=Math.round(Math.min(Math.max(st.vpH||430,380),Math.max(380,vh)))+'px';
     if(!r3o&&window.ResizeObserver&&cv){ r3o=new ResizeObserver(()=>{ if(viewer3&&st.diag==='3D'&&viewer3.redraw) viewer3.redraw(); }); r3o.observe(cv); } }
-  if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); }
+  if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); fitOvl(); }
+/* v2.14.2: แถบคำสั่งลอยอยู่ในภาพ (2D และ 3D) — เว้นที่บน/ล่างของภาพเท่าความสูงแถบ เพื่อไม่ให้บังรูป */
+let ovo=null;
+function fitOvl(){ const vp=$('spVp'); if(!vp) return; const tb=vp.querySelector('.sp-vpbar'), b3=$('sp3dBar');
+  const t=tb?Math.ceil(tb.getBoundingClientRect().height||0)+16:0, b=(b3&&!b3.hidden)?Math.ceil(b3.getBoundingClientRect().height||0)+14:0;
+  vp.style.setProperty('--ovt',Math.max(t,16)+'px'); vp.style.setProperty('--ovb',b+'px');
+  if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(tb) ovo.observe(tb); if(b3) ovo.observe(b3); } }
 function drawModel(cfg,an){
   const is3=st.diag==='3D'; stage3D(is3);
   if(is3){ draw3D(cfg,an); return; }

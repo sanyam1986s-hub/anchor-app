@@ -63,6 +63,7 @@ manifest = {
                 {"name": "คู่มือการใช้งาน", "short_name": "คู่มือ", "url": "./#help", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}],
   "version": VER}
 (ROOT / 'manifest.webmanifest').write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding='utf-8')
+(ROOT / 'version.json').write_text(json.dumps({'version': VER, 'date': DATE_TH}, ensure_ascii=False), encoding='utf-8')  # v2.14.2 ใช้ตรวจว่าหน้าที่เปิดอยู่เก่ากว่าเว็บหรือไม่
 (ROOT / 'sw.js').write_text((ROOT / 'src' / 'sw.template.js').read_text(encoding='utf-8').replace('__VER__', VER), encoding='utf-8')
 s = s.replace('content="width=device-width, initial-scale=1.0"', 'content="width=device-width, initial-scale=1.0, viewport-fit=cover"')
 s = s.replace('<meta name="theme-color" content="#0B2545">', '<meta name="theme-color" content="#0b4d3b">')

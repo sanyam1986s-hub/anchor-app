@@ -145,6 +145,22 @@ function registerSW(){
     if(!touched) return reloadNow();
     toast('มีเวอร์ชันใหม่ของโปรแกรม (ค่าที่ป้อนค้างไว้ยังอยู่จนกว่าจะกดอัปเดต)','อัปเดตเลย',reloadNow); });
 }
+/* v2.14.2 ตรวจเวอร์ชันกับเว็บทุกครั้งที่เปิด/กลับมาที่แอป (กันกรณีเครื่องยังค้างหน้าเก่า)
+   - เปิดจากเว็บ: เว็บใหม่กว่า → ล้างแคช + ถอด Service Worker เก่า แล้วโหลดใหม่ทันที (ถ้ายังไม่ป้อนค่า) หรือแจ้งให้กด "อัปเดตเลย"
+   - เปิดจากไฟล์ในเครื่อง (D:/Drive): แจ้งว่าไฟล์นี้เป็นเวอร์ชันเก่า พร้อมปุ่มเปิดเวอร์ชันล่าสุดบนเว็บ */
+const vNum=v=>String(v||'').split('.').map(x=>parseInt(x,10)||0);
+const vNewer=(a,b)=>{ const x=vNum(a),y=vNum(b); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
+function hardRefresh(to){ try{ sessionStorage.setItem('swUpd',appVer()); sessionStorage.setItem('verHeal',to); }catch(e){}
+  const go=()=>{ const u=new URL(location.href); u.searchParams.set('v',to); location.replace(u.toString()); };
+  Promise.all([ (window.caches&&caches.keys?caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('anchor-design-')).map(k=>caches.delete(k)))):Promise.resolve()),
+    (navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))):Promise.resolve()) ]).catch(()=>{}).then(go,go); }
+function verCheck(){ if(navigator.onLine===false||typeof fetch!=='function') return;
+  const web=/^https?:$/.test(location.protocol), url=(web?'version.json':LIVE_URL+'version.json')+'?t='+Date.now();
+  fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ const nv=j&&j.version, cur=appVer(); if(!nv||!cur||!vNewer(nv,cur)) return;
+    if(!web) return toast('ไฟล์นี้เป็น v'+cur+' · เวอร์ชันล่าสุดบนเว็บคือ v'+nv,'เปิดเวอร์ชันล่าสุด',()=>window.open(LIVE_URL+'?v='+nv,'_blank'));
+    let tried=''; try{ tried=sessionStorage.getItem('verHeal')||''; }catch(e){} if(tried===nv) return;
+    if(!touched) return hardRefresh(nv);
+    toast('มีเวอร์ชันใหม่ v'+nv+' (ค่าที่ป้อนค้างไว้ยังอยู่จนกว่าจะกดอัปเดต)','อัปเดตเลย',()=>hardRefresh(nv)); }).catch(()=>{}); }
 function netWatch(){ netBadge();
   window.addEventListener('offline',()=>{ netBadge(); toast('📴 ออฟไลน์ — ใช้งานต่อได้จากฉบับที่เก็บในเครื่อง'); });
   window.addEventListener('online',()=>{ netBadge(); toast('🌐 กลับมาออนไลน์ — กำลังตรวจหาเวอร์ชันใหม่'); });
@@ -163,11 +179,12 @@ function init(){
   const h=(location.hash||'').slice(1); if(TABS.some(t=>t[0]===h)&&typeof window.showAppTab==='function') window.showAppTab(h);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
   registerSW(); try{ netWatch(); }catch(e){}
+  try{ setTimeout(verCheck,1500); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') verCheck(); }); }catch(e){}
 }
 function matchMediaSafe(q){ try{ return !!(window.matchMedia&&window.matchMedia(q).matches); }catch(e){ return false; } }
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; showBtns(); });
 window.addEventListener('appinstalled',()=>{ deferred=null; document.documentElement.classList.add('is-app'); showBtns(); toast('ติดตั้งแอปเรียบร้อย ✅'); });
 
-window.MobileApp={platform,isStandalone,openInstall,closeSheet,sync,toast,LIVE_URL,netBadge,appVer};
+window.MobileApp={platform,isStandalone,openInstall,closeSheet,sync,toast,LIVE_URL,netBadge,appVer,verCheck,vNewer};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

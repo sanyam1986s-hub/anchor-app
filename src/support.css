@@ -1137,3 +1137,20 @@ body.theme-sci .viewbtn.sp-dg:not(.active){background:#fff!important;}
 @keyframes spFadeIn{from{opacity:0;transform:scale(.985);}to{opacity:1;transform:none;}}
 @media (prefers-reduced-motion:reduce){ .sp-fadein{animation:none;} .sp-vp>.sp-3dwrap>canvas.sp-3d{transition:none;} }
 @media (max-width:700px){ .sp-vpbar .sp-dim{margin-left:0;} .sp-vpbar .sp-dim::after{display:none;} }
+
+/* ===== v2.14.2: แถบคำสั่งแสดงผลลอยอยู่ "ในภาพ" ทั้งโหมด 2D และ 3D (ผู้ใช้ขอ: ย้ายเข้าไปในจอแสดงภาพ) =====
+   - กรอบภาพ (.sp-vp) = พื้นภาพเดียวกับรูป · แถบบน = G/D/M/V/N/3D + ชุดแรง ลอยทับมุมบนของภาพ (กระจกใส)
+   - แถบล่าง (เฉพาะ 3D) = มุมมอง iso/หน้า/บน/ตามแขน + แรง/Reaction ลอยทับขอบล่างของภาพ
+   - เว้นที่บน/ล่างของรูปเท่าความสูงแถบ (--ovt/--ovb คำนวณจากความสูงจริง) รูปจึงไม่ถูกบัง */
+.sp-vp.sp-ovl{padding:var(--ovt,60px) 0 var(--ovb,0);background:radial-gradient(circle at 1px 1px,rgba(100,116,139,.13) 1px,transparent 1.2px) 0 0/22px 22px,linear-gradient(180deg,#fbfdff,#f1f6fb);border:2.5px solid #93a8c2;border-radius:16px;}
+.sp-vp.sp-ovl[data-dim="3d"]{border-color:#22a6c4;background:linear-gradient(180deg,#f7fcfe,#e8f3f8);}
+.sp-vp.sp-ovl>.sp-svg{border:0!important;border-radius:0;background:transparent!important;}
+.sp-vp.sp-ovl>.sp-3dwrap{background:transparent;}
+.sp-vp.sp-ovl>.viewbar.sp-vpbar{position:absolute;top:8px;left:8px;right:8px;z-index:4;margin:0;padding:6px 8px;border:1px solid rgba(148,163,184,.55);border-radius:12px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(15,23,42,.10);}
+.sp-vp.sp-ovl>.viewbar.sp-vpbar::before{content:'👁 แสดง';font-weight:800;font-size:12px;color:#334155;margin-right:2px;}
+.sp-vp.sp-ovl>.sp-vp3bar{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;margin:0;border:1px solid rgba(34,166,196,.55);border-radius:12px;background:rgba(236,250,253,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 -2px 12px rgba(8,145,178,.12);}
+.sp-vp.sp-ovl>.sp-vp3bar[hidden]{display:none;}
+.sp-vp.sp-ovl .sp-cmbsel{max-width:340px;}
+.sp-vp.sp-ovl+.se-hint{margin-top:-4px;font-size:12px;}
+@media (max-width:700px){ .sp-vp.sp-ovl>.viewbar.sp-vpbar{top:6px;left:6px;right:6px;gap:5px;padding:5px 6px;} .sp-vp.sp-ovl .sp-cmbsel{max-width:none;} .sp-vp.sp-ovl>.viewbar.sp-vpbar::before{display:none;} }
+@media print{ .sp-vp.sp-ovl>.viewbar.sp-vpbar,.sp-vp.sp-ovl>.sp-vp3bar{display:none!important;} .sp-vp.sp-ovl{padding:0;} }
