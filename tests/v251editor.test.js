@@ -41,7 +41,7 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  ok(bc&&bc.classList.contains('ae-src')&&bc.contains($('coordTable')),'bolt layout card merged: kept for calc/print but hidden (.ae-src)');
  const css=[...d.querySelectorAll('style')].map(x=>x.textContent).join('');
  ok(/#anchorApp \.card\.ae-src\{display:none!important\}/.test(css),'hidden by CSS (display:none !important), printed again via @media print');
- ok(['diagForceSel','forceValBtn','labelModeBtn','dimToggleBtn'].every(id=>$('dualTools').contains($(id))),'force select / force values / labels / dims moved to the single view card');
+ ok(['diagForceSel','forceValBtn','labelModeBtn','dimToggleBtn'].every(id=>$('dualCard').contains($(id))),/* v2.14.8: ช่องติกอยู่แถบล่างรูป #aChk ในการ์ดเดียวกัน */'force select / force values / labels / dims moved to the single view card');
  ok($('dualCard').contains($('geomSummary')),'geometry summary shown under the single view');
  const dm=m=>d.querySelector(`#dualCard .dual-mode[data-dm="${m}"]`);
  dm('secX').click(); await sleep(60);
@@ -54,10 +54,10 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  ok($('aeFull').classList.contains('open')&&$('aeProps').contains($('coordTable'))&&AE.sel==='bolt:0'&&d.querySelector('#coordTable tbody tr.ae-row'),'bolt button → popup with coordinate table, bolt #1 row focused');
  { const gp=$('aeProps').querySelector('.ae-grp[data-grp="coords"]'), p2=$('aeProps').querySelector('[data-aest-p="2"]');
    ok(gp&&gp.contains($('coordTable'))&&gp.contains($('panelW'))&&gp.contains($('ha'))&&p2.contains(gp)&&!p2.hidden&&gp.classList.contains('on')&&$('aeMain').querySelector('.plan-flex.ae-nocoord')&&!$('aeMain').querySelector('.coord-side'),'v2.9.2: Anchor coordinate table + X/Y/ha sit in tab ② ป้อน / แก้ค่า (group 📍 highlighted), plan gets full width'); }
- ok(['diagForceSel','dimToggleBtn'].every(id=>$('aeMain').querySelector('.diagram-side .viewbar').contains($(id))),'display toggles follow into the popup');
+ ok(['diagForceSel','dimToggleBtn'].every(id=>$('aeMain').querySelector('.diagram-side').contains($(id))),'display toggles follow into the popup'); /* v2.14.8: ติกอยู่ใต้รูป · ตัวเลือกอยู่แผงขวา */
  AE.close(true); await sleep(40);
  ok(bc.querySelector('.plan-flex > .coord-side + .diagram-side')&&!bc.querySelector('.plan-flex.ae-nocoord'),'v2.9.2: close → coordinate panel back beside the plan in the hidden card (print layout unchanged)');
- ok(!$('aeFull').classList.contains('open')&&bc.contains($('coordTable'))&&$('dualTools').contains($('dimToggleBtn'))&&$('dualCard').contains($('geomSummary')),'close → table back in hidden card, toggles back on the single view');
+ ok(!$('aeFull').classList.contains('open')&&bc.contains($('coordTable'))&&$('dualCard').contains($('dimToggleBtn'))&&$('dualCard').contains($('geomSummary')),'close → table back in hidden card, toggles back on the single view');
  const kc=[...d.querySelectorAll('#cmdKpis .kpi')].find(x=>x.dataset.go==='coordTable');
  if(kc){ kc.click(); await sleep(60); ok($('aeFull').classList.contains('open'),'KPI "Anchor" → opens the bolt popup'); AE.close(true); await sleep(30); }
  AE.select(null);

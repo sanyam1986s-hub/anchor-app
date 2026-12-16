@@ -8,7 +8,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  await sleep(700); const U=w.SupportUI, SE=w.SupportEngine, CI=w.CustomInput;
  w.showAppTab('support'); await sleep(150);
  const tpl=t=>{ $('spTpls').querySelector(`[data-tpl="${t}"]`).click(); };
- const dg=k=>{ d.querySelector(`.viewbar [data-dg="${k}"], #sp3dPanel [data-dg="${k}"]`).click(); };
+ const dg=k=>{ d.querySelector(`.viewbar [data-dg="${k}"], #spSide [data-dg="${k}"], #sp3dPanel [data-dg="${k}"]`).click(); };
  /* ---------- ① 3D เต็มแท็บ ทุกแบบ ---------- */
  for(const t of Object.keys(SE.TEMPLATES)){
    tpl(t); await sleep(250); dg('G'); await sleep(60); const vp=$('spVp'), cb0=$('sp_combo').parentNode; dg('3D'); await sleep(120);

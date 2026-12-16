@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.14.4 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.14.8 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1431,6 +1431,143 @@ body.theme-sci .viewbtn.sp-dg:not(.active){background:#fff!important;}
 .sp-vp .sp-vp3bar .sp-3dchk{padding:4px 8px;border-radius:999px;border:1px solid #9fd3e0;background:#fff;color:#0e7490;cursor:pointer;font-weight:600;}
 .sp-vp .sp-vp3bar .sp-3dchk.on{background:#0b4f63;border-color:#0b4f63;color:#fff;font-weight:800;}
 .sp-vp .sp-vp3bar .sp-3dchk input{accent-color:#22d3ee;}
+/* v2.14.5 กล่องแก้ผัง Bolt: s + ขอบ e → แผ่นอัตโนมัติ */
+.ao-edf .ap-eq{align-self:flex-end;padding:0 2px 7px;font-weight:800;color:#0b4f63}
+.ao-edf input[data-aoe="B"],.ao-edf input[data-aoe="N"],.ao-edf input[data-ape="B"],.ao-edf input[data-ape="N"]{background:#eef9f4;border-color:#5fb38f;font-weight:700}
+.ao-edf .ap-edmsg{line-height:1.5}
+.ao-edf .ap-std{align-self:flex-end;margin-bottom:1px;white-space:nowrap}
+
+/* ===== v2.14.6 ชุดคำสั่งแสดงผลอยู่ "แผงด้านขวา" ของจอรูป จัดกลุ่มคำสั่งที่เหมือนกันไว้ด้วยกัน — ทุก Mode (Support #spSide · Anchor #aSide)
+   จอกว้าง: แผงสูงเต็มกรอบด้านขวา กว้าง ~214 px รูปเว้นที่ขวา (--ovr) · จอแคบ ≤ 700 px: แผงอยู่เหนือรูป ปุ่มเรียงแนวนอน · ▸/◂ ย่อแผง */
+.vs-side{display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid rgba(148,163,184,.6);border-radius:12px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:-3px 0 14px rgba(15,23,42,.10);z-index:4;overflow:auto;}
+.vs-side .vs-head{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#0b2545;}
+.vs-side .vs-head b{flex:1;}
+.vs-side .vs-col{border:1px solid #c5d0de;background:#eef2f7;color:#334155;border-radius:8px;min-width:28px;min-height:26px;cursor:pointer;font-weight:800;}
+.vs-side .vs-grp{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;padding:6px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;}
+.vs-side .vs-grp>h5{margin:0 0 1px;font-size:11.5px;font-weight:800;color:#334155;letter-spacing:.1px;}
+.vs-side .vs-grp>h5 small{font-weight:600;color:#64748b;font-size:10.5px;}
+.vs-side .vs-grp .viewbtn,.vs-side .vs-grp select{width:100%;margin:0!important;justify-content:flex-start;text-align:left;box-sizing:border-box;}
+.vs-side .vs-grp>.viewbar,.vs-side .vs-grp>.sp-3dbar{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+.vs-side .vs-grp>.viewbar::before,.vs-side .vs-grp.sp-vp3bar::before{content:none!important;}
+.vs-side .sp-vp3bar.vs-grp{position:static!important;width:auto!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;background:#ecfafd!important;border-color:#bfe6ef!important;box-shadow:none!important;}
+.vs-side .sp-vp3bar.vs-grp[hidden]{display:none!important;}
+.vs-side .sp-vp3bar.vs-grp::before{content:'🧊 มุมมอง 3D'!important;display:block;font-size:11.5px;font-weight:800;color:#0e7490;margin:0 0 1px;}
+.vs-side .hint{font-size:10.5px;line-height:1.35;color:#475569;margin:0;}
+.vs-side .dual-sep{margin:4px 0 0!important;font-size:11px;}
+.vs-side .sp-dim{margin-left:0!important;} .vs-side .sp-dim::after{display:none!important;}
+.vs-side select.sp-cmbsel{margin-left:0!important;max-width:none!important;}
+.vs-side.vs-hide{width:40px!important;padding:6px 4px;}
+.vs-side.vs-hide>:not(.vs-head),.vs-side.vs-hide .vs-head b{display:none!important;}
+/* Support: กรอบรูปเว้นที่ด้านขวาเท่าแผง */
+.sp-vp.sp-ovl.sp-sided{padding:var(--ovt,10px) var(--ovr,230px) 10px 10px;}
+.sp-vp.sp-ovl.sp-sided>.vs-side{position:absolute;top:8px;right:8px;bottom:8px;width:198px;}
+.sp-vp.sp-ovl.sp-sided>.vs-side.vs-hide{width:40px!important;}
+@media (max-width:700px){ .sp-vp.sp-ovl.sp-sided{padding:6px;} .sp-vp.sp-ovl.sp-sided>.vs-side{position:static;width:auto;margin:0 0 6px;box-shadow:none;} }
+/* Anchor: กรอบรูปเต็มหน้า tab */
+#dualCard .a-vp{position:relative;padding:10px var(--ovr,230px) 10px 10px;margin-top:4px;border:2.5px solid #93a8c2;border-radius:16px;background:radial-gradient(circle at 1px 1px,rgba(100,116,139,.13) 1px,transparent 1.2px) 0 0/22px 22px,linear-gradient(180deg,#fbfdff,#f1f6fb);}
+#dualCard .a-vp[data-dim="3d"]{border-color:#22a6c4;background:linear-gradient(180deg,#f7fcfe,#e8f3f8);}
+#dualCard .a-vp>.vs-side{position:absolute;top:8px;right:8px;bottom:8px;width:198px;}
+#dualCard .a-vp:not(.a-has3d) .vs-g3d{display:none!important;}
+#dualCard .a-vp .vs-gtool .dual-tools{gap:5px;}
+#dualCard .a-vp .vs-gtool #psBar{width:100%;}
+#dualCard .a-vp>.dual-grid{gap:10px;}
+#dualCard .a-vp #dualCanvas{height:var(--avh,560px)!important;border:0;border-radius:10px;background:transparent;}
+#dualCard .a-vp #dualPlan{max-height:var(--avh,560px);border:0;background:#fff;}
+#dualCard .a-vp .dual-grid.one #dualPlan{height:var(--avh,560px);}
+@media (max-width:700px){ #dualCard .a-vp{padding:6px;} #dualCard .a-vp>.vs-side{position:static;width:auto;margin:0 0 6px;box-shadow:none;} }
+@media (max-width:700px){ .vs-side .vs-grp>.viewbar,.vs-side .vs-grp>.sp-3dbar,.vs-side .vs-grp,.vs-side .sp-vp3bar.vs-grp{flex-direction:row;flex-wrap:wrap;} .vs-side .vs-grp>h5{flex-basis:100%;} .vs-side .vs-grp .viewbtn,.vs-side .vs-grp select{width:auto;} .vs-side .vs-grp select.sp-cmbsel{width:100%;} }
+@media print{ .vs-side{display:none!important;} .sp-vp.sp-ovl.sp-sided,#dualCard .a-vp{padding:0;border:0;} #dualCard .a-vp #dualCanvas{height:470px!important;} }
+/* ชิ้นที่เลือกในรูปเล็ก (ผัง 2D) กระพริบ ชมพูเข้ม ⇄ อ่อน — ภาพ 3D กระพริบใน anchor3d.js */
+@keyframes aeBlink{0%,100%{fill:#db2777;fill-opacity:.95}50%{fill:#f9a8d4;fill-opacity:.55}}
+.ae-hit .ae-sel{animation:aeBlink 1.2s ease-in-out infinite;}
+@media (prefers-reduced-motion:reduce){ .ae-hit .ae-sel{animation:none;} }
+/* แถบ "รับค่าจาก Support" เมื่อไม่ได้อยู่ใน Ribbon: เป็นแถบปกติบนสุดของหน้า Anchor (ไม่ลอยบังรูป) · ซ่อนเมื่อเปิดหน้าแก้ไขเต็มจอ */
+.ss-backbar.ss-inapp{position:static;transform:none;left:auto;bottom:auto;box-shadow:0 2px 8px rgba(20,0,60,.18);display:none;flex-wrap:wrap;max-width:100%;margin:0 0 10px;}
+.ss-backbar.ss-inapp.on{display:flex;}
+.ss-backbar.ss-inapp .ss-bl{white-space:normal;}
+html.ae-lock .ss-backbar:not(.ss-inrb){display:none!important;}
+
+/* ===== v2.14.7 ปุ่มนำทางท้ายแผงป้อนค่า (Support + Anchor): ◀ ย้อนกลับ · ไปต่อ ▶ · ✕ ยกเลิก · ✔ ตกลง (src/input-nav.js) ===== */
+.in-nav{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px -2px 0;padding:8px 10px;border-top:1px solid #d5deea;border-radius:0 0 12px 12px;background:rgba(248,251,255,.96);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 -4px 10px rgba(15,23,42,.06);}
+.in-nav .in-step{font-size:12px;color:#475569;font-weight:700;margin:0 6px;flex:1 1 auto;min-width:120px;}
+.in-nav .in-step b{color:#0b2545;}
+.in-nav .in-nb{border:1.5px solid #b8c6d8;border-radius:999px;padding:6px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:#fff;color:#1e3a5f;min-height:34px;}
+.in-nav .in-nb:hover,.in-nav .in-nb:focus-visible{border-color:#1F6FEB;color:#1F6FEB;outline:none;}
+.in-nav .in-nb[disabled]{opacity:.4;cursor:default;}
+.in-nav .in-nb[data-innav="cancel"]{color:#9b1c1c;border-color:#e5b4b4;}
+.in-nav .in-nb[data-innav="cancel"]:hover{background:#fdecec;border-color:#c0392b;color:#c0392b;}
+.in-nav .in-nb[data-innav="ok"]{background:#1a7f37;border-color:#1a7f37;color:#fff;padding:6px 20px;}
+.in-nav .in-nb[data-innav="ok"]:hover{background:#15692d;color:#fff;}
+.in-nav .in-gap{flex:0 0 8px;}
+.in-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9500;padding:8px 16px;border-radius:999px;background:#0b2545;color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;}
+@media (max-width:560px){ .in-nav .in-step{order:-1;flex-basis:100%;margin:0 0 2px;} .in-nav .in-nb{flex:1 1 auto;padding:6px 8px;} }
+@media print{ .in-nav,.in-toast{display:none!important;} }
+
+/* ===== v2.14.8 แผงขวา: แยกกลุ่มตามชนิดการแสดง · เปิด/ปิด = ช่องติก ☑/☐ · เลือกได้ 1 = ปุ่มกลม ◉/○ ===== */
+.vs-sub{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0 0 7px;padding:6px 6px 7px;border:1px solid #e2e8f0;border-radius:9px;background:#fbfdff;}
+.vs-sub:last-child{margin-bottom:0;}
+.vs-sub>h6{margin:0 0 1px;font-size:11.5px;font-weight:800;color:#0b2545;letter-spacing:.1px;}
+.vs-sub>h6 small{font-weight:600;color:#64748b;font-size:10.5px;}
+.vs-sub:not(:has(> :not(h6))){display:none;}
+.vs-side .vs-sub select.viewbtn{width:100%;}
+.vs-side .sp-vp3bar.vs-grp::before{content:none!important;display:none!important;}
+.vs-side .sp-vp3bar.vs-grp{background:#f4fbfd!important;}
+.vs-side .vs-sub .hint,.vs-side .sp-vp3bar>.hint{font-size:10.5px;}
+/* ช่องติก (เปิด/ปิดการแสดง) */
+#aSide .dimbtn,#aSide .dual-lay,.ae-vside .dimbtn,#spSide .sp-3dchk{display:flex!important;align-items:center;gap:7px;width:100%;margin:0!important;justify-content:flex-start;text-align:left;
+  background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:5px 8px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;cursor:pointer;}
+#aSide .dimbtn .dot,.ae-vside .dimbtn .dot{display:none!important;}
+#aSide .dimbtn::before,#aSide .dual-lay::before,.ae-vside .dimbtn::before{content:'';flex:none;width:15px;height:15px;box-sizing:border-box;border:2px solid #64748b;border-radius:4px;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff;font-weight:900;}
+#aSide .dimbtn.active::before,#aSide .dual-lay.active::before,.ae-vside .dimbtn.active::before{content:'✓';background:#0b4f63;border-color:#0b4f63;}
+#aSide .dimbtn.active,#aSide .dual-lay.active,.ae-vside .dimbtn.active,#spSide .sp-3dchk.on{background:#eef8fb!important;border-color:#7cc4d6!important;color:#0b2545!important;font-weight:700!important;}
+#spSide .sp-3dchk input{accent-color:#0b4f63;width:15px;height:15px;margin:0;}
+/* ปุ่มกลม (เลือกได้ 1 อย่าง) */
+#aSide .dual-mode,#aSide [data-dv],#aSide [data-mount],#spSide .sp-3dv,#spSide .vs-gres .sp-dg,.ae-vside [data-view],.vs-rb{display:flex!important;align-items:center;gap:7px;width:100%;margin:0!important;justify-content:flex-start;text-align:left;
+  background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:5px 8px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;cursor:pointer;font-family:inherit;}
+#aSide .dual-mode::before,#aSide [data-dv]::before,#aSide [data-mount]::before,#spSide .sp-3dv::before,#spSide .vs-gres .sp-dg::before,.ae-vside [data-view]::before,.vs-rb::before{content:'';flex:none;width:14px;height:14px;box-sizing:border-box;border:2px solid #64748b;border-radius:50%;background:#fff;}
+#aSide .dual-mode.active,#aSide [data-dv].active,#aSide [data-mount].active,#spSide .sp-3dv.active,#spSide .vs-gres .sp-dg.active,.ae-vside [data-view].active,.vs-rb.active,
+#spSide .sp-vp3bar .viewbtn.sp-3dv.active:hover,#spSide .sp-vp3bar .viewbtn.sp-3dv.active:focus{background:#eef8fb!important;border-color:#0b4f63!important;color:#0b2545!important;font-weight:800!important;}
+#aSide .dual-mode.active::before,#aSide [data-dv].active::before,#aSide [data-mount].active::before,#spSide .sp-3dv.active::before,#spSide .vs-gres .sp-dg.active::before,.ae-vside [data-view].active::before,.vs-rb.active::before{border-color:#0b4f63;box-shadow:inset 0 0 0 3px #fff;background:#0b4f63;}
+.vs-sub #labelModeBtn{display:none!important;}
+.vs-radio{display:flex;flex-direction:column;gap:4px;}
+/* หน้าแก้ไขเต็มจอ Anchor: แถบปุ่มเหนือรูป → แผงขวาของรูป */
+.ae-vside{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;padding:8px!important;border:1px solid #cfe0ee;border-radius:12px;background:#f7fafd;}
+.ae-vside>.vs-sub{margin-bottom:7px;}
+@media screen and (min-width:701px){
+  #aeMain .diagram-side{display:grid!important;grid-template-columns:minmax(0,1fr) 200px;column-gap:10px;align-items:start;}
+  #aeMain .diagram-side>.ae-vside{grid-column:2;grid-row:1 / span 6;position:sticky;top:6px;}
+  #aeMain .diagram-side>:not(.ae-vside){grid-column:1;}
+}
+@media (max-width:700px){ .ae-vside{flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;} .ae-vside>.vs-sub{flex:1 1 140px;margin:0;} }
+@media print{ .ae-vside{display:none!important;} }
+/* v2.14.8 แถบช่องติกใต้รูป (ภายในกรอบรูป) — Support 3D · Anchor ผัง 2D + ภาพ 3D · หน้าแก้ไขเต็มจอ */
+.vs-chkbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;padding:7px 9px;border:1px solid #cfe0ee;border-radius:10px;background:#f7fafd;}
+.vs-chkbar[hidden]{display:none!important;}
+.vs-chkbar>.vs-chkt{font-size:12px;font-weight:800;color:#0b2545;margin-right:2px;}
+.vs-chkbar>.vs-sub{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:0;padding:3px 7px;border-color:#dbe6f1;background:#fff;}
+.vs-chkbar>.vs-sub>h6{margin:0 2px 0 0;font-size:11px;color:#475569;}
+.vs-chkbar .dual-layers{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:5px 6px!important;position:static!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin:0!important;}
+#aChk .dimbtn,#aChk .dual-lay,.ae-chk .dimbtn,#spChk .sp-3dchk{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;margin:0!important;justify-content:flex-start;
+  background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:4px 9px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;cursor:pointer;font-family:inherit;}
+#aChk .dimbtn .dot,.ae-chk .dimbtn .dot{display:none!important;}
+#aChk .dimbtn::before,#aChk .dual-lay::before,.ae-chk .dimbtn::before{content:'';flex:none;width:15px;height:15px;box-sizing:border-box;border:2px solid #64748b;border-radius:4px;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff;font-weight:900;}
+#aChk .dimbtn.active::before,#aChk .dual-lay.active::before,.ae-chk .dimbtn.active::before{content:'✓';background:#0b4f63;border-color:#0b4f63;}
+#aChk .dimbtn.active,#aChk .dual-lay.active,.ae-chk .dimbtn.active,#spChk .sp-3dchk.on{background:#eef8fb!important;border-color:#7cc4d6!important;color:#0b2545!important;font-weight:700!important;}
+#spChk .sp-3dchk input{accent-color:#0b4f63;width:15px;height:15px;margin:0;}
+#aVp:not(.a-has3d) #aChk .vs-chk3d{display:none!important;}
+#aVp[data-dim="off"] #aChk{display:none!important;}
+#aVp[data-dim="3d"] #aChk .vs-sub[data-tslot="show"]{display:none!important;}
+@media screen and (min-width:701px){ #aeMain .diagram-side>.ae-chk{grid-column:1;} }
+/* หน้าแก้ไขเต็มจอ: มุมมอง 3D อยู่ในกรอบภาพ 3D */
+.ae-3dv{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 6px;padding:5px 7px;border:1px solid #cfe0ee;border-radius:9px;background:#f7fafd;}
+.ae-3dv>b{font-size:11.5px;color:#0b2545;margin-right:2px;}
+.ae-3dv [data-aev]{display:inline-flex!important;align-items:center;gap:6px;background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:4px 9px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;}
+.ae-3dv [data-aev]::before{content:'';flex:none;width:13px;height:13px;box-sizing:border-box;border:2px solid #64748b;border-radius:50%;background:#fff;}
+.ae-3dv [data-aev].active{background:#eef8fb!important;border-color:#0b4f63!important;color:#0b2545!important;font-weight:800!important;}
+.ae-3dv [data-aev].active::before{border-color:#0b4f63;box-shadow:inset 0 0 0 3px #fff;background:#0b4f63;}
+@media print{ .vs-chkbar,.ae-3dv{display:none!important;} }
 
 /* ===== v2.2: ธีม Sci-tech สีเขียวอ่อน + ปุ่มนูนทอง + แถบคำสั่ง/สถานะ ===== */
 body.theme-sci{
@@ -1844,7 +1981,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.14.4</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.14.8</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2086,7 +2223,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.14.4 (16 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.14.8 (16 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -2656,7 +2793,7 @@ function rebuildDiagForceSel(all){
   if(prev && [...s.options].some(o=>o.value===prev)) s.value=prev;
 }
 function setDiagForce(){ renderDiagram(curDiagRes()); }
-function toggleForceVals(){ showForceVals=!showForceVals; const b=document.getElementById('forceValBtn'); b.classList.toggle('active',showForceVals); b.lastChild.textContent = showForceVals?'แสดงค่าแรง':'ซ่อนค่าแรง'; renderDiagram(curDiagRes()); }
+function toggleForceVals(){ showForceVals=!showForceVals; const b=document.getElementById('forceValBtn'); b.classList.toggle('active',showForceVals); b.lastChild.textContent = 'แสดงค่าแรง'; renderDiagram(curDiagRes()); }
 
 function renderDiagram(res){
   lastResult = res;
@@ -4191,9 +4328,30 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 </ol>
 <figure class="hp-fig">{{FIG:ap_pop}}<figcaption>รูปที่ 8ฮ11 — popup 🔩 จัดรูปแบบ Bolt: รูปแรเงา 16 แบบ · การ์ดที่เลือกมีกล่องแก้ค่า · ⚡ Auto เลือกให้</figcaption></figure>
 <div class="hp-tip">📌 <b>ตัวอย่างค่าจริง:</b> {{EX:ap_case}} → {{EX:ap_res}} · {{EX:ap_auto}}</div>
+<h4 id="hp-sE">ง.1 กำหนดระยะ s + ระยะขอบ e → แผ่นเหล็กอัตโนมัติ · 📏 ระยะมาตรฐาน (ตั้งแต่ v2.14.5)</h4>
+<p>กล่องแก้ค่าใต้การ์ดรูปแบบ Bolt (ทั้งใน popup 🔩 จัดรูปแบบ Bolt และขั้น ① ของหน้าแก้ไข Anchor) มีช่อง <b>ขอบ e<sub>x</sub> · e<sub>y</sub></b> = ระยะจากขอบแผ่นถึงศูนย์ Bolt แถวริม → ช่องแผ่น B × N (พื้นเขียว) คำนวณให้ทันที และยังพิมพ์แก้เองได้</p>
+<table class="hp-tbl"><tr><th>พิมพ์ช่อง</th><th>โปรแกรมคำนวณให้</th><th>สมการ</th></tr>
+<tr><td>s<sub>x</sub> หรือ e<sub>x</sub></td><td>แผ่น B</td><td>B = (n<sub>x</sub> − 1)s<sub>x</sub> + 2e<sub>x</sub></td></tr>
+<tr><td>s<sub>y</sub> หรือ e<sub>y</sub></td><td>แผ่น N</td><td>N = (n<sub>y</sub> − 1)s<sub>y</sub> + 2e<sub>y</sub></td></tr>
+<tr><td>B หรือ N (แก้เอง)</td><td>e<sub>x</sub> หรือ e<sub>y</sub> ย้อนกลับ</td><td>e = (B − (n − 1)s)/2</td></tr>
+<tr><td><kbd>📏 ระยะมาตรฐาน</kbd></td><td>s และ e ทั้งสองทิศ แล้ว B × N</td><td>s = s<sub>min</sub> ACI 318-25 17.9.2 · e = e<sub>แผ่น,min</sub> AISC 360-22 J3.4 (≈ 1.5d<sub>a</sub> ≥ 2.5 cm) ปัดขึ้นทุก 0.5 cm</td></tr></table>
+<div class="hp-step"><span class="hp-n">1</span>คลิกการ์ดรูปแบบ (เช่น 2 × 2 = 4 ดอก) → กล่องแก้ค่าเปิดใต้กลุ่มการ์ด</div>
+<div class="hp-step"><span class="hp-n">2</span>พิมพ์ s<sub>x</sub> · s<sub>y</sub> และขอบ e<sub>x</sub> · e<sub>y</sub> หรือกด <kbd>📏 ระยะมาตรฐาน</kbd> → B × N ขึ้นเอง บรรทัดใต้กล่องแสดงสมการสด และเตือนสีแดงถ้า s &lt; s<sub>min</sub> หรือ e &lt; e<sub>min</sub></div>
+<div class="hp-step"><span class="hp-n">3</span>อยากได้แผ่นขนาดกลม เช่น 20 cm → พิมพ์ B = 20 เอง ระยะขอบ e ปรับตามให้ (Bolt อยู่กลางแผ่น)</div>
+<div class="hp-step"><span class="hp-n">4</span>กด <kbd>✔ ใช้ในแบบ · ตรวจสอบ</kbd> (หรือ ✔ ใช้รูปแบบนี้) → ผังและ Ratio อัปเดต</div>
+<div class="hp-tip">📌 <b>ตัวอย่างจริง (M12 Adhesive · 2 × 2 = 4 ดอก):</b> s<sub>min</sub> = 6d<sub>a</sub> = 6 × 1.2 = 7.2 cm · e<sub>min</sub> = max(2.5, 1.5 × 1.2) = 2.5 cm → กด 📏 ระยะมาตรฐาน: s<sub>x</sub> = s<sub>y</sub> = 7.5 cm · e = 2.5 cm → B = N = (2 − 1) × 7.5 + 2 × 2.5 = <b>12.5 cm</b> · ถ้าพิมพ์ e<sub>x</sub> = 5 → B = 7.5 + 10 = 17.5 cm · ถ้าพิมพ์ B = 20 เอง → e<sub>x</sub> = (20 − 7.5)/2 = 6.25 → แสดง 6.3 cm</div>
+<h4>ง.2 ความหนาแผ่น t เป็นรายการ เรียง Ratio มาก → น้อย (ตั้งแต่ v2.14.5)</h4>
+<p>เลือกแผ่นเหล็กในผัง (หรือขั้น ① เมื่อเลือกแผ่น) → หัวข้อ <b>▭ ความหนาแผ่นเหล็ก t</b> แสดงเป็นตาราง ไม่มีรูป เรียงแถวที่ Ratio สูงสุดไว้บน (แผ่นบางที่สุดที่เสี่ยงสุด) ลงไปถึงแผ่นหนาที่สุด</p>
+<table class="hp-tbl"><tr><th>คอลัมน์</th><th>ความหมาย</th></tr>
+<tr><td>t (cm)</td><td>ความหนามาตรฐาน ±2 ขนาดจากที่ใช้อยู่</td></tr>
+<tr><td>t<sub>req</sub> (cm)</td><td>ความหนาที่ต้องการ AISC DG1 = 2.11√(T<sub>แถว</sub>·x/(b·F<sub>y</sub>))</td></tr>
+<tr><td>t/t<sub>req</sub></td><td>ส่วนเผื่อ (มากกว่า 1 = เหลือ)</td></tr>
+<tr><td>Ratio t<sub>req</sub>/t · ผล</td><td>≤ 1.000 ✅ ผ่าน · &gt; 1.000 ❌ ไม่ผ่าน — ใช้เรียงลำดับ</td></tr>
+<tr><td>● ใช้อยู่ / ✔ เลือก</td><td>แถวที่ใช้อยู่มีแถบเขียวซ้าย · แถวอื่นกด ✔ เลือก = ใช้ในแบบทันที · คลิกแถว = เปิดกล่องแก้ค่า</td></tr></table>
+<div class="hp-tip">📌 <b>ตัวอย่างจริง:</b> แผ่น 10 × 14 cm · N<sub>ua</sub> สูงสุด 5 kg · t<sub>req</sub> = 0.01 cm → แถวเรียง t = 1.6 (Ratio 0.006) · 1.9 · 2.0 ● ใช้อยู่ · 2.2 · 2.5 (Ratio 0.004) — ทุกแถว ✅ จึงเลือกแผ่นบางลงได้ เช่นกด ✔ เลือก ที่ t = 1.6 cm</div>
 <h4>จ. ขั้น ① ทางเลือกมีรูป · ปุ่ม 🛠️ แก้ไขและนำไปใช้ · ตารางพิกัดในแท็บ ②</h4>
 <ol class="hp-ol">
-<li>ขั้น ① ทางเลือก ±2 (ขนาด · h<sub>ef</sub> · f'c · ความหนาแผ่น · รูปแบบ Bolt — สภาพคอนกรีตล็อกตามตั้งค่า) มี<b>รูปย่อ</b>ทุกการ์ด · คลิก = เลือก + กล่องแก้ค่า → <kbd>✔ ใช้ในแบบ · ตรวจสอบ</kbd> · ดับเบิลคลิก = ส่งไปใช้ในแบบทันที</li>
+<li>ขั้น ① ทางเลือก ±2 (ขนาด · h<sub>ef</sub> · f'c · ความหนาแผ่น · รูปแบบ Bolt — สภาพคอนกรีตล็อกตามตั้งค่า) · f'c และรูปแบบ Bolt มี<b>รูปย่อ</b> · ขนาด · h<sub>ef</sub> และ<b>ความหนาแผ่น t (ตั้งแต่ v2.14.5)</b> เป็นรายการไม่มีรูป · คลิก = เลือก + กล่องแก้ค่า → <kbd>✔ ใช้ในแบบ · ตรวจสอบ</kbd> · ดับเบิลคลิก = ส่งไปใช้ในแบบทันที</li>
 <li>รายการที่ไม่ผ่าน (ใต้ 📊 Ratio สด) มีปุ่ม <kbd>🛠️</kbd> ต่อท้ายทุกข้อ เช่น เพิ่มระยะห่าง · เพิ่ม h<sub>ef</sub> · เปลี่ยนขนาด → กดแล้วปรับระยะ/ค่า อัปเดตผังและผลทันที ขึ้น “✔ นำไปใช้แล้ว” · ปุ่มที่ขยายคอนกรีตแยกสีและมีป้าย (เปลี่ยนคอนกรีต) · มี <kbd>⚙️ ปรับอัตโนมัติจนผ่าน (คอนกรีตคงเดิม)</kbd> และ <kbd>🔩 จัดรูปแบบ Bolt</kbd> ให้ด้วย</li>
 <li>ตารางพิกัด Anchor (X/Y ทุกดอก) + ความกว้าง/ยาว/h<sub>a</sub> คอนกรีต ย้ายเข้า <b>แท็บ ② ป้อน / แก้ค่า</b> หัวข้อ 📍 ด้านบนสุด · คลิก Bolt หรือคอนกรีตในรูปจะเปิดแท็บ ② ที่หัวข้อนี้ให้อัตโนมัติ</li>
 <li>หน้า Anchor ไม่แสดงแถบการ์ดสรุป (KPI) ด้านบนแล้ว เพื่อให้พื้นที่รูปมากขึ้น · ผลยังดูได้ที่การ์ด 📋 ผลการตรวจสอบ</li>
@@ -5055,6 +5213,43 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 <div class="hp-step"><span class="hp-n">3</span>เอาติ๊ก Reaction ออก → ลูกศรแรงปฏิกิริยาหายจากภาพ ป้าย Reaction กลับเป็นพื้นขาว · ติ๊กกลับ → ป้ายเป็นสีเข้มอีกครั้ง</div>
 <div class="hp-tip"><b>ตัวอย่างจริง (แบบ T1 ค่าเริ่มต้น):</b> เลือก ✓ M ชุดแรง T1: 1.4D+1.7L → กด 🧊 ดู 3D → แผงด้านขวาแสดง “มุมมองไอโซ” สีเข้ม และ ☑ แรงกระทำ + ค่า · ☑ Reaction สีเข้มทั้งคู่ · กด “ด้านบน” ดูแขนยื่นจากด้านบน → กด “ด้านหน้า” ดูระนาบดัด M · กด 📐 กลับ 2D → แผงหาย รูป 2D ยังแสดง M −0.6 kg-m ที่ B</div>
 <div class="hp-tip"><b>ยังเห็นแถบแบบเก่า (ปุ่มเขียวอ่อน ไม่มี ○/✓ ชุดแรงเป็นบรรทัดแยกด้านล่าง)?</b> แปลว่าเครื่องเปิดฉบับเก่าอยู่ ดูเลขเวอร์ชันที่หัวโปรแกรม ต้องเป็น v2.14.2 ขึ้นไป · เปิดจากเว็บ: กด <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (มือถือ/แอปที่ติดตั้ง: ปิดแอปแล้วเปิดใหม่ 2 ครั้ง) · เปิดจากไฟล์ใน D: หรือ Google Drive: ไฟล์นั้นคือเวอร์ชันที่บันทึกไว้ ให้เปิดไฟล์ใหม่ Anchor_Support_Design_v2.14.2.html หรือเปิดจากลิงก์เว็บ · ตั้งแต่ v2.14.2 โปรแกรมตรวจเลขเวอร์ชันกับเว็บเองทุกครั้งที่เปิด ถ้าเก่ากว่าจะอัปเดตเอง (เปิดจากไฟล์จะขึ้นปุ่ม เปิดเวอร์ชันล่าสุด)</div>
+<h2>9ฑ. ปรับหน้าจอ v2.14.6–2.14.8 — แผงคำสั่งด้านขวาของจอรูป (ทุก Mode) · รูปเต็มหน้า tab · ชิ้นที่เลือกกระพริบ · ปุ่ม ย้อนกลับ/ไปต่อ/ยกเลิก/ตกลง</h2>
+<h3>9ฑ.1 แผง ⚙️ ชุดคำสั่งแสดงผล อยู่ด้านขวาของจอรูป จัดกลุ่มคำสั่งที่เหมือนกันไว้ด้วยกัน (v2.14.6)</h3>
+<p>ทั้งหน้า <b>Support</b> และหน้า <b>Anchor</b> ย้ายแถบปุ่มที่เคยวางเรียงด้านบนรูป มาเป็นแผงเดียวด้านขวาของจอรูป รูปจึงกว้างและสูงเต็มที่ ไม่มีแถบมาบัง</p>
+<figure class="hp-fig"><svg viewBox="0 0 520 230" width="100%" style="max-width:620px" xmlns="http://www.w3.org/2000/svg" font-size="11" font-weight="700"><rect x="1" y="1" width="518" height="228" rx="12" fill="#f4f8fc" stroke="#93a8c2" stroke-width="2"/><rect x="12" y="12" width="300" height="206" rx="8" fill="#fff" stroke="#d5deea"/><text x="162" y="112" text-anchor="middle" fill="#64748b">รูป 2D / 3D (สูงเต็มหน้าจอ)</text><path d="M60 170 L140 90 L240 90" stroke="#dc2626" stroke-width="3" fill="none"/><rect x="326" y="12" width="182" height="206" rx="10" fill="#fff" stroke="#94a3b8"/><text x="336" y="30" fill="#0b2545">⚙️ ชุดคำสั่งแสดงผล ▸</text><rect x="334" y="38" width="166" height="34" rx="6" fill="#f8fafc" stroke="#e2e8f0"/><text x="340" y="52" fill="#334155">🧭 มุมมอง</text><text x="340" y="66" fill="#0891b2">[🧊 ดู 3D]</text><rect x="334" y="78" width="166" height="62" rx="6" fill="#f8fafc" stroke="#e2e8f0"/><text x="340" y="92" fill="#334155">📊 ผลที่แสดง</text><text x="340" y="106" fill="#475569">รูปแบบ · โก่งตัว</text><text x="340" y="120" fill="#dc2626">[M — โมเมนต์]</text><text x="340" y="134" fill="#475569">V · N</text><rect x="334" y="146" width="166" height="30" rx="6" fill="#f8fafc" stroke="#e2e8f0"/><text x="340" y="160" fill="#334155">⚖️ ชุดแรง</text><text x="340" y="172" fill="#92400e">T1: 1.4D+1.7L ▾</text><rect x="334" y="182" width="166" height="30" rx="6" fill="#ecfafd" stroke="#bfe6ef"/><text x="340" y="200" fill="#0e7490">🧊 มุมมอง 3D (เมื่อดู 3D)</text></svg><figcaption>รูปที่ 9ฑ-1 — แผงคำสั่งด้านขวาของจอรูป แบ่งกลุ่ม: มุมมอง · ผลที่แสดง · ชุดแรง · มุมมอง 3D</figcaption></figure>
+<table class="hp-tbl"><thead><tr><th>หน้า</th><th>กลุ่มในแผงขวา</th><th>คำสั่งในกลุ่ม</th></tr></thead><tbody>
+<tr><td rowspan="4">Support</td><td>🧭 มุมมอง</td><td>🧊 ดู 3D ⇄ 📐 กลับ 2D</td></tr>
+<tr><td>📊 ผลที่แสดง</td><td>📐 รูปแบบ/ระยะ · 〰️ การโก่งตัว · M · V · N (ใช้ร่วมกันทั้ง 2D และ 3D)</td></tr>
+<tr><td>⚖️ ชุดแรง</td><td>เลือก Load Combination ที่แสดงในรูป</td></tr>
+<tr><td>🧊 มุมมอง 3D</td><td>ไอโซ · ด้านหน้า · ด้านบน · ตามแนวแขน · ☑ แรงกระทำ · ☑ Reaction (แสดงเฉพาะตอนดู 3D)</td></tr>
+<tr><td rowspan="4">Anchor</td><td>🧭 มุมมองรูป</td><td>ผัง 2D · รูปตัด X-X / Y-Y · 3D · ทั้งสอง · ปิด · 📋 ตารางในรูป</td></tr>
+<tr><td>🛠️ เครื่องมือในรูป</td><td>🔍 แก้ไขเต็มจอ · 📍 แก้ไขตำแหน่ง Bolt · แรงที่แสดง · ค่าแรง · ป้าย · เส้นบอกระยะ · เลือก/ย้ายชิ้นส่วน</td></tr>
+<tr><td>🧊 มุมมอง 3D · หน้าคอนกรีต</td><td>ตรงผัง 2D · ไอโซ · ด้านบน … · 🧱 ตั้ง · ⬛ นอน · ⬜ ท้อง</td></tr>
+<tr><td>👁 ชั้นแสดงใน 3D</td><td>เปิด/ปิดชั้นที่แสดงในภาพ 3D</td></tr>
+</tbody></table>
+<ol><li>กดปุ่มในแผงขวาได้ทันที รูปเปลี่ยนตามโดยไม่เลื่อนหน้า</li>
+<li>อยากได้รูปกว้างที่สุด กด <kbd>▸</kbd> ที่หัวแผง แผงจะย่อเหลือแถบแคบ กด <kbd>◂</kbd> เพื่อแสดงกลับ (โปรแกรมจำไว้)</li>
+<li>บนโทรศัพท์ (จอกว้าง ≤ 700 px) แผงจะอยู่เหนือรูปและเรียงปุ่มแนวนอน เพื่อไม่บังรูป</li></ol>
+<h3>9ฑ.2 รูป Anchor เต็มหน้า tab · ชิ้นที่เลือกกระพริบ (v2.14.6)</h3>
+<ul><li>ความสูงรูป 2D/3D ของหน้า Anchor = ความสูงจอ − หัวโปรแกรมที่ติดด้านบน (อย่างน้อย 420 px บนจอกว้าง)</li>
+<li>เลือกชิ้นส่วนในกรอบใหญ่ (หรือหน้าแก้ไขเต็มจอ) → ชิ้นเดียวกันในรูปเล็กจะ<b>กระพริบสีชมพูเข้ม ⇄ อ่อน</b> พร้อมป้ายค่าของชิ้นนั้นในภาพ 3D (เช่น “Anchor #1 · M12 · X −8.5 · Y −8.5 cm”) — ปิดการกระพริบอัตโนมัติถ้าเครื่องตั้งค่า “ลดการเคลื่อนไหว”</li>
+<li>แถบม่วง “🚀 รับค่าจาก Support …” ไม่ลอยบังรูปอีก: อยู่ใน Ribbon หรือเป็นแถบบนสุดของหน้า Anchor และซ่อนตอนเปิดหน้าแก้ไขเต็มจอ</li></ul>
+<h3>9ฑ.3 ปุ่มท้ายแผงป้อนค่า: ◀ ย้อนกลับ · ไปต่อ ▶ · ✕ ยกเลิก · ✔ ตกลง (v2.14.7)</h3>
+<figure class="hp-fig"><svg viewBox="0 0 520 70" width="100%" style="max-width:620px" xmlns="http://www.w3.org/2000/svg" font-size="11" font-weight="700"><rect x="1" y="1" width="518" height="68" rx="10" fill="#f8fbff" stroke="#d5deea"/><rect x="10" y="20" width="76" height="28" rx="14" fill="#fff" stroke="#b8c6d8"/><text x="48" y="38" text-anchor="middle" fill="#1e3a5f">◀ ย้อนกลับ</text><rect x="92" y="20" width="64" height="28" rx="14" fill="#fff" stroke="#b8c6d8"/><text x="124" y="38" text-anchor="middle" fill="#1e3a5f">ไปต่อ ▶</text><text x="166" y="38" fill="#475569">ขั้น 2/5 · 📏 1. ระยะ · จุดยึด · น้ำหนัก</text><rect x="352" y="20" width="70" height="28" rx="14" fill="#fff" stroke="#e5b4b4"/><text x="387" y="38" text-anchor="middle" fill="#9b1c1c">✕ ยกเลิก</text><rect x="428" y="20" width="82" height="28" rx="14" fill="#1a7f37"/><text x="469" y="38" text-anchor="middle" fill="#fff">✔ ตกลง</text></svg><figcaption>รูปที่ 9ฑ-2 — แถบปุ่มท้ายแผง 📝 ป้อนค่า (มีทั้งหน้า Support และ Anchor)</figcaption></figure>
+<table class="hp-tbl"><thead><tr><th>ปุ่ม</th><th>ทำอะไร</th></tr></thead><tbody>
+<tr><td>◀ ย้อนกลับ / ไปต่อ ▶</td><td>ไปแท็บย่อยก่อนหน้า / ถัดไป ตามลำดับ 0 → 1 → 1ก → 2 → 🎯 (Support) หรือ 1 → 2 → 3 → 🎯 (Anchor) · ค่าที่ป้อนยังอยู่</td></tr>
+<tr><td>✕ ยกเลิก</td><td>คืนค่าทุกช่องเป็นค่าตอนเปิดแผง (Support: รวมแรง Load Case และสถานะ 🔒 · Anchor: รวมแถวตารางพิกัดและ Load Case) คำนวณใหม่ แล้วปิดแผง</td></tr>
+<tr><td>✔ ตกลง</td><td>ใช้ค่าที่ป้อน คำนวณใหม่ แล้วปิดแผง</td></tr>
+<tr><td>✕ มุมแผง · Esc · คลิกนอกแผง</td><td>ปิดแผงและเก็บค่าที่ป้อน (เหมือน ตกลง)</td></tr></tbody></table>
+<p><b>ตัวอย่างงานจริง (แขนยื่นยึดผนัง T1):</b> เปิด 📝 ป้อนค่า → แท็บ 1 เปลี่ยนระยะ L1 จาก 50 เป็น 80 cm → กด <kbd>ไปต่อ ▶</kbd> ไปแท็บ 1ก ดูชุดแรง 1.4D+1.7L → ผล Ratio แผ่นเหล็กขึ้นเกิน 1.0 จึงกด <kbd>✕ ยกเลิก</kbd> → L1 กลับเป็น 50 cm และ Ratio กลับเป็นค่าเดิม (0.994) · ถ้าพอใจค่าใหม่ กด <kbd>✔ ตกลง</kbd> แผงปิดและรูปแสดงผลใหม่ทันที</p>
+<h3>9ฑ.4 แยกกลุ่มตามชนิดการแสดง · ตัวเลือก ◉ อยู่แผงขวา · ช่องติก ☑ อยู่ใต้รูป (v2.14.8)</h3>
+<p>คำสั่งแสดงผลแบ่งเป็น 2 ชนิด และวางคนละที่ <b>ภายในกรอบรูปเดียวกัน</b> ทั้งหน้า Support, Anchor และหน้าแก้ไข Anchor เต็มจอ</p>
+<figure class="hp-fig"><svg viewBox="0 0 520 250" width="100%" style="max-width:620px" xmlns="http://www.w3.org/2000/svg" font-size="11" font-weight="700"><rect x="1" y="1" width="518" height="248" rx="12" fill="#f4f8fc" stroke="#93a8c2" stroke-width="2"/><rect x="12" y="12" width="300" height="170" rx="8" fill="#fff" stroke="#d5deea"/><text x="162" y="100" text-anchor="middle" fill="#64748b">รูปผัง 2D / ภาพ 3D</text><rect x="12" y="190" width="300" height="48" rx="8" fill="#f7fafd" stroke="#cfe0ee"/><text x="20" y="208" fill="#0b2545">☑ แสดงในรูป:</text><rect x="20" y="214" width="12" height="12" rx="2" fill="#0b4f63"/><text x="23" y="224" fill="#fff" font-size="10">✓</text><text x="36" y="224" fill="#1e293b">ค่าแรง</text><rect x="86" y="214" width="12" height="12" rx="2" fill="#0b4f63"/><text x="89" y="224" fill="#fff" font-size="10">✓</text><text x="102" y="224" fill="#1e293b">เส้นบอกระยะ</text><rect x="176" y="214" width="12" height="12" rx="2" fill="#fff" stroke="#64748b" stroke-width="2"/><text x="192" y="224" fill="#1e293b">กรวยแตกหัก (3D)</text><rect x="326" y="12" width="182" height="226" rx="10" fill="#fff" stroke="#94a3b8"/><text x="336" y="30" fill="#0b2545">⚙️ ตัวเลือก (เลือก 1)</text><text x="336" y="52" fill="#334155">🧭 มุมมองรูป</text><circle cx="342" cy="66" r="5" fill="#0b4f63"/><text x="352" y="70" fill="#0b2545">ผังแปลน 2D</text><circle cx="342" cy="84" r="5" fill="#fff" stroke="#64748b" stroke-width="2"/><text x="352" y="88" fill="#475569">รูปตัด X-X</text><text x="336" y="112" fill="#334155">⚖️ แรงที่แสดงในผัง</text><rect x="336" y="118" width="160" height="18" rx="4" fill="#fff" stroke="#cbd5e1"/><text x="342" y="131" fill="#475569">กรณีวิกฤต ▾</text><text x="336" y="158" fill="#334155">🏷️ ป้ายกำกับ Bolt</text><circle cx="342" cy="172" r="5" fill="#0b4f63"/><text x="352" y="176" fill="#0b2545">พิกัด (X,Y)</text><circle cx="342" cy="190" r="5" fill="#fff" stroke="#64748b" stroke-width="2"/><text x="352" y="194" fill="#475569">ระยะห่าง</text><text x="336" y="220" fill="#334155">🧊 มุมมอง 3D · หน้าคอนกรีต</text></svg><figcaption>รูปที่ 9ฑ-3 — ตัวเลือกแบบเลือกได้ 1 (◉) อยู่แผงขวา · ช่องติกเปิด/ปิดการแสดง (☑) อยู่แถบใต้รูป</figcaption></figure>
+<table class="hp-tbl"><thead><tr><th>ชนิด</th><th>หน้าตา</th><th>อยู่ที่</th><th>คำสั่ง</th></tr></thead><tbody>
+<tr><td>เลือกได้ 1 อย่าง</td><td>◉ / ○ ปุ่มกลม</td><td>แผงขวา (แยกกลุ่ม)</td><td>มุมมองรูป · มุมมอง 3D · หน้าคอนกรีต · ผลที่แสดง G/D/M/V/N · ป้ายกำกับ Bolt (พิกัด / ระยะห่าง) · ชุดแรง (รายการเลื่อน)</td></tr>
+<tr><td>เปิด / ปิดการแสดง</td><td>☑ ติก = แสดง · ☐ ไม่ติก = ซ่อน</td><td>แถบใต้รูป ในกรอบรูป</td><td>Anchor: ผัง 2D (ค่าแรง · เส้นบอกระยะ) · ภาพ 3D (ระยะ/ขนาด · แรง N/V · คอนกรีตโปร่งใส · กรวยแตกหัก · ป้าย) — Support 3D: แรงกระทำ + ค่า · Reaction</td></tr>
+<tr><td>หน้าแก้ไข Anchor เต็มจอ</td><td>—</td><td>ในกรอบรูป</td><td>มุมมองผัง/รูปตัด · แรง · ป้าย = แผงขวาของรูปผัง · ช่องติก = ใต้รูปผัง · ปุ่มมุมมอง 3D (ตรงผัง 2D · ไอโซ · ด้านบน · ด้านข้าง) ย้ายจากแถบคำสั่งด้านบนเข้าไปอยู่ในกรอบภาพ 3D</td></tr></tbody></table>
+<p><b>ตัวอย่างงานจริง (แผ่นยึด 35 × 35 cm, Bolt 4 ตัว M12):</b> เปิดหน้า Anchor → แผงขวากลุ่ม 🧭 เลือก ◉ ผังแปลน 2D → กลุ่ม 🏷️ เลือก ◉ ระยะห่าง เพื่อดูระยะ s ระหว่าง Bolt → แถบใต้รูป ☐ เอาติก “ค่าแรง” ออกให้ผังโล่ง ตอนพิมพ์แบบ → เปลี่ยนเป็น ◉ 2D + 3D แล้วติก ☑ “กรวยแตกหัก” ใต้รูป เพื่อตรวจพื้นที่ A<sub>Nc</sub> ในภาพ 3D</p>
 <h2>10. รวมคำสั่งและปุ่มลัด</h2>
 <table class="hp-tbl"><tr><th>คำสั่ง</th><th>ที่อยู่</th><th>ผล</th></tr>
 <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>ทุกหน้า</td><td>▶ คำนวณใหม่ (ทั้ง 2 โหมด)</td></tr>
@@ -5112,6 +5307,10 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.14.8"><b>v2.14.8 — 16 ธ.ค. 2569</b><ul><li>แยกคำสั่งแสดงผลตามชนิด: ตัวเลือกที่เลือกได้ 1 อย่างเป็นปุ่มกลม ◉/○ อยู่แผงขวา (แยกกลุ่ม มุมมอง · แรง · ป้าย · 3D · หน้าคอนกรีต) · เปิด/ปิดการแสดงเป็นช่องติก ☑/☐ อยู่แถบใต้รูป ภายในกรอบรูป (Support 3D · Anchor ผัง 2D + 3D · หน้าแก้ไขเต็มจอ)</li><li>หน้าแก้ไข Anchor เต็มจอ: แถบปุ่มเหนือรูปผังย้ายเป็นแผงขวาของรูป · ปุ่มมุมมอง 3D ย้ายจากแถบคำสั่งด้านบนเข้าไปอยู่ในกรอบภาพ 3D — ดูหัวข้อ 9ฑ.4</li></ul></div>
+<div class="hp-ver" data-ver="2.14.7"><b>v2.14.7 — 16 ธ.ค. 2569</b><ul><li>แผง 📝 ป้อนค่า ทั้ง Support และ Anchor: เพิ่มปุ่มท้ายแผง ◀ ย้อนกลับ · ไปต่อ ▶ · ✕ ยกเลิก (คืนค่าตอนเปิดแผง) · ✔ ตกลง (คำนวณแล้วปิดแผง) พร้อมบอกขั้น n/N — ดูหัวข้อ 9ฑ.3</li></ul></div>
+<div class="hp-ver" data-ver="2.14.6"><b>v2.14.6 — 16 ธ.ค. 2569</b><ul><li>Support + Anchor: ย้ายชุดคำสั่งแสดงผลไปเป็นแผงด้านขวาของจอรูป จัดกลุ่ม (มุมมอง · ผลที่แสดง · ชุดแรง · มุมมอง 3D · เครื่องมือในรูป) ย่อแผงได้ ▸/◂ · จอแคบอยู่เหนือรูป</li><li>Anchor: รูป 2D/3D สูงเต็มหน้า tab · ชิ้นที่เลือกในรูปเล็กกระพริบสีชมพูเข้ม ⇄ อ่อน + ป้ายค่าในภาพ 3D · แถบ “รับค่าจาก Support” ไม่ลอยบังรูป — ดูหัวข้อ 9ฑ.1–9ฑ.2</li></ul></div>
+<div class="hp-ver" data-ver="2.14.5"><b>v2.14.5 — 16 ธ.ค. 2569</b><ul><li>Anchor: ทางเลือกความหนาแผ่น t เป็นรายการไม่มีรูป เรียง Ratio t<sub>req</sub>/t มาก → น้อย พร้อมสถานะ ✅/❌ — ดูหัวข้อ 7.19 ง.2</li><li>Anchor: กล่องแก้รูปแบบ Bolt มีช่องระยะขอบ e<sub>x</sub> · e<sub>y</sub> → แผ่น B × N คำนวณอัตโนมัติ = (n−1)s + 2e · พิมพ์ B/N เองได้ (e ปรับตาม) · สมการสดและเตือนเมื่อต่ำกว่าขั้นต่ำ</li><li>ปุ่ม 📏 ระยะมาตรฐาน: s = s<sub>min</sub> ACI 318-25 17.9.2 · e = ขอบแผ่นขั้นต่ำ AISC 360-22 J3.4 ปัดขึ้นทุก 0.5 cm — ดูหัวข้อ 7.19 ง.1</li></ul></div>
 <div class="hp-ver" data-ver="2.14.4"><b>v2.14.4 — 16 ธ.ค. 2569</b><ul><li>Support: ปุ่มสลับมิติในภาพเป็นปุ่มสวิตช์ <b>ชื่อสลับตามโหมด</b> — อยู่ 2D ปุ่มขึ้น “🧊 ดู 3D” (สีฟ้า) · กดแล้วเป็น 3D ปุ่มเปลี่ยนเป็น “📐 กลับ 2D” (สีเทาเข้ม) · ไม่มี ○/✓ เพราะเป็นการสลับมุมมอง ไม่ใช่เลือกแสดง/ไม่แสดง — ดูหัวข้อ 9ฐ.2</li><li>ปุ่มในแถบแสดงผลไม่เปลี่ยนเป็นสีชมพู/ขอบทองเมื่อเอาเมาส์ชี้หรือหลังแตะบนจอสัมผัสแล้ว (สีปุ่มคงตามสถานะจริง)</li><li>โหมด 3D บนจอกว้าง: แถบมุมมอง 3D ย้ายไปเป็นแผงแนวตั้งด้านขวาของภาพ ไม่บังโมเดล (มือถืออยู่ขอบล่างเหมือนเดิม)</li><li>ปุ่มมุมมองที่กดอยู่ และตัวเลือก ☑ แรงกระทำ / ☑ Reaction ที่ติ๊กอยู่ เป็นสีเขียวเข้ม ตัวหนังสือขาว — ดูรูปที่ 9ฐ-4</li></ul></div>
 <div class="hp-ver" data-ver="2.14.3"><b>v2.14.3 — 16 ธ.ค. 2569</b><ul><li>Support: คำอธิบายสีลูกศรแรง (━ R / ━ −R) ย้ายไปไว้ที่ขอบล่างของภาพ ไม่ซ้อนกับชื่อรูปแบบและชุดแรงที่มุมบนซ้าย ซึ่งอยู่ใต้แถบคำสั่งลอย — ดูหัวข้อ 9ฐ.2</li></ul></div>
 <div class="hp-ver" data-ver="2.14.2"><b>v2.14.2 — 16 ธ.ค. 2569</b><ul><li>Support: แถบคำสั่งแสดงผล (รูปแบบ/การโก่งตัว/M/V/N/🧊 3D + ชุดแรง) <b>ลอยอยู่ในภาพ</b> ที่ขอบบน ทั้งโหมด 2D และ 3D · แถบมุมมอง 3D ลอยที่ขอบล่างของภาพ · กรอบภาพเป็นพื้นเดียวกับรูป · คำแนะนำการคลิกย้ายไปใต้กรอบ — ดูหัวข้อ 9ฐ.2</li><li>ตรวจเลขเวอร์ชันกับเว็บทุกครั้งที่เปิดโปรแกรม (ไฟล์ version.json): หน้าเก่ากว่าเว็บ → ล้างแคชและโหลดใหม่เอง · เปิดจากไฟล์ในเครื่องที่เก่ากว่า → ขึ้นปุ่ม เปิดเวอร์ชันล่าสุด</li></ul></div>
@@ -7156,6 +7355,26 @@ function create(canvas, opts){
     ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(b[0]-hl*Math.cos(ang-0.4),b[1]-hl*Math.sin(ang-0.4)); ctx.lineTo(b[0]-hl*Math.cos(ang+0.4),b[1]-hl*Math.sin(ang+0.4)); ctx.closePath(); ctx.fill();
     if(label){ ctx.font='bold 13px Sarabun, Segoe UI, sans-serif'; const tx=b[0]+8*Math.cos(ang)+4, ty=b[1]+8*Math.sin(ang)+4; halo(label,tx,ty,color); }
   }
+  /* v2.14.6 กระพริบชิ้นที่เลือก: สีชมพูเข้ม #8a0f52 ↔ ชมพูอ่อน #f9a8d4 */
+  const BLINK_MIX=k=>[Math.round(219+(249-219)*k),Math.round(39+(168-39)*k),Math.round(119+(212-119)*k)];
+  function selLabel(key,w,h){ const raw=api.selInfo(key); if(!raw) return; const L=String(raw).split('\n').filter(Boolean); if(!L.length) return;
+    const pts=[]; drawn.forEach(it=>{ if(it.p.key===key) it.sp.forEach(q=>pts.push(q)); }); if(!pts.length) return;
+    const cx=pts.reduce((a,q)=>a+q[0],0)/pts.length, ymin=Math.min(...pts.map(q=>q[1]));
+    ctx.font='bold 12px Sarabun, Segoe UI, sans-serif'; const tr=t=>(root.I18N&&root.I18N.tr)?root.I18N.tr(t):t;
+    const TL=L.map(tr), bw=Math.max(...TL.map(t=>ctx.measureText(t).width))+16, bh=TL.length*16+8;
+    let x=Math.min(Math.max(6,cx-bw/2),w-bw-6), y=ymin-bh-12; if(y<26) y=Math.min(h-bh-6,Math.max(...pts.map(q=>q[1]))+12);
+    const k=api.blinkOn?api._bk:0, C=BLINK_MIX(k), dark=k<0.5;
+    ctx.save(); ctx.fillStyle=`rgba(${C[0]},${C[1]},${C[2]},.94)`; ctx.strokeStyle='#8a0f52'; ctx.lineWidth=1.2;
+    const r=7; ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+bw-r,y); ctx.quadraticCurveTo(x+bw,y,x+bw,y+r); ctx.lineTo(x+bw,y+bh-r); ctx.quadraticCurveTo(x+bw,y+bh,x+bw-r,y+bh); ctx.lineTo(x+r,y+bh); ctx.quadraticCurveTo(x,y+bh,x,y+bh-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    { const up=y+bh<=ymin, ay=up?y+bh:y, tx=Math.min(Math.max(cx,x+10),x+bw-10); ctx.beginPath(); ctx.moveTo(tx-6,ay); ctx.lineTo(tx+6,ay); ctx.lineTo(tx,up?ay+8:ay-8); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle=dark?'#fff':'#4a0629'; TL.forEach((t,i)=>ctx.fillText(t,x+8,y+17+i*16)); ctx.restore(); api._lblShown=TL; }
+  let bkT0=0, bkLast=0, bkRun=false;
+  const RAF=root.requestAnimationFrame?root.requestAnimationFrame.bind(root):(f=>setTimeout(()=>f(Date.now()),60));
+  const reduced=()=>{ try{ return !!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+  function blinkTick(t){ if(!api.blinkOn||!st.sel||!canvas.isConnected){ bkRun=false; api._bk=0; return; }
+    if(t-bkLast>=60){ bkLast=t; api._bk=(1-Math.cos(2*Math.PI*((t-bkT0)%1200)/1200))/2; if(canvas.offsetParent!==null||!canvas.clientWidth) draw(); }
+    RAF(blinkTick); }
+  function blinkStart(){ api._bk=0; if(bkRun||!api.blinkOn||!st.sel) return; bkRun=true; bkT0=bkLast=0; RAF(t=>{ bkT0=t; bkLast=t-60; blinkTick(t); }); }
   function halo(text,x,y,color,font){ if(root.I18N&&root.I18N.tr) text=root.I18N.tr(text); ctx.font=font||'bold 12px Sarabun, Segoe UI, sans-serif'; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(text,x,y); ctx.fillStyle=color||'#13315C'; ctx.fillText(text,x,y); }
   function dimLine(p0,p1,text,off){
     const a=scr(p0),b=scr(p1); ctx.strokeStyle='#13315C'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
@@ -7191,7 +7410,10 @@ function create(canvas, opts){
     items.forEach(({p,sp,lit})=>{
       ctx.beginPath(); sp.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
       // v2.5.1 เลือกชิ้นส่วน: ตัวที่เลือก = ชมพูทึบ · ตัวอื่นจางลง
-      if(SEL){ const on=p.key===SEL||MS.includes(p.key); ctx.fillStyle=on?shade(PINK,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
+      if(SEL){ const on=p.key===SEL||MS.includes(p.key);
+        /* v2.14.6 ชิ้นที่เลือกกระพริบ เข้ม → อ่อน → เข้ม (BK = 0 เข้ม … 1 อ่อน) */
+        const BK=(on&&p.key===SEL&&api.blinkOn)?api._bk:0, C=on?BLINK_MIX(BK):null;
+        ctx.fillStyle=on?shade(C,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
         if(on){ ctx.strokeStyle='#8a0f52'; ctx.lineWidth=0.9; ctx.stroke(); } return; }
       ctx.fillStyle=shade(p.rgb,lit,p.alpha); ctx.fill();
       if(p.stroke){ ctx.strokeStyle=typeof p.stroke==='string'?p.stroke:'rgba(40,55,75,.55)'; ctx.lineWidth=p.tag==='concrete'?1.1:0.8; ctx.stroke(); }
@@ -7241,6 +7463,8 @@ function create(canvas, opts){
     ax.forEach(([x,y,z,t,c])=>{ const r=rot([x,y,z]); const e=[O[0]+26*r.sx,O[1]-26*r.sy]; ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
     if(s.title) halo(s.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
     { const hint=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม · แตะ=เลือก · แตะ 2 ครั้ง=แก้ไข':'ลากหมุน · ล้อซูม · คลิก=เลือก · ดับเบิลคลิก=แก้ไข'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif'); }
+    /* v2.14.6 ป้ายค่าชิ้นที่เลือก (กระพริบพร้อมชิ้นส่วน) — ข้อความจาก api.selInfo(key) */
+    if(SEL&&api.selInfo){ try{ selLabel(SEL,w,h); }catch(e){ console.error(e); } }
     // v2.5.3: ตารางฝังในภาพ (Design input + ผลตรวจ) — วาดลงบน canvas เป็นส่วนหนึ่งของภาพ
     try{ if(api.overlay) api._ovRows=api.overlay(ctx,w,h)||[]; }catch(e){ if(!(e instanceof ReferenceError)) console.error(e); }
   }
@@ -7274,7 +7498,8 @@ function create(canvas, opts){
     setScene(sc){ scene=sc; if(sc){ const m=sc.mount==='floor'||sc.mount==='ceil'?sc.mount:'wall'; if(m!==st.mount){ st.mount=m; } } build(); draw(); },
     redraw(){ draw(); },
     overlay:null, onOverlayDbl:null, _ovRows:[],
-    select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
+    select(k){ st.sel=k||null; api._lblShown=null; draw(); if(st.sel) blinkStart(); },
+    selInfo:null, _bk:0, _lblShown:null, get blinkOn(){ return api.blink!==false&&!reduced()&&!!st.sel; }, get blinking(){ return bkRun; }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     // plan = มองตั้งฉากหน้าคอนกรีต (ตรงกับผัง 2D): wall → ด้านหน้า, floor → ด้านบน
     setView(v){ if(v==='plan') v=st.mount==='wall'?'front':st.mount==='ceil'?'bottom':'top'; if(st.mount==='ceil'&&v==='iso') v='isoU'; const V={iso:[-35,28],isoU:[-35,-28],bottom:[0,-90],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
     toggle(k){ st.show[k]=!st.show[k]; build(); draw(); return st.show[k]; },
@@ -7651,17 +7876,17 @@ function shell(){
   </div>
   <div>
    <div class="card"><h2>แบบจำลองและผลวิเคราะห์ 2D (Direct Stiffness)</h2>
-     <div class="sp-vp sp-ovl" id="spVp" data-dim="2d"><!-- v2.14.2: ชุดคำสั่งแสดงผลทั้งหมดลอยอยู่ "ในภาพ" (ทับบนพื้นภาพ) ทั้งโหมด 2D และ 3D · แถบบน = ผลที่แสดง + ชุดแรง · แถบล่าง (เฉพาะ 3D) = มุมมอง -->
-     <div class="viewbar sp-vpbar" role="toolbar" aria-label="เลือกผลที่แสดงในจอภาพ (ใช้ร่วมกันทั้ง 2D และ 3D)">
-       ${[['G','📐 รูปแบบ/ระยะ'],['D','〰️ การโก่งตัว'],['M','M — โมเมนต์'],['V','V — เฉือน'],['N','N — แรงตามแกน']].map(([k,t])=>`<button type="button" class="viewbtn sp-dg" data-dg="${k}">${t}</button>`).join('')}
-       <button type="button" class="viewbtn sp-dg sp-dim" data-dg="3D" data-lb="🧊 ดู 3D" title="ตอนนี้แสดง 2D — กดเพื่อดูภาพ 3D (ผลที่เลือกและชุดแรงคงเดิม)">🧊 ดู 3D</button>
-       <select class="viewbtn sp-cmbsel" id="sp_combo" title="ชุดแรง (Load Combination) ที่แสดงในจอภาพ — ใช้ร่วมกันทั้ง 2D และ 3D">${opts(SE.COMBOS.map(c=>[c.id,'ชุดแรง '+c.name]),'U2')}</select>
+     <div class="sp-vp sp-ovl sp-sided" id="spVp" data-dim="2d"><!-- v2.14.6: ชุดคำสั่งแสดงผลทั้งหมดอยู่ใน "แผงด้านขวา" ของจอรูป จัดกลุ่มคำสั่งที่เหมือนกันไว้ด้วยกัน (จอแคบ ≤ 700 px = อยู่เหนือรูป) -->
+     <div class="sp-vpbar vs-side" id="spSide" role="toolbar" aria-label="ชุดคำสั่งแสดงผล (ใช้ร่วมกันทั้ง 2D และ 3D)">
+       <div class="vs-head"><b>⚙️ ชุดคำสั่งแสดงผล</b><button type="button" class="vs-col" data-vscol="1" data-tip="ย่อ / ขยายแผงคำสั่ง|ย่อ = เหลือแถบแคบ ให้รูปกว้างเต็มจอ · กดอีกครั้งเพื่อแสดงแผง">▸</button></div>
+       <div class="vs-grp vs-gdim"><h5>🧭 มุมมอง</h5><button type="button" class="viewbtn sp-dg sp-dim" data-dg="3D" data-lb="🧊 ดู 3D" title="ตอนนี้แสดง 2D — กดเพื่อดูภาพ 3D (ผลที่เลือกและชุดแรงคงเดิม)">🧊 ดู 3D</button></div>
+       <div class="vs-grp vs-gres"><h5>📊 ผลที่แสดง</h5>${[['G','📐 รูปแบบ/ระยะ'],['D','〰️ การโก่งตัว'],['M','M — โมเมนต์'],['V','V — เฉือน'],['N','N — แรงตามแกน']].map(([k,t])=>`<button type="button" class="viewbtn sp-dg" data-dg="${k}">${t}</button>`).join('')}</div>
+       <div class="vs-grp vs-gcmb"><h5>⚖️ ชุดแรง (Load Combination)</h5><select class="viewbtn sp-cmbsel" id="sp_combo" title="ชุดแรง (Load Combination) ที่แสดงในจอภาพ — ใช้ร่วมกันทั้ง 2D และ 3D">${opts(SE.COMBOS.map(c=>[c.id,'ชุดแรง '+c.name]),'U2')}</select></div>
+       <div class="sp-3dbar sp-vp3bar vs-grp vs-g3d" id="sp3dBar" role="toolbar" aria-label="คำสั่งมุมมอง 3D" hidden><div class="vs-sub vs-s3v" role="radiogroup"><h6>🧊 มุมมอง 3D <small>(เลือก 1)</small></h6>${[['iso','มุมมองไอโซ'],['front','ด้านหน้า (ระนาบดัด)'],['top','ด้านบน'],['end','มองตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn sp-3dv" data-v="${k}">${t}</button>`).join('')}</div><span class="hint">หน้าตัดแสดงตามการวางที่เลือก: ⇕ แกนหลัก = เอว (Web) อยู่ในระนาบดัด · ⇔ แกนรอง = หมุน 90° · ลากหมุน · ล้อเลื่อนซูม</span></div>
      </div>
-     <div class="sp-3dbar sp-vp3bar" id="sp3dBar" role="toolbar" aria-label="คำสั่งมุมมอง 3D" hidden>${[['iso','มุมมองไอโซ'],['front','ด้านหน้า (ระนาบดัด)'],['top','ด้านบน'],['end','มองตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn sp-3dv" data-v="${k}">${t}</button>`).join('')}
-       <label class="sp-3dchk"><input type="checkbox" id="sp3dLoads" checked> แรงกระทำ + ค่า</label><label class="sp-3dchk"><input type="checkbox" id="sp3dReact" checked> Reaction</label>
-       <span class="hint">หน้าตัดแสดงตามการวางที่เลือก: ⇕ แกนหลัก = เอว (Web) อยู่ในระนาบดัด · ⇔ แกนรอง = หมุน 90° · ลากหมุน · ล้อเลื่อนซูม</span></div>
      <svg id="spSvg" viewBox="0 0 640 430" class="sp-svg"></svg>
      <div id="sp3dWrap" class="sp-3dwrap" hidden><canvas id="sp3d" class="sp-3d"></canvas></div>
+     <div class="vs-chkbar" id="spChk" role="group" aria-label="ติกเลือกสิ่งที่แสดงในภาพ 3D" hidden><b class="vs-chkt">☑ แสดงในรูป:</b><label class="sp-3dchk"><input type="checkbox" id="sp3dLoads" checked> แรงกระทำ + ค่า</label><label class="sp-3dchk"><input type="checkbox" id="sp3dReact" checked> Reaction</label></div>
      </div>
      <div id="spReact"></div>
    </div>
@@ -8589,23 +8814,22 @@ function paintDg(){ const r=st.d3.dg||'M'; document.querySelectorAll('.sp-dg').f
 function fadeIn(el){ if(!el) return; el.classList.remove('sp-fadein'); void el.offsetWidth; el.classList.add('sp-fadein'); }
 /* v2.14.4: ปุ่มมุมมอง 3D ที่กดอยู่ + ช่องติ๊กที่เปิดแสดง = สีเข้ม */
 function paint3v(){ const v=st.d3.view||'iso'; document.querySelectorAll('#sp3dBar .sp-3dv').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
-  document.querySelectorAll('#sp3dBar .sp-3dchk').forEach(l=>{ const i=l.querySelector('input'); l.classList.toggle('on',!!(i&&i.checked)); }); }
+  document.querySelectorAll('#spChk .sp-3dchk,#sp3dBar .sp-3dchk').forEach(l=>{ const i=l.querySelector('input'); l.classList.toggle('on',!!(i&&i.checked)); }); }
 function stage3D(is3){ const svg=$('spSvg'), w3=$('sp3dWrap'), b3=$('sp3dBar'), vp=$('spVp'); if(!svg||!w3) return;
   if(is3&&svg.style.display!=='none'){ const h=svg.getBoundingClientRect().height; if(h>120) st.vpH=h; }
-  const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; if(vp) vp.dataset.dim=is3?'3d':'2d';
+  const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; { const ck=$('spChk'); if(ck) ck.hidden=!is3; } if(vp) vp.dataset.dim=is3?'3d':'2d';
   if(is3){ const cv=$('sp3d'), vh=(window.innerHeight||900)*0.8; if(cv) cv.style.height=Math.round(Math.min(Math.max(st.vpH||430,380),Math.max(380,vh)))+'px';
     if(!r3o&&window.ResizeObserver&&cv){ r3o=new ResizeObserver(()=>{ if(viewer3&&st.diag==='3D'&&viewer3.redraw) viewer3.redraw(); }); r3o.observe(cv); } }
   if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); paint3v(); fitOvl(); }
 /* v2.14.2: แถบคำสั่งลอยอยู่ในภาพ (2D และ 3D) — เว้นที่บน/ล่างของภาพเท่าความสูงแถบ เพื่อไม่ให้บังรูป */
 let ovo=null;
-function fitOvl(){ const vp=$('spVp'); if(!vp) return; const tb=vp.querySelector('.sp-vpbar'), b3=$('sp3dBar');
-  const t=tb?Math.ceil(tb.getBoundingClientRect().height||0)+16:0, on3=!!(b3&&!b3.hidden);
-  /* v2.14.4: จอกว้าง = แถบมุมมอง 3D อยู่ด้านข้างขวาของภาพ (--ovr) · จอแคบ ≤ 700 px = อยู่ขอบล่าง (--ovb) */
-  const side=!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches); vp.classList.toggle('sp-3dside',side);
-  const r3=on3?b3.getBoundingClientRect():{width:0,height:0};
-  const b=on3&&!side?Math.ceil(r3.height||0)+14:0, rr=on3&&side?Math.ceil(r3.width||0)+16:0;
-  vp.style.setProperty('--ovt',Math.max(t,16)+'px'); vp.style.setProperty('--ovb',b+'px'); vp.style.setProperty('--ovr',rr+'px');
-  if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(tb) ovo.observe(tb); if(b3) ovo.observe(b3); } }
+function fitOvl(){ const vp=$('spVp'); if(!vp) return; const sd=$('spSide'), b3=$('sp3dBar');
+  /* v2.14.6: ชุดคำสั่งทั้งหมดอยู่ในแผงด้านขวาของจอรูป (จอกว้าง) — เว้นที่ขวาเท่าความกว้างแผง (--ovr) · จอแคบ ≤ 700 px = แผงอยู่เหนือรูป (ไม่ลอยทับ) */
+  const side=!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches); vp.classList.toggle('sp-3dside',side); vp.classList.toggle('vs-wide',side);
+  const col=!!(sd&&sd.classList.contains('vs-hide'));
+  const rr=side&&sd?Math.ceil(sd.getBoundingClientRect().width||(col?40:214))+16:0;
+  vp.style.setProperty('--ovt',side?'10px':'0px'); vp.style.setProperty('--ovb','0px'); vp.style.setProperty('--ovr',rr+'px');
+  if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(sd) ovo.observe(sd); if(b3) ovo.observe(b3); } }
 function drawModel(cfg,an){
   const is3=st.diag==='3D'; stage3D(is3);
   if(is3){ draw3D(cfg,an); return; }
@@ -8984,11 +9208,13 @@ function print(){ document.body.classList.add('print-support'); document.querySe
 /* ---------------- init ---------------- */
 function init(){
   shell(); buildTplInputs(); setModeUI(); methodNote();
+  try{ if(localStorage.getItem('spSideHide')==='1'){ const sd=$('spSide'), c=sd&&sd.querySelector('[data-vscol]'); if(sd){ sd.classList.add('vs-hide'); if(c) c.textContent='◂'; } } }catch(e){}
   const root=$('supportApp');
   root.addEventListener('click',e=>{
     if(e.target.closest('#spPipeGo')){ pipeApply(); return; }
     const t=e.target.closest('.sp-tpl'); if(t){ const f=st.tpl; st.tpl=t.dataset.tpl; tplSwitch(f,st.tpl); buildTplInputs(); setModeUI(); updMat(); compute(); return; }
     const m=e.target.closest('.sp-mode'); if(m){ st.mode=m.dataset.mode; setModeUI(); compute(); return; }
+    const vc=e.target.closest('[data-vscol]'); if(vc){ const sd=$('spSide'); if(sd){ const h=!sd.classList.contains('vs-hide'); sd.classList.toggle('vs-hide',h); vc.textContent=h?'◂':'▸'; try{ localStorage.setItem('spSideHide',h?'1':'0'); }catch(x){} fitOvl(); if(viewer3&&st.diag==='3D'&&viewer3.redraw) setTimeout(()=>viewer3.redraw(),30); } return; }
     const v3=e.target.closest('.sp-3dv'); if(v3){ if(viewer3) viewer3.setView(v3.dataset.v); st.d3.view=v3.dataset.v; paint3v(); return; }
     const d=e.target.closest('.sp-dg'); if(d){ const k=d.dataset.dg; /* v2.14.1: 🧊 3D = สลับ 2D⇄3D · G/D/M/V/N = ผลที่แสดง ใช้ทั้ง 2D และ 3D (อยู่ในโหมดเดิม) */
       if(k==='3D'){ if(st.diag==='3D') st.diag=st.d3.dg||'M'; else { if(st.diag!=='3D') st.d3.dg=st.diag; st.diag='3D'; } }
@@ -11633,7 +11859,15 @@ function hitLayer(svg,res){
 }
 function paintHits(){ const r=lastRes(); hitLayer($('diagram'),r); hitLayer($('dualPlan'),r); }
 function viewers(){ const v=[]; try{ if(window.AnchorExt&&AnchorExt.viewer3D) v.push(AnchorExt.viewer3D()); }catch(e){} try{ if(window.AnchorLayout&&AnchorLayout.dualViewer) v.push(AnchorLayout.dualViewer()); }catch(e){} if(viewer) v.push(viewer); return v.filter(Boolean); }
-function hook(v){ if(!v||v.__ae) return; v.__ae=1; v.onPick=(k,e)=>{ if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)&&window.PartSelect){ if(k) PartSelect.toggle(k,'an'); return; } select(k); }; v.onDbl=k=>{ if(k==='plate') dblPlate(); else open(k); }; v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(); return true; }; }
+/* v2.14.6 ค่าของชิ้นที่เลือก — แสดงเป็นป้ายกระพริบในภาพ 3D ทุกภาพ (รวมรูปเล็กในหน้าแก้ไขเต็มจอ) */
+function selInfo(k){ const r=lastRes(); if(!r||!k) return ''; const I=r.inputs, f=v=>(+v).toLocaleString(undefined,{maximumFractionDigits:1});
+  if(k==='concrete') return `คอนกรีตรองรับ\n${f(I.panelW)} × ${f(I.panelH)} cm · h_a ${f(I.ha)} cm\nf'c ${f(I.fc)} ksc`;
+  if(k==='plate'){ let p=null; try{ p=window.AnchorExt&&AnchorExt.plateGeom?AnchorExt.plateGeom(r):null; }catch(e){} return p?`แผ่นเหล็ก\n${f(p.B)} × ${f(p.N)} cm × ${f(p.t*10)} มม.`:'แผ่นเหล็ก'; }
+  if(/^bolt:/.test(k)){ const i=+k.split(':')[1], b=(r.geom.bolts||[])[i]; if(!b) return PART_TH(k); const n=(r.geom.bolts||[]).length||1;
+    return `Anchor #${i+1} · ${I.sizeKey}\nX ${f(b.x)} · Y ${f(b.y)} cm · h_ef ${f(I.hef)} cm\nกลุ่ม ${n} ดอก: N_ua ${f(I.Nua)} · V_ua ${f(I.Vua)} kg`; }
+  if(k==='member'){ const m=window.ANCHOR3D_MEMBER; return 'ชิ้นส่วนเหล็กที่ยึด'+(m&&window.Anchor3D&&Anchor3D.memberLabel?'\n'+Anchor3D.memberLabel(m):''); }
+  return PART_TH(k); }
+function hook(v){ if(v&&!v.selInfo) v.selInfo=selInfo; if(!v||v.__ae) return; v.__ae=1; v.onPick=(k,e)=>{ if(e&&(e.ctrlKey||e.metaKey||e.shiftKey)&&window.PartSelect){ if(k) PartSelect.toggle(k,'an'); return; } select(k); }; v.onDbl=k=>{ if(k==='plate') dblPlate(); else open(k); }; v.onDblEmpty=()=>{ if(ed&&ed.classList.contains('open')) return false; open(); return true; }; }
 
 /* v2.9.2: ดับเบิลคลิกแผ่นเหล็ก = เปิดหน้าแก้ไขที่แผ่นเหล็ก + popup จัดรูปแบบ Bolt */
 function dblPlate(){ open('plate'); if(window.AnchorPattern) AnchorPattern.open(); }
@@ -11672,7 +11906,8 @@ const TOOL_IDS=['diagForceSel','forceValBtn','labelModeBtn','dimToggleBtn'];
 const BOLT_BTN='<button type="button" class="ae-open-btn ae-bolt-btn" data-ae-open="bolt" data-tip="แก้ไขตำแหน่ง Bolt|เปิด popup ตารางพิกัด X/Y ของ Bolt ทุกดอก + ความกว้าง/สูง/ha ของคอนกรีต — ผัง 2D/3D และ Ratio อัปเดตทันที">📍 แก้ไขตำแหน่ง Bolt</button>';
 function srcCard(){ const d=$('diagram'); return d&&d.closest('.card'); }
 function toolsHome(){ return $('dualTools'); }
-function moveTools(to){ if(!to) return; TOOL_IDS.forEach(id=>{ const el=$(id); if(el&&el.parentNode!==to) to.appendChild(el); }); }
+function moveTools(to){ if(!to) return; let mv=0; const ck=to.id==='dualTools'?$('aChk'):(to.parentNode&&to.parentNode.querySelector(':scope > .ae-chk')); TOOL_IDS.forEach(id=>{ const el=$(id); if(el&&!to.contains(el)&&!(ck&&ck.contains(el))){ to.appendChild(el); mv=1; } });
+  /* v2.14.8 จัดเข้ากลุ่มตามชนิดการแสดง (แรง · ติกแสดง · ป้าย · มุมมอง) */ if(window.AnchorVP&&AnchorVP.arrange&&(mv||!to.querySelector(':scope > .vs-sub'))) try{ AnchorVP.arrange(to); }catch(e){ console.error(e); } }
 function merge(){
   const dc=$('dualCard'), sc=srcCard(); if(!dc||!sc) return;
   if(!sc.id) sc.id='boltCard'; sc.classList.add('ae-src');
@@ -11739,7 +11974,7 @@ function optCard(kind,val,title,sub,A,cur,okOverride){ const d=govOf(A), ok=okOv
 /* v2.9.5: ขนาด Anchor / h_ef แสดงเป็นรายการ (list) + ปุ่มคลิกเลือก — ไม่มีรูป */
 function optRow(kind,val,cells,A,cur){ const d=govOf(A), ok=A&&A.allOk;
   return `<div class="se-opt ao-opt ao-row${cur?' cur':''}${ok?'':' ng'}" data-aeopt="${kind}|${esc(String(val))}" data-tip="${esc(String(cells[0]).replace(/<[^>]+>/g,''))}|คลิกแถว = แก้ค่า · ปุ่ม ✔ เลือก = ใช้ในแบบทันที">${cells.map((c,i)=>`<span class="ao-c${i?'':' ao-c0'}">${c}</span>`).join('')}<span class="ao-c ${ok?'r-ok':'r-ng'}">${isFinite(d)?'DCR '+f3(d):'—'} ${ok?'✅ ผ่าน':'❌ ไม่ผ่าน'}</span><span class="ao-c">${cur?'<i class="ao-cur">● ใช้อยู่</i>':`<button type="button" class="ao-pick" data-aeuse="${kind}|${esc(String(val))}">✔ เลือก</button>`}</span></div>`; }
-function optList(head,rows){ return `<div class="se-opts ao-list"><div class="ao-lh">${head.map(h=>`<span>${h}</span>`).join('')}<span>DCR · ผล</span><span></span></div>${rows}</div>`; }
+function optList(head,rows,rh){ return `<div class="se-opts ao-list"><div class="ao-lh">${head.map(h=>`<span>${h}</span>`).join('')}<span>${rh||'DCR · ผล'}</span><span></span></div>${rows}</div>`; }
 function optsHtml(){
   if(typeof calculateAll!=='function') return '<p class="hint">ยังคำนวณไม่ได้</p>';
   const k=sel||'', out=[];
@@ -11765,8 +12000,10 @@ function optsHtml(){
     const AL=window.AnchorLayout, ct=parseFloat(($('p3T')||{}).value)||2.0, L=(window.SupportEngine&&SupportEngine.PLATE_T)||[0.6,0.8,0.9,1.0,1.2,1.6,1.9,2.0,2.2,2.5,2.8,3.2,3.6,4.0,5.0];
     const lr=lastRes(), A0=typeof calculateAll==='function'?calculateAll():null, B=parseFloat($('p3B').value)||0, N=parseFloat($('p3N').value)||0;
     const Nmax=A0?Math.max(0,...A0.list.map(x=>x.lc.Nua||0)):0, pc=window.ANCHOR_PLATE_C||{x:0,y:0}, b=typeof getBolts==='function'?getBolts():[];
-    if(AL&&AL.plateReq&&B>0&&N>0){ out.push(`<h4>▭ ความหนาแผ่นเหล็ก t — ±2 ขนาดจากที่ใช้อยู่ (แผ่น ${B} × ${N} cm · N<sub>ua</sub> สูงสุด ${Math.round(Nmax)} kg)</h4><div class="se-opts">${around(L,ct,2).map(t=>{
-        const pr=AL.plateReq(b,pc,B,N,Nmax,t), ok=t>=pr.tr-1e-9; return `<button type="button" class="se-opt ao-opt${Math.abs(t-ct)<1e-9?' cur':''}${ok?'':' ng'}" data-aeopt="pt|${t}" data-tip="t = ${t} cm|คลิก = เลือก + แก้ค่า · ดับเบิลคลิก = ส่งไปใช้ในแบบทันที">${Math.abs(t-ct)<1e-9?'<i>● ใช้อยู่</i>':''}${optPic('pt',t)}<b>t = ${t} cm</b><span>ต้องการ t<sub>req</sub> = ${pr.tr.toFixed(2)} cm</span><span class="${ok?'r-ok':'r-ng'}">t/t<sub>req</sub> = ${pr.tr>0?(t/pr.tr).toFixed(2):'—'} ${ok?'✅':'❌'}</span></button>`; }).join('')}</div>`); }
+    if(AL&&AL.plateReq&&B>0&&N>0){ /* v2.14.5: รายการ (ไม่มีรูป) เรียง Ratio = t_req/t มาก → น้อย */
+      const rs=around(L,ct,2).map(t=>{ const pr=AL.plateReq(b,pc,B,N,Nmax,t), r=t>0?pr.tr/t:Infinity; return {t,tr:pr.tr,r,ok:r<=1+1e-9}; }).sort((a,c)=>c.r-a.r||a.t-c.t);
+      out.push(`<h4>▭ ความหนาแผ่นเหล็ก t — ±2 ขนาดจากที่ใช้อยู่ (แผ่น ${B} × ${N} cm · N<sub>ua</sub> สูงสุด ${Math.round(Nmax)} kg) · เรียง Ratio มาก → น้อย</h4>${optList(['t (cm)','t<sub>req</sub> (cm)','t/t<sub>req</sub>'],rs.map(x=>{ const cur=Math.abs(x.t-ct)<1e-9;
+        return `<div class="se-opt ao-opt ao-row ao-ptrow${cur?' cur':''}${x.ok?'':' ng'}" data-aeopt="pt|${x.t}" data-tip="t = ${x.t} cm|คลิกแถว = แก้ค่า · ปุ่ม ✔ เลือก = ใช้ในแบบทันที"><span class="ao-c ao-c0"><b>${x.t}</b></span><span class="ao-c">${x.tr.toFixed(2)}</span><span class="ao-c">${x.tr>0?(x.t/x.tr).toFixed(2):'—'}</span><span class="ao-c ${x.ok?'r-ok':'r-ng'}">Ratio ${isFinite(x.r)?f3(x.r):'—'} ${x.ok?'✅ ผ่าน':'❌ ไม่ผ่าน'}</span><span class="ao-c">${cur?'<i class="ao-cur">● ใช้อยู่</i>':`<button type="button" class="ao-pick" data-aeuse="pt|${x.t}">✔ เลือก</button>`}</span></div>`; }).join(''),'Ratio t<sub>req</sub>/t · ผล')}`); }
     else out.push('<p class="hint">ขนาดแผ่น B × N ยังเป็นอัตโนมัติ — ป้อน B และ N ที่ขั้น ② ก่อน แล้วกลับมาดูทางเลือกความหนา</p>'); void lr;
   }
   if(!k||/^bolt:/.test(k)||k==='plate') out.push(patHtml());
@@ -11796,8 +12033,8 @@ function optSelect(btn){
   const num=(f,lab,v,st)=>`<label><span>${lab}</span><input type="number" data-aoe="${f}" value="${v}" step="${st||0.5}"></label>`;
   let body='', title='';
   if(btn.dataset.aepat){ const D=patData(), o=D.list.find(x=>x.key===btn.dataset.aepat); title=`🔩 ${o.nx} × ${o.ny} = ${o.n} ดอก`;
-    body=(o.nx>1?num('sx','s<sub>x</sub> (cm)',o.sx):'')+(o.ny>1?num('sy','s<sub>y</sub> (cm)',o.sy):'')+num('B','แผ่น B (cm)',o.B)+num('N','แผ่น N (cm)',o.N)+
-      `<p class="hint">s<sub>min</sub> = ${D.g.smin.toFixed(1)} cm · e<sub>แผ่น</sub> ≥ ${D.pe.toFixed(1)} cm · แผ่นต้อง ≥ (n−1)s + 2e</p>`; box.dataset.pat=o.key; }
+    body=window.AnchorPattern&&AnchorPattern.edFields?AnchorPattern.edFields(o,D,'aoe'):((o.nx>1?num('sx','s<sub>x</sub> (cm)',o.sx):'')+(o.ny>1?num('sy','s<sub>y</sub> (cm)',o.sy):'')+num('B','แผ่น B (cm)',o.B)+num('N','แผ่น N (cm)',o.N));
+    title+=' — กำหนด s และระยะขอบ e → แผ่นอัตโนมัติ'; box.dataset.pat=o.key; }
   else { const [kd,v]=btn.dataset.aeopt.split('|'); box.dataset.kind=kd;
     if(kd==='size'){ title='⚓ ขนาด Anchor'; body=`<label><span>ขนาด</span><select data-aoe="v">${Object.keys(ANCHOR_SIZES).map(z=>`<option${z===v?' selected':''}>${z}</option>`).join('')}</select></label>`+num('hef','h<sub>ef</sub> (cm)',(()=>{ const r=window.AnchorLayout&&AnchorLayout.hefStd?AnchorLayout.hefStd($('anchorType').value,v,parseFloat($('ha').value)||0):null; return v===$('anchorSize').value||!r?$('hef').value:r.hef.toFixed(1); })())+'<p class="hint">h<sub>ef</sub> ตั้งค่ามาตรฐานตามขนาดให้แล้ว · แก้เองได้</p>'; }
     else if(kd==='hef'){ title='📏 ระยะฝัง h_ef'; body=num('v','h<sub>ef</sub> (cm)',v); }
@@ -11853,6 +12090,11 @@ function build(){
        <div class="ae-props" id="aeProps">${stepsHtml()}</div>
        <div class="ae-ratio" id="aeRatio"></div></div></div>`;
   ($('anchorApp')||document.body).appendChild(ed);
+  /* v2.14.8 ปุ่มมุมมอง 3D ย้ายจากแถบคำสั่งด้านบน → อยู่ในกรอบภาพ 3D (เลือกได้ 1) */
+  { const vb=ed.querySelector('[data-aev]'), cg=vb&&vb.closest('.ae-cg'), f=ed.querySelector('.ae-3d');
+    if(cg&&f){ const bar=document.createElement('div'); bar.className='ae-3dv'; bar.setAttribute('role','radiogroup'); bar.setAttribute('aria-label','มุมมองภาพ 3D');
+      bar.innerHTML='<b>🧊 มุมมอง 3D</b>'; cg.querySelectorAll('[data-aev]').forEach(b=>bar.appendChild(b)); cg.remove(); f.prepend(bar);
+      const a=bar.querySelector('[data-aev="iso"]'); if(a) a.classList.add('active'); } }
   ed.addEventListener('dblclick',e=>{ if(e.target.closest('[data-aeuse]')) return; const ob=e.target.closest('[data-aeopt],[data-aepat]'); if(!ob) return; e.preventDefault();
     if(ob.dataset.aepat) patUse(ob.dataset.aepat); else useOpt(ob.dataset.aeopt); });
   ed.addEventListener('click',e=>{
@@ -11866,7 +12108,7 @@ function build(){
     const b=e.target.closest('[data-ae]'); if(b){ const a=b.dataset.ae;
       if(a==='auto') auto(); else if(a==='fixall') fixAll(); else if(a==='upd') upd(); else if(a==='updclose') upd(()=>close(false)); else if(a==='close') close(false); else if(a==='force') close(true);
       else if(a==='autoclose'){ auto(); const st=state(); if(st.ok) close(true); else { $('aeCloseMsg').innerHTML='ปรับอัตโนมัติแล้วยังไม่ผ่าน — '+esc(st.msg)+' · แก้ค่าที่ 🔒 ล็อกไว้ หรือกดปิดโดยไม่ปรับ'; $('aeCloseBar').hidden=false; } } else if(a==='back'){ $('aeCloseBar').hidden=true; $('aeUpdBar').hidden=true; } else if(a==='sync'&&window.AnchorSync){ if(dirty) upd(); close(true); AnchorSync.toSupport(); } else if(a==='save'&&window.AnchorSync){ if(dirty) upd(); AnchorSync.save(); } else if(a==='lib'&&window.AnchorSync){ AnchorSync.libPop(); } else if(a==='pull'&&window.AnchorSync){ AnchorSync.pull(true); dirty=false; upd(); } return; }
-    const v=e.target.closest('[data-aev]'); if(v&&viewer){ viewer.setView(v.dataset.aev); return; }
+    const v=e.target.closest('[data-aev]'); if(v&&viewer){ viewer.setView(v.dataset.aev); ed.querySelectorAll('[data-aev]').forEach(b=>b.classList.toggle('active',b===v)); return; }
     const g=e.target.closest('.ae-grp h4'); if(g){ const k=g.parentNode.dataset.grp; select(k==='bolt'?'bolt:0':k); }
   });
   ed.addEventListener('input',onMirror); ed.addEventListener('change',onMirror);
@@ -12036,7 +12278,7 @@ function init(){ wire($('diagram')); wire($('dualPlan')); merge(); addButtons();
   paintHits(); viewers().forEach(hook);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-window.AnchorEditor={fixAll,open,close,select,refresh,state,merge,upd,banner,showStep,useOpt,patUse,optSelect,applyFix,get step(){ return step; },get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH};
+window.AnchorEditor={fixAll,open,close,select,refresh,state,merge,upd,banner,showStep,useOpt,patUse,optSelect,applyFix,get step(){ return step; },get dirty(){ return dirty; },get sel(){ return sel; },get isOpen(){ return !!(ed&&ed.classList.contains('open')); },PART_TH,selInfo,viewers};
 })();
 
 </script>
@@ -15307,11 +15549,37 @@ function build(){
   pop.addEventListener('dblclick',e=>{ const c=e.target.closest('.ap-card[data-apk]'); if(!c||c.disabled) return; e.preventDefault(); const o=data.list.find(x=>x.key===c.dataset.apk); if(o) use(o); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&isOpen()){ e.stopPropagation(); close(); } },true);
 }
+/* v2.14.5 กล่องแก้ผัง: กำหนด s (ระยะ Bolt) + e (ระยะขอบแผ่นถึงศูนย์ Bolt) → แผ่น B × N อัตโนมัติ = (n−1)s + 2e · แก้ B/N เองได้ (e คำนวณย้อนกลับ) */
+const r1=v=>Math.round(v*10)/10;
+function edFields(o,D,a){ const nx=o.nx|0, ny=o.ny|0, sx=+o.sx||0, sy=+o.sy||0, B=+o.B||0, N=+o.N||0;
+  const ex=r1(Math.max(0,(B-(nx-1)*sx)/2)), ey=r1(Math.max(0,(N-(ny-1)*sy)/2));
+  const num=(f,lab,v,tip)=>`<label${tip?` title="${tip}"`:''}><span>${lab}</span><input type="number" data-${a}="${f}" value="${v}" step="0.5" min="0"></label>`;
+  return (nx>1?num('sx','s<sub>x</sub> (cm)',sx):'')+(ny>1?num('sy','s<sub>y</sub> (cm)',sy):'')+
+    num('ex','ขอบ e<sub>x</sub> (cm)',ex,'ระยะจากขอบแผ่นถึงศูนย์ Bolt แถวริม ด้าน B')+num('ey','ขอบ e<sub>y</sub> (cm)',ey,'ระยะจากขอบแผ่นถึงศูนย์ Bolt แถวริม ด้าน N')+
+    `<span class="ap-eq">→</span>`+num('B','แผ่น B (cm) · อัตโนมัติ',B)+num('N','แผ่น N (cm) · อัตโนมัติ',N)+
+    `<button type="button" class="action-btn ap-std" data-${a}-std="1" title="ระยะมาตรฐาน|s = s_min ตาม ACI 318-25 17.9.2 (${D&&D.g?D.g.sTxt.replace(/<[^>]+>/g,''):''}) · e = ระยะขอบแผ่นขั้นต่ำ AISC 360-22 J3.4 (≈1.5d_a ≥ 2.5 cm) ปัดขึ้นทุก 0.5 cm">📏 ระยะมาตรฐาน</button>`+
+    `<p class="hint ap-edmsg" data-${a}-msg="1" data-nx="${nx}" data-ny="${ny}" data-smin="${D&&D.g?D.g.smin:0}" data-pe="${D?D.pe||0:0}">${edMsg(nx,ny,sx,sy,ex,ey,B,N,D&&D.g?D.g.smin:0,D?D.pe||0:0)}</p>`; }
+function edMsg(nx,ny,sx,sy,ex,ey,B,N,smin,pe){ const w=(c,t)=>c?t:`<b class="r-ng">${t}</b>`, f=v=>r1(v).toFixed(1);
+  return `B = (${nx} − 1) × ${f(sx)} + 2 × ${f(ex)} = <b>${f(B)}</b> cm · N = (${ny} − 1) × ${f(sy)} + 2 × ${f(ey)} = <b>${f(N)}</b> cm<br>`+
+    `${w((nx<2||sx>=smin-1e-9)&&(ny<2||sy>=smin-1e-9),`s ≥ s<sub>min</sub> = ${f(smin)} cm`)} · ${w(ex>=pe-1e-9&&ey>=pe-1e-9,`e ≥ e<sub>แผ่น,min</sub> = ${f(pe)} cm`)} · พิมพ์ s หรือ e → แผ่นคำนวณให้ · พิมพ์ B/N เอง → e ปรับตาม`; }
+function edInput(box,a,inp){ const k=inp.dataset[a], m=box.querySelector(`[data-${a}-msg]`); if(!m) return; const g=f=>{ const e=box.querySelector(`[data-${a}="${f}"]`); return e?parseFloat(e.value)||0:0; }, put=(f,v)=>{ const e=box.querySelector(`[data-${a}="${f}"]`); if(e&&e!==inp) e.value=r1(v); };
+  const nx=+m.dataset.nx, ny=+m.dataset.ny;
+  if(k==='sx'||k==='ex') put('B',(nx-1)*g('sx')+2*g('ex'));
+  if(k==='sy'||k==='ey') put('N',(ny-1)*g('sy')+2*g('ey'));
+  if(k==='B') put('ex',Math.max(0,(g('B')-(nx-1)*g('sx'))/2));
+  if(k==='N') put('ey',Math.max(0,(g('N')-(ny-1)*g('sy'))/2));
+  m.innerHTML=edMsg(nx,ny,g('sx'),g('sy'),g('ex'),g('ey'),g('B'),g('N'),+m.dataset.smin,+m.dataset.pe); }
+const u05=v=>Math.ceil(v*2-1e-9)/2;
+function edStd(box,a){ const m=box.querySelector(`[data-${a}-msg]`); if(!m) return; const sm=u05(+m.dataset.smin||0), pe=u05(+m.dataset.pe||0);
+  [['sx',sm],['sy',sm],['ex',pe],['ey',pe]].forEach(([f,v])=>{ const e=box.querySelector(`[data-${a}="${f}"]`); if(e){ e.value=v; edInput(box,a,e); } }); }
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('.ap-std'); if(!b) return; const box=b.closest('.ao-ed'); if(!box) return; e.preventDefault(); e.stopPropagation(); edStd(box,b.dataset.apeStd!=null?'ape':'aoe'); },true);
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.closest) return; const box=t.closest('.ao-ed'); if(!box) return;
+  if(t.dataset.ape!=null) edInput(box,'ape',t); else if(t.dataset.aoe!=null&&box.dataset.pat) edInput(box,'aoe',t); });
 /* คลิกครั้งเดียว = เลือก + กล่องแก้ s_x · s_y · แผ่น B × N */
 function pick(o,c){ pop.querySelectorAll('.ap-card.sel').forEach(x=>x.classList.remove('sel')); c.classList.add('sel');
   const ed=$('apEd'), num=(f,lab,v,st)=>`<label><span>${lab}</span><input type="number" data-ape="${f}" value="${v}" step="${st||0.5}"></label>`;
   ed.dataset.k=o.key; ed.hidden=false;
-  ed.innerHTML=`<b>🔩 ${o.nx} × ${o.ny} = ${o.n} ดอก — แก้ค่าก่อนใช้ได้</b><div class="ao-edf">${o.nx>1?num('sx','s<sub>x</sub> (cm)',o.sx):''}${o.ny>1?num('sy','s<sub>y</sub> (cm)',o.sy):''}${num('B','แผ่น B (cm)',o.B)}${num('N','แผ่น N (cm)',o.N)}</div>
+  ed.innerHTML=`<b>🔩 ${o.nx} × ${o.ny} = ${o.n} ดอก — กำหนด s และระยะขอบ e → แผ่นอัตโนมัติ (แก้ได้)</b><div class="ao-edf">${edFields(o,data,'ape')}</div>
     <button type="button" class="action-btn primary" data-ap-use="1">✔ ใช้รูปแบบนี้ · ตรวจสอบ</button><span class="hint"> หรือดับเบิลคลิกการ์ด = ใช้ทันที · s<sub>min</sub> ${f1(data.g.smin)} cm · e ≥ ${f1(data.pe)} cm</span>`;
   ed.scrollIntoView&&ed.scrollIntoView({block:'nearest'}); }
 function use(o,pl){
@@ -15329,7 +15597,7 @@ function open(){
 function close(){ if(!pop) return; pop.classList.remove('open'); document.documentElement.classList.remove('ap-lock'); }
 function isOpen(){ return !!(pop&&pop.classList.contains('open')); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ap-open]'); if(b){ e.preventDefault(); open(); } });
-window.AnchorPattern={open,close,isOpen,data:()=>data,best:()=>data&&best(data.list),thumb};
+window.AnchorPattern={open,close,isOpen,data:()=>data,best:()=>data&&best(data.list),thumb,edFields,edMsg,edStd};
 })();
 
 </script>
@@ -15540,6 +15808,207 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 setInterval(()=>{ ['diagram','dualPlan','spSvg'].forEach(id=>wire($(id))); hookSp(); if(!$('psBar')) bar(); },1500);
 
 window.PartSelect={keys,set,toggle,clear,has,add,boxSelect,lassoSelect,boxSelectSvg,lassoSelectSvg,moveBy,dragTo,snap,setGrid,get grid(){ return Object.assign({},G); },addBolt,delBolts,selectAllBolts,applySection,onClick,decorate,repaint,init,_down:down,_move:move,_up:up};
+})();
+
+</script>
+<script>
+/* v2.14.6 กรอบรูป Anchor แบบเดียวกับ Mode Support
+   - การ์ดรูป #dualCard: ผัง 2D / รูปตัด X-X / Y-Y / ภาพ 3D อยู่ในกรอบเดียว (.a-vp) สูงเต็มจอที่เหลือ (เต็มหน้า tab)
+   - ชุดคำสั่งทั้งหมดอยู่ใน "แผงด้านขวา" ของจอรูป (.vs-side) จัดกลุ่มคำสั่งที่เหมือนกันไว้ด้วยกัน:
+       🧭 มุมมองรูป (2D / รูปตัด / 3D / ทั้งสอง · ตารางในรูป) · 🛠️ เครื่องมือในรูป (แรง · ค่า · ป้าย · เส้นบอกระยะ ·
+       แก้ไขเต็มจอ · เลือก/ย้ายชิ้นส่วน) · 🧊 มุมมอง 3D + หน้าคอนกรีต · 👁 ชั้นแสดงใน 3D (2 กลุ่มหลังแสดงเมื่อมีภาพ 3D)
+   - จอแคบ ≤ 700 px: แผงอยู่เหนือรูป (ไม่ลอยทับ) · ปุ่ม ▸ ย่อแผงเหลือแถบแคบ (จำไว้ใน localStorage)
+   - แถบ "รับค่าจาก Support" ที่ลอย (กรณีไม่ได้อยู่ใน Ribbon) ไม่บังรูปอีก: วางเป็นแถบปกติบนสุดของหน้า Anchor
+     และซ่อนเมื่อเปิดหน้าแก้ไขเต็มจอ (หน้าแก้ไขมีปุ่ม 🔄 ดึงแรง / 📤 ส่ง ของตัวเอง)
+   ย้ายเฉพาะกล่องเดิมทั้งกล่อง (id/คลาสเดิม) — ตัวจับคลิกอยู่ที่ #dualCard จึงทำงานเหมือนเดิม */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const LS={get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } },set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} }};
+let ro=null, raf=0;
+const narrow=()=>!!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches);
+
+function mode(){ const b=document.querySelector('#dualCard .dual-mode.active'); return b?b.dataset.dm:'both'; }
+/* ความสูงหัวหน้าจอที่ติดด้านบน (แท็บแอป · แถบคำสั่ง · ขั้นตอน) */
+function stickyTop(){ let m=0;
+  document.querySelectorAll('body > *, body > * > *').forEach(el=>{ if(!el.getBoundingClientRect) return; let cs; try{ cs=getComputedStyle(el); }catch(e){ return; }
+    if(cs.position!=='sticky'&&cs.position!=='fixed') return; const t=parseFloat(cs.top); if(!isFinite(t)||t>160||cs.display==='none') return;
+    const r=el.getBoundingClientRect(); if(!r.height||r.height>(window.innerHeight||800)*0.5) return; m=Math.max(m,t+r.height); });
+  return m; }
+function grp(cls,title){ const g=document.createElement('div'); g.className='vs-grp '+cls; g.innerHTML=`<h5>${title}</h5>`; return g; }
+
+function build(){
+  const dc=$('dualCard'); if(!dc) return false; if($('aVp')) return true;
+  const bar=dc.querySelector('.dual-bar'), grid=$('dualGrid'), tools=$('dualTools'); if(!bar||!grid||!tools) return false;
+  const p3=$('dualP3'), b3=p3&&p3.querySelector('.dual-3dbar'), bl=p3&&p3.querySelector('.dual-layers');
+  const vp=document.createElement('div'); vp.id='aVp'; vp.className='a-vp sp-sided';
+  const sd=document.createElement('div'); sd.id='aSide'; sd.className='vs-side a-side'; sd.setAttribute('role','toolbar'); sd.setAttribute('aria-label','ชุดคำสั่งแสดงผลรูป Anchor');
+  sd.innerHTML='<div class="vs-head"><b>⚙️ ชุดคำสั่งแสดงผล</b><button type="button" class="vs-col" data-avcol="1" data-tip="ย่อ / ขยายแผงคำสั่ง|ย่อ = เหลือแถบแคบ ให้รูปกว้างเต็มจอ · กดอีกครั้งเพื่อแสดงแผง">▸</button></div>';
+  bar.before(vp); vp.appendChild(sd); vp.appendChild(grid);
+  const g1=grp('vs-gmode','🧭 มุมมองรูป <small>(เลือก 1)</small>'); g1.appendChild(bar); sd.appendChild(g1);
+  const dt=$('dtMenu'); if(dt){ const g0=grp('vs-gtab','📋 ตารางในรูป'); g0.appendChild(dt); sd.appendChild(g0); }
+  const g2=grp('vs-gtool','🛠️ แสดงในผัง 2D · แก้ไข'); g2.appendChild(tools); sd.appendChild(g2);
+  /* สิ่งอื่นที่อยู่ระหว่างแถบเดิมกับกริด (ถ้ามี) → กลุ่มเครื่องมือ */
+  let n=vp.nextSibling; while(n&&n!==grid&&n.nodeType===1&&!n.classList.contains('ae-hint')&&n.id!=='geomSummary'&&n.matches&&n.matches('.viewbar')){ const x=n; n=n.nextSibling; g2.appendChild(x); }
+  if(b3){ const g3=grp('vs-g3d','🧊 ภาพ 3D'); g3.appendChild(b3); sd.appendChild(g3); split3d(b3); }
+  /* v2.14.8 ช่องติก (เปิด/ปิดการแสดง) อยู่แถบล่างรูป ภายในกรอบรูป */
+  const ck=document.createElement('div'); ck.id='aChk'; ck.className='vs-chkbar a-chk'; ck.setAttribute('role','group'); ck.setAttribute('aria-label','ติกเลือกสิ่งที่แสดงในรูป');
+  ck.innerHTML='<b class="vs-chkt">☑ แสดงในรูป:</b>'; vp.appendChild(ck);
+  if(bl){ bl.querySelectorAll('.dual-sep').forEach(x=>x.remove()); const s3=document.createElement('div'); s3.className='vs-sub vs-chk3d'; s3.dataset.tslot='lay3'; s3.innerHTML='<h6>ภาพ 3D</h6>'; s3.appendChild(bl); ck.appendChild(s3); }
+  arrange(tools);
+  dc.addEventListener('click',e=>{ if(e.target.closest('[data-dm]')) setTimeout(fit,30); if(e.target.closest('[data-avcol]')) setHide(!sd.classList.contains('vs-hide')); });
+  setHide(LS.get('aSideHide','0')==='1',true);
+  if(window.ResizeObserver){ ro=new ResizeObserver(()=>later()); ro.observe(sd); }
+  window.addEventListener('resize',later);
+  tidy(); fit(); return true;
+}
+/* ---------- v2.14.8 แยกกลุ่มตามชนิดการแสดง ----------
+   กลุ่มย่อย (.vs-sub) อยู่ "ภายใน" กล่องเดิม (#dualTools · แถบรูปในหน้าแก้ไขเต็มจอ) — id/ตัวจับคลิกเดิมไม่เปลี่ยน
+   ช่องติก ☑/☐ = เปิด/ปิดการแสดง (ค่าแรง · เส้นบอกระยะ · ชั้นใน 3D) · ปุ่มกลม ◉/○ = เลือกได้ 1 อย่าง (มุมมอง · ป้าย) */
+const SUBS={view:'🧭 มุมมองรูป <small>(เลือก 1)</small>',force:'⚖️ แรงที่แสดงในผัง',show:'ผัง 2D',label:'🏷️ ป้ายกำกับ Bolt <small>(เลือก 1)</small>',edit:'🛠️ แก้ไข · เลือกชิ้นส่วน'};
+const SLOT={diagForceSel:'force',forceValBtn:'show',dimToggleBtn:'show',labelModeBtn:'label',psBar:'edit'};
+const LBL='<div class="vs-radio" role="radiogroup" aria-label="ป้ายกำกับ Bolt"><button type="button" class="vs-rb" data-lblm="coord">พิกัด (X,Y)</button><button type="button" class="vs-rb" data-lblm="dim">ระยะห่าง (Spacing)</button></div>';
+function slotOf(c){ if(c.id&&SLOT[c.id]) return SLOT[c.id]; if(c.dataset&&c.dataset.view) return 'view'; return 'edit'; }
+function chkHost(host){ if(host.id==='dualTools') return $('aChk');
+  const ds=host.parentNode; if(!ds) return null; let c=ds.querySelector(':scope > .ae-chk');
+  if(!c){ c=document.createElement('div'); c.className='vs-chkbar ae-chk'; c.setAttribute('role','group'); c.innerHTML='<b class="vs-chkt">☑ แสดงในรูป:</b>'; const dg=ds.querySelector(':scope > svg'); if(dg) dg.after(c); else ds.appendChild(c); }
+  return c; }
+function sub(host,k){ const H=k==='show'?(chkHost(host)||host):host; let s=H.querySelector(`:scope > .vs-sub[data-tslot="${k}"]`); if(s) return s;
+  if(H!==host){ s=host.querySelector(`:scope > .vs-sub[data-tslot="${k}"]`); if(s){ const l3=H.querySelector(':scope > .vs-chk3d'); if(l3) H.insertBefore(s,l3); else H.appendChild(s); return s; } }
+  s=document.createElement('div'); s.className='vs-sub'; s.dataset.tslot=k; s.innerHTML=`<h6>${SUBS[k]}</h6>`+(k==='label'?LBL:''); if(H!==host){ const l3=H.querySelector(':scope > .vs-chk3d'); if(l3) H.insertBefore(s,l3); else H.appendChild(s); } return s; }
+function arrange(host){ if(!host) return; const ed=host.id!=='dualTools';
+  const order=ed?['view','force','show','label','edit']:['edit','force','show','label'];
+  const loose=[...host.children].filter(c=>!c.classList.contains('vs-sub'));
+  order.forEach(k=>{ const s=sub(host,k); if(!s.parentNode) host.appendChild(s); });
+  loose.forEach(c=>{ const k=slotOf(c); if(!order.includes(k)) return; const s=sub(host,k); if(k==='label') s.insertBefore(c,s.querySelector('.vs-radio')); else s.appendChild(c); });
+  if(ed) host.classList.add('ae-vside');
+  paintLbl(); }
+function lblNow(){ const b=$('labelModeBtn'); return b&&b.classList.contains('active')?'dim':'coord'; }
+function paintLbl(){ const m=lblNow(); document.querySelectorAll('[data-lblm]').forEach(b=>{ const on=b.dataset.lblm===m; b.classList.toggle('active',on); b.setAttribute('aria-checked',on?'true':'false'); b.setAttribute('role','radio'); }); }
+/* แถบ 3D ของรูป Anchor: มุมมอง (เลือก 1) · หน้าคอนกรีต (เลือก 1) · คำแนะนำ */
+function split3d(b3){ if(!b3||b3.querySelector('.vs-sub')) return;
+  const v=document.createElement('div'); v.className='vs-sub'; v.dataset.tslot='dv'; v.innerHTML='<h6>🧊 มุมมอง 3D <small>(เลือก 1)</small></h6>';
+  const m=document.createElement('div'); m.className='vs-sub'; m.dataset.tslot='mount'; m.innerHTML='<h6>🧱 หน้าคอนกรีต <small>(เลือก 1)</small></h6>';
+  [...b3.children].forEach(c=>{ if(c.dataset&&c.dataset.dv) v.appendChild(c); else if(c.dataset&&c.dataset.mount) m.appendChild(c); else if(c.classList.contains('dual-sep')) c.remove(); });
+  b3.prepend(m); b3.prepend(v); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lblm]'); if(!b) return;
+  if(lblNow()!==b.dataset.lblm&&typeof window.toggleLabelMode==='function') window.toggleLabelMode(); paintLbl(); });
+function setHide(on,quiet){ const sd=$('aSide'); if(!sd) return; sd.classList.toggle('vs-hide',!!on); const b=sd.querySelector('[data-avcol]'); if(b){ b.textContent=on?'◂':'▸'; b.setAttribute('aria-pressed',on?'true':'false'); }
+  if(!quiet) LS.set('aSideHide',on?'1':'0'); later(); }
+function later(){ if(raf) return; raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{ raf=0; fit(); }); }
+function fit(){
+  const vp=$('aVp'); if(!vp) return; const sd=$('aSide'), m=mode();
+  vp.dataset.dim=m==='3d'?'3d':m==='both'?'both':m==='off'?'off':'2d';
+  const has3=m==='3d'||m==='both'; vp.classList.toggle('a-has3d',has3);
+  const wide=!narrow(); vp.classList.toggle('vs-wide',wide);
+  const rr=wide&&sd?Math.ceil(sd.getBoundingClientRect().width||(sd.classList.contains('vs-hide')?40:214))+16:0; vp.style.setProperty('--ovr',rr+'px');
+  /* เต็มหน้า tab: ความสูงรูป = ความสูงจอ − หัวที่ติดด้านบน − ขอบกรอบ (จอแคบหักความสูงแผงที่อยู่เหนือรูปด้วย) */
+  const top=wide?0:(sd?Math.ceil(sd.getBoundingClientRect().height||0):0);
+  const avail=Math.round((window.innerHeight||800)-stickyTop()-top-44);
+  const hgt=Math.max(wide?420:300,Math.min(m==='both'&&!wide?600:1100,avail));
+  vp.style.setProperty('--avh',hgt+'px');
+  try{ const v=window.AnchorLayout&&AnchorLayout.dualViewer&&AnchorLayout.dualViewer(); if(v&&v.redraw&&has3) v.redraw(); }catch(e){}
+}
+
+/* ---------- แถบ "รับค่าจาก Support" ไม่ลอยบังรูป ---------- */
+function dockBack(){ const b=$('ssBack'); if(!b||b.classList.contains('ss-inrb')) return; const app=$('anchorApp'); if(!app) return;
+  if(app.firstElementChild!==b) app.insertBefore(b,app.firstChild); b.classList.add('ss-inapp'); }
+
+/* ของที่สร้างทีหลัง (ตารางในรูป #dtMenu · แถบเลือกชิ้นส่วน #psBar) → เข้ากลุ่มของมัน */
+function tidy(){ const sd=$('aSide'); if(!sd) return; const dt=$('dtMenu');
+  if(dt&&!dt.closest('.vs-gtab')){ let g=sd.querySelector('.vs-gtab'); if(!g){ g=grp('vs-gtab','📋 ตารางในรูป'); const gm=sd.querySelector('.vs-gmode'); if(gm) gm.after(g); else sd.appendChild(g); } g.appendChild(dt); }
+  const t=$('dualTools'); if(t&&[...t.children].some(c=>!c.classList.contains('vs-sub'))) arrange(t);
+  const b3=sd.querySelector('.dual-3dbar'); if(b3) split3d(b3); }
+function init(){
+  let tries=0; const go=()=>{ if(!build()&&tries++<40) setTimeout(go,150); }; go();
+  dockBack(); setInterval(()=>{ dockBack(); tidy(); },1500);
+  const sat=window.showAppTab; if(typeof sat==='function'&&!sat._avp){ const fn=function(){ const r=sat.apply(this,arguments); setTimeout(()=>{ build(); dockBack(); fit(); },60); return r; };
+    Object.keys(sat).forEach(k=>{ fn[k]=sat[k]; }); fn._avp=1; window.showAppTab=fn; }
+}
+window.AnchorVP={fit,build,arrange,paintLbl,setHide,stickyTop,dockBack,get hidden(){ const s=$('aSide'); return !!(s&&s.classList.contains('vs-hide')); }};
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+
+</script>
+<script>
+/* v2.14.7 ปุ่มนำทางท้ายแผงป้อนค่า ทุกหน้า (Support 📝 ป้อนค่า · Anchor 📝 ป้อนค่า — Anchor to Concrete)
+   ◀ ย้อนกลับ = แท็บย่อยก่อนหน้า · ไปต่อ ▶ = แท็บย่อยถัดไป · ขั้น n/N บอกตำแหน่ง
+   ✕ ยกเลิก  = คืนค่าทุกช่องกลับเป็นค่าตอนเปิดแผง แล้วคำนวณใหม่ และปิดแผง
+               (Support ใช้ SupportUI.snapshot/restore = ค่าทุกช่อง + แรง + Load Case + 🔒 · Anchor เก็บค่าทุกช่องและแถวตาราง)
+   ✔ ตกลง   = ใช้ค่าที่ป้อน คำนวณใหม่ แล้วปิดแผง
+   ภาพนิ่งของค่า (snapshot) เก็บตอนแผงเปิดจากสถานะปิด — ปิดด้วยวิธีอื่น (✕ มุมแผง · Esc · คลิกนอกแผง) = เก็บค่าที่ป้อน (เหมือนตกลง) */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const P={
+  sp:{panel:'spInTabs',body:'spInBody',tabSel:'.sp-inbar [data-in]',key:'in',
+      cur:()=>window.SupportLayout?SupportLayout.tab:'',go:k=>{ if(window.SupportLayout) SupportLayout.setTab(k,true); },
+      close:()=>{ if(window.SupportDock) SupportDock.close(); },
+      snap:()=>{ try{ return window.SupportUI&&SupportUI.snapshot?SupportUI.snapshot():null; }catch(e){ return null; } },
+      same:(a,b)=>{ try{ return JSON.stringify(strip(a))===JSON.stringify(strip(b)); }catch(e){ return false; } },
+      restore:s=>{ try{ return !!(window.SupportUI&&SupportUI.restore&&SupportUI.restore(s)); }catch(e){ console.error(e); return false; } },
+      commit:()=>{ try{ if(window.SupportUI&&SupportUI.compute) SupportUI.compute(); }catch(e){ console.error(e); } }},
+  an:{panel:'anInTabs',body:'anInBody',tabSel:'.sp-inbar [data-ain]',key:'ain',
+      cur:()=>window.AnchorDock?AnchorDock.tab:'',go:k=>{ if(window.AnchorDock) AnchorDock.setTab(k,true); },
+      close:()=>{ if(window.AnchorDock) AnchorDock.close(); },
+      snap:()=>anSnap(), same:(a,b)=>anSame(a,b), restore:s=>anRestore(s),
+      commit:()=>{ try{ if(typeof window.update==='function') window.update(); }catch(e){ console.error(e); } }}
+};
+const snaps={sp:null,an:null};
+function strip(s){ if(!s) return s; const o=Object.assign({},s); delete o.result; return o; }
+
+/* ---------- Anchor: ภาพนิ่งของค่าในหน้า Anchor (ทุกช่องที่มี id + แถวตารางพิกัด/Load Case) ---------- */
+const AN_TABLES=['coordTable','lcTable'];
+function ctlList(root){ return [...root.querySelectorAll('input,select,textarea')].filter(e=>e.type!=='file'&&e.type!=='password'&&!e.closest('.ae-full,#ldPop,.in-nav')); }
+function anSnap(){ const root=$('anchorApp'); if(!root) return null;
+  const vals=new Map(); ctlList(root).forEach(e=>vals.set(e,e.type==='checkbox'||e.type==='radio'?e.checked:e.value));
+  const tb={}; AN_TABLES.forEach(id=>{ const t=$(id), b=t&&t.tBodies[0]; if(b) tb[id]=[...b.rows]; });
+  return {vals,tb}; }
+function anSame(a,b){ if(!a||!b) return false;
+  for(const id of AN_TABLES){ const x=a.tb[id]||[], y=b.tb[id]||[]; if(x.length!==y.length||x.some((r,i)=>r!==y[i])) return false; }
+  for(const [e,v] of b.vals){ if(!a.vals.has(e)||a.vals.get(e)!==v) return false; } return a.vals.size===b.vals.size; }
+function anRestore(s){ if(!s) return false;
+  AN_TABLES.forEach(id=>{ const t=$(id), b=t&&t.tBodies[0], rows=s.tb[id]; if(!b||!rows) return; if(rows.length===b.rows.length&&rows.every((r,i)=>r===b.rows[i])) return;
+    [...b.rows].forEach(r=>{ if(!rows.includes(r)) r.remove(); }); rows.forEach(r=>b.appendChild(r)); });
+  let n=0; s.vals.forEach((v,e)=>{ if(!e.isConnected) return; if(e.type==='checkbox'||e.type==='radio'){ if(e.checked!==v){ e.checked=v; n++; e.dispatchEvent(new Event('change',{bubbles:true})); } }
+    else if(e.value!==v){ e.value=v; n++; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); } });
+  try{ if(typeof window.update==='function') window.update(); }catch(e){ console.error(e); }
+  return true; }
+
+/* ---------- ปุ่มท้ายแผง ---------- */
+function tabs(k){ const p=$(P[k].panel); return p?[...p.querySelectorAll(P[k].tabSel)].map(b=>({k:b.dataset[P[k].key],t:b.textContent.replace(/\s+/g,' ').trim()})):[]; }
+function nav(k){ const p=$(P[k].panel); if(!p) return null; let n=p.querySelector(':scope > .in-nav'); if(n) return n;
+  n=document.createElement('div'); n.className='in-nav'; n.dataset.innavFor=k; n.setAttribute('role','group'); n.setAttribute('aria-label','นำทางแผงป้อนค่า');
+  n.innerHTML=`<button type="button" class="in-nb" data-innav="prev" data-tip="ย้อนกลับ|ไปแท็บย่อยก่อนหน้า (ค่าที่ป้อนยังอยู่)">◀ ย้อนกลับ</button>
+    <button type="button" class="in-nb" data-innav="next" data-tip="ไปต่อ|ไปแท็บย่อยถัดไป (ค่าที่ป้อนยังอยู่)">ไปต่อ ▶</button>
+    <span class="in-step" aria-live="polite"></span>
+    <button type="button" class="in-nb" data-innav="cancel" data-tip="ยกเลิก|คืนค่าทุกช่องกลับเป็นค่าตอนเปิดแผงนี้ คำนวณใหม่ แล้วปิดแผง">✕ ยกเลิก</button>
+    <button type="button" class="in-nb" data-innav="ok" data-tip="ตกลง|ใช้ค่าที่ป้อน คำนวณใหม่ แล้วปิดแผง">✔ ตกลง</button>`;
+  p.appendChild(n);
+  n.addEventListener('click',e=>{ const b=e.target.closest('[data-innav]'); if(!b||b.disabled) return; e.stopPropagation(); act(k,b.dataset.innav); });
+  return n; }
+function paint(k){ const n=nav(k); if(!n) return; const T=tabs(k), c=P[k].cur(), i=Math.max(0,T.findIndex(x=>x.k===c));
+  n.querySelector('[data-innav="prev"]').disabled=i<=0; n.querySelector('[data-innav="next"]').disabled=i>=T.length-1;
+  const s=n.querySelector('.in-step'); if(s) s.innerHTML=T.length?`ขั้น <b>${i+1}/${T.length}</b> · ${esc(T[i].t)}`:''; }
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){ try{ const d=document.createElement('div'); d.className='in-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1800); }catch(e){} }
+function act(k,a){ const X=P[k], T=tabs(k), c=X.cur(), i=T.findIndex(x=>x.k===c);
+  if(a==='prev'&&i>0){ X.go(T[i-1].k); paint(k); return 'prev'; }
+  if(a==='next'&&i<T.length-1){ X.go(T[i+1].k); paint(k); return 'next'; }
+  if(a==='ok'){ X.commit(); snaps[k]=null; X.close(); toast('✔ ใช้ค่าที่ป้อนแล้ว'); return 'ok'; }
+  if(a==='cancel'){ const s=snaps[k]; let r='none'; if(s&&!X.same(s,X.snap())){ X.restore(s); r='restored'; } snaps[k]=null; X.close(); toast(r==='restored'?'↩️ ยกเลิก — คืนค่าเดิมแล้ว':'✕ ปิดแผง (ไม่มีค่าที่เปลี่ยน)'); return r; }
+  return ''; }
+/* เปิดแผง (จากปิด) = เก็บภาพนิ่งของค่า · ปิดแผง = ล้าง */
+function watch(k){ const p=$(P[k].panel); if(!p||p._inw) return !!p; p._inw=1; nav(k);
+  let on=p.classList.contains('dock-on'); if(on) snaps[k]=P[k].snap();
+  new MutationObserver(()=>{ const o=p.classList.contains('dock-on'); if(o&&!on) snaps[k]=P[k].snap(); if(!o&&on) snaps[k]=null; on=o; paint(k); }).observe(p,{attributes:true,attributeFilter:['class']});
+  p.addEventListener('click',e=>{ if(e.target.closest('[data-in],[data-ain],[data-ain-go]')) setTimeout(()=>paint(k),0); });
+  paint(k); return true; }
+function init(){ let n=0; const go=()=>{ const a=watch('sp'), b=watch('an'); if(!(a&&b)&&n++<60) setTimeout(go,250); }; go();
+  const sat=window.showAppTab; if(typeof sat==='function'&&!sat._inv){ const fn=function(){ const r=sat.apply(this,arguments); setTimeout(()=>{ watch('sp'); watch('an'); },80); return r; };
+    Object.keys(sat).forEach(k=>{ fn[k]=sat[k]; }); fn._inv=1; window.showAppTab=fn; } }
+window.InputNav={act,paint,watch,snapshot:k=>snaps[k],tabs};
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 
 </script>
@@ -15950,7 +16419,7 @@ const D={
 'ระยะขอบแผ่น → แถว Anchor (ตาม N)':'Plate edge → Anchor row (along N)','ระยะขอบแผ่น → Anchor ริม (ตาม B)':'Plate edge → end Anchor (along B)','จำนวน Anchor ต่อแถว':'Anchors per row','แถว':'rows','แผ่นเหล็กยึด Tie':'Tie plate','Anchor ต่อแถว':'Anchors per row',
 'เลือกจากตาราง':'choose from table','ความหนาผนัง/พื้นคอนกรีต':'Wall/slab thickness','ระยะขอบคอนกรีตรอบแผ่น':'Concrete edge around plate','ส่งไปตรวจ Anchor':'sent to Anchor check','ขนาดรอยเชื่อม Fillet':'Fillet weld size',
 'แผ่นเหล็กหลัก':'Main plate','ตามแนวนอน':'horizontal','ตามแนวแขนดัด':'along the bending arm',
-'แบบจำลองและผลวิเคราะห์ 2D':'2D model and analysis','รูปแบบ/ระยะ':'Geometry','📐 กลับ 2D':'📐 Back to 2D','🧊 ดู 3D':'🧊 View 3D','ตอนนี้แสดง 3D — กดเพื่อกลับไปรูป 2D (ผลที่เลือกและชุดแรงคงเดิม)':'Showing 3D — press to go back to the 2D drawing (selected result and combo kept)','ตอนนี้แสดง 2D — กดเพื่อดูภาพ 3D (ผลที่เลือกและชุดแรงคงเดิม)':'Showing 2D — press to view 3D (selected result and combo kept)','การโก่งตัว':'Deflection','โมเมนต์':'Moment','เฉือน':'Shear','แรงตามแกน':'Axial','ชุดแรง':'Combo',
+'แบบจำลองและผลวิเคราะห์ 2D':'2D model and analysis','รูปแบบ/ระยะ':'Geometry','ขอบ e':'Edge e','แผ่น B (cm) · อัตโนมัติ':'Plate B (cm) · auto','แผ่น N (cm) · อัตโนมัติ':'Plate N (cm) · auto','📏 ระยะมาตรฐาน':'📏 Standard spacing',' — กำหนด s และระยะขอบ e → แผ่นอัตโนมัติ':' — set s and edge e → plate auto',' — กำหนด s และระยะขอบ e → แผ่นอัตโนมัติ (แก้ได้)':' — set s and edge e → plate auto (editable)','ระยะจากขอบแผ่นถึงศูนย์ Bolt แถวริม ด้าน B':'Plate edge to centre of the outer Bolt row, B side','ระยะจากขอบแผ่นถึงศูนย์ Bolt แถวริม ด้าน N':'Plate edge to centre of the outer Bolt row, N side',' · พิมพ์ s หรือ e → แผ่นคำนวณให้ · พิมพ์ B/N เอง → e ปรับตาม':' · type s or e → plate is calculated · type B/N → e follows',' · เรียง Ratio มาก → น้อย':' · sorted by Ratio high → low','/t · ผล':'/t · result','📐 กลับ 2D':'📐 Back to 2D','🧊 ดู 3D':'🧊 View 3D','ตอนนี้แสดง 3D — กดเพื่อกลับไปรูป 2D (ผลที่เลือกและชุดแรงคงเดิม)':'Showing 3D — press to go back to the 2D drawing (selected result and combo kept)','ตอนนี้แสดง 2D — กดเพื่อดูภาพ 3D (ผลที่เลือกและชุดแรงคงเดิม)':'Showing 2D — press to view 3D (selected result and combo kept)','การโก่งตัว':'Deflection','โมเมนต์':'Moment','เฉือน':'Shear','แรงตามแกน':'Axial','ชุดแรง':'Combo',
 'มองตามแนวแขน':'along the arm','ระนาบดัด':'bending plane','มุมมองไอโซ':'Iso view','หน้าตัดแสดงตามการวางที่เลือก':'section shown as oriented','อยู่ในระนาบดัด':'in the bending plane','หมุน 90°':'rotated 90°',
 'แรงปฏิกิริยาที่จุดรองรับ':'Support reactions','แรงที่จุดยึดกระทำต่อโครงสร้าง':'forces from supports on the structure','น้ำหนักลงรวม':'total downward load','ถ้าเลือก':'if selected',
 'ส่งทุกจุดยึด':'Send all anchor points','ไป Anchor พร้อมกัน':'to Anchor together','ส่งทุกจุด + แสดงพร้อมกัน':'Send all + show together','ส่งไปตรวจ/ออกแบบ Anchor':'Send to Anchor check/design','ดู 3D':'view 3D',
@@ -16032,7 +16501,9 @@ const D={
 'แผ่นกว้าง B (cm)':'Plate width B (cm)','แผ่นยาว H (cm)':'Plate length H (cm)','แผ่นสูง H (cm)':'Plate height H (cm)','➕ เพิ่ม Bolt':'➕ Add bolt','📐 จัดแผ่นครอบ Bolt':'📐 Fit plate to bolts',
 '📊 ตรวจทันที (ร่าง)':'📊 Live check (draft)','รายการตรวจ (AISC 360-22)':'Check (AISC 360-22)','📝 รายการคำนวณ (แทนค่าทีละขั้น)':'📝 Calculation (step-by-step substitution)',
 'ระยะห่าง Bolt ต่ำสุด':'Minimum bolt spacing','ระยะขอบต่ำสุด':'Minimum edge distance','ระยะห่าง/ขอบสูงสุด':'Maximum spacing/edge','แบกทาน/ฉีกขาดรอบรู ทั้งกลุ่ม':'Bearing/tearout at holes, whole group',
-'ร่างยังไม่ได้นำไปใช้':'Draft not applied yet','ใช้ในแบบแล้ว':'Applied to design','ค่าปัจจุบันในแบบ':'Current design values','ความหนา End Plate':'End plate thickness','กลุ่ม Bolt แบบยืดหยุ่น':'elastic bolt group'
+'ร่างยังไม่ได้นำไปใช้':'Draft not applied yet','ใช้ในแบบแล้ว':'Applied to design','ค่าปัจจุบันในแบบ':'Current design values','ความหนา End Plate':'End plate thickness','กลุ่ม Bolt แบบยืดหยุ่น':'elastic bolt group',
+/* v2.14.6–2.14.7 */
+'⚙️ ชุดคำสั่งแสดงผล':'⚙️ Display commands','🧭 มุมมอง':'🧭 View','📊 ผลที่แสดง':'📊 Result shown','⚖️ ชุดแรง (Load Combination)':'⚖️ Load combination','🧭 มุมมองรูป':'🧭 Figure view','🛠️ เครื่องมือในรูป':'🛠️ Figure tools','แรง · ค่า · ป้าย · ระยะ · แก้ไข':'forces · values · labels · dims · edit','🧊 มุมมอง 3D · หน้าคอนกรีต':'🧊 3D view · concrete face','👁 ชั้นแสดงใน 3D':'👁 3D layers','◀ ย้อนกลับ':'◀ Back','ไปต่อ ▶':'Next ▶','✕ ยกเลิก':'✕ Cancel','✔ ตกลง':'✔ OK','ขั้น':'Step','✔ ใช้ค่าที่ป้อนแล้ว':'✔ Values applied','↩️ ยกเลิก — คืนค่าเดิมแล้ว':'↩️ Cancelled — values restored','✕ ปิดแผง (ไม่มีค่าที่เปลี่ยน)':'✕ Panel closed (no changes)',
 };
 const TH=/[฀-๿]/;
 let KEYS=null, RX=null;

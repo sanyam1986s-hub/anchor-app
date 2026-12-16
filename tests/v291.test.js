@@ -60,10 +60,10 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  /* ---------- ชุดคำสั่งหน้าแก้ไข Anchor ---------- */
  const AE=w.AnchorEditor; AE.open(); await sleep(60);
  const C=$('aeCmds'), gl=[...C.querySelectorAll('.ae-cg>small')].map(x=>x.textContent);
- ok(gl.join('|')==='ออกแบบ · ตรวจสอบ · ส่ง Support|มุมมอง 3D|ปิด','ชุดคำสั่งกลุ่มเดียว: '+gl.join(' · '));
+ ok(gl.join('|')==='ออกแบบ · ตรวจสอบ · ส่ง Support|ปิด','ชุดคำสั่งกลุ่มเดียว (v2.14.8 มุมมอง 3D ย้ายเข้ากรอบรูป): '+gl.join(' · '));
  const ae=$('aeFull'); const cnt=k=>ae.querySelectorAll(`[data-ae="${k}"]`).length;
  ok(cnt('upd')===1&&cnt('auto')===1&&cnt('close')===1&&C.contains(ae.querySelector('[data-ae="close"]')),'ไม่มีปุ่มซ้ำ: 🔄 อัปเดต · ⚙️ ปรับอัตโนมัติ · ✔ ปิด อย่างละ 1 ปุ่ม');
- ok(ae.querySelectorAll('[data-aev]').length===4&&!ae.querySelector('.ae-3dbar')&&[...ae.querySelectorAll('[data-aev]')].every(b=>C.contains(b)),'มุมมอง 3D ย้ายเข้าชุดคำสั่ง (ไม่ซ้ำด้านข้าง)');
+ { const v3=ae.querySelector('.ae-3d .ae-3dv'); ok(ae.querySelectorAll('[data-aev]').length===4&&!ae.querySelector('.ae-3dbar')&&v3&&[...ae.querySelectorAll('[data-aev]')].every(b=>v3.contains(b))&&!C.querySelector('[data-aev]'),'มุมมอง 3D อยู่ในกรอบรูป 3D (v2.14.8) ไม่ซ้ำในชุดคำสั่ง'); }
  ok(!C.querySelector('[data-ae="sync"]').disabled&&!C.querySelector('[data-ae="pull"]').disabled,'เพิ่ม ⇄ ส่งค่ากลับ Support · 🔄 ดึงแรงจาก Support (ใช้ได้เมื่อเชื่อมอยู่)');
  $('aeProps').querySelector('[data-aest="3"]').click(); await sleep(30); ok(!$('aeProps').querySelector('[data-aest-p="3"] [data-ae]')&&/ชุดคำสั่งด้านบน/.test($('aeProps').textContent),'ขั้น ③ ไม่มีปุ่มซ้ำ → ชี้ไปชุดคำสั่ง');
  setA('p3T',3.2); C.querySelector('[data-ae="sync"]').click(); await sleep(300);

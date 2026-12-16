@@ -154,17 +154,17 @@ function shell(){
   </div>
   <div>
    <div class="card"><h2>แบบจำลองและผลวิเคราะห์ 2D (Direct Stiffness)</h2>
-     <div class="sp-vp sp-ovl" id="spVp" data-dim="2d"><!-- v2.14.2: ชุดคำสั่งแสดงผลทั้งหมดลอยอยู่ "ในภาพ" (ทับบนพื้นภาพ) ทั้งโหมด 2D และ 3D · แถบบน = ผลที่แสดง + ชุดแรง · แถบล่าง (เฉพาะ 3D) = มุมมอง -->
-     <div class="viewbar sp-vpbar" role="toolbar" aria-label="เลือกผลที่แสดงในจอภาพ (ใช้ร่วมกันทั้ง 2D และ 3D)">
-       ${[['G','📐 รูปแบบ/ระยะ'],['D','〰️ การโก่งตัว'],['M','M — โมเมนต์'],['V','V — เฉือน'],['N','N — แรงตามแกน']].map(([k,t])=>`<button type="button" class="viewbtn sp-dg" data-dg="${k}">${t}</button>`).join('')}
-       <button type="button" class="viewbtn sp-dg sp-dim" data-dg="3D" title="สลับ 2D ⇄ 3D ในจอเดียวกัน — ผลที่เลือก (G/D/M/V/N) ชุดแรง และมุมกล้อง 3D คงเดิม">🧊 3D</button>
-       <select class="viewbtn sp-cmbsel" id="sp_combo" title="ชุดแรง (Load Combination) ที่แสดงในจอภาพ — ใช้ร่วมกันทั้ง 2D และ 3D">${opts(SE.COMBOS.map(c=>[c.id,'ชุดแรง '+c.name]),'U2')}</select>
+     <div class="sp-vp sp-ovl sp-sided" id="spVp" data-dim="2d"><!-- v2.14.6: ชุดคำสั่งแสดงผลทั้งหมดอยู่ใน "แผงด้านขวา" ของจอรูป จัดกลุ่มคำสั่งที่เหมือนกันไว้ด้วยกัน (จอแคบ ≤ 700 px = อยู่เหนือรูป) -->
+     <div class="sp-vpbar vs-side" id="spSide" role="toolbar" aria-label="ชุดคำสั่งแสดงผล (ใช้ร่วมกันทั้ง 2D และ 3D)">
+       <div class="vs-head"><b>⚙️ ชุดคำสั่งแสดงผล</b><button type="button" class="vs-col" data-vscol="1" data-tip="ย่อ / ขยายแผงคำสั่ง|ย่อ = เหลือแถบแคบ ให้รูปกว้างเต็มจอ · กดอีกครั้งเพื่อแสดงแผง">▸</button></div>
+       <div class="vs-grp vs-gdim"><h5>🧭 มุมมอง</h5><button type="button" class="viewbtn sp-dg sp-dim" data-dg="3D" data-lb="🧊 ดู 3D" title="ตอนนี้แสดง 2D — กดเพื่อดูภาพ 3D (ผลที่เลือกและชุดแรงคงเดิม)">🧊 ดู 3D</button></div>
+       <div class="vs-grp vs-gres"><h5>📊 ผลที่แสดง</h5>${[['G','📐 รูปแบบ/ระยะ'],['D','〰️ การโก่งตัว'],['M','M — โมเมนต์'],['V','V — เฉือน'],['N','N — แรงตามแกน']].map(([k,t])=>`<button type="button" class="viewbtn sp-dg" data-dg="${k}">${t}</button>`).join('')}</div>
+       <div class="vs-grp vs-gcmb"><h5>⚖️ ชุดแรง (Load Combination)</h5><select class="viewbtn sp-cmbsel" id="sp_combo" title="ชุดแรง (Load Combination) ที่แสดงในจอภาพ — ใช้ร่วมกันทั้ง 2D และ 3D">${opts(SE.COMBOS.map(c=>[c.id,'ชุดแรง '+c.name]),'U2')}</select></div>
+       <div class="sp-3dbar sp-vp3bar vs-grp vs-g3d" id="sp3dBar" role="toolbar" aria-label="คำสั่งมุมมอง 3D" hidden><div class="vs-sub vs-s3v" role="radiogroup"><h6>🧊 มุมมอง 3D <small>(เลือก 1)</small></h6>${[['iso','มุมมองไอโซ'],['front','ด้านหน้า (ระนาบดัด)'],['top','ด้านบน'],['end','มองตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn sp-3dv" data-v="${k}">${t}</button>`).join('')}</div><span class="hint">หน้าตัดแสดงตามการวางที่เลือก: ⇕ แกนหลัก = เอว (Web) อยู่ในระนาบดัด · ⇔ แกนรอง = หมุน 90° · ลากหมุน · ล้อเลื่อนซูม</span></div>
      </div>
-     <div class="sp-3dbar sp-vp3bar" id="sp3dBar" role="toolbar" aria-label="คำสั่งมุมมอง 3D" hidden>${[['iso','มุมมองไอโซ'],['front','ด้านหน้า (ระนาบดัด)'],['top','ด้านบน'],['end','มองตามแนวแขน']].map(([k,t])=>`<button type="button" class="viewbtn sp-3dv" data-v="${k}">${t}</button>`).join('')}
-       <label class="sp-3dchk"><input type="checkbox" id="sp3dLoads" checked> แรงกระทำ + ค่า</label><label class="sp-3dchk"><input type="checkbox" id="sp3dReact" checked> Reaction</label>
-       <span class="hint">หน้าตัดแสดงตามการวางที่เลือก: ⇕ แกนหลัก = เอว (Web) อยู่ในระนาบดัด · ⇔ แกนรอง = หมุน 90° · ลากหมุน · ล้อเลื่อนซูม</span></div>
      <svg id="spSvg" viewBox="0 0 640 430" class="sp-svg"></svg>
      <div id="sp3dWrap" class="sp-3dwrap" hidden><canvas id="sp3d" class="sp-3d"></canvas></div>
+     <div class="vs-chkbar" id="spChk" role="group" aria-label="ติกเลือกสิ่งที่แสดงในภาพ 3D" hidden><b class="vs-chkt">☑ แสดงในรูป:</b><label class="sp-3dchk"><input type="checkbox" id="sp3dLoads" checked> แรงกระทำ + ค่า</label><label class="sp-3dchk"><input type="checkbox" id="sp3dReact" checked> Reaction</label></div>
      </div>
      <div id="spReact"></div>
    </div>
@@ -1083,23 +1083,31 @@ function draw3D(cfg,an){
   if(!an.res[st.combo]) st.combo=(CBS(cfg).find(c=>c.id==='U2')||ULT(cfg)[0]||CBS(cfg)[0]).id;
   const sc=Support3D.buildScene(cfg,an,(st.last&&st.last.pcs)||[]); sc.ov=overlay(cfg,an,st.combo,st.d3); if(sc.ov) sc.title+=' — '+sc.ov.title+(st.d3.dg&&st.d3.dg!=='G'?' · '+({D:'การโก่งตัว',M:'โมเมนต์ M',V:'เฉือน V',N:'แรงตามแกน N'})[st.d3.dg]:'');
   viewer3.setScene(sc); paint3dBar(); }
-function paint3dBar(){ paintDg(); const a=$('sp3dLoads'), b=$('sp3dReact'); if(a) a.checked=st.d3.loads!==false; if(b) b.checked=st.d3.react!==false; }
+function paint3dBar(){ paintDg(); const a=$('sp3dLoads'), b=$('sp3dReact'); if(a) a.checked=st.d3.loads!==false; if(b) b.checked=st.d3.react!==false; paint3v(); }
 /* v2.14.1: 2D ⇄ 3D ในกรอบจอภาพเดียว — แถบคำสั่งไม่ย้ายที่ · ความสูงจอคงเดิม (ใช้ความสูงรูป 2D ล่าสุด) · ค่อย ๆ แสดง (fade) · ผลที่เลือก/ชุดแรง/มุมกล้องใช้ร่วมกัน */
 let r3o=null;
-function paintDg(){ const r=st.d3.dg||'M'; document.querySelectorAll('.sp-dg').forEach(b=>{ const on=b.dataset.dg==='3D'?st.diag==='3D':b.dataset.dg===r; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); }); }
+function paintDg(){ const r=st.d3.dg||'M'; document.querySelectorAll('.sp-dg').forEach(b=>{ const on=b.dataset.dg==='3D'?st.diag==='3D':b.dataset.dg===r; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false');
+    /* v2.14.4: ปุ่มสลับมิติ = ปุ่มสวิตช์ ชื่อสลับตามโหมด · อยู่ 2D แสดง “🧊 ดู 3D” · อยู่ 3D แสดง “📐 กลับ 2D” */
+    if(b.dataset.dg==='3D'){ const lb=on?'📐 กลับ 2D':'🧊 ดู 3D'; if(b.dataset.lb!==lb){ b.dataset.lb=lb; b.textContent=lb; } b.title=on?'ตอนนี้แสดง 3D — กดเพื่อกลับไปรูป 2D (ผลที่เลือกและชุดแรงคงเดิม)':'ตอนนี้แสดง 2D — กดเพื่อดูภาพ 3D (ผลที่เลือกและชุดแรงคงเดิม)'; } }); }
 function fadeIn(el){ if(!el) return; el.classList.remove('sp-fadein'); void el.offsetWidth; el.classList.add('sp-fadein'); }
+/* v2.14.4: ปุ่มมุมมอง 3D ที่กดอยู่ + ช่องติ๊กที่เปิดแสดง = สีเข้ม */
+function paint3v(){ const v=st.d3.view||'iso'; document.querySelectorAll('#sp3dBar .sp-3dv').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  document.querySelectorAll('#spChk .sp-3dchk,#sp3dBar .sp-3dchk').forEach(l=>{ const i=l.querySelector('input'); l.classList.toggle('on',!!(i&&i.checked)); }); }
 function stage3D(is3){ const svg=$('spSvg'), w3=$('sp3dWrap'), b3=$('sp3dBar'), vp=$('spVp'); if(!svg||!w3) return;
   if(is3&&svg.style.display!=='none'){ const h=svg.getBoundingClientRect().height; if(h>120) st.vpH=h; }
-  const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; if(vp) vp.dataset.dim=is3?'3d':'2d';
+  const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; { const ck=$('spChk'); if(ck) ck.hidden=!is3; } if(vp) vp.dataset.dim=is3?'3d':'2d';
   if(is3){ const cv=$('sp3d'), vh=(window.innerHeight||900)*0.8; if(cv) cv.style.height=Math.round(Math.min(Math.max(st.vpH||430,380),Math.max(380,vh)))+'px';
     if(!r3o&&window.ResizeObserver&&cv){ r3o=new ResizeObserver(()=>{ if(viewer3&&st.diag==='3D'&&viewer3.redraw) viewer3.redraw(); }); r3o.observe(cv); } }
-  if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); fitOvl(); }
+  if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); paint3v(); fitOvl(); }
 /* v2.14.2: แถบคำสั่งลอยอยู่ในภาพ (2D และ 3D) — เว้นที่บน/ล่างของภาพเท่าความสูงแถบ เพื่อไม่ให้บังรูป */
 let ovo=null;
-function fitOvl(){ const vp=$('spVp'); if(!vp) return; const tb=vp.querySelector('.sp-vpbar'), b3=$('sp3dBar');
-  const t=tb?Math.ceil(tb.getBoundingClientRect().height||0)+16:0, b=(b3&&!b3.hidden)?Math.ceil(b3.getBoundingClientRect().height||0)+14:0;
-  vp.style.setProperty('--ovt',Math.max(t,16)+'px'); vp.style.setProperty('--ovb',b+'px');
-  if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(tb) ovo.observe(tb); if(b3) ovo.observe(b3); } }
+function fitOvl(){ const vp=$('spVp'); if(!vp) return; const sd=$('spSide'), b3=$('sp3dBar');
+  /* v2.14.6: ชุดคำสั่งทั้งหมดอยู่ในแผงด้านขวาของจอรูป (จอกว้าง) — เว้นที่ขวาเท่าความกว้างแผง (--ovr) · จอแคบ ≤ 700 px = แผงอยู่เหนือรูป (ไม่ลอยทับ) */
+  const side=!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches); vp.classList.toggle('sp-3dside',side); vp.classList.toggle('vs-wide',side);
+  const col=!!(sd&&sd.classList.contains('vs-hide'));
+  const rr=side&&sd?Math.ceil(sd.getBoundingClientRect().width||(col?40:214))+16:0;
+  vp.style.setProperty('--ovt',side?'10px':'0px'); vp.style.setProperty('--ovb','0px'); vp.style.setProperty('--ovr',rr+'px');
+  if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(sd) ovo.observe(sd); if(b3) ovo.observe(b3); } }
 function drawModel(cfg,an){
   const is3=st.diag==='3D'; stage3D(is3);
   if(is3){ draw3D(cfg,an); return; }
@@ -1478,12 +1486,14 @@ function print(){ document.body.classList.add('print-support'); document.querySe
 /* ---------------- init ---------------- */
 function init(){
   shell(); buildTplInputs(); setModeUI(); methodNote();
+  try{ if(localStorage.getItem('spSideHide')==='1'){ const sd=$('spSide'), c=sd&&sd.querySelector('[data-vscol]'); if(sd){ sd.classList.add('vs-hide'); if(c) c.textContent='◂'; } } }catch(e){}
   const root=$('supportApp');
   root.addEventListener('click',e=>{
     if(e.target.closest('#spPipeGo')){ pipeApply(); return; }
     const t=e.target.closest('.sp-tpl'); if(t){ const f=st.tpl; st.tpl=t.dataset.tpl; tplSwitch(f,st.tpl); buildTplInputs(); setModeUI(); updMat(); compute(); return; }
     const m=e.target.closest('.sp-mode'); if(m){ st.mode=m.dataset.mode; setModeUI(); compute(); return; }
-    const v3=e.target.closest('.sp-3dv'); if(v3){ if(viewer3) viewer3.setView(v3.dataset.v); return; }
+    const vc=e.target.closest('[data-vscol]'); if(vc){ const sd=$('spSide'); if(sd){ const h=!sd.classList.contains('vs-hide'); sd.classList.toggle('vs-hide',h); vc.textContent=h?'◂':'▸'; try{ localStorage.setItem('spSideHide',h?'1':'0'); }catch(x){} fitOvl(); if(viewer3&&st.diag==='3D'&&viewer3.redraw) setTimeout(()=>viewer3.redraw(),30); } return; }
+    const v3=e.target.closest('.sp-3dv'); if(v3){ if(viewer3) viewer3.setView(v3.dataset.v); st.d3.view=v3.dataset.v; paint3v(); return; }
     const d=e.target.closest('.sp-dg'); if(d){ const k=d.dataset.dg; /* v2.14.1: 🧊 3D = สลับ 2D⇄3D · G/D/M/V/N = ผลที่แสดง ใช้ทั้ง 2D และ 3D (อยู่ในโหมดเดิม) */
       if(k==='3D'){ if(st.diag==='3D') st.diag=st.d3.dg||'M'; else { if(st.diag!=='3D') st.d3.dg=st.diag; st.diag='3D'; } }
       else { st.d3.dg=k; if(st.diag!=='3D') st.diag=k; }
@@ -1496,7 +1506,7 @@ function init(){
     if(e.target.id==='sp_fc'&&$('sp_fcp')) $('sp_fcp').value='';
     if(/^sp_(pipe|pspan|pLL|psch)$/.test(e.target.id)){ if(e.target.id==='sp_pipe'){ const ps=$('sp_psch'); if(ps){ const v=ps.value; ps.innerHTML=opts(pipeSchOpts(e.target.value),v); ps.value=v; } } pipeOut(); return; }
     if((e.target.id==='sp_method'||e.target.id==='sp_aset')&&e.type==='change'){ applyMethod(true); return; }
-    if(e.target.id==='sp3dLoads'||e.target.id==='sp3dReact'){ st.d3[e.target.id==='sp3dLoads'?'loads':'react']=e.target.checked; if(st.last&&st.diag==='3D') draw3D(st.last.cfg,st.last.an); return; }
+    if(e.target.id==='sp3dLoads'||e.target.id==='sp3dReact'){ st.d3[e.target.id==='sp3dLoads'?'loads':'react']=e.target.checked; paint3v(); if(st.last&&st.diag==='3D') draw3D(st.last.cfg,st.last.an); return; }
     if(e.target.id==='sp_combo'){ st.combo=e.target.value; if(st.last) drawModel(st.last.cfg,st.last.an); return; }
     // manual edit of an auto-designed field in design mode → switch to check mode so the user's value is kept
     if(!e.spAuto&&AUTO_F.includes(e.target.id)){ st.lock[e.target.id]=true; if(window.SupportConn) SupportConn.paintLocks(); }

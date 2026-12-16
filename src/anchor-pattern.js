@@ -74,11 +74,37 @@ function build(){
   pop.addEventListener('dblclick',e=>{ const c=e.target.closest('.ap-card[data-apk]'); if(!c||c.disabled) return; e.preventDefault(); const o=data.list.find(x=>x.key===c.dataset.apk); if(o) use(o); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&isOpen()){ e.stopPropagation(); close(); } },true);
 }
+/* v2.14.5 กล่องแก้ผัง: กำหนด s (ระยะ Bolt) + e (ระยะขอบแผ่นถึงศูนย์ Bolt) → แผ่น B × N อัตโนมัติ = (n−1)s + 2e · แก้ B/N เองได้ (e คำนวณย้อนกลับ) */
+const r1=v=>Math.round(v*10)/10;
+function edFields(o,D,a){ const nx=o.nx|0, ny=o.ny|0, sx=+o.sx||0, sy=+o.sy||0, B=+o.B||0, N=+o.N||0;
+  const ex=r1(Math.max(0,(B-(nx-1)*sx)/2)), ey=r1(Math.max(0,(N-(ny-1)*sy)/2));
+  const num=(f,lab,v,tip)=>`<label${tip?` title="${tip}"`:''}><span>${lab}</span><input type="number" data-${a}="${f}" value="${v}" step="0.5" min="0"></label>`;
+  return (nx>1?num('sx','s<sub>x</sub> (cm)',sx):'')+(ny>1?num('sy','s<sub>y</sub> (cm)',sy):'')+
+    num('ex','ขอบ e<sub>x</sub> (cm)',ex,'ระยะจากขอบแผ่นถึงศูนย์ Bolt แถวริม ด้าน B')+num('ey','ขอบ e<sub>y</sub> (cm)',ey,'ระยะจากขอบแผ่นถึงศูนย์ Bolt แถวริม ด้าน N')+
+    `<span class="ap-eq">→</span>`+num('B','แผ่น B (cm) · อัตโนมัติ',B)+num('N','แผ่น N (cm) · อัตโนมัติ',N)+
+    `<button type="button" class="action-btn ap-std" data-${a}-std="1" title="ระยะมาตรฐาน|s = s_min ตาม ACI 318-25 17.9.2 (${D&&D.g?D.g.sTxt.replace(/<[^>]+>/g,''):''}) · e = ระยะขอบแผ่นขั้นต่ำ AISC 360-22 J3.4 (≈1.5d_a ≥ 2.5 cm) ปัดขึ้นทุก 0.5 cm">📏 ระยะมาตรฐาน</button>`+
+    `<p class="hint ap-edmsg" data-${a}-msg="1" data-nx="${nx}" data-ny="${ny}" data-smin="${D&&D.g?D.g.smin:0}" data-pe="${D?D.pe||0:0}">${edMsg(nx,ny,sx,sy,ex,ey,B,N,D&&D.g?D.g.smin:0,D?D.pe||0:0)}</p>`; }
+function edMsg(nx,ny,sx,sy,ex,ey,B,N,smin,pe){ const w=(c,t)=>c?t:`<b class="r-ng">${t}</b>`, f=v=>r1(v).toFixed(1);
+  return `B = (${nx} − 1) × ${f(sx)} + 2 × ${f(ex)} = <b>${f(B)}</b> cm · N = (${ny} − 1) × ${f(sy)} + 2 × ${f(ey)} = <b>${f(N)}</b> cm<br>`+
+    `${w((nx<2||sx>=smin-1e-9)&&(ny<2||sy>=smin-1e-9),`s ≥ s<sub>min</sub> = ${f(smin)} cm`)} · ${w(ex>=pe-1e-9&&ey>=pe-1e-9,`e ≥ e<sub>แผ่น,min</sub> = ${f(pe)} cm`)} · พิมพ์ s หรือ e → แผ่นคำนวณให้ · พิมพ์ B/N เอง → e ปรับตาม`; }
+function edInput(box,a,inp){ const k=inp.dataset[a], m=box.querySelector(`[data-${a}-msg]`); if(!m) return; const g=f=>{ const e=box.querySelector(`[data-${a}="${f}"]`); return e?parseFloat(e.value)||0:0; }, put=(f,v)=>{ const e=box.querySelector(`[data-${a}="${f}"]`); if(e&&e!==inp) e.value=r1(v); };
+  const nx=+m.dataset.nx, ny=+m.dataset.ny;
+  if(k==='sx'||k==='ex') put('B',(nx-1)*g('sx')+2*g('ex'));
+  if(k==='sy'||k==='ey') put('N',(ny-1)*g('sy')+2*g('ey'));
+  if(k==='B') put('ex',Math.max(0,(g('B')-(nx-1)*g('sx'))/2));
+  if(k==='N') put('ey',Math.max(0,(g('N')-(ny-1)*g('sy'))/2));
+  m.innerHTML=edMsg(nx,ny,g('sx'),g('sy'),g('ex'),g('ey'),g('B'),g('N'),+m.dataset.smin,+m.dataset.pe); }
+const u05=v=>Math.ceil(v*2-1e-9)/2;
+function edStd(box,a){ const m=box.querySelector(`[data-${a}-msg]`); if(!m) return; const sm=u05(+m.dataset.smin||0), pe=u05(+m.dataset.pe||0);
+  [['sx',sm],['sy',sm],['ex',pe],['ey',pe]].forEach(([f,v])=>{ const e=box.querySelector(`[data-${a}="${f}"]`); if(e){ e.value=v; edInput(box,a,e); } }); }
+document.addEventListener('click',e=>{ const b=e.target&&e.target.closest&&e.target.closest('.ap-std'); if(!b) return; const box=b.closest('.ao-ed'); if(!box) return; e.preventDefault(); e.stopPropagation(); edStd(box,b.dataset.apeStd!=null?'ape':'aoe'); },true);
+document.addEventListener('input',e=>{ const t=e.target; if(!t||!t.closest) return; const box=t.closest('.ao-ed'); if(!box) return;
+  if(t.dataset.ape!=null) edInput(box,'ape',t); else if(t.dataset.aoe!=null&&box.dataset.pat) edInput(box,'aoe',t); });
 /* คลิกครั้งเดียว = เลือก + กล่องแก้ s_x · s_y · แผ่น B × N */
 function pick(o,c){ pop.querySelectorAll('.ap-card.sel').forEach(x=>x.classList.remove('sel')); c.classList.add('sel');
   const ed=$('apEd'), num=(f,lab,v,st)=>`<label><span>${lab}</span><input type="number" data-ape="${f}" value="${v}" step="${st||0.5}"></label>`;
   ed.dataset.k=o.key; ed.hidden=false;
-  ed.innerHTML=`<b>🔩 ${o.nx} × ${o.ny} = ${o.n} ดอก — แก้ค่าก่อนใช้ได้</b><div class="ao-edf">${o.nx>1?num('sx','s<sub>x</sub> (cm)',o.sx):''}${o.ny>1?num('sy','s<sub>y</sub> (cm)',o.sy):''}${num('B','แผ่น B (cm)',o.B)}${num('N','แผ่น N (cm)',o.N)}</div>
+  ed.innerHTML=`<b>🔩 ${o.nx} × ${o.ny} = ${o.n} ดอก — กำหนด s และระยะขอบ e → แผ่นอัตโนมัติ (แก้ได้)</b><div class="ao-edf">${edFields(o,data,'ape')}</div>
     <button type="button" class="action-btn primary" data-ap-use="1">✔ ใช้รูปแบบนี้ · ตรวจสอบ</button><span class="hint"> หรือดับเบิลคลิกการ์ด = ใช้ทันที · s<sub>min</sub> ${f1(data.g.smin)} cm · e ≥ ${f1(data.pe)} cm</span>`;
   ed.scrollIntoView&&ed.scrollIntoView({block:'nearest'}); }
 function use(o,pl){
@@ -96,5 +122,5 @@ function open(){
 function close(){ if(!pop) return; pop.classList.remove('open'); document.documentElement.classList.remove('ap-lock'); }
 function isOpen(){ return !!(pop&&pop.classList.contains('open')); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ap-open]'); if(b){ e.preventDefault(); open(); } });
-window.AnchorPattern={open,close,isOpen,data:()=>data,best:()=>data&&best(data.list),thumb};
+window.AnchorPattern={open,close,isOpen,data:()=>data,best:()=>data&&best(data.list),thumb,edFields,edMsg,edStd};
 })();

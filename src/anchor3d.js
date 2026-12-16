@@ -133,6 +133,26 @@ function create(canvas, opts){
     ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(b[0]-hl*Math.cos(ang-0.4),b[1]-hl*Math.sin(ang-0.4)); ctx.lineTo(b[0]-hl*Math.cos(ang+0.4),b[1]-hl*Math.sin(ang+0.4)); ctx.closePath(); ctx.fill();
     if(label){ ctx.font='bold 13px Sarabun, Segoe UI, sans-serif'; const tx=b[0]+8*Math.cos(ang)+4, ty=b[1]+8*Math.sin(ang)+4; halo(label,tx,ty,color); }
   }
+  /* v2.14.6 กระพริบชิ้นที่เลือก: สีชมพูเข้ม #8a0f52 ↔ ชมพูอ่อน #f9a8d4 */
+  const BLINK_MIX=k=>[Math.round(219+(249-219)*k),Math.round(39+(168-39)*k),Math.round(119+(212-119)*k)];
+  function selLabel(key,w,h){ const raw=api.selInfo(key); if(!raw) return; const L=String(raw).split('\n').filter(Boolean); if(!L.length) return;
+    const pts=[]; drawn.forEach(it=>{ if(it.p.key===key) it.sp.forEach(q=>pts.push(q)); }); if(!pts.length) return;
+    const cx=pts.reduce((a,q)=>a+q[0],0)/pts.length, ymin=Math.min(...pts.map(q=>q[1]));
+    ctx.font='bold 12px Sarabun, Segoe UI, sans-serif'; const tr=t=>(root.I18N&&root.I18N.tr)?root.I18N.tr(t):t;
+    const TL=L.map(tr), bw=Math.max(...TL.map(t=>ctx.measureText(t).width))+16, bh=TL.length*16+8;
+    let x=Math.min(Math.max(6,cx-bw/2),w-bw-6), y=ymin-bh-12; if(y<26) y=Math.min(h-bh-6,Math.max(...pts.map(q=>q[1]))+12);
+    const k=api.blinkOn?api._bk:0, C=BLINK_MIX(k), dark=k<0.5;
+    ctx.save(); ctx.fillStyle=`rgba(${C[0]},${C[1]},${C[2]},.94)`; ctx.strokeStyle='#8a0f52'; ctx.lineWidth=1.2;
+    const r=7; ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+bw-r,y); ctx.quadraticCurveTo(x+bw,y,x+bw,y+r); ctx.lineTo(x+bw,y+bh-r); ctx.quadraticCurveTo(x+bw,y+bh,x+bw-r,y+bh); ctx.lineTo(x+r,y+bh); ctx.quadraticCurveTo(x,y+bh,x,y+bh-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    { const up=y+bh<=ymin, ay=up?y+bh:y, tx=Math.min(Math.max(cx,x+10),x+bw-10); ctx.beginPath(); ctx.moveTo(tx-6,ay); ctx.lineTo(tx+6,ay); ctx.lineTo(tx,up?ay+8:ay-8); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle=dark?'#fff':'#4a0629'; TL.forEach((t,i)=>ctx.fillText(t,x+8,y+17+i*16)); ctx.restore(); api._lblShown=TL; }
+  let bkT0=0, bkLast=0, bkRun=false;
+  const RAF=root.requestAnimationFrame?root.requestAnimationFrame.bind(root):(f=>setTimeout(()=>f(Date.now()),60));
+  const reduced=()=>{ try{ return !!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+  function blinkTick(t){ if(!api.blinkOn||!st.sel||!canvas.isConnected){ bkRun=false; api._bk=0; return; }
+    if(t-bkLast>=60){ bkLast=t; api._bk=(1-Math.cos(2*Math.PI*((t-bkT0)%1200)/1200))/2; if(canvas.offsetParent!==null||!canvas.clientWidth) draw(); }
+    RAF(blinkTick); }
+  function blinkStart(){ api._bk=0; if(bkRun||!api.blinkOn||!st.sel) return; bkRun=true; bkT0=bkLast=0; RAF(t=>{ bkT0=t; bkLast=t-60; blinkTick(t); }); }
   function halo(text,x,y,color,font){ if(root.I18N&&root.I18N.tr) text=root.I18N.tr(text); ctx.font=font||'bold 12px Sarabun, Segoe UI, sans-serif'; ctx.lineWidth=3.5; ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.strokeText(text,x,y); ctx.fillStyle=color||'#13315C'; ctx.fillText(text,x,y); }
   function dimLine(p0,p1,text,off){
     const a=scr(p0),b=scr(p1); ctx.strokeStyle='#13315C'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
@@ -168,7 +188,10 @@ function create(canvas, opts){
     items.forEach(({p,sp,lit})=>{
       ctx.beginPath(); sp.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
       // v2.5.1 เลือกชิ้นส่วน: ตัวที่เลือก = ชมพูทึบ · ตัวอื่นจางลง
-      if(SEL){ const on=p.key===SEL||MS.includes(p.key); ctx.fillStyle=on?shade(PINK,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
+      if(SEL){ const on=p.key===SEL||MS.includes(p.key);
+        /* v2.14.6 ชิ้นที่เลือกกระพริบ เข้ม → อ่อน → เข้ม (BK = 0 เข้ม … 1 อ่อน) */
+        const BK=(on&&p.key===SEL&&api.blinkOn)?api._bk:0, C=on?BLINK_MIX(BK):null;
+        ctx.fillStyle=on?shade(C,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
         if(on){ ctx.strokeStyle='#8a0f52'; ctx.lineWidth=0.9; ctx.stroke(); } return; }
       ctx.fillStyle=shade(p.rgb,lit,p.alpha); ctx.fill();
       if(p.stroke){ ctx.strokeStyle=typeof p.stroke==='string'?p.stroke:'rgba(40,55,75,.55)'; ctx.lineWidth=p.tag==='concrete'?1.1:0.8; ctx.stroke(); }
@@ -218,6 +241,8 @@ function create(canvas, opts){
     ax.forEach(([x,y,z,t,c])=>{ const r=rot([x,y,z]); const e=[O[0]+26*r.sx,O[1]-26*r.sy]; ctx.strokeStyle=c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(O[0],O[1]); ctx.lineTo(e[0],e[1]); ctx.stroke(); halo(t,e[0]+2,e[1]+4,c,'bold 11px sans-serif'); });
     if(s.title) halo(s.title,12,20,'#0B2545','bold 13px Sarabun, Segoe UI, sans-serif');
     { const hint=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)?'1 นิ้วหมุน · 2 นิ้วซูม · แตะ=เลือก · แตะ 2 ครั้ง=แก้ไข':'ลากหมุน · ล้อซูม · คลิก=เลือก · ดับเบิลคลิก=แก้ไข'; halo(hint,w-12-ctx.measureText(hint).width,h-10,'#5a6472','11px Sarabun, sans-serif'); }
+    /* v2.14.6 ป้ายค่าชิ้นที่เลือก (กระพริบพร้อมชิ้นส่วน) — ข้อความจาก api.selInfo(key) */
+    if(SEL&&api.selInfo){ try{ selLabel(SEL,w,h); }catch(e){ console.error(e); } }
     // v2.5.3: ตารางฝังในภาพ (Design input + ผลตรวจ) — วาดลงบน canvas เป็นส่วนหนึ่งของภาพ
     try{ if(api.overlay) api._ovRows=api.overlay(ctx,w,h)||[]; }catch(e){ if(!(e instanceof ReferenceError)) console.error(e); }
   }
@@ -251,7 +276,8 @@ function create(canvas, opts){
     setScene(sc){ scene=sc; if(sc){ const m=sc.mount==='floor'||sc.mount==='ceil'?sc.mount:'wall'; if(m!==st.mount){ st.mount=m; } } build(); draw(); },
     redraw(){ draw(); },
     overlay:null, onOverlayDbl:null, _ovRows:[],
-    select(k){ st.sel=k||null; draw(); }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
+    select(k){ st.sel=k||null; api._lblShown=null; draw(); if(st.sel) blinkStart(); },
+    selInfo:null, _bk:0, _lblShown:null, get blinkOn(){ return api.blink!==false&&!reduced()&&!!st.sel; }, get blinking(){ return bkRun; }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     // plan = มองตั้งฉากหน้าคอนกรีต (ตรงกับผัง 2D): wall → ด้านหน้า, floor → ด้านบน
     setView(v){ if(v==='plan') v=st.mount==='wall'?'front':st.mount==='ceil'?'bottom':'top'; if(st.mount==='ceil'&&v==='iso') v='isoU'; const V={iso:[-35,28],isoU:[-35,-28],bottom:[0,-90],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
     toggle(k){ st.show[k]=!st.show[k]; build(); draw(); return st.show[k]; },

@@ -379,3 +379,32 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - สีเข้ม: `paint3v()` toggle `.active`+aria-pressed บน `.sp-3dv` ตาม `st.d3.view` และ `.on` บน `.sp-3dchk` ตาม checkbox · เรียกจาก stage3D/paint3dBar/คลิกมุมมอง/เปลี่ยนติ๊ก · active = #0b4f63 ตัวขาว
 - test v2142: label สลับ, `.sp-3dside`, กด Top → active, ติ๊ก Loads → .on, CSS column/สีเข้ม · คู่มือ §9ฐ.2 ตารางปุ่มสลับ + รูป 9ฐ-4 แผงด้านข้าง + ตัวอย่าง T1 · changelog v2.14.4
 - ยังค้าง: โหมด EN คำอธิบายสีลูกศรแรงยาวเกินขอบขวา
+
+## v2.14.5 — ระยะ s + ขอบ e → แผ่น B/N อัตโนมัติ · 📏 ระยะมาตรฐาน · ความหนา t เป็นรายการเรียง Ratio (16 ธ.ค. 2569)
+- กล่องแก้ผัง Bolt (popup 🔩 จัดรูปแบบ `#apEd` และหน้าแก้ไข Anchor `#aeOptEd`): ช่อง s_x/s_y + e_x/e_y → `B = (n_x−1)s_x + 2e_x`, `N = (n_y−1)s_y + 2e_y` อัปเดตสด แสดงสมการ · พิมพ์ B/N เอง → e ปรับตาม `e = (B − (n−1)s)/2`
+- ปุ่ม 📏 ระยะมาตรฐาน (`.ap-std`): s = smin ACI 17.9.2 (ปัดขึ้น 0.5 cm), e = ระยะขอบแผ่น AISC J3.4 (`AnchorPattern.data().pe`)
+- ความหนาแผ่น t (ขั้น ① plate): `.ao-ptrow` รายการไม่มีรูป เรียง Ratio t_req/t มาก → น้อย · แถวที่ใช้ ● · แถวอื่นปุ่ม ✔ เลือก (`data-aeuse="pt|…"`)
+- ทดสอบ: tests/v2145.test.js
+
+## v2.14.6 — แผงคำสั่งแสดงผลด้านขวาของจอรูป (Support + Anchor) · รูป Anchor เต็ม tab · ชิ้นที่เลือกกระพริบ (16 ธ.ค. 2569)
+- Support `#spVp.sp-sided` > `#spSide.vs-side.sp-vpbar` กลุ่ม `.vs-gdim` (3D) · `.vs-gres` (G/D/M/V/N) · `.vs-gcmb` (`#sp_combo`) · `#sp3dBar.vs-grp` · ปุ่ม `[data-vscol]` ย่อ/ขยาย (localStorage `spSideHide`) · `fitOvl()` ตั้ง `--ovr` = ความกว้างแผง + 16
+- Anchor ไฟล์ใหม่ `src/anchor-vp.js` (build.py: หลัง part-select.js): `#aVp.a-vp.sp-sided` > `#aSide` + `#dualGrid` · ย้ายทั้งก้อน `.dual-bar` · `#dualTools` · `.dual-3dbar` · `.dual-layers` (listener delegate บน #dualCard จึงไม่หลุด) · `--avh` = สูงจอ − sticky top (≥420 จอกว้าง) · `AnchorVP.dockBack()` ย้าย `#ssBack` เข้าแอป `.ss-inapp` ไม่ลอยบังรูป
+- กระพริบ: anchor3d `BLINK_MIX` [219,39,119] ⇄ [249,168,212] คาบ 1.2 s ทุก 60 ms + ป้าย `selLabel` จาก `api.selInfo` (anchor-editor `selInfo(k)`) · 2D CSS `@keyframes aeBlink` #db2777 ⇄ #f9a8d4 · ปิดเมื่อ prefers-reduced-motion
+- ข้อควรระวัง: v251editor ต้องการสีชิ้นที่เลือก r>180 g<70 b>100 — สีเข้มสุดของการกระพริบต้องไม่เข้มกว่า #db2777 · ≤700px แผงอยู่เหนือรูป
+- matchMedia ใน jsdom อาจไม่มี → side=true
+
+## v2.14.7 — ปุ่มท้ายแผงป้อนค่า ◀ ย้อนกลับ · ไปต่อ ▶ · ✕ ยกเลิก · ✔ ตกลง (16 ธ.ค. 2569)
+- ไฟล์ใหม่ `src/input-nav.js` (build.py: หลัง anchor-vp.js) · `.in-nav` ต่อท้าย `#spInTabs` และ `#anInTabs` · `.in-step` "ขั้น n/N · ชื่อแท็บ"
+- snapshot ตอนแผงได้ class `dock-on` (MutationObserver) · Support = `SupportUI.snapshot/restore` (เทียบ JSON ไม่รวม result) · Anchor = Map ค่าทุก control ใน #anchorApp + แถว tbody coordTable/lcTable
+- ตกลง = commit (SupportUI.compute / update()) + ปิดแผง · ยกเลิก = restore ถ้าเปลี่ยน + ปิด · ปิดด้วย ✕/Esc/คลิกนอก = เก็บค่า
+- `window.InputNav={act,paint,watch,snapshot,tabs}` · ทดสอบ tests/v2147.test.js (รวมเช็ก v2.14.6)
+- คู่มือ: หัวข้อ 9ฑ (9ฑ.1–9ฑ.3) + changelog 2.14.6/2.14.7
+
+## v2.14.8 — แยกกลุ่มตามชนิดการแสดง · ◉ ตัวเลือกแผงขวา · ☑ ช่องติกใต้รูป (16 ธ.ค. 2569)
+- หลัก UX ที่ผู้ใช้กำหนด: คำสั่งแสดงผลอยู่ "ในกรอบรูป" ทั้งหมด · เลือกได้ 1 อย่าง = ปุ่มกลม ◉/○ ในแผงขวา แยกกลุ่ม · เปิด/ปิด = ช่องติก ☑/☐ ในแถบใต้รูป (`.vs-chkbar`)
+- Support: `#sp3dBar` เหลือ `.vs-sub.vs-s3v` (มุมมอง 3D) · ช่องติก `#sp3dLoads/#sp3dReact` ย้ายไป `#spChk` หลัง `#sp3dWrap` (stage3D ซ่อน/แสดงตาม 3D) · paint3v ใช้ `#spChk .sp-3dchk`
+- Anchor (`anchor-vp.js`): `#dualTools` มีกลุ่มย่อย `.vs-sub[data-tslot=edit|force|label]` · `show` (forceValBtn, dimToggleBtn) อยู่ `#aChk` ใต้ `#dualGrid` + `.vs-chk3d` (.dual-layers) · ป้ายกำกับ = ปุ่มกลม `[data-lblm=coord|dim]` เรียก `toggleLabelMode()` (#labelModeBtn ซ่อน) · `split3d()` แยก [data-dv] กับ [data-mount] · `tidy()` ทุก 1.5 s จัด #dtMenu / ของที่มาทีหลัง
+- `AnchorVP.arrange(host)` ถูกเรียกจาก anchor-editor `moveTools` (ไม่ย้ายซ้ำถ้าอยู่ใน host หรือแถบติก) · หน้าแก้ไขเต็มจอ: viewbar ของ #boltCard → `.ae-vside` (grid คอลัมน์ขวา 200px) + `.ae-chk` ใต้ `svg#diagram` · ปุ่ม `[data-aev]` ย้ายจาก #aeCmds ไป `.ae-3d .ae-3dv` (ใส่ active เอง)
+- forceValBtn ข้อความคงที่ "แสดงค่าแรง" (สถานะดูจากช่องติก) — แก้ใน template index.html `toggleForceVals`
+- เทสต์ v251editor ปรับ: tools อยู่ใน `#dualCard` / `.diagram-side` (ไม่ใช่ #dualTools ทั้งหมดแล้ว) · ใหม่ tests/v2148.test.js
+- คู่มือ 9ฑ.4 + รูป 9ฑ-3

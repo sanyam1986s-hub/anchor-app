@@ -1154,3 +1154,162 @@ body.theme-sci .viewbtn.sp-dg:not(.active){background:#fff!important;}
 .sp-vp.sp-ovl+.se-hint{margin-top:-4px;font-size:12px;}
 @media (max-width:700px){ .sp-vp.sp-ovl>.viewbar.sp-vpbar{top:6px;left:6px;right:6px;gap:5px;padding:5px 6px;} .sp-vp.sp-ovl .sp-cmbsel{max-width:none;} .sp-vp.sp-ovl>.viewbar.sp-vpbar::before{display:none;} }
 @media print{ .sp-vp.sp-ovl>.viewbar.sp-vpbar,.sp-vp.sp-ovl>.sp-vp3bar{display:none!important;} .sp-vp.sp-ovl{padding:0;} }
+
+/* v2.14.4 ปุ่มสลับ 2D ⇄ 3D = ปุ่มสวิตช์ ชื่อสลับตามโหมด (ไม่ใช้ ○/✓ เพราะไม่ใช่การเลือกแสดง/ไม่แสดง)
+   · ปิดสีชมพู/ขอบทองของ hover จาก ui24.css ที่ค้างหลังแตะบนจอสัมผัส */
+.sp-vp .sp-vpbar .viewbtn.sp-dg:hover,.sp-vp .sp-vpbar .viewbtn.sp-dg:focus{color:var(--c)!important;border-color:var(--c)!important;font-weight:600!important;}
+.sp-vp .sp-vpbar .viewbtn.sp-dg.active:hover,.sp-vp .sp-vpbar .viewbtn.sp-dg.active:focus{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important;font-weight:800!important;}
+.sp-vp .sp-vpbar .viewbtn.sp-dg[data-dg="3D"]::before,.sp-vp .sp-vpbar .viewbtn.sp-dg[data-dg="3D"].active::before{content:none;}
+.sp-vp .sp-vpbar .viewbtn.sp-dg[data-dg="3D"]{--c:#0891b2;background:#0891b2!important;color:#fff!important;border:1.5px solid #0891b2!important;opacity:1;font-weight:800!important;border-radius:999px;}
+.sp-vp .sp-vpbar .viewbtn.sp-dg[data-dg="3D"].active{--c:#475569;background:#475569!important;border-color:#475569!important;box-shadow:0 3px 10px rgba(71,85,105,.25)!important;}
+.sp-vp .sp-vpbar .viewbtn.sp-dg[data-dg="3D"]:hover,.sp-vp .sp-vpbar .viewbtn.sp-dg[data-dg="3D"]:focus{background:var(--c)!important;color:#fff!important;filter:brightness(1.08);}
+
+/* v2.14.4 แถบมุมมอง 3D อยู่ “ด้านข้าง” ขวาของภาพ (จอกว้าง) · ปุ่มมุมมองที่กดอยู่ + ช่องติ๊กที่เปิดแสดง = สีเข้ม */
+.sp-vp.sp-ovl{padding-right:var(--ovr,0px);}
+.sp-vp.sp-ovl.sp-3dside>.sp-vp3bar{left:auto;right:8px;top:var(--ovt,60px);bottom:8px;width:178px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;padding:8px;overflow:auto;box-shadow:-3px 0 12px rgba(8,145,178,.12);}
+.sp-vp.sp-ovl.sp-3dside>.sp-vp3bar::before{margin:0 0 2px;}
+.sp-vp.sp-ovl.sp-3dside>.sp-vp3bar .viewbtn{width:100%;justify-content:flex-start;text-align:left;margin:0;}
+.sp-vp.sp-ovl.sp-3dside>.sp-vp3bar .hint{font-size:10.5px;line-height:1.35;color:#475569;margin-top:auto;}
+.sp-vp .sp-vp3bar .viewbtn.sp-3dv{background:#fff!important;color:#0e7490!important;border:1px solid #9fd3e0!important;font-weight:600!important;box-shadow:none!important;}
+.sp-vp .sp-vp3bar .viewbtn.sp-3dv:hover,.sp-vp .sp-vp3bar .viewbtn.sp-3dv:focus{background:#e0f4f8!important;color:#0e7490!important;border-color:#22a6c4!important;}
+.sp-vp .sp-vp3bar .viewbtn.sp-3dv.active,.sp-vp .sp-vp3bar .viewbtn.sp-3dv.active:hover,.sp-vp .sp-vp3bar .viewbtn.sp-3dv.active:focus{background:#0b4f63!important;color:#fff!important;border-color:#0b4f63!important;font-weight:800!important;box-shadow:0 2px 8px rgba(11,79,99,.35)!important;}
+.sp-vp .sp-vp3bar .sp-3dchk{padding:4px 8px;border-radius:999px;border:1px solid #9fd3e0;background:#fff;color:#0e7490;cursor:pointer;font-weight:600;}
+.sp-vp .sp-vp3bar .sp-3dchk.on{background:#0b4f63;border-color:#0b4f63;color:#fff;font-weight:800;}
+.sp-vp .sp-vp3bar .sp-3dchk input{accent-color:#22d3ee;}
+/* v2.14.5 กล่องแก้ผัง Bolt: s + ขอบ e → แผ่นอัตโนมัติ */
+.ao-edf .ap-eq{align-self:flex-end;padding:0 2px 7px;font-weight:800;color:#0b4f63}
+.ao-edf input[data-aoe="B"],.ao-edf input[data-aoe="N"],.ao-edf input[data-ape="B"],.ao-edf input[data-ape="N"]{background:#eef9f4;border-color:#5fb38f;font-weight:700}
+.ao-edf .ap-edmsg{line-height:1.5}
+.ao-edf .ap-std{align-self:flex-end;margin-bottom:1px;white-space:nowrap}
+
+/* ===== v2.14.6 ชุดคำสั่งแสดงผลอยู่ "แผงด้านขวา" ของจอรูป จัดกลุ่มคำสั่งที่เหมือนกันไว้ด้วยกัน — ทุก Mode (Support #spSide · Anchor #aSide)
+   จอกว้าง: แผงสูงเต็มกรอบด้านขวา กว้าง ~214 px รูปเว้นที่ขวา (--ovr) · จอแคบ ≤ 700 px: แผงอยู่เหนือรูป ปุ่มเรียงแนวนอน · ▸/◂ ย่อแผง */
+.vs-side{display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid rgba(148,163,184,.6);border-radius:12px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:-3px 0 14px rgba(15,23,42,.10);z-index:4;overflow:auto;}
+.vs-side .vs-head{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#0b2545;}
+.vs-side .vs-head b{flex:1;}
+.vs-side .vs-col{border:1px solid #c5d0de;background:#eef2f7;color:#334155;border-radius:8px;min-width:28px;min-height:26px;cursor:pointer;font-weight:800;}
+.vs-side .vs-grp{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0;padding:6px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;}
+.vs-side .vs-grp>h5{margin:0 0 1px;font-size:11.5px;font-weight:800;color:#334155;letter-spacing:.1px;}
+.vs-side .vs-grp>h5 small{font-weight:600;color:#64748b;font-size:10.5px;}
+.vs-side .vs-grp .viewbtn,.vs-side .vs-grp select{width:100%;margin:0!important;justify-content:flex-start;text-align:left;box-sizing:border-box;}
+.vs-side .vs-grp>.viewbar,.vs-side .vs-grp>.sp-3dbar{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+.vs-side .vs-grp>.viewbar::before,.vs-side .vs-grp.sp-vp3bar::before{content:none!important;}
+.vs-side .sp-vp3bar.vs-grp{position:static!important;width:auto!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;background:#ecfafd!important;border-color:#bfe6ef!important;box-shadow:none!important;}
+.vs-side .sp-vp3bar.vs-grp[hidden]{display:none!important;}
+.vs-side .sp-vp3bar.vs-grp::before{content:'🧊 มุมมอง 3D'!important;display:block;font-size:11.5px;font-weight:800;color:#0e7490;margin:0 0 1px;}
+.vs-side .hint{font-size:10.5px;line-height:1.35;color:#475569;margin:0;}
+.vs-side .dual-sep{margin:4px 0 0!important;font-size:11px;}
+.vs-side .sp-dim{margin-left:0!important;} .vs-side .sp-dim::after{display:none!important;}
+.vs-side select.sp-cmbsel{margin-left:0!important;max-width:none!important;}
+.vs-side.vs-hide{width:40px!important;padding:6px 4px;}
+.vs-side.vs-hide>:not(.vs-head),.vs-side.vs-hide .vs-head b{display:none!important;}
+/* Support: กรอบรูปเว้นที่ด้านขวาเท่าแผง */
+.sp-vp.sp-ovl.sp-sided{padding:var(--ovt,10px) var(--ovr,230px) 10px 10px;}
+.sp-vp.sp-ovl.sp-sided>.vs-side{position:absolute;top:8px;right:8px;bottom:8px;width:198px;}
+.sp-vp.sp-ovl.sp-sided>.vs-side.vs-hide{width:40px!important;}
+@media (max-width:700px){ .sp-vp.sp-ovl.sp-sided{padding:6px;} .sp-vp.sp-ovl.sp-sided>.vs-side{position:static;width:auto;margin:0 0 6px;box-shadow:none;} }
+/* Anchor: กรอบรูปเต็มหน้า tab */
+#dualCard .a-vp{position:relative;padding:10px var(--ovr,230px) 10px 10px;margin-top:4px;border:2.5px solid #93a8c2;border-radius:16px;background:radial-gradient(circle at 1px 1px,rgba(100,116,139,.13) 1px,transparent 1.2px) 0 0/22px 22px,linear-gradient(180deg,#fbfdff,#f1f6fb);}
+#dualCard .a-vp[data-dim="3d"]{border-color:#22a6c4;background:linear-gradient(180deg,#f7fcfe,#e8f3f8);}
+#dualCard .a-vp>.vs-side{position:absolute;top:8px;right:8px;bottom:8px;width:198px;}
+#dualCard .a-vp:not(.a-has3d) .vs-g3d{display:none!important;}
+#dualCard .a-vp .vs-gtool .dual-tools{gap:5px;}
+#dualCard .a-vp .vs-gtool #psBar{width:100%;}
+#dualCard .a-vp>.dual-grid{gap:10px;}
+#dualCard .a-vp #dualCanvas{height:var(--avh,560px)!important;border:0;border-radius:10px;background:transparent;}
+#dualCard .a-vp #dualPlan{max-height:var(--avh,560px);border:0;background:#fff;}
+#dualCard .a-vp .dual-grid.one #dualPlan{height:var(--avh,560px);}
+@media (max-width:700px){ #dualCard .a-vp{padding:6px;} #dualCard .a-vp>.vs-side{position:static;width:auto;margin:0 0 6px;box-shadow:none;} }
+@media (max-width:700px){ .vs-side .vs-grp>.viewbar,.vs-side .vs-grp>.sp-3dbar,.vs-side .vs-grp,.vs-side .sp-vp3bar.vs-grp{flex-direction:row;flex-wrap:wrap;} .vs-side .vs-grp>h5{flex-basis:100%;} .vs-side .vs-grp .viewbtn,.vs-side .vs-grp select{width:auto;} .vs-side .vs-grp select.sp-cmbsel{width:100%;} }
+@media print{ .vs-side{display:none!important;} .sp-vp.sp-ovl.sp-sided,#dualCard .a-vp{padding:0;border:0;} #dualCard .a-vp #dualCanvas{height:470px!important;} }
+/* ชิ้นที่เลือกในรูปเล็ก (ผัง 2D) กระพริบ ชมพูเข้ม ⇄ อ่อน — ภาพ 3D กระพริบใน anchor3d.js */
+@keyframes aeBlink{0%,100%{fill:#db2777;fill-opacity:.95}50%{fill:#f9a8d4;fill-opacity:.55}}
+.ae-hit .ae-sel{animation:aeBlink 1.2s ease-in-out infinite;}
+@media (prefers-reduced-motion:reduce){ .ae-hit .ae-sel{animation:none;} }
+/* แถบ "รับค่าจาก Support" เมื่อไม่ได้อยู่ใน Ribbon: เป็นแถบปกติบนสุดของหน้า Anchor (ไม่ลอยบังรูป) · ซ่อนเมื่อเปิดหน้าแก้ไขเต็มจอ */
+.ss-backbar.ss-inapp{position:static;transform:none;left:auto;bottom:auto;box-shadow:0 2px 8px rgba(20,0,60,.18);display:none;flex-wrap:wrap;max-width:100%;margin:0 0 10px;}
+.ss-backbar.ss-inapp.on{display:flex;}
+.ss-backbar.ss-inapp .ss-bl{white-space:normal;}
+html.ae-lock .ss-backbar:not(.ss-inrb){display:none!important;}
+
+/* ===== v2.14.7 ปุ่มนำทางท้ายแผงป้อนค่า (Support + Anchor): ◀ ย้อนกลับ · ไปต่อ ▶ · ✕ ยกเลิก · ✔ ตกลง (src/input-nav.js) ===== */
+.in-nav{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px -2px 0;padding:8px 10px;border-top:1px solid #d5deea;border-radius:0 0 12px 12px;background:rgba(248,251,255,.96);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 -4px 10px rgba(15,23,42,.06);}
+.in-nav .in-step{font-size:12px;color:#475569;font-weight:700;margin:0 6px;flex:1 1 auto;min-width:120px;}
+.in-nav .in-step b{color:#0b2545;}
+.in-nav .in-nb{border:1.5px solid #b8c6d8;border-radius:999px;padding:6px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:#fff;color:#1e3a5f;min-height:34px;}
+.in-nav .in-nb:hover,.in-nav .in-nb:focus-visible{border-color:#1F6FEB;color:#1F6FEB;outline:none;}
+.in-nav .in-nb[disabled]{opacity:.4;cursor:default;}
+.in-nav .in-nb[data-innav="cancel"]{color:#9b1c1c;border-color:#e5b4b4;}
+.in-nav .in-nb[data-innav="cancel"]:hover{background:#fdecec;border-color:#c0392b;color:#c0392b;}
+.in-nav .in-nb[data-innav="ok"]{background:#1a7f37;border-color:#1a7f37;color:#fff;padding:6px 20px;}
+.in-nav .in-nb[data-innav="ok"]:hover{background:#15692d;color:#fff;}
+.in-nav .in-gap{flex:0 0 8px;}
+.in-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9500;padding:8px 16px;border-radius:999px;background:#0b2545;color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;}
+@media (max-width:560px){ .in-nav .in-step{order:-1;flex-basis:100%;margin:0 0 2px;} .in-nav .in-nb{flex:1 1 auto;padding:6px 8px;} }
+@media print{ .in-nav,.in-toast{display:none!important;} }
+
+/* ===== v2.14.8 แผงขวา: แยกกลุ่มตามชนิดการแสดง · เปิด/ปิด = ช่องติก ☑/☐ · เลือกได้ 1 = ปุ่มกลม ◉/○ ===== */
+.vs-sub{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0 0 7px;padding:6px 6px 7px;border:1px solid #e2e8f0;border-radius:9px;background:#fbfdff;}
+.vs-sub:last-child{margin-bottom:0;}
+.vs-sub>h6{margin:0 0 1px;font-size:11.5px;font-weight:800;color:#0b2545;letter-spacing:.1px;}
+.vs-sub>h6 small{font-weight:600;color:#64748b;font-size:10.5px;}
+.vs-sub:not(:has(> :not(h6))){display:none;}
+.vs-side .vs-sub select.viewbtn{width:100%;}
+.vs-side .sp-vp3bar.vs-grp::before{content:none!important;display:none!important;}
+.vs-side .sp-vp3bar.vs-grp{background:#f4fbfd!important;}
+.vs-side .vs-sub .hint,.vs-side .sp-vp3bar>.hint{font-size:10.5px;}
+/* ช่องติก (เปิด/ปิดการแสดง) */
+#aSide .dimbtn,#aSide .dual-lay,.ae-vside .dimbtn,#spSide .sp-3dchk{display:flex!important;align-items:center;gap:7px;width:100%;margin:0!important;justify-content:flex-start;text-align:left;
+  background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:5px 8px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;cursor:pointer;}
+#aSide .dimbtn .dot,.ae-vside .dimbtn .dot{display:none!important;}
+#aSide .dimbtn::before,#aSide .dual-lay::before,.ae-vside .dimbtn::before{content:'';flex:none;width:15px;height:15px;box-sizing:border-box;border:2px solid #64748b;border-radius:4px;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff;font-weight:900;}
+#aSide .dimbtn.active::before,#aSide .dual-lay.active::before,.ae-vside .dimbtn.active::before{content:'✓';background:#0b4f63;border-color:#0b4f63;}
+#aSide .dimbtn.active,#aSide .dual-lay.active,.ae-vside .dimbtn.active,#spSide .sp-3dchk.on{background:#eef8fb!important;border-color:#7cc4d6!important;color:#0b2545!important;font-weight:700!important;}
+#spSide .sp-3dchk input{accent-color:#0b4f63;width:15px;height:15px;margin:0;}
+/* ปุ่มกลม (เลือกได้ 1 อย่าง) */
+#aSide .dual-mode,#aSide [data-dv],#aSide [data-mount],#spSide .sp-3dv,#spSide .vs-gres .sp-dg,.ae-vside [data-view],.vs-rb{display:flex!important;align-items:center;gap:7px;width:100%;margin:0!important;justify-content:flex-start;text-align:left;
+  background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:5px 8px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;cursor:pointer;font-family:inherit;}
+#aSide .dual-mode::before,#aSide [data-dv]::before,#aSide [data-mount]::before,#spSide .sp-3dv::before,#spSide .vs-gres .sp-dg::before,.ae-vside [data-view]::before,.vs-rb::before{content:'';flex:none;width:14px;height:14px;box-sizing:border-box;border:2px solid #64748b;border-radius:50%;background:#fff;}
+#aSide .dual-mode.active,#aSide [data-dv].active,#aSide [data-mount].active,#spSide .sp-3dv.active,#spSide .vs-gres .sp-dg.active,.ae-vside [data-view].active,.vs-rb.active,
+#spSide .sp-vp3bar .viewbtn.sp-3dv.active:hover,#spSide .sp-vp3bar .viewbtn.sp-3dv.active:focus{background:#eef8fb!important;border-color:#0b4f63!important;color:#0b2545!important;font-weight:800!important;}
+#aSide .dual-mode.active::before,#aSide [data-dv].active::before,#aSide [data-mount].active::before,#spSide .sp-3dv.active::before,#spSide .vs-gres .sp-dg.active::before,.ae-vside [data-view].active::before,.vs-rb.active::before{border-color:#0b4f63;box-shadow:inset 0 0 0 3px #fff;background:#0b4f63;}
+.vs-sub #labelModeBtn{display:none!important;}
+.vs-radio{display:flex;flex-direction:column;gap:4px;}
+/* หน้าแก้ไขเต็มจอ Anchor: แถบปุ่มเหนือรูป → แผงขวาของรูป */
+.ae-vside{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;padding:8px!important;border:1px solid #cfe0ee;border-radius:12px;background:#f7fafd;}
+.ae-vside>.vs-sub{margin-bottom:7px;}
+@media screen and (min-width:701px){
+  #aeMain .diagram-side{display:grid!important;grid-template-columns:minmax(0,1fr) 200px;column-gap:10px;align-items:start;}
+  #aeMain .diagram-side>.ae-vside{grid-column:2;grid-row:1 / span 6;position:sticky;top:6px;}
+  #aeMain .diagram-side>:not(.ae-vside){grid-column:1;}
+}
+@media (max-width:700px){ .ae-vside{flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;} .ae-vside>.vs-sub{flex:1 1 140px;margin:0;} }
+@media print{ .ae-vside{display:none!important;} }
+/* v2.14.8 แถบช่องติกใต้รูป (ภายในกรอบรูป) — Support 3D · Anchor ผัง 2D + ภาพ 3D · หน้าแก้ไขเต็มจอ */
+.vs-chkbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;padding:7px 9px;border:1px solid #cfe0ee;border-radius:10px;background:#f7fafd;}
+.vs-chkbar[hidden]{display:none!important;}
+.vs-chkbar>.vs-chkt{font-size:12px;font-weight:800;color:#0b2545;margin-right:2px;}
+.vs-chkbar>.vs-sub{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:0;padding:3px 7px;border-color:#dbe6f1;background:#fff;}
+.vs-chkbar>.vs-sub>h6{margin:0 2px 0 0;font-size:11px;color:#475569;}
+.vs-chkbar .dual-layers{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:5px 6px!important;position:static!important;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin:0!important;}
+#aChk .dimbtn,#aChk .dual-lay,.ae-chk .dimbtn,#spChk .sp-3dchk{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;margin:0!important;justify-content:flex-start;
+  background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:4px 9px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;cursor:pointer;font-family:inherit;}
+#aChk .dimbtn .dot,.ae-chk .dimbtn .dot{display:none!important;}
+#aChk .dimbtn::before,#aChk .dual-lay::before,.ae-chk .dimbtn::before{content:'';flex:none;width:15px;height:15px;box-sizing:border-box;border:2px solid #64748b;border-radius:4px;background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff;font-weight:900;}
+#aChk .dimbtn.active::before,#aChk .dual-lay.active::before,.ae-chk .dimbtn.active::before{content:'✓';background:#0b4f63;border-color:#0b4f63;}
+#aChk .dimbtn.active,#aChk .dual-lay.active,.ae-chk .dimbtn.active,#spChk .sp-3dchk.on{background:#eef8fb!important;border-color:#7cc4d6!important;color:#0b2545!important;font-weight:700!important;}
+#spChk .sp-3dchk input{accent-color:#0b4f63;width:15px;height:15px;margin:0;}
+#aVp:not(.a-has3d) #aChk .vs-chk3d{display:none!important;}
+#aVp[data-dim="off"] #aChk{display:none!important;}
+#aVp[data-dim="3d"] #aChk .vs-sub[data-tslot="show"]{display:none!important;}
+@media screen and (min-width:701px){ #aeMain .diagram-side>.ae-chk{grid-column:1;} }
+/* หน้าแก้ไขเต็มจอ: มุมมอง 3D อยู่ในกรอบภาพ 3D */
+.ae-3dv{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 6px;padding:5px 7px;border:1px solid #cfe0ee;border-radius:9px;background:#f7fafd;}
+.ae-3dv>b{font-size:11.5px;color:#0b2545;margin-right:2px;}
+.ae-3dv [data-aev]{display:inline-flex!important;align-items:center;gap:6px;background:#fff!important;color:#1e293b!important;border:1px solid #d5deea!important;border-radius:8px!important;padding:4px 9px!important;font-size:12px!important;font-weight:600!important;box-shadow:none!important;transform:none!important;}
+.ae-3dv [data-aev]::before{content:'';flex:none;width:13px;height:13px;box-sizing:border-box;border:2px solid #64748b;border-radius:50%;background:#fff;}
+.ae-3dv [data-aev].active{background:#eef8fb!important;border-color:#0b4f63!important;color:#0b2545!important;font-weight:800!important;}
+.ae-3dv [data-aev].active::before{border-color:#0b4f63;box-shadow:inset 0 0 0 3px #fff;background:#0b4f63;}
+@media print{ .vs-chkbar,.ae-3dv{display:none!important;} }
