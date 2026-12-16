@@ -369,3 +369,13 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - พบจากตรวจเว็บจริง v2.14.2: ใน drawModel() คำอธิบาย `.sp-rcleg` (━ R / ━ −R) อยู่ y=14 ซ้อนกับชื่อรูปแบบ + ชุดแรงที่ y=18 (ซ้อนมาตั้งแต่ก่อน แต่เห็นชัดเมื่อแถบลอยอยู่เหนือมุมบนซ้าย) · โหมด EN ข้อความยาวเกินกรอบด้วย
 - แก้: `<text x="8" y="${Hd-8}" class="sp-lbl sp-rcleg">` (ขอบล่างของภาพ, Hd=430 ช่องว่างล่าง pad 80) · ชื่อรูปแบบคงที่ y=18 มุมบนซ้าย
 - test v2142 ตรวจ y=${Hd-8} · คู่มือ §9ฐ.2 + changelog v2.14.3
+
+## v2.14.4 — ปุ่มสลับ 2D/3D ชื่อสลับตามโหมด + แถบมุมมอง 3D ด้านข้าง สีเข้มเมื่อเลือก (16 ธ.ค. 2569)
+- ที่มา: ผู้ใช้ “ปรับชื่อ 2D,3D รูปแบบการกดเปลี่ยนและสลับชื่อ” (ภาพปุ่ม ✓ 🧊 3D สีชมพูอ่อนขอบทอง) + “ย้ายตำแหน่งให้อยู่ด้านข้าง เมื่อกดแสดงให้แสดงสีเข้ม” (ภาพแถบมุมมอง 3D ที่ขอบล่าง)
+- สาเหตุสีชมพู: ui24.css `.viewbtn:hover{background:var(--pink-bg);color:var(--pink);border-color:#b8860b}` ค้างหลังแตะบนจอสัมผัส → support.css override ทุก state ด้วย prefix `.sp-vp .sp-vpbar …` (ต้องชนะ `body.theme-sci .viewbtn.sp-dg:not(.active)`)
+- ปุ่ม `[data-dg="3D"]` เป็นสวิตช์: paintDg() ตั้ง label `🧊 ดู 3D` (2D, ฟ้า #0891b2) / `📐 กลับ 2D` (3D, เทาเข้ม #475569) เก็บใน `data-lb` · `::before{content:none}` (ไม่มี ○/✓) · i18n: View 3D / Back to 2D
+- ui-tips.js ย้าย `title` → `aria-description` แล้ว removeAttribute('title') → test ต้องอ่าน `aria-description||title`
+- แผงด้านข้าง: fitOvl() ถ้าไม่ใช่ `(max-width:700px)` → `#spVp.sp-3dside`, `--ovr`=ความกว้างแผง+16, `--ovb`=0 · มือถือคงขอบล่าง (`--ovb`) · CSS `.sp-vp.sp-ovl.sp-3dside>.sp-vp3bar{right:8px;top:var(--ovt);bottom:8px;width:178px;flex-direction:column}` · `.sp-vp.sp-ovl{padding-right:var(--ovr,0px)}`
+- สีเข้ม: `paint3v()` toggle `.active`+aria-pressed บน `.sp-3dv` ตาม `st.d3.view` และ `.on` บน `.sp-3dchk` ตาม checkbox · เรียกจาก stage3D/paint3dBar/คลิกมุมมอง/เปลี่ยนติ๊ก · active = #0b4f63 ตัวขาว
+- test v2142: label สลับ, `.sp-3dside`, กด Top → active, ติ๊ก Loads → .on, CSS column/สีเข้ม · คู่มือ §9ฐ.2 ตารางปุ่มสลับ + รูป 9ฐ-4 แผงด้านข้าง + ตัวอย่าง T1 · changelog v2.14.4
+- ยังค้าง: โหมด EN คำอธิบายสีลูกศรแรงยาวเกินขอบขวา
