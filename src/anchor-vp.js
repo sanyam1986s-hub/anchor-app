@@ -33,7 +33,7 @@ function build(){
   bar.before(vp); vp.appendChild(sd); vp.appendChild(grid);
   const g1=grp('vs-gmode','🧭 มุมมองรูป <small>(เลือก 1)</small>'); g1.appendChild(bar); sd.appendChild(g1);
   const dt=$('dtMenu'); if(dt){ const g0=grp('vs-gtab','📋 ตารางในรูป'); g0.appendChild(dt); sd.appendChild(g0); }
-  const g2=grp('vs-gtool','🛠️ แสดงในผัง 2D · แก้ไข'); g2.appendChild(tools); sd.appendChild(g2);
+  const g2=grp('vs-gtool','🔢 ค่าในผัง 2D · ✏️ แก้ไข'); g2.appendChild(tools); sd.appendChild(g2);
   /* สิ่งอื่นที่อยู่ระหว่างแถบเดิมกับกริด (ถ้ามี) → กลุ่มเครื่องมือ */
   let n=vp.nextSibling; while(n&&n!==grid&&n.nodeType===1&&!n.classList.contains('ae-hint')&&n.id!=='geomSummary'&&n.matches&&n.matches('.viewbar')){ const x=n; n=n.nextSibling; g2.appendChild(x); }
   if(b3){ const g3=grp('vs-g3d','🧊 ภาพ 3D'); g3.appendChild(b3); sd.appendChild(g3); split3d(b3); }
@@ -63,7 +63,7 @@ function sub(host,k){ const H=k==='show'?(chkHost(host)||host):host; let s=H.que
   if(H!==host){ s=host.querySelector(`:scope > .vs-sub[data-tslot="${k}"]`); if(s){ const l3=H.querySelector(':scope > .vs-chk3d'); if(l3) H.insertBefore(s,l3); else H.appendChild(s); return s; } }
   s=document.createElement('div'); s.className='vs-sub'; s.dataset.tslot=k; s.innerHTML=`<h6>${SUBS[k]}</h6>`+(k==='label'?LBL:'')+(k==='force'?'<div class="vs-disp" data-disp="1"></div>':''); if(H!==host){ const l3=H.querySelector(':scope > .vs-chk3d'); if(l3) H.insertBefore(s,l3); else H.appendChild(s); } return s; }
 function arrange(host){ if(!host) return; const ed=host.id!=='dualTools';
-  const order=ed?['view','force','show','label','edit']:['edit','force','show','label'];
+  const order=ed?['view','force','show','label','edit']:['force','show','label','edit'];   /* v2.15.1 ค่าที่แสดงก่อน · เครื่องมือแก้ไขท้ายกลุ่ม */
   const loose=[...host.children].filter(c=>!c.classList.contains('vs-sub'));
   order.forEach(k=>{ const s=sub(host,k); if(!s.parentNode) host.appendChild(s); });
   loose.forEach(c=>{ const k=slotOf(c); if(!order.includes(k)) return; const s=sub(host,k); if(k==='label') s.insertBefore(c,s.querySelector('.vs-radio')); else s.appendChild(c); });
@@ -126,7 +126,7 @@ function fit(){
   vp.dataset.dim=m==='3d'?'3d':m==='both'?'both':m==='off'?'off':'2d';
   const has3=m==='3d'||m==='both'; vp.classList.toggle('a-has3d',has3);
   const wide=!narrow(); vp.classList.toggle('vs-wide',wide); dockCls(vp); const hz=dk==='t'||dk==='b';
-  const rr=wide&&sd&&!hz?Math.ceil(sd.getBoundingClientRect().width||(sd.classList.contains('vs-hide')?40:214))+16:0; vp.style.setProperty('--ovr',rr+'px');
+  const rr=wide&&sd&&!hz?Math.ceil(sd.getBoundingClientRect().width||(sd.classList.contains('vs-hide')?40:300))+16:0; vp.style.setProperty('--ovr',rr+'px');
   /* เต็มหน้า tab: ความสูงรูป = ความสูงจอ − หัวที่ติดด้านบน − ขอบกรอบ (จอแคบหักความสูงแผงที่อยู่เหนือรูปด้วย) */
   const top=wide&&!hz?0:(sd?Math.ceil(sd.getBoundingClientRect().height||0)+8:0);
   const avail=Math.round((window.innerHeight||800)-stickyTop()-top-44);
@@ -165,12 +165,33 @@ function dockCls(vp){ if(!vp) return; DOCKS.forEach(([k])=>vp.classList.toggle('
   const hd=vp.querySelector(':scope > .vs-side > .vs-head'); if(hd&&!hd.querySelector('.vs-dock')){ const g=document.createElement('span'); g.className='vs-dock'; g.setAttribute('role','radiogroup'); g.setAttribute('aria-label','ตำแหน่งแผงคำสั่ง');
     g.innerHTML=DOCKS.map(([k,i,t])=>`<button type="button" data-vsdock="${k}" role="radio" title="วางแผงคำสั่งด้าน${t}" data-tip="วางแผงคำสั่งด้าน${t}|รูปจะขยับเว้นที่ให้อัตโนมัติ ไม่บังรูป ข้อความ หรือตาราง">${i}</button>`).join('');
     const c=hd.querySelector('.vs-col'); if(c) hd.insertBefore(g,c); else hd.appendChild(g); }
-  vp.querySelectorAll('[data-vsdock]').forEach(b=>{ const on=b.dataset.vsdock===dk; b.classList.toggle('active',on); b.setAttribute('aria-checked',on?'true':'false'); }); }
+  decor(vp.querySelector(':scope > .vs-side')); vp.querySelectorAll('[data-vsdock]').forEach(b=>{ const on=b.dataset.vsdock===dk; b.classList.toggle('active',on); b.setAttribute('aria-checked',on?'true':'false'); }); }
+/* ---------- v2.15.1 แผงคำสั่งการแสดง: สีพื้นแผง (ค่าเริ่มต้น เขียวอ่อน · เทาอ่อน · ฟ้าอ่อน · ครีม · ขาว) + กลุ่มคำสั่งพับ/กางได้ (จำค่าไว้) ---------- */
+const THEMES=[['green','เขียวอ่อน'],['gray','เทาอ่อน'],['blue','ฟ้าอ่อน'],['cream','ครีม'],['white','ขาว']];
+let vst=(()=>{ const v=LS.get('vsTheme','green'); return THEMES.some(t=>t[0]===v)?v:'green'; })();
+let folds=(()=>{ try{ const a=JSON.parse(LS.get('vsFold','[]')); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
+function gKey(g){ const h=g.querySelector(':scope > h5'); return h?h.textContent.replace(/\(.*?\)/g,'').trim().slice(0,40):''; }
+function decor(sd){ if(!sd) return; sd.dataset.vst=vst;
+  const hd=sd.querySelector(':scope > .vs-head');
+  if(hd&&!hd.querySelector('.vs-thm')){ const s=document.createElement('span'); s.className='vs-thm'; s.setAttribute('role','radiogroup'); s.setAttribute('aria-label','สีพื้นแผงคำสั่ง');
+    s.innerHTML='🎨 สีแผง '+THEMES.map(([k,t])=>`<button type="button" data-vstheme="${k}" role="radio" title="สีพื้นแผง: ${t}" aria-label="สีพื้นแผง ${t}"></button>`).join(''); hd.appendChild(s); }
+  sd.querySelectorAll('[data-vstheme]').forEach(b=>{ const on=b.dataset.vstheme===vst; b.classList.toggle('active',on); b.setAttribute('aria-checked',on?'true':'false'); });
+  sd.querySelectorAll(':scope > .vs-grp').forEach(g=>{ const h=g.querySelector(':scope > h5'); if(!h) return;
+    if(!h.hasAttribute('tabindex')){ h.tabIndex=0; h.setAttribute('role','button'); h.title='กดเพื่อพับ / กางกลุ่มคำสั่งนี้'; }
+    const f=folds.includes(gKey(g)); g.classList.toggle('vs-fold',f); h.setAttribute('aria-expanded',f?'false':'true'); }); }
+function decorAll(){ document.querySelectorAll('.vs-side').forEach(decor); document.querySelectorAll('.ae-vside').forEach(x=>{ x.dataset.vst=vst; }); }
+function setTheme(k){ if(!THEMES.some(t=>t[0]===k)) return; vst=k; LS.set('vsTheme',k); decorAll(); }
+function toggleFold(g){ const k=gKey(g); if(!k) return; const i=folds.indexOf(k); if(i>=0) folds.splice(i,1); else folds.push(k); LS.set('vsFold',JSON.stringify(folds)); decorAll();
+  fit(); const U=window.SupportUI; if(U&&U.fitOvl) U.fitOvl(); }
+document.addEventListener('click',e=>{ const t=e.target; if(!t||!t.closest) return;
+  const b=t.closest('[data-vstheme]'); if(b){ e.preventDefault(); setTheme(b.dataset.vstheme); return; }
+  const h=t.closest('.vs-side > .vs-grp > h5'); if(h&&!narrow()){ toggleFold(h.parentNode); } });
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const h=e.target&&e.target.closest&&e.target.closest('.vs-side > .vs-grp > h5'); if(h){ e.preventDefault(); toggleFold(h.parentNode); } });
 function dockPos(){ return dk; }
 function setDock(p){ if(!'ltbr'.includes(p)||p.length!==1) return; dk=p; LS.set('vsDock',p); dockCls($('aVp')); dockCls($('spVp'));
   fit(); const U=window.SupportUI; if(U&&U.fitOvl) U.fitOvl(); setTimeout(()=>{ fit(); if(U&&U.fitOvl) U.fitOvl(); },60); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-vsdock]'); if(!b) return; e.preventDefault(); setDock(b.dataset.vsdock); });
-window.AnchorVP={fit,build,arrange,paintLbl,paintDisp,dState,setLCs,dockPos,setDock,dockCls,setHide,stickyTop,dockBack,get hidden(){ const s=$('aSide'); return !!(s&&s.classList.contains('vs-hide')); }};
+window.AnchorVP={setTheme,get theme(){ return vst; },THEMES,toggleFold,fit,build,arrange,paintLbl,paintDisp,dState,setLCs,dockPos,setDock,dockCls,setHide,stickyTop,dockBack,get hidden(){ const s=$('aSide'); return !!(s&&s.classList.contains('vs-hide')); }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 /* v2.15.0 ดับเบิลคลิกพื้นที่ว่างในกรอบรูป (Anchor #aVp · Support #spVp) → เด้งเข้าหน้าแก้ไขเต็มจอทันที
    (คลิกบนผัง 2D / ภาพ 3D มีตัวจับเดิมอยู่แล้ว: เปิดหน้าแก้ไขที่ชิ้นที่คลิก) — แก้ค่าแล้วคำนวณใหม่ทันทีในหน้าแก้ไข */

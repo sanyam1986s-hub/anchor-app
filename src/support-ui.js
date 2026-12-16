@@ -1097,7 +1097,7 @@ function stage3D(is3){ const svg=$('spSvg'), w3=$('sp3dWrap'), b3=$('sp3dBar'), 
   if(is3&&svg.style.display!=='none'){ const h=svg.getBoundingClientRect().height; if(h>120) st.vpH=h; }
   const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; { const ck=$('spChk'); if(ck) ck.hidden=!is3; } if(vp) vp.dataset.dim=is3?'3d':'2d';
   if(is3){ size3D();
-    if(!r3o&&window.ResizeObserver&&cv){ r3o=new ResizeObserver(()=>{ if(viewer3&&st.diag==='3D'&&viewer3.redraw) viewer3.redraw(); }); r3o.observe(cv); } }
+    const cv=$('sp3d'); /* v2.15.1 fix: cv ไม่ได้ประกาศ → 'cv is not defined' ในเบราว์เซอร์จริง (jsdom ไม่มี ResizeObserver จึงไม่เจอ) */ if(!r3o&&window.ResizeObserver&&cv){ r3o=new ResizeObserver(()=>{ if(viewer3&&st.diag==='3D'&&viewer3.redraw) viewer3.redraw(); }); r3o.observe(cv); } }
   if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); paint3v(); fitOvl(); }
 /* v2.14.2: แถบคำสั่งลอยอยู่ในภาพ (2D และ 3D) — เว้นที่บน/ล่างของภาพเท่าความสูงแถบ เพื่อไม่ให้บังรูป */
 let ovo=null;
@@ -1114,7 +1114,7 @@ function fitOvl(){ const vp=$('spVp'); if(!vp) return; const sd=$('spSide'), b3=
   const AV=window.AnchorVP, dk=AV&&AV.dockPos?AV.dockPos():'r', hz=dk==='t'||dk==='b'; if(AV&&AV.dockCls) AV.dockCls(vp);
   { const ck=$('spChk'); if(ck&&sd&&ck.parentNode!==sd) sd.appendChild(ck); }   /* v2.15.0 ช่องติกอยู่ในแผงคำสั่ง */
   const col=!!(sd&&sd.classList.contains('vs-hide'));
-  const rr=side&&sd&&!hz?Math.ceil(sd.getBoundingClientRect().width||(col?40:214))+16:0;
+  const rr=side&&sd&&!hz?Math.ceil(sd.getBoundingClientRect().width||(col?40:300))+16:0;
   vp.style.setProperty('--ovt',side?'10px':'0px'); vp.style.setProperty('--ovb','0px'); vp.style.setProperty('--ovr',rr+'px');
   size3D(side&&!hz&&sd&&!col?sd.scrollHeight:0, hz&&sd?sd.getBoundingClientRect().height+8:0);
   if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(sd) ovo.observe(sd); if(b3) ovo.observe(b3); } }
