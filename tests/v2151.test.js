@@ -45,6 +45,10 @@ w.ResizeObserver=class{ constructor(f){ this.f=f; } observe(){} unobserve(){} di
  ok(kids.indexOf('force')>=0&&kids.indexOf('edit')>kids.indexOf('force'),'กลุ่ม 🔢: ค่าที่แสดงอยู่ก่อนเครื่องมือแก้ไข ('+kids.join(',')+')');
  ok(/ค่าในผัง 2D · ✏️ แก้ไข/.test(aS.querySelector('.vs-gtool > h5').textContent),'ชื่อกลุ่ม 🔢 ค่าในผัง 2D · ✏️ แก้ไข');
  ok(!!t.querySelector('.vs-sub[data-tslot="force"] .vs-disp')&&t.contains($('psBar')||t),'แผง 2 ขั้น + แถบเลือกชิ้นส่วนยังอยู่ในกลุ่ม');
+ /* ---------- 4b. (v2.15.2) ช่องติกในแผงค่า 2 ขั้น ต้องเป็นช่องติกปกติ ไม่โดนสไตล์ปุ่มตัวเลือก ---------- */
+ { const ins=[...aS.querySelectorAll('.vs-disp input[type=checkbox]')]; const bad=ins.filter(i=>{ const c=w.getComputedStyle(i); return c.display==='flex'||/^(3\d|[4-9]\d)px$/.test(c.minHeight)||(c.padding&&c.padding!=='0px'&&c.padding!=='0'); });
+   ok(ins.length>=4&&!bad.length,'ช่องติกขั้น ①② ทั้งหมด '+ins.length+' ช่อง เป็นช่องติกปกติ (ไม่กว้างเต็ม/ไม่มี padding ปุ่ม)'+(bad.length?' ผิด: '+bad.map(i=>i.dataset.dv||i.dataset.dt).join(','):''));
+   const lb=ins.map(i=>i.closest('label')).filter(Boolean); ok(lb.every(l=>w.getComputedStyle(l).display==='inline-flex'),'ป้ายช่องติกเรียงแนวนอน (inline-flex) ข้อความไม่ตกแนวตั้ง'); }
  /* ---------- 5. กรอบรูปไม่ใช้ data-dock (ไม่ชนตัวจับคลิกนอกแผง) ---------- */
  ok(!$('aVp').hasAttribute('data-dock')&&!$('spVp').hasAttribute('data-dock')&&$('aVp').dataset.vsdk==='r','#aVp/#spVp ใช้ data-vsdk แทน data-dock');
  const AD=w.AnchorDock; if(AD&&AD.open){ AD.open('in'); await sleep(60); const sv=$('dualPlan')||$('diagram'); PE(sv,'pointerdown',{clientX:2,clientY:2}); await sleep(40); ok(AD.cur==='','คลิกที่ว่างในรูป → แผง 📝 ป้อนค่าปิด'); }

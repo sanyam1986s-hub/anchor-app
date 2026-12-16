@@ -1,9 +1,9 @@
-/* Service Worker — Anchor & Support Design v2.15.1 (สร้างโดย tools/build.py ห้ามแก้ sw.js ด้วยมือ)
+/* Service Worker — Anchor & Support Design v2.15.2 (สร้างโดย tools/build.py ห้ามแก้ sw.js ด้วยมือ)
    - หน้าโปรแกรม (index.html): เน็ตก่อน → ถ้าออฟไลน์ใช้ฉบับที่เก็บไว้ (ได้เวอร์ชันล่าสุดเสมอเมื่อมีเน็ต)
    - v2.13.7 หน้าโปรแกรมขอแบบ no-cache (ตรวจกับเว็บทุกครั้ง ไม่ติดแคช 10 นาทีของ GitHub Pages) · หน้าไม่สำเร็จ (เช่น 404) ไม่เขียนทับฉบับในเครื่อง
    - v2.14.1 ติดตั้งแล้วทำงานทันที (skipWaiting) + ลบแคชเวอร์ชันเก่า + ยึดทุกหน้า (clients.claim) → หน้าที่เปิดอยู่โหลดใหม่เป็นเวอร์ชันล่าสุดเอง ไม่ต้องรอกดปุ่ม
    - ไฟล์อื่นในโดเมนเดียวกัน (manifest/ไอคอน): ใช้ที่เก็บไว้ก่อน แล้วอัปเดตเบื้องหลัง */
-const CACHE='anchor-design-v2.15.1';
+const CACHE='anchor-design-v2.15.2';
 const CORE=['./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{ self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>typeof Request==='function'?new Request(u,{cache:'no-cache'}):u))).catch(()=>{})); });

@@ -1457,3 +1457,7 @@ html body .ae-vside :is(.dimbtn,[data-view]){font-size:13.5px!important;white-sp
 /* v2.15.1 จัดกลุ่มตามชนิดในแผง Anchor: ค่าที่แสดงในผัง → ป้าย Bolt → เครื่องมือแก้ไข (แยกด้วยเส้น) */
 #aSide #dualTools{display:flex;flex-direction:column;gap:8px;}
 #aSide #dualTools>.vs-sub[data-tslot="force"]{order:1;} #aSide #dualTools>.vs-sub[data-tslot="label"]{order:2;} #aSide #dualTools>.vs-sub[data-tslot="edit"]{order:3;border-top:3px solid #f9a8d4;}
+/* v2.15.1 fix: ช่องติกในขั้น ② มี data-dv/data-dt → เคยโดนสไตล์ปุ่มตัวเลือก (กว้าง 100%, padding, วงกลม) ทำให้ช่องติกใหญ่และข้อความตกเป็นแนวตั้ง — คืนเป็นช่องติกปกติ */
+html body :is(#aSide,#spSide).vs-side input:is([data-dv],[data-dt],[type=checkbox]){display:inline-block!important;width:15px!important;height:15px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:2px 0 0!important;flex:none!important;font-size:inherit!important;}
+html body :is(#aSide,#spSide).vs-side input:is([data-dv],[data-dt])::before{content:none!important;display:none!important;}
+html body :is(#aSide,#spSide).vs-side .vs-disp label.vd-ck{display:inline-flex!important;align-items:flex-start;gap:6px;width:auto!important;min-height:0;padding:2px 0!important;overflow-wrap:normal;word-break:normal;}

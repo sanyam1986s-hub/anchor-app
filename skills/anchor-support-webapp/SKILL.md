@@ -435,3 +435,9 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - ทดสอบ: `tests/v2151.test.js` (28 ข้อ: CSS กว้าง/ตัวอักษร, 5 สี, ค่าเริ่มต้นเขียว, สลับสีทั้ง 2 แผง+จำค่า, พับ/กาง+Enter, ลำดับกลุ่ม, data-vsdk, คลิกนอกปิดแผง, dock บน, เวอร์ชัน, คู่มือ 9ฒ.8)
 - คู่มือ: หัวข้อ `9ฒ.8` + `hp-ver data-ver="2.15.1"`
 - **บทเรียน v2.15.1 (บั๊กหลุดขึ้นเว็บ v2.15.0):** `stage3D()` ใน support-ui.js ใช้ตัวแปร `cv` ที่ไม่ได้ประกาศ ในทางโค้ดที่รันเฉพาะเมื่อมี `window.ResizeObserver` → jsdom ไม่มี ResizeObserver จึงไม่เจอ แต่ Chrome จริงขึ้น "⚠ cv is not defined" ทั้งหน้า Support · แก้ `const cv=$('sp3d')` · **ชุดทดสอบใหม่ต้องใส่ตัวจำลอง** `w.ResizeObserver=class{observe(){} unobserve(){} disconnect(){}}` หลัง load (ดู v2151) และทดสอบออนไลน์ในเบราว์เซอร์จริงทุกครั้งก่อนรายงาน
+
+## v2.15.2 — ช่องติกในแผงค่า 2 ขั้น (Anchor) กลับเป็นช่องติกปกติ (16 ธ.ค. 2569)
+- บั๊ก (พบตอนทดสอบออนไลน์ v2.15.1): input checkbox ใน `.vs-disp` มี `data-dv`/`data-dt` → โดนกฎปุ่มตัวเลือก `#aSide [data-dv]{display:flex!important;width:100%}` + `::before` วงกลม + padding/min-height ของปุ่มในแผง → ช่องติกใหญ่ ข้อความตกแนวตั้งทีละตัวอักษร
+- แก้: กฎท้าย support.css `html body :is(#aSide,#spSide).vs-side input:is([data-dv],[data-dt],[type=checkbox]){display:inline-block!important;width:15px!important;...}` + `label.vd-ck{display:inline-flex!important}` · **ห้ามใช้ selector แบบ attribute ล้วน (`[data-dv]`) กับสไตล์ปุ่ม — ให้ระบุ tag `button[data-dv]`**
+- เทสต์: v2151 ข้อ 4b ตรวจ getComputedStyle ของช่องติกทุกช่อง (jsdom คำนวณ cascade ได้ จับบั๊กนี้ได้)
+- Google Drive: ตั้งแต่ 16 ธ.ค. 2569 เก็บไฟล์ HTML + SKILL.md ไว้ในโฟลเดอร์ "01_Anchor Support Design" (ใน "Bobo Engineering Suite") ไม่ใช่ราก Drive
