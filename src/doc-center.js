@@ -139,7 +139,7 @@ function parts(c){
     const ty0=A&&A.type||(((($('anchorType')||{}).selectedOptions||[])[0]||{}).textContent||'').trim(), amap={};
     if(nAnc) P.pl.filter(x=>!x.steel&&!x.gusset).forEach(x=>{ const ad=x.ad, z=ad?ad.size:sz, h=ad?+ad.hef:+hef, ty=ad?(ad.type||ty0):ty0, kk=z+'|'+h+'|'+ty;
       if(!amap[kk]){ amap[kk]={mark:'AB'+(P.anc.length+1),size:z,hef:h,n:0,len:0,type:ty,fromA:!!ad}; P.anc.push(amap[kk]); }
-      const q=amap[kk]; q.n+=x.nb*x.n; q.len=Math.max(q.len,h+x.tp+3*dia(z)); x.am=q.mark; });
+      const q=amap[kk]; q.n+=x.nb*x.n; q.len=Math.max(q.len,ancLen(z,h,x)); x.am=q.mark; });   /* v2.13.4 ความยาว Anchor สูตรเดียวกับแบบขยาย Typical (h_ef + เกราต์ + แผ่น + แหวน + น็อต + 3 เกลียว) */
     const cfg=L.cfg; if(cfg.bolt&&(L.jcs||[]).length){ const nj=(L.jcs||[]).length; P.bolt.push({mark:'B1',d:cfg.bolt.d,grade:cfg.bolt.grade||'',n:(cfg.bolt.n||2)*nj,tp:cfg.bolt.tp,joints:nj,labels:L.jcs.map(j=>j.label)});
       L.jcs.forEach((j,i)=>{ if(j.type==='gusset'){ const g=cfg.bolt.geo&&cfg.bolt.geo.H?cfg.bolt.geo:null; const Bg=g&&g.B||15, Hg=g&&g.H||15; const nbg=cfg.bolt.n||2, sg=3*dia(cfg.bolt.d||'M16'), bts=g&&Array.isArray(g.pts)&&g.pts.length?g.pts.map(q=>({x:+q[0]||0,y:+q[1]||0})):Array.from({length:nbg},(_,k)=>({x:0,y:+((k-(nbg-1)/2)*sg).toFixed(2)})); /* v2.13.0 ตำแหน่ง Bolt บนแผ่นประกับ (เดิมใช้ผัง Anchor → NaN) */ P.pl.push({mark:'GP'+(i+1),B:Bg,N:Hg,tp:cfg.bolt.tp,n:1,nb:nbg,bd:cfg.bolt.d||'M16',bolts:bts,gusset:true,est:!(g),labels:[j.label+(g?'':' (ขนาดประมาณ — ตรวจตามแบบขยายจุดต่อ)')],wt1:Bg*Hg*cfg.bolt.tp*STEEL_RHO,wt:Bg*Hg*cfg.bolt.tp*STEEL_RHO}); } }); }
     /* v2.9.3 Bolt ยึดแผ่นเข้ากับคาน/เสาเหล็ก (จุดยึดเหล็ก) */
@@ -148,7 +148,7 @@ function parts(c){
     P.pl.filter(x=>x.face==='floor'&&!x.steel).forEach(x=>P.grout.push({mark:'G-'+x.mark,area:x.B*x.N*x.n,th:2.5}));
   } else if(A){
     P.pl.push({mark:'PL1',B:A.B,N:A.N,tp:A.tp,n:1,nb:A.nb,face:'wall',labels:['แผ่นยึด (หน้า Anchor)'],wt1:A.B*A.N*A.tp*STEEL_RHO,wt:A.B*A.N*A.tp*STEEL_RHO,bolts:ancBolts()});
-    P.anc.push({mark:'AB1',size:A.size,hef:A.hef,n:A.nb,len:A.hef+A.tp+3*dia(A.size),type:A.type});
+    P.anc.push({mark:'AB1',size:A.size,hef:A.hef,n:A.nb,len:ancLen(A.size,A.hef,{tp:A.tp,face:'wall'}),type:A.type});
   }
   return P;
 }
@@ -641,7 +641,7 @@ function notesHtml(c){ const P=c.parts, L=c.L, cfg=L&&L.cfg, m=cfg&&cfg.mat||{},
 function schedHtml(c){ const P=c.parts, r=[];
   P.mem.forEach(x=>r.push([`<b>${x.mark}</b>`,esc(x.name),esc(x.grp.join(', ')),x.ids.length,fx(x.len/x.ids.length,1),fx(x.wt,1)]));
   P.pl.forEach(x=>r.push([`<b>${x.mark}</b>`,`PL ${fx(x.B*10,0)}×${fx(x.N*10,0)}×${fx(x.tp*10,0)}`,x.gusset?'Gusset':'แผ่นยึด',x.n,'-',fx(x.wt,1)]));
-  P.anc.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.size)} L=${fx(x.len,0)}`,esc(x.type||'Anchor'),x.n,fx(x.len,1),'-']));
+  P.anc.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.size)} L ${fx(x.len*10,0)} mm`,esc(x.type||'Anchor'),x.n,fx(x.len,1),'-']));
   P.bolt.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.d)} ${esc(x.grade)}`,'Bolt + Nut + Washer',x.n,'-','-']));
   P.weld.forEach(x=>r.push([`<b>${x.mark}</b>`,`Fillet ${fx(x.size*10,0)} mm`,'E70XX',1,fx(x.len,0),'-']));
   const tot=P.mem.reduce((s,x)=>s+x.wt,0)+P.pl.reduce((s,x)=>s+x.wt,0);
@@ -652,7 +652,7 @@ function markHtml(c){ const P=c.parts, r=[], A=c.A, gsel=$('steelGrade'), ag=gse
   P.mem.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.name)}${mat?' · '+esc(mat):''}<br><small>${esc(x.grp.join(', '))} · ${x.ids.map((id,i)=>esc(id)+' '+fx(x.lens[i],1)).join(' · ')} cm</small>`,x.ids.length+' ท่อน',fx(x.wt,1)]));
   P.pl.forEach(x=>{ const anc=x.gusset?`Bolt ${x.nb} ตัว`:x.steel?`Bolt ${esc(x.mnt.bd||'')} ${esc(x.mnt.bg||'')} ${x.nb} ตัว/แผ่น`:`Anchor ${x.am?x.am+' ':''}${esc((P.anc.find(q=>q.mark===x.am)||P.anc[0]||{}).size||'')} ${x.nb} ดอก/แผ่น${x.ad?' (แบบรอยต่อจากหน้า Anchor)':''}`;
     r.push([`<b>${x.mark}</b>`,`PL ${fx(x.B*10,0)}×${fx(x.N*10,0)}×${fx(x.tp*10,0)} mm${x.gusset?' (Gusset)':''}<br><small>${anc}${(x.labels||[]).length?' · จุด '+esc(x.labels.join(', ')):''}</small>`,x.n+' แผ่น',fx(x.wt,1)]); });
-  P.anc.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.size)} h<sub>ef</sub> ${fx(x.hef,1)} cm · L ${fx(x.len,0)} cm<br><small>${esc(x.type||'Anchor')}${ag?' · '+esc(ag):''}</small>`,x.n+' ดอก','-']));
+  P.anc.forEach(x=>r.push([`<b>${x.mark}</b>`,`${esc(x.size)} h<sub>ef</sub> ${fx(x.hef,1)} cm · L ${fx(x.len,1)} cm<br><small>${esc(x.type||'Anchor')}${ag?' · '+esc(ag):''}</small>`,x.n+' ดอก','-']));
   P.bolt.forEach(x=>r.push([`<b>${x.mark}</b>`,`Bolt ${esc(x.d)} ${esc(x.grade)} + Nut + Washer<br><small>${esc((x.labels||[]).join(', '))}</small>`,x.n+' ชุด','-']));
   P.weld.forEach(x=>r.push([`<b>${x.mark}</b>`,`Fillet ${fx(x.size*10,0)} mm ${esc(x.elec||'E70XX')}<br><small>${esc(x.where||'')}</small>`,fx(x.len,0)+' cm','-']));
   const tot=P.mem.reduce((s,x)=>s+x.wt,0)+P.pl.reduce((s,x)=>s+x.wt,0);
@@ -699,6 +699,10 @@ function view(title,sc,svg,note,skip){ return `<div class="dw-view"${skip?' data
 /* ===== v2.13.3 แบบขยายมาตรฐาน (Typical details) — ละเอียดขึ้นตามมาตรฐานเขียนแบบ ทุกค่าดึงจากผลออกแบบ (หน่วยรูป cm) ===== */
 const PITCH={6:1,8:1.25,10:1.5,12:1.75,16:2,20:2.5,22:2.5,24:3,27:3,30:3.5};   // ระยะเกลียวหยาบ ISO 261 (mm)
 const pitchOf=dmm=>PITCH[Math.round(dmm)]||+(0.15*dmm).toFixed(2);
+/* v2.13.4 ความยาว Anchor (cm) ใช้ร่วมกัน: ตารางวัสดุ · ตารางเบอร์ · BOQ · แบบขยาย Typical */
+const grOf=pl=>(pl&&pl.face==='floor'&&!pl.steel)?2.5:0;
+function ancProj(d){ const ws=wshT(d), m=+(0.8*d).toFixed(2); return Math.ceil((ws+m+3*pitchOf(d*10)/10)*10-1e-9)/10; }   // ส่วนโผล่เหนือแผ่น = แหวน + น็อต + 3P ปัดขึ้น 1 mm
+function ancLen(z,hef,pl){ return +((+hef||10)+grOf(pl)+((pl&&pl.tp)||1)+ancProj(dia(z))).toFixed(2); }
 const stdHole=dmm=>dmm<=22?dmm+2:dmm<=24?dmm+3:dmm+3;   // AISC 360-22 Table J3.3M รูมาตรฐาน (M12 ใช้ d + 2 mm)
 const r5=v=>Math.ceil(v/5-1e-9)*5;
 function svgBox(g,k,x0,y0,x1,y1){ return {w:x1-x0,h:y1-y0,svg:()=>`<svg class="dc-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" width="${(x1-x0)/k}mm" height="${(y1-y0)/k}mm"><g stroke-width="${LW.thin*k}">${lwSvg(g,k)}</g></svg>`}; }
@@ -708,8 +712,8 @@ function leadTxt(px,py,tx,ty,t,k){ const tw=String(t).replace(/<[^>]+>/g,'').rep
 function brkV(x,y0,y1,k){ const m=(y0+y1)/2, a=1.2*k; return `<path d="M${x},${y0} L${x},${m-a} L${x+a},${m-a/2} L${x-a},${m+a/2} L${x},${m+a} L${x},${y1}" class="dc-hl" fill="none"/>`; }   // เส้นตัดตอน (break line)
 /* ① Anchor ทั่วไป: รูปตัดตามแนวแกน Anchor (คอนกรีตอยู่ล่าง) */
 function ancTypSvg(c,a,pl,scale){
-  const k=scale/10, d=dia(a.size), dmm=d*10, hef=+a.hef||10, adh=/adhesive|กาว|chemical|epoxy/i.test(a.type||''), d0=d+(dmm<=16?0.2:0.4), df=d+0.2, tp=(pl&&pl.tp)||1, gr=(pl&&pl.face==='floor'&&!pl.steel)?2.5:0;
-  const ws=wshT(d), m=+(0.8*d).toFixed(2), P=pitchOf(dmm), proj=Math.ceil((ws+m+3*P/10)*10-1e-9)/10, pr=+(proj-ws-m).toFixed(3), w=Math.max(6*d,6), wc=w+1.5, dep=hef+Math.max(3,0.35*hef);
+  const k=scale/10, d=dia(a.size), dmm=d*10, hef=+a.hef||10, adh=/adhesive|กาว|chemical|epoxy/i.test(a.type||''), d0=d+(dmm<=16?0.2:0.4), df=d+0.2, tp=(pl&&pl.tp)||1, gr=grOf(pl);
+  const ws=wshT(d), m=+(0.8*d).toFixed(2), P=pitchOf(dmm), proj=ancProj(d), pr=+(proj-ws-m).toFixed(3), w=Math.max(6*d,6), wc=w+1.5, dep=hef+Math.max(3,0.35*hef);
   const yS=0, yP=-gr, yPt=yP-tp, yW=yPt-ws, yN=yW-m, yT=yN-pr, Ltot=hef+gr+tp+ws+m+pr;
   let g=hatch(-wc,yS,wc,dep,k)+`<rect x="${-d0/2}" y="${yS}" width="${d0}" height="${hef}" class="${adh?'dc-adh':'dc-hole'}"/><rect x="${-d0/2}" y="${yS}" width="${d0}" height="${hef}" class="dc-hid" fill="none"/>`;
   if(gr) g+=`<rect x="${-w}" y="${yP}" width="${2*w}" height="${gr}" class="dc-grout"/>`;
@@ -771,7 +775,7 @@ function boltTypSvg(c,b,scale){
 function typViews(c,aw,ah){ const P=c.parts, out=[], D=S.dwg, fix=D.scale.s4t&&D.scale.s4t!=='auto'?+D.scale.s4t:0, nA=new Set((P.anc||[]).map(a=>a.size+'|'+a.hef)).size;
   /* จัดหน้า: Anchor เต็มความกว้างแถวบน (ข้อความชี้ยาว) · รอยเชื่อม + Bolt คนละครึ่งแถวล่าง → รูปใหญ่พอดูรายละเอียดได้ */
   const rows=nA+((P.weld[0]||P.bolt[0])?1:0)||1, rh=ah/rows-20, fit=(f,w)=>fix||autoScale(f,w,rh), seen=new Set();
-  (P.anc||[]).forEach(a=>{ const key=a.size+'|'+a.hef; if(seen.has(key)) return; seen.add(key); const pl=P.pl.find(x=>x.am===a.mark&&!x.gusset)||P.pl.find(x=>!x.gusset&&!x.steel)||P.pl[0];
+  (P.anc||[]).forEach(a=>{ const key=a.size+'|'+a.hef; if(seen.has(key)) return; seen.add(key); const pl=P.pl.filter(x=>x.am===a.mark&&!x.gusset).sort((u,v)=>ancLen(a.size,a.hef,v)-ancLen(a.size,a.hef,u))[0]||P.pl.find(x=>!x.gusset&&!x.steel)||P.pl[0];   // v2.13.4 ใช้แผ่นที่ให้ L ยาวสุด = ค่าในตารางวัสดุ
     const f=s=>ancTypSvg(c,a,pl,s), sc=fit(f,aw-8); out.push(`<div class="dw-span">${view(`รายละเอียด Anchor ทั่วไป ${esc(a.mark||'')} — ${esc(a.size)} h<sub>ef</sub> ${fx(a.hef*10,0)} mm`,'1 : '+sc,f(sc).svg(),'ความยาวและส่วนโผล่คำนวณจาก h<sub>ef</sub> + แผ่น + แหวน + น็อต + 3 เกลียว')}</div>`); });
   const half=(P.weld[0]&&P.bolt[0])?aw/2-8:aw-8;
   if(P.weld[0]){ const f=s=>weldTypSvg(c,P.weld[0],s), sc=fit(f,half), v=f(sc); out.push(view(`รายละเอียดรอยเชื่อม Fillet ทั่วไป ${esc(P.weld[0].mark||'')}`,'1 : '+sc,v.svg(),v.ok?'ขนาดขาเชื่อมผ่านเกณฑ์ AISC 360-22 J2.2b':'<span class="dc-ng">⚠ ขนาดขาเชื่อมไม่ผ่านเกณฑ์ AISC J2.2b — ปรับขนาดในหน้า Support</span>')); }

@@ -61,7 +61,7 @@ const txtH=s=>{ const L=s.split(/\r?\n/).map(x=>x.trim()), out=[]; let inT=false
  DC.close();
  for(const t of ['T3','T11','T12','T14']){ d.querySelector(`.sp-tpl[data-tpl="${t}"]`).click(); await sleep(450); DC.open(); DC.setMode('dwg'); await sleep(350);
    const h=$('dcView').innerHTML; ok(!/NaN|undefined|Infinity/.test(h.replace(/data-[a-z-]+="[^"]*"/g,''))&&/Typical/.test(h),t+': ชุดแบบมีแผ่น Typical และไม่มี NaN'); DC.close(); await sleep(80); }
- ok(/2\.13\.3/.test(d.title),'ชื่อหน้าเป็น v2.13.3 ('+d.title+')');
+ ok(/2\.1[3-9]\.\d/.test(d.title),'ชื่อหน้าเป็น v2.13.x ขึ้นไป ('+d.title+')');
  ok(!errors.filter(e=>!/favicon|sw\.js|serviceWorker/i.test(e)).length,'ไม่มี error ในหน้า: '+errors.slice(0,3).join(' | '));
  console.log(fails?`\n${fails} FAIL`:'\nALL PASS'); process.exit(fails?1:0);
 })();
