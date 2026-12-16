@@ -1106,3 +1106,8 @@ svg.ps-hold .ae-hit .ae-sel{stroke-width:2.6}
 .dw-csum .dw-av svg{max-height:70mm;}
 .dc-avc{margin:4px 0;}.dc-avc .dw-av svg{max-height:80mm;}
 table.dw-ct{font-size:7.5pt;width:100%;}table.dw-ct td{padding:1px 3px;}
+/* v2.13.6 งานใหม่: ชื่องานต้องใส่ · ปุ่ม 🆕 สร้างงานใหม่ในแถบงานเด่นชัด */
+.sw-star{color:#c0392b;font-size:.85em;margin-left:4px}
+.sw-req input{border:2px solid #c69214!important;background:#fffaf0}
+input.sw-bad{border:2px solid #c0392b!important;background:#fff1f0!important;box-shadow:0 0 0 3px rgba(192,57,43,.2)}
+.oj-bar [data-oj="go|new"]{order:-1;font-size:15px;font-weight:800;padding:9px 18px;background:linear-gradient(180deg,#f5b82e,#c69214)!important;color:#1b1300!important;border:2px solid #8a5a00!important;box-shadow:0 3px 0 #8a5a00}

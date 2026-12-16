@@ -303,7 +303,7 @@ function swRender(){ const p=swEl(), F=$('swForm'), u=U(), SE=window.SupportEngi
   p.querySelectorAll('[data-sws]').forEach(x=>x.classList.toggle('on',+x.dataset.sws===sw.step));
   $('swTitle').textContent=`🧭 ตั้งค่างาน Support — ${tpl} ${tplName(tpl)}`;
   if(sw.step===1){
-    F.innerHTML=`<div class="ae-grp sw-g"><h4>📄 ข้อมูลงาน</h4><div class="ae-fs"><label class="ae-f"><span>ชื่องาน</span><input type="text" id="swName" placeholder="เช่น ฟาร์มบางปลาม้า — Support ท่อดับเพลิง จุด 1" value="${esc(cur.name)}"></label>
+    F.innerHTML=`<div class="ae-grp sw-g"><h4>📄 ข้อมูลงาน</h4><div class="ae-fs"><label class="ae-f${sw.req?' sw-req':''}"><span>ชื่องาน${sw.req?' <b class="sw-star">* ต้องใส่</b>':''}</span><input type="text" id="swName" placeholder="เช่น ฟาร์มบางปลาม้า — Support ท่อดับเพลิง จุด 1" value="${esc(cur.name)}"${sw.req?' required':''}></label>
         <label class="ae-f"><span>ชนิด Support (รูปแบบมาตรฐาน)</span><select id="swTpl">${Object.keys(TPL()).map(t=>`<option value="${esc(t)}"${t===tpl?' selected':''}>${esc(t)} — ${esc(tplName(t))}</option>`).join('')}</select></label></div></div>`
       +grp('📏 ระยะ · ฐานรองรับ (cm) — ตามรูปด้านขวา',[...document.querySelectorAll('#spParams input,#spParams select')].map(i=>mirrorEl(i,null,R)).join('')+(vis($('spRootWrap'))?mirror('sp_root','จุดยึดแขนที่ผนัง/เสา (จุด A)',R):'')+mirror('sp_sw','รวมน้ำหนักตัวเหล็กเอง (Self-weight) ใน D',R)+mirror('sp_dlim','เกณฑ์การโก่งตัวยอมให้ L/',R))
       +grp('🧱 คอนกรีตที่ยึด (ACI 318-25)',`<div class="sw-mount"><span id="swMount"></span><button type="button" class="small-btn" data-sw="mount">🔗 เปลี่ยนชนิดโครงสร้างที่ยึด…</button></div>`+mirror('sp_fcp',"ชั้นคุณภาพคอนกรีต (ตาราง)",R)+mirror('sp_fc',"f'c คอนกรีต (ksc ทรงกระบอก)",R)+mirror('sp_ha','ความหนาผนัง/พื้น h_a (cm)',R)+mirror('sp_cedge','ระยะขอบคอนกรีตรอบแผ่น (cm)',R)+mirror('sp_a2a1','A2/A1 (1–4)',R))
@@ -351,7 +351,11 @@ function finishWiz(){ const n=$('swName'); if(n) cur.name=n.value.trim();
   const b=document.querySelector('#supportApp .sp-mode[data-mode="check"]'); if(b) b.click();
   const rec=saveModel(false,cur.name); closeWiz(); msg=`✔ ตั้งค่างาน “${esc(rec.name)}” ครบแล้ว — อยู่ในโหมด ✍️ ป้อนค่าเองและตรวจสอบ`; paintBar(); paintJob(); assign();
   const c=card(); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); return rec; }
-function swAct(a){ if(a==='close') return closeWiz(); if(a==='mount'){ const UI=U(); if(UI&&UI.mountOpen) UI.mountOpen(0); return; } if(a==='next'){ sw.step=2; return swRender(); } if(a==='back'){ sw.step=1; return swRender(); } if(a==='done') return finishWiz(); }
+/* v2.13.6 งานใหม่จากหน้า 🖼️ เลือกรูปแบบ (ขั้น 3/3): ชื่องานว่าง → ต้องใส่ก่อนไปต่อ */
+function newJob(tpl){ cur={id:null,name:''}; const r=openWiz(tpl||null,1); sw.req=true; swRender(); paintJob(); const n=$('swName'); if(n) try{ n.focus(); }catch(e){} return r; }
+function needName(){ if(!sw.req) return false; const n=$('swName'), v=n?n.value.trim():cur.name.trim(); if(v){ if(n) n.classList.remove('sw-bad'); return false; }
+  if(sw.step!==1){ sw.step=1; swRender(); } const m=$('swName'); if(m){ m.classList.add('sw-bad'); try{ m.focus(); }catch(e){} } $('swMsg').textContent='⚠️ กรุณาใส่ชื่องานก่อน แล้วจึงไปขั้นถัดไป'; return true; }
+function swAct(a){ if(a==='close') return closeWiz(); if((a==='next'||a==='done')&&needName()) return; if(a==='mount'){ const UI=U(); if(UI&&UI.mountOpen) UI.mountOpen(0); return; } if(a==='next'){ sw.step=2; return swRender(); } if(a==='back'){ sw.step=1; return swRender(); } if(a==='done') return finishWiz(); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-sw]'); if(!b) return; e.preventDefault(); swAct(b.dataset.sw); });
 document.addEventListener('sp-ldt-paint',()=>{ const p=$('swPop'); if(p&&p.classList.contains('open')&&sw.step===2) swRender(); });
 document.addEventListener('dblclick',e=>{ const ob=e.target.closest&&e.target.closest('#ojBar'); if(ob&&!e.target.closest('button')){ e.preventDefault(); openWiz(null,1); return; } const t=e.target.closest&&e.target.closest('.sp-tpl'); if(!t) return; e.preventDefault(); openWiz(t.dataset.tpl); });
@@ -364,6 +368,6 @@ function init(){ hookCompute();
   if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>50) clearInterval(t); },100); }
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
-window.SupportModel={openWiz,closeWiz,finishWiz,get wiz(){ return sw; },openJob,closeJob,createJob,jobBar,paintJob,get job(){ return sj; },openPop,closePop,popGo,openLib,closeLib,saveModel,loadModel,dupModel,delModel,exportAll,importText,saveJoint,applyJoint,delJoint,assign,
+window.SupportModel={newJob,openWiz,closeWiz,finishWiz,get wiz(){ return sw; },openJob,closeJob,createJob,jobBar,paintJob,get job(){ return sj; },openPop,closePop,popGo,openLib,closeLib,saveModel,loadModel,dupModel,delModel,exportAll,importText,saveJoint,applyJoint,delJoint,assign,
   list:()=>LS.get(KM),joints:()=>LS.get(KJ),get cur(){ return cur; },get step(){ return popStep; }};
 })();

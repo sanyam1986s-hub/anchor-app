@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Anchor &amp; Support Design v2.13.4 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
+<title>Anchor &amp; Support Design v2.13.6 — ACI 318-25 บทที่ 17 + AISC 360-22</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4d3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1361,6 +1361,11 @@ svg.ps-hold .ae-hit .ae-sel{stroke-width:2.6}
 .dw-csum .dw-av svg{max-height:70mm;}
 .dc-avc{margin:4px 0;}.dc-avc .dw-av svg{max-height:80mm;}
 table.dw-ct{font-size:7.5pt;width:100%;}table.dw-ct td{padding:1px 3px;}
+/* v2.13.6 งานใหม่: ชื่องานต้องใส่ · ปุ่ม 🆕 สร้างงานใหม่ในแถบงานเด่นชัด */
+.sw-star{color:#c0392b;font-size:.85em;margin-left:4px}
+.sw-req input{border:2px solid #c69214!important;background:#fffaf0}
+input.sw-bad{border:2px solid #c0392b!important;background:#fff1f0!important;box-shadow:0 0 0 3px rgba(192,57,43,.2)}
+.oj-bar [data-oj="go|new"]{order:-1;font-size:15px;font-weight:800;padding:9px 18px;background:linear-gradient(180deg,#f5b82e,#c69214)!important;color:#1b1300!important;border:2px solid #8a5a00!important;box-shadow:0 3px 0 #8a5a00}
 
 /* ===== v2.2: ธีม Sci-tech สีเขียวอ่อน + ปุ่มนูนทอง + แถบคำสั่ง/สถานะ ===== */
 body.theme-sci{
@@ -1771,7 +1776,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
     </div>
     <div>
       <span class="tag">ACI 318-25 — CHAPTER 17</span>
-      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.13.4</span></h1>
+      <h1>โปรแกรมออกแบบ Anchor to Concrete (เวอร์ชันเว็บ) <span class="ver-badge">v2.13.6</span></h1>
       <p>ฉบับสมบูรณ์ — ครบทุกโหมดการวิบัติ | ผังตำแหน่งแบบพิกัด (X,Y) เพิ่ม/ลบได้ | คำนวณและอัปเดตผลแบบเรียลไทม์</p>
       <p style="margin-top:5px;font-size:12.5px;color:#e8c866;font-weight:700;position:relative;">จัดทำโดย นายสัญญา มูลอาสา · ID 0879248694</p>
     </div>
@@ -2013,7 +2018,7 @@ button:not(:disabled):not(.kpi):active{transform:translateY(0) scale(1.03)!impor
 
 </div><!-- /anchorApp -->
 <div id="supportApp" style="display:none"></div>
-<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.13.4 (16 ธ.ค. 2569)</footer>
+<footer>โปรแกรมนี้จัดทำเพื่อการศึกษาและอ้างอิงประกอบการออกแบบเบื้องต้นเท่านั้น — วิศวกรผู้ออกแบบต้องตรวจสอบผลลัพธ์และอ้างอิง ACI 318-25 ฉบับสมบูรณ์เสมอ | หน่วย: กิโลกรัม-เซนติเมตร (kg-cm) | เวอร์ชัน v2.13.6 (16 ธ.ค. 2569)</footer>
 
 <script>
 /* ============================================================
@@ -4695,18 +4700,20 @@ J3.10 (คำนวณมือ): {{EX:j_j310}}<br>
 <h2>9ฉ. เครื่องมือใหม่ v2.10.0 — Support ท่อดับเพลิง (NFPA 13) และท่อสตีม (MSS SP-58) แบบ 7–9 · อุปกรณ์รับท่อ · หน้าเลือกแบบ Support</h2>
 <p>แบบที่เพิ่ม: <b>แบบ 7 Trapeze hanger</b> (แขวนใต้พื้น/ท้องคาน) · <b>แบบ 8 Sway brace</b> (เหล็กแขวน + ค้ำยันเฉียงต้านแผ่นดินไหว) · <b>แบบ 9 Pipe rack รูป ∏</b> (เสา 2 ต้น + คาน บนพื้น สำหรับท่อสตีม/ท่อร้อน) และ <b>อุปกรณ์รับท่อ 9 ชนิด</b> ที่เลือกใช้ได้กับทุกแบบ (T1–T9): ไม่มี · Clevis hanger · U-bolt · Pipe shoe วางเลื่อน · PTFE slide · Roller · Guide · Line stop · Variable spring hanger</p>
 
-<h3>9ฉ.1 หน้าเลือกแบบ Support (เปิดโปรแกรมแล้วแสดงทันที)</h3>
-<div class="hp-step"><span class="hp-n">1</span>เปิดโปรแกรม → หน้า <b>🖼️ เลือกรูปแบบ Support</b> ขึ้นอัตโนมัติ · <b>ขั้นที่ 1/2</b> คลิกการ์ดกลุ่มงาน: 🏗️ งานทั่วไป (แบบ 1–5) · 🧯 งานท่อดับเพลิง NFPA 13 (แบบ 6–8) · ♨️ งานท่อสตีม/ท่อร้อน MSS SP-58 (แบบ 9)</div>
-<div class="hp-step"><span class="hp-n">2</span><b>ขั้นที่ 2/2</b> การ์ดแบบย่อยของกลุ่ม พร้อมรูปและการใช้งาน → <b>คลิก</b> = เลือก (กรอบเข้ม) แล้วกด <b>เข้าออกแบบ ➜</b> หรือ <b>ดับเบิลคลิกการ์ด</b> = เข้าหน้าออกแบบ Support แบบนั้นทันที</div>
-<div class="hp-step"><span class="hp-n">3</span>ปุ่ม <b>← กลับไปเลือกกลุ่ม</b> · <b>⚓ ไปหน้า Anchor</b> · <b>✕</b> (หรือ Esc) ปิด · ติ๊ก <b>ไม่ต้องแสดงหน้านี้อัตโนมัติ</b> ถ้าไม่ต้องการให้ขึ้นทุกครั้ง</div>
-<div class="hp-step"><span class="hp-n">4</span>เปิดซ้ำได้ตลอดจากปุ่ม <b>🖼️ เลือกแบบ Support</b> ในแถบแท็บด้านบน (ถัดจากแท็บ Support)</div>
+<h3>9ฉ.1 สร้างงานใหม่ — popup 3 ขั้น (เปิดโปรแกรมแล้วแสดงทันที)</h3>
+<p>ตั้งแต่ v2.13.6 ปุ่ม <kbd>🆕 สร้างงานใหม่</kbd> สีทองอยู่<b>หน้าสุดของแถบด้านบน</b> (แถบติดหัวจอ เลื่อนหน้าแล้วยังเห็น) · บนมือถือเป็นปุ่มลอย <b>🆕 งานใหม่</b> มุมขวาบน · ปุ่ม 🆕 ในแถบงาน 📄 ก็เป็นสีทองเด่นชัดเช่นกัน</p>
+<div class="hp-step"><span class="hp-n">1</span>เปิดโปรแกรม (หรือกด <kbd>🆕 สร้างงานใหม่</kbd>) → popup <b>🆕 สร้างงานใหม่ — เลือกรูปแบบ Support</b> · <b>ขั้นที่ 1/3</b> คลิกการ์ดกลุ่มงาน: 🏗️ งานทั่วไป (แบบ 1–5) · 🧯 งานท่อดับเพลิง NFPA 13 (แบบ 6, 7, 8, 10, 11, 12) · ♨️ งานท่อสตีม/ท่อร้อน MSS SP-58 (แบบ 9, 13, 14) — การ์ดกลุ่มแสดงเฉพาะไอคอน ชื่อกลุ่ม และรายการเลขแบบ (ไม่มีรูปย่อย ตั้งแต่ v2.13.5)</div>
+<div class="hp-step"><span class="hp-n">2</span><b>ขั้นที่ 2/3</b> การ์ดแบบย่อยของกลุ่ม พร้อมรูปและการใช้งาน → <b>คลิก</b> = เลือก (กรอบเข้ม) แล้วกด <b>ถัดไป: ชื่องาน + ค่า ➜</b> หรือ <b>ดับเบิลคลิกการ์ด</b></div>
+<div class="hp-step"><span class="hp-n">3</span><b>ขั้นที่ 3/3</b> popup <b>🧭 ตั้งค่างาน Support</b> เปิดให้อัตโนมัติ: ช่อง <b>ชื่องาน * ต้องใส่</b> (กรอบสีทอง เคอร์เซอร์รออยู่) · ระยะ · คอนกรีต · เหล็ก (หน้า ①) → <kbd>ถัดไป ▶</kbd> หน้าตัด · แผ่นเหล็ก/Anchor · แรง (หน้า ②) → <kbd>✔ เสร็จ</kbd> = บันทึกงานด้วยชื่อนี้และเข้าโหมด ✍️ ป้อนค่าและตรวจสอบ · ถ้ายังไม่ใส่ชื่อแล้วกด ถัดไป/เสร็จ โปรแกรมไม่ไปต่อ ช่องชื่อเป็นกรอบแดง และขึ้น “⚠️ กรุณาใส่ชื่องานก่อน”</div>
+<div class="hp-step"><span class="hp-n">4</span>ปุ่ม <b>← กลับไปเลือกกลุ่ม</b> · <b>⚓ ไปหน้า Anchor</b> · <b>✕</b> (หรือ Esc) ปิด · ติ๊ก <b>ไม่ต้องแสดงหน้านี้อัตโนมัติ</b> ถ้าไม่ต้องการให้ขึ้นทุกครั้ง · เปิดซ้ำได้จาก <b>🆕 สร้างงานใหม่</b> หรือ <b>🖼️ เลือกแบบ Support</b> ในแถบด้านบน · ⚙️ ตั้งค่างาน 2 ขั้น ของงานที่เปิดอยู่ไม่บังคับชื่อ (แก้ค่างานเดิม)</div>
+<p><b>ตัวอย่างจริง (ทดสอบในโปรแกรม v2.13.6):</b> กด 🆕 สร้างงานใหม่ → 🧯 งานท่อดับเพลิง → แบบ 11 Clevis hanger → ถัดไป → กด ถัดไป ทันทีโดยยังไม่ใส่ชื่อ: โปรแกรมเตือนให้ใส่ชื่อ อยู่หน้า ① เหมือนเดิม → พิมพ์ชื่อ “ทดสอบ v2.13.6 Clevis จุด 3” → ถัดไป ▶ → ✔ เสร็จ → แถบงานแสดง 📄 งาน: ทดสอบ v2.13.6 Clevis จุด 3 · รูปแบบ T11 และงานอยู่ใน 📂 เปิดงานเดิม</p>
 <figure class="hp-fig"><svg viewBox="0 0 520 170" width="100%" style="max-width:620px" xmlns="http://www.w3.org/2000/svg" font-size="11">
-<rect x="4" y="4" width="512" height="162" rx="10" fill="#fff" stroke="#0B2545"/><text x="16" y="24" font-size="14" font-weight="bold" fill="#0B2545">🖼️ เลือกรูปแบบ Support</text>
-<text x="16" y="42" fill="#5a6472">ขั้นที่ 2/2 — 🧯 งานท่อดับเพลิง: คลิกเลือก หรือ ดับเบิลคลิกเข้าออกแบบทันที</text>
+<rect x="4" y="4" width="512" height="162" rx="10" fill="#fff" stroke="#0B2545"/><text x="16" y="24" font-size="14" font-weight="bold" fill="#0B2545">🆕 สร้างงานใหม่ — เลือกรูปแบบ Support</text>
+<text x="16" y="42" fill="#5a6472">ขั้นที่ 2/3 — 🧯 งานท่อดับเพลิง: คลิกเลือก แล้วกด ถัดไป (ขั้นที่ 3/3 ชื่องาน + ค่า)</text>
 <rect x="16" y="52" width="150" height="100" rx="8" fill="#f8fafc" stroke="#d6dde6" stroke-width="2"/><text x="24" y="142">แบบ 6 เสาสั้นข้างคาน</text>
 <rect x="184" y="52" width="150" height="100" rx="8" fill="#eef4fb" stroke="#0B2545" stroke-width="2"/><g transform="translate(200,58) scale(1.1)"><line x1="4" y1="6" x2="96" y2="6" stroke="#5a6472" stroke-width="3"/><line x1="6" y1="6" x2="11" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="13" y1="6" x2="18" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="20" y1="6" x2="25" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="27" y1="6" x2="32" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="34" y1="6" x2="39" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="41" y1="6" x2="46" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="48" y1="6" x2="53" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="55" y1="6" x2="60" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="62" y1="6" x2="67" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="69" y1="6" x2="74" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="76" y1="6" x2="81" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="83" y1="6" x2="88" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="90" y1="6" x2="95" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="16" y1="6" x2="16" y2="48" stroke="#5a6472" stroke-width="2"/><line x1="84" y1="6" x2="84" y2="48" stroke="#5a6472" stroke-width="2"/><line x1="10" y1="48" x2="90" y2="48" stroke="#0B2545" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="40" r="6" fill="#fff" stroke="#c0392b" stroke-width="2"/><circle cx="62" cy="40" r="6" fill="#fff" stroke="#c0392b" stroke-width="2"/></g><text x="192" y="142">แบบ 7 Trapeze ✔ เลือก</text>
 <rect x="352" y="52" width="150" height="100" rx="8" fill="#f8fafc" stroke="#d6dde6" stroke-width="2"/><g transform="translate(368,58) scale(1.1)"><line x1="4" y1="6" x2="96" y2="6" stroke="#5a6472" stroke-width="3"/><line x1="6" y1="6" x2="11" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="13" y1="6" x2="18" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="20" y1="6" x2="25" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="27" y1="6" x2="32" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="34" y1="6" x2="39" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="41" y1="6" x2="46" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="48" y1="6" x2="53" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="55" y1="6" x2="60" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="62" y1="6" x2="67" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="69" y1="6" x2="74" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="76" y1="6" x2="81" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="83" y1="6" x2="88" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="90" y1="6" x2="95" y2="0" stroke="#9aa4b2" stroke-width="1.2"/><line x1="30" y1="6" x2="30" y2="44" stroke="#5a6472" stroke-width="2"/><line x1="76" y1="6" x2="32" y2="44" stroke="#C69214" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="52" r="7" fill="#fff" stroke="#c0392b" stroke-width="2"/></g><text x="360" y="142">แบบ 8 Sway brace 🖱️×2</text>
-</svg><figcaption>รูปที่ 44 — หน้าเลือกแบบ Support: ขั้นที่ 2 กลุ่มท่อดับเพลิง (คลิก = เลือก · ดับเบิลคลิก = เข้าหน้าออกแบบ)</figcaption></figure>
+</svg><figcaption>รูปที่ 44 — popup สร้างงานใหม่: ขั้นที่ 2/3 กลุ่มท่อดับเพลิง (คลิก = เลือก · ถัดไป/ดับเบิลคลิก = ขั้นที่ 3/3 ตั้งชื่องานและค่า)</figcaption></figure>
 
 <h3>9ฉ.2 แบบ 7 — Trapeze hanger (แขวนใต้พื้น/ท้องคาน คสล.) · NFPA 13 §17.1.4 / §17.4</h3>
 <div class="hp-step"><span class="hp-n">1</span>เลือกแบบ 7 → ป้อนขนาด: <b>S</b> ระยะห่างเหล็กแขวน · <b>H</b> ระยะท้องพื้นถึงคาน Trapeze · <b>a1, a2</b> ตำแหน่งท่อจากเหล็กแขวนซ้าย (จุด P, P2)</div>
@@ -5092,6 +5099,8 @@ Guide จุด P2: F<sub>g</sub> = 100.8 kg · M = 100.8 × 10 = 1,008 kg-cm ·
 
 <section class="hp-sec" id="hp-changelog" data-title="ประวัติเวอร์ชัน">
 <h2>13. ประวัติเวอร์ชัน (อัปเดตทุกครั้งที่ออกเวอร์ชันใหม่)</h2>
+<div class="hp-ver" data-ver="2.13.6"><b>v2.13.6 — 16 ธ.ค. 2569</b><ul><li>ปุ่ม 🆕 สร้างงานใหม่ สีทอง เด่นชัด อยู่หน้าสุดของแถบด้านบน (ติดหัวจอ) · มือถือเป็นปุ่มลอย 🆕 งานใหม่ มุมขวาบน · ปุ่ม 🆕 ในแถบงานเป็นสีทองเช่นกัน</li><li>เปิดโปรแกรม/สร้างงานใหม่เป็น popup 3 ขั้น: ① เลือกกลุ่ม ② เลือกแบบ ③ popup ตั้งค่างาน (ชื่องาน + ระยะ วัสดุ หน้าตัด แผ่นเหล็ก/Anchor แรง) ก่อนเข้าหน้าหลัก · ชื่องานต้องใส่ ถ้าว่างโปรแกรมเตือนและไม่ไปต่อ</li><li>รวมการแก้ของ v2.13.5 (การ์ดกลุ่มไม่มีรูปย่อย)</li></ul></div>
+<div class="hp-ver" data-ver="2.13.5"><b>v2.13.5 — 16 ธ.ค. 2569</b><ul><li>หน้า 🖼️ เลือกรูปแบบ Support ขั้นที่ 1/2 (การ์ดกลุ่มงาน): เอารูปย่อยแต่ละแบบใต้การ์ดออก แสดงเฉพาะไอคอน · ชื่อกลุ่ม · รายการเลขแบบ (ตามที่ผู้ใช้ขอ) · ขั้นที่ 2/2 ยังแสดงรูปแต่ละแบบเหมือนเดิม</li><li>คู่มือหัวข้อการเลือกแบบ Support อัปเดตรายการแบบในแต่ละกลุ่มให้ครบ (ดับเพลิง 6, 7, 8, 10, 11, 12 · สตีม 9, 13, 14)</li></ul></div>
 <div class="hp-ver" data-ver="2.13.4"><b>v2.13.4 — 16 ธ.ค. 2569</b><ul><li>แก้จากทดสอบเว็บจริงแบบ 10/11/12/14: ความยาว Anchor ในตารางวัสดุ · ตารางเบอร์ชิ้นส่วน · BOQ ไม่ตรงกับแบบขยาย Typical (เดิมใช้ h<sub>ef</sub> + t + 3d ไม่รวมเกราต์ เช่น แบบ 12 ตาราง 13.5 cm แต่ Typical 142 mm) → ใช้สูตรเดียวกันทุกที่: h<sub>ef</sub> + เกราต์ + แผ่น + แหวน + น็อต + 3 เกลียว</li><li>ตารางวัสดุแสดงความยาว Anchor เป็น mm (เช่น “M12 L 142 mm”) · แบบขยาย Typical ใช้แผ่นที่ให้ Anchor ยาวที่สุดของเบอร์นั้น (ตรงกับตาราง)</li><li>คู่มือหัวข้อ 9ญ.7 เพิ่มตัวอย่างแบบ 12 (มีเกราต์)</li></ul></div>
 <div class="hp-ver" data-ver="2.13.3"><b>v2.13.3 — 16 ธ.ค. 2569</b><ul><li>แผง “📏 มาตรฐานเขียนแบบ” ในชุดแบบก่อสร้าง: เลือกกลุ่มเส้น ISO 128-20 · ความสูงตัวอักษร ISO 3098 · ปลายเส้นบอกระยะ ISO 129-1 (ขีดเฉียง/ลูกศร/จุด) · ระยะเว้น/เลยของเส้นช่วย · หน่วย cm/mm — ค่าอัตโนมัติตามขนาดกระดาษ</li><li>เพิ่มกระดาษ A1 / A0 สำหรับชุดแบบ (กรอบและ Title block ขยายตาม)</li><li>เส้นบอกระยะแบบใหม่ตาม ISO 129-1: เส้นช่วยเว้นจากชิ้นงาน 1 mm และเลยเส้นบอกระยะ 2 mm · ตัวเลขอยู่เหนือเส้นอ่านจากล่าง/ขวา</li><li>แผ่นใหม่ “แบบขยายมาตรฐาน (Typical)”: Anchor (รูเจาะ กาว ความยาวรวม ส่วนโผล่ ≥ 3 เกลียว) · รอยเชื่อม Fillet พร้อมตรวจขนาดต่ำสุด/สูงสุด AISC 360-22 J2.2b · Bolt (grip ความยาว รูมาตรฐาน)</li><li>แก้: ตัวอักษรใน DXF โหมดตามกระดาษเล็กกว่า 2.5 mm (เดิม 1.6–1.9 mm) → ตอนนี้ตามความสูงที่ตั้ง</li><li>คู่มือหัวข้อ 9ญ.7</li></ul></div>
 <div class="hp-ver" data-ver="2.13.2"><b>v2.13.2 — 15 ธ.ค. 2569</b><ul><li>ช่องเลือกสเกลรายแผ่น: ติ๊ก ISO แล้วเหลือเฉพาะสเกล ISO 5455 (ไม่มี 1:2.5 / 1:15 แล้ว) · ไม่ติ๊กได้ครบ 15 ค่า · ค่าที่เคยเลือกนอก ISO ยังแสดงไว้ไม่หายเงียบ ๆ</li><li>ชุดทดสอบ Anchor ปรับอัตโนมัติ (v253auto): เกณฑ์เวลาเป็นตัวกันค้นไม่จบ 120 s + เช็กเวลาเฉลี่ย</li><li>คู่มือหัวข้อ 9ญ.6</li></ul></div>
@@ -9318,6 +9327,11 @@ function css(){ if($('spGalCss')) return; const s=document.createElement('style'
 #spGallery .sg-card b{display:block;margin:6px 0 2px;font-size:14px}
 #spGallery .sg-card small{color:#5a6472;font-size:12px;line-height:1.35;display:block}
 #spGallery .sg-g{font-size:40px;line-height:1}
+.app-new{order:-1;border:2px solid #8a5a00;background:linear-gradient(180deg,#f5b82e,#c69214);color:#1b1300;padding:9px 20px;border-radius:12px;font:800 15px/1.1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #8a5a00,0 6px 14px rgba(198,146,20,.35);margin-right:6px;white-space:nowrap}
+.app-new:hover{filter:brightness(1.06)}.app-new:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a00}
+.app-new-fab{display:none}
+@media (max-width:760px){.app-new-fab{display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:1600;width:64px;height:64px;border-radius:18px;border:2px solid #8a5a00;background:linear-gradient(180deg,#f5b82e,#c69214);color:#1b1300;font:800 22px/1 inherit;font-family:inherit;box-shadow:0 4px 0 #8a5a00,0 8px 18px rgba(0,0,0,.3);cursor:pointer}.app-new-fab span{font-size:11px;margin-top:2px}}
+body.print-help .app-new-fab,body.print-help .app-new{display:none!important}
 #spGallery .sg-mini{display:flex;gap:4px;margin-top:8px}#spGallery .sg-mini svg{width:33%;max-height:56px}
 #spGallery .sg-ft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #spGallery .sg-ft label{font-size:13px;color:#5a6472;flex:1}
@@ -9329,16 +9343,16 @@ const SE=()=>window.SupportEngine||{}, T=()=>SE().TEMPLATES||{}, G=()=>SE().TPL_
 const ic=k=>window.SupportUI&&SupportUI.icon?SupportUI.icon(k):'';
 const keysOf=g=>Object.keys(T()).filter(k=>(T()[k].grp||'gen')===g);
 function render(){ const box=$('spGallery'); if(!box) return; const b=box.querySelector('.sg-body'), st=box.querySelector('.sg-step'), back=$('sgBack'), go=$('sgGo');
-  if(!grp){ st.textContent='ขั้นที่ 1/2 — เลือกกลุ่มงาน (คลิกการ์ดกลุ่ม)';
-    b.innerHTML=`<div class="sg-grid">${G().map(g=>{ const ks=keysOf(g.k); return `<button type="button" class="sg-card" data-grp="${g.k}"><span class="sg-g">${g.ic}</span><b>${g.n}</b><small>${ks.length} แบบ: ${ks.map(k=>k.replace('T','แบบ ')).join(' · ')}</small><div class="sg-mini">${ks.slice(0,3).map(ic).join('')}</div></button>`; }).join('')}</div>`;
+  if(!grp){ st.textContent='ขั้นที่ 1/3 — เลือกกลุ่มงาน (คลิกการ์ดกลุ่ม) · ขั้นที่ 3/3 ตั้งชื่องานและค่าต่าง ๆ';
+    b.innerHTML=`<div class="sg-grid">${G().map(g=>{ const ks=keysOf(g.k); return `<button type="button" class="sg-card" data-grp="${g.k}"><span class="sg-g">${g.ic}</span><b>${g.n}</b><small>${ks.length} แบบ: ${ks.map(k=>k.replace('T','แบบ ')).join(' · ')}</small></button>`; }).join('')}</div>`;
     back.style.display='none'; go.disabled=true; return; }
-  const g=G().find(x=>x.k===grp)||{n:''}; st.textContent=`ขั้นที่ 2/2 — ${g.ic||''} ${g.n}: คลิกเลือกแบบ แล้วกด "เข้าออกแบบ" หรือ ดับเบิลคลิกการ์ดเพื่อเข้าหน้าออกแบบ Support ทันที`;
+  const g=G().find(x=>x.k===grp)||{n:''}; st.textContent=`ขั้นที่ 2/3 — ${g.ic||''} ${g.n}: คลิกเลือกแบบ แล้วกด "ถัดไป" หรือ ดับเบิลคลิกการ์ด → ขั้นที่ 3/3 ตั้งชื่องานและค่าต่าง ๆ`;
   b.innerHTML=`<div class="sg-grid">${keysOf(grp).map(k=>`<button type="button" class="sg-card${sel===k?' on':''}" data-tpl="${k}">${ic(k)}<b>${T()[k].name}</b><small>${USE[k]||''}</small></button>`).join('')}</div>`;
   back.style.display=''; go.disabled=!sel; }
 function open(){ css(); let box=$('spGallery'); grp=null; sel=null;
   if(!box){ box=document.createElement('div'); box.id='spGallery'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','เลือกรูปแบบ Support');
-    box.innerHTML=`<div class="sg-box"><div class="sg-hd"><h2>🖼️ เลือกรูปแบบ Support</h2><button type="button" class="sg-b" id="sgAnchor">⚓ ไปหน้า Anchor</button><button type="button" class="sg-b" id="sgClose" title="ปิด">✕</button></div><p class="sg-step"></p><div class="sg-body"></div>
-      <div class="sg-ft"><label><input type="checkbox" id="sgSkip"> ไม่ต้องแสดงหน้านี้อัตโนมัติเมื่อเปิดโปรแกรม (เปิดได้จากปุ่ม 🖼️ เลือกแบบ)</label><button type="button" class="sg-b" id="sgBack">← กลับไปเลือกกลุ่ม</button><button type="button" class="sg-b pri" id="sgGo">เข้าออกแบบ ➜</button></div></div>`;
+    box.innerHTML=`<div class="sg-box"><div class="sg-hd"><h2>🆕 สร้างงานใหม่ — เลือกรูปแบบ Support</h2><button type="button" class="sg-b" id="sgAnchor">⚓ ไปหน้า Anchor</button><button type="button" class="sg-b" id="sgClose" title="ปิด">✕</button></div><p class="sg-step"></p><div class="sg-body"></div>
+      <div class="sg-ft"><label><input type="checkbox" id="sgSkip"> ไม่ต้องแสดงหน้านี้อัตโนมัติเมื่อเปิดโปรแกรม (เปิดได้จากปุ่ม 🖼️ เลือกแบบ)</label><button type="button" class="sg-b" id="sgBack">← กลับไปเลือกกลุ่ม</button><button type="button" class="sg-b pri" id="sgGo">ถัดไป: ชื่องาน + ค่า ➜</button></div></div>`;
     document.body.appendChild(box);
     box.addEventListener('click',e=>{ if(e.target===box){ close(); return; }
       const gc=e.target.closest('[data-grp]'); if(gc){ grp=gc.dataset.grp; sel=null; render(); return; }
@@ -9354,9 +9368,14 @@ function open(){ css(); let box=$('spGallery'); grp=null; sel=null;
   box.style.display='flex'; render(); }
 function close(){ const b=$('spGallery'); if(b) b.style.display='none'; }
 function pick(k){ close(); if(window.showAppTab) showAppTab('support'); if(window.SupportUI&&SupportUI.setTpl) SupportUI.setTpl(k);
-  const a=$('supportApp'); if(a&&a.scrollIntoView) try{ a.scrollIntoView({block:'start'}); }catch(_){ } }
+  const a=$('supportApp'); if(a&&a.scrollIntoView) try{ a.scrollIntoView({block:'start'}); }catch(_){ }
+  /* v2.13.6 ขั้นที่ 3/3: popup ตั้งค่างาน — ต้องใส่ชื่องาน + ค่าต่าง ๆ ก่อนเข้าหน้าหลัก */
+  if(window.SupportModel&&SupportModel.newJob) try{ SupportModel.newJob(k); }catch(e){ console.error(e); } }
 function tabBtn(){ if($('sgTabBtn')) return; const t=document.querySelector('.app-tab[data-tab="support"]'); if(!t) return;
-  const b=document.createElement('button'); b.type='button'; b.id='sgTabBtn'; b.className='app-tab'; b.textContent='🖼️ เลือกแบบ Support'; b.onclick=open; t.parentNode.appendChild(b); }
+  const b=document.createElement('button'); b.type='button'; b.id='sgTabBtn'; b.className='app-tab'; b.textContent='🖼️ เลือกแบบ Support'; b.onclick=open; t.parentNode.appendChild(b);
+  /* v2.13.6 ปุ่ม 🆕 สร้างงานใหม่ เด่นชัด อยู่หน้าสุดของแถบบน (sticky) + ปุ่มลอยบนมือถือ */
+  const n=document.createElement('button'); n.type='button'; n.id='spNewTop'; n.className='app-new'; n.innerHTML='🆕 สร้างงานใหม่'; n.title='สร้างงานใหม่: เลือกรูปแบบ Support → ตั้งชื่องานและค่าต่าง ๆ'; n.onclick=open; t.parentNode.insertBefore(n,t.parentNode.firstChild);
+  if(!$('spNewFab')){ const f=document.createElement('button'); f.type='button'; f.id='spNewFab'; f.className='app-new-fab'; f.innerHTML='🆕<span>งานใหม่</span>'; f.setAttribute('aria-label','สร้างงานใหม่'); f.onclick=open; document.body.appendChild(f); } }
 function auto(){ tabBtn();
   const test=window.__SP_DEMO_LOADS||/jsdom/i.test(navigator.userAgent||''); let skip=false; try{ skip=localStorage.getItem(SKIP)==='1'; }catch(_){ }
   const q=/[?&]gallery=1/.test(location.search||'');
@@ -13041,7 +13060,7 @@ function swRender(){ const p=swEl(), F=$('swForm'), u=U(), SE=window.SupportEngi
   p.querySelectorAll('[data-sws]').forEach(x=>x.classList.toggle('on',+x.dataset.sws===sw.step));
   $('swTitle').textContent=`🧭 ตั้งค่างาน Support — ${tpl} ${tplName(tpl)}`;
   if(sw.step===1){
-    F.innerHTML=`<div class="ae-grp sw-g"><h4>📄 ข้อมูลงาน</h4><div class="ae-fs"><label class="ae-f"><span>ชื่องาน</span><input type="text" id="swName" placeholder="เช่น ฟาร์มบางปลาม้า — Support ท่อดับเพลิง จุด 1" value="${esc(cur.name)}"></label>
+    F.innerHTML=`<div class="ae-grp sw-g"><h4>📄 ข้อมูลงาน</h4><div class="ae-fs"><label class="ae-f${sw.req?' sw-req':''}"><span>ชื่องาน${sw.req?' <b class="sw-star">* ต้องใส่</b>':''}</span><input type="text" id="swName" placeholder="เช่น ฟาร์มบางปลาม้า — Support ท่อดับเพลิง จุด 1" value="${esc(cur.name)}"${sw.req?' required':''}></label>
         <label class="ae-f"><span>ชนิด Support (รูปแบบมาตรฐาน)</span><select id="swTpl">${Object.keys(TPL()).map(t=>`<option value="${esc(t)}"${t===tpl?' selected':''}>${esc(t)} — ${esc(tplName(t))}</option>`).join('')}</select></label></div></div>`
       +grp('📏 ระยะ · ฐานรองรับ (cm) — ตามรูปด้านขวา',[...document.querySelectorAll('#spParams input,#spParams select')].map(i=>mirrorEl(i,null,R)).join('')+(vis($('spRootWrap'))?mirror('sp_root','จุดยึดแขนที่ผนัง/เสา (จุด A)',R):'')+mirror('sp_sw','รวมน้ำหนักตัวเหล็กเอง (Self-weight) ใน D',R)+mirror('sp_dlim','เกณฑ์การโก่งตัวยอมให้ L/',R))
       +grp('🧱 คอนกรีตที่ยึด (ACI 318-25)',`<div class="sw-mount"><span id="swMount"></span><button type="button" class="small-btn" data-sw="mount">🔗 เปลี่ยนชนิดโครงสร้างที่ยึด…</button></div>`+mirror('sp_fcp',"ชั้นคุณภาพคอนกรีต (ตาราง)",R)+mirror('sp_fc',"f'c คอนกรีต (ksc ทรงกระบอก)",R)+mirror('sp_ha','ความหนาผนัง/พื้น h_a (cm)',R)+mirror('sp_cedge','ระยะขอบคอนกรีตรอบแผ่น (cm)',R)+mirror('sp_a2a1','A2/A1 (1–4)',R))
@@ -13089,7 +13108,11 @@ function finishWiz(){ const n=$('swName'); if(n) cur.name=n.value.trim();
   const b=document.querySelector('#supportApp .sp-mode[data-mode="check"]'); if(b) b.click();
   const rec=saveModel(false,cur.name); closeWiz(); msg=`✔ ตั้งค่างาน “${esc(rec.name)}” ครบแล้ว — อยู่ในโหมด ✍️ ป้อนค่าเองและตรวจสอบ`; paintBar(); paintJob(); assign();
   const c=card(); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); return rec; }
-function swAct(a){ if(a==='close') return closeWiz(); if(a==='mount'){ const UI=U(); if(UI&&UI.mountOpen) UI.mountOpen(0); return; } if(a==='next'){ sw.step=2; return swRender(); } if(a==='back'){ sw.step=1; return swRender(); } if(a==='done') return finishWiz(); }
+/* v2.13.6 งานใหม่จากหน้า 🖼️ เลือกรูปแบบ (ขั้น 3/3): ชื่องานว่าง → ต้องใส่ก่อนไปต่อ */
+function newJob(tpl){ cur={id:null,name:''}; const r=openWiz(tpl||null,1); sw.req=true; swRender(); paintJob(); const n=$('swName'); if(n) try{ n.focus(); }catch(e){} return r; }
+function needName(){ if(!sw.req) return false; const n=$('swName'), v=n?n.value.trim():cur.name.trim(); if(v){ if(n) n.classList.remove('sw-bad'); return false; }
+  if(sw.step!==1){ sw.step=1; swRender(); } const m=$('swName'); if(m){ m.classList.add('sw-bad'); try{ m.focus(); }catch(e){} } $('swMsg').textContent='⚠️ กรุณาใส่ชื่องานก่อน แล้วจึงไปขั้นถัดไป'; return true; }
+function swAct(a){ if(a==='close') return closeWiz(); if((a==='next'||a==='done')&&needName()) return; if(a==='mount'){ const UI=U(); if(UI&&UI.mountOpen) UI.mountOpen(0); return; } if(a==='next'){ sw.step=2; return swRender(); } if(a==='back'){ sw.step=1; return swRender(); } if(a==='done') return finishWiz(); }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-sw]'); if(!b) return; e.preventDefault(); swAct(b.dataset.sw); });
 document.addEventListener('sp-ldt-paint',()=>{ const p=$('swPop'); if(p&&p.classList.contains('open')&&sw.step===2) swRender(); });
 document.addEventListener('dblclick',e=>{ const ob=e.target.closest&&e.target.closest('#ojBar'); if(ob&&!e.target.closest('button')){ e.preventDefault(); openWiz(null,1); return; } const t=e.target.closest&&e.target.closest('.sp-tpl'); if(!t) return; e.preventDefault(); openWiz(t.dataset.tpl); });
@@ -13102,7 +13125,7 @@ function init(){ hookCompute();
   if(!go()){ let n=0; const t=setInterval(()=>{ if(go()||++n>50) clearInterval(t); },100); }
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0)); else setTimeout(init,0);
-window.SupportModel={openWiz,closeWiz,finishWiz,get wiz(){ return sw; },openJob,closeJob,createJob,jobBar,paintJob,get job(){ return sj; },openPop,closePop,popGo,openLib,closeLib,saveModel,loadModel,dupModel,delModel,exportAll,importText,saveJoint,applyJoint,delJoint,assign,
+window.SupportModel={newJob,openWiz,closeWiz,finishWiz,get wiz(){ return sw; },openJob,closeJob,createJob,jobBar,paintJob,get job(){ return sj; },openPop,closePop,popGo,openLib,closeLib,saveModel,loadModel,dupModel,delModel,exportAll,importText,saveJoint,applyJoint,delJoint,assign,
   list:()=>LS.get(KM),joints:()=>LS.get(KJ),get cur(){ return cur; },get step(){ return popStep; }};
 })();
 

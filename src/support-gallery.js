@@ -35,6 +35,11 @@ function css(){ if($('spGalCss')) return; const s=document.createElement('style'
 #spGallery .sg-card b{display:block;margin:6px 0 2px;font-size:14px}
 #spGallery .sg-card small{color:#5a6472;font-size:12px;line-height:1.35;display:block}
 #spGallery .sg-g{font-size:40px;line-height:1}
+.app-new{order:-1;border:2px solid #8a5a00;background:linear-gradient(180deg,#f5b82e,#c69214);color:#1b1300;padding:9px 20px;border-radius:12px;font:800 15px/1.1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #8a5a00,0 6px 14px rgba(198,146,20,.35);margin-right:6px;white-space:nowrap}
+.app-new:hover{filter:brightness(1.06)}.app-new:active{transform:translateY(2px);box-shadow:0 1px 0 #8a5a00}
+.app-new-fab{display:none}
+@media (max-width:760px){.app-new-fab{display:flex;flex-direction:column;align-items:center;justify-content:center;position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:1600;width:64px;height:64px;border-radius:18px;border:2px solid #8a5a00;background:linear-gradient(180deg,#f5b82e,#c69214);color:#1b1300;font:800 22px/1 inherit;font-family:inherit;box-shadow:0 4px 0 #8a5a00,0 8px 18px rgba(0,0,0,.3);cursor:pointer}.app-new-fab span{font-size:11px;margin-top:2px}}
+body.print-help .app-new-fab,body.print-help .app-new{display:none!important}
 #spGallery .sg-mini{display:flex;gap:4px;margin-top:8px}#spGallery .sg-mini svg{width:33%;max-height:56px}
 #spGallery .sg-ft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #spGallery .sg-ft label{font-size:13px;color:#5a6472;flex:1}
@@ -46,16 +51,16 @@ const SE=()=>window.SupportEngine||{}, T=()=>SE().TEMPLATES||{}, G=()=>SE().TPL_
 const ic=k=>window.SupportUI&&SupportUI.icon?SupportUI.icon(k):'';
 const keysOf=g=>Object.keys(T()).filter(k=>(T()[k].grp||'gen')===g);
 function render(){ const box=$('spGallery'); if(!box) return; const b=box.querySelector('.sg-body'), st=box.querySelector('.sg-step'), back=$('sgBack'), go=$('sgGo');
-  if(!grp){ st.textContent='ขั้นที่ 1/2 — เลือกกลุ่มงาน (คลิกการ์ดกลุ่ม)';
-    b.innerHTML=`<div class="sg-grid">${G().map(g=>{ const ks=keysOf(g.k); return `<button type="button" class="sg-card" data-grp="${g.k}"><span class="sg-g">${g.ic}</span><b>${g.n}</b><small>${ks.length} แบบ: ${ks.map(k=>k.replace('T','แบบ ')).join(' · ')}</small><div class="sg-mini">${ks.slice(0,3).map(ic).join('')}</div></button>`; }).join('')}</div>`;
+  if(!grp){ st.textContent='ขั้นที่ 1/3 — เลือกกลุ่มงาน (คลิกการ์ดกลุ่ม) · ขั้นที่ 3/3 ตั้งชื่องานและค่าต่าง ๆ';
+    b.innerHTML=`<div class="sg-grid">${G().map(g=>{ const ks=keysOf(g.k); return `<button type="button" class="sg-card" data-grp="${g.k}"><span class="sg-g">${g.ic}</span><b>${g.n}</b><small>${ks.length} แบบ: ${ks.map(k=>k.replace('T','แบบ ')).join(' · ')}</small></button>`; }).join('')}</div>`;
     back.style.display='none'; go.disabled=true; return; }
-  const g=G().find(x=>x.k===grp)||{n:''}; st.textContent=`ขั้นที่ 2/2 — ${g.ic||''} ${g.n}: คลิกเลือกแบบ แล้วกด "เข้าออกแบบ" หรือ ดับเบิลคลิกการ์ดเพื่อเข้าหน้าออกแบบ Support ทันที`;
+  const g=G().find(x=>x.k===grp)||{n:''}; st.textContent=`ขั้นที่ 2/3 — ${g.ic||''} ${g.n}: คลิกเลือกแบบ แล้วกด "ถัดไป" หรือ ดับเบิลคลิกการ์ด → ขั้นที่ 3/3 ตั้งชื่องานและค่าต่าง ๆ`;
   b.innerHTML=`<div class="sg-grid">${keysOf(grp).map(k=>`<button type="button" class="sg-card${sel===k?' on':''}" data-tpl="${k}">${ic(k)}<b>${T()[k].name}</b><small>${USE[k]||''}</small></button>`).join('')}</div>`;
   back.style.display=''; go.disabled=!sel; }
 function open(){ css(); let box=$('spGallery'); grp=null; sel=null;
   if(!box){ box=document.createElement('div'); box.id='spGallery'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','เลือกรูปแบบ Support');
-    box.innerHTML=`<div class="sg-box"><div class="sg-hd"><h2>🖼️ เลือกรูปแบบ Support</h2><button type="button" class="sg-b" id="sgAnchor">⚓ ไปหน้า Anchor</button><button type="button" class="sg-b" id="sgClose" title="ปิด">✕</button></div><p class="sg-step"></p><div class="sg-body"></div>
-      <div class="sg-ft"><label><input type="checkbox" id="sgSkip"> ไม่ต้องแสดงหน้านี้อัตโนมัติเมื่อเปิดโปรแกรม (เปิดได้จากปุ่ม 🖼️ เลือกแบบ)</label><button type="button" class="sg-b" id="sgBack">← กลับไปเลือกกลุ่ม</button><button type="button" class="sg-b pri" id="sgGo">เข้าออกแบบ ➜</button></div></div>`;
+    box.innerHTML=`<div class="sg-box"><div class="sg-hd"><h2>🆕 สร้างงานใหม่ — เลือกรูปแบบ Support</h2><button type="button" class="sg-b" id="sgAnchor">⚓ ไปหน้า Anchor</button><button type="button" class="sg-b" id="sgClose" title="ปิด">✕</button></div><p class="sg-step"></p><div class="sg-body"></div>
+      <div class="sg-ft"><label><input type="checkbox" id="sgSkip"> ไม่ต้องแสดงหน้านี้อัตโนมัติเมื่อเปิดโปรแกรม (เปิดได้จากปุ่ม 🖼️ เลือกแบบ)</label><button type="button" class="sg-b" id="sgBack">← กลับไปเลือกกลุ่ม</button><button type="button" class="sg-b pri" id="sgGo">ถัดไป: ชื่องาน + ค่า ➜</button></div></div>`;
     document.body.appendChild(box);
     box.addEventListener('click',e=>{ if(e.target===box){ close(); return; }
       const gc=e.target.closest('[data-grp]'); if(gc){ grp=gc.dataset.grp; sel=null; render(); return; }
@@ -71,9 +76,14 @@ function open(){ css(); let box=$('spGallery'); grp=null; sel=null;
   box.style.display='flex'; render(); }
 function close(){ const b=$('spGallery'); if(b) b.style.display='none'; }
 function pick(k){ close(); if(window.showAppTab) showAppTab('support'); if(window.SupportUI&&SupportUI.setTpl) SupportUI.setTpl(k);
-  const a=$('supportApp'); if(a&&a.scrollIntoView) try{ a.scrollIntoView({block:'start'}); }catch(_){ } }
+  const a=$('supportApp'); if(a&&a.scrollIntoView) try{ a.scrollIntoView({block:'start'}); }catch(_){ }
+  /* v2.13.6 ขั้นที่ 3/3: popup ตั้งค่างาน — ต้องใส่ชื่องาน + ค่าต่าง ๆ ก่อนเข้าหน้าหลัก */
+  if(window.SupportModel&&SupportModel.newJob) try{ SupportModel.newJob(k); }catch(e){ console.error(e); } }
 function tabBtn(){ if($('sgTabBtn')) return; const t=document.querySelector('.app-tab[data-tab="support"]'); if(!t) return;
-  const b=document.createElement('button'); b.type='button'; b.id='sgTabBtn'; b.className='app-tab'; b.textContent='🖼️ เลือกแบบ Support'; b.onclick=open; t.parentNode.appendChild(b); }
+  const b=document.createElement('button'); b.type='button'; b.id='sgTabBtn'; b.className='app-tab'; b.textContent='🖼️ เลือกแบบ Support'; b.onclick=open; t.parentNode.appendChild(b);
+  /* v2.13.6 ปุ่ม 🆕 สร้างงานใหม่ เด่นชัด อยู่หน้าสุดของแถบบน (sticky) + ปุ่มลอยบนมือถือ */
+  const n=document.createElement('button'); n.type='button'; n.id='spNewTop'; n.className='app-new'; n.innerHTML='🆕 สร้างงานใหม่'; n.title='สร้างงานใหม่: เลือกรูปแบบ Support → ตั้งชื่องานและค่าต่าง ๆ'; n.onclick=open; t.parentNode.insertBefore(n,t.parentNode.firstChild);
+  if(!$('spNewFab')){ const f=document.createElement('button'); f.type='button'; f.id='spNewFab'; f.className='app-new-fab'; f.innerHTML='🆕<span>งานใหม่</span>'; f.setAttribute('aria-label','สร้างงานใหม่'); f.onclick=open; document.body.appendChild(f); } }
 function auto(){ tabBtn();
   const test=window.__SP_DEMO_LOADS||/jsdom/i.test(navigator.userAgent||''); let skip=false; try{ skip=localStorage.getItem(SKIP)==='1'; }catch(_){ }
   const q=/[?&]gallery=1/.test(location.search||'');
