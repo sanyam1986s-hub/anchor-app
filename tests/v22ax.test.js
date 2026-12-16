@@ -55,7 +55,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  ok(Math.abs(s2[0]-sec.d)<0.5&&Math.abs(s2[1]-sec.bf)<0.5,'minor: rotated 90° (span Y '+s2[0].toFixed(1)+', Z '+s2[1].toFixed(1)+')');
  ok(V.labels().some(l=>/แกนรอง/.test(l.t)),'3D label → แกนรอง');
  d.querySelector('.sp-3dv[data-v="top"]').click(); await sleep(50); ok(true,'view buttons work');
- d.querySelector('.sp-dg[data-dg="M"]').click(); await sleep(50); ok($('sp3dWrap').hidden&&$('spSvg').style.display==='','back to 2D M diagram');
+ d.querySelector('.sp-dg[data-dg="M"]').click(); await sleep(50); ok(!$('sp3dWrap').hidden&&UI._st.diag==='3D'&&UI._st.d3.dg==='M','v2.14.1: กด M ขณะอยู่ 3D → ยังอยู่ 3D แสดง M (ใช้ผลที่เลือกร่วมกัน)');
+ d.querySelector('.sp-dg[data-dg="3D"]').click(); await sleep(50); ok($('sp3dWrap').hidden&&$('spSvg').style.display===''&&UI._st.diag==='M','กด 🧊 3D อีกครั้ง → back to 2D M diagram (ผลเดิม M)');
  // T4 floor template 3D
  d.querySelector('.sp-tpl[data-tpl="T4"]').click(); await sleep(400);
  d.querySelector('.sp-dg[data-dg="3D"]').click(); await sleep(100);

@@ -11,11 +11,14 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const dg=k=>{ d.querySelector(`.viewbar [data-dg="${k}"], #sp3dPanel [data-dg="${k}"]`).click(); };
  /* ---------- ① 3D เต็มแท็บ ทุกแบบ ---------- */
  for(const t of Object.keys(SE.TEMPLATES)){
-   tpl(t); await sleep(250); dg('3D'); await sleep(120);
-   const wr=$('sp3dWrap'), pn=$('sp3dPanel');
-   ok(!wr.hidden&&wr.classList.contains('sp-3dfull')&&!!pn&&!!pn.querySelector('#sp_combo')&&!!pn.querySelector('[data-dg="M"]')&&!!pn.querySelector('.sp-3dbar'),t+': 🧊 3D → เต็มแท็บ แผงซ้ายมีปุ่มไดอะแกรม + ชุดแรง + มุมมอง');
-   dg('G'); await sleep(100);
-   ok(wr.hidden&&!wr.classList.contains('sp-3dfull')&&!!$('sp_combo').closest('.card')&&!$('sp_combo').closest('#sp3dPanel'),t+': กลับ 2D → แถบคำสั่งกลับไปด้านบน');
+   tpl(t); await sleep(250); dg('G'); await sleep(60); const vp=$('spVp'), cb0=$('sp_combo').parentNode; dg('3D'); await sleep(120);
+   const wr=$('sp3dWrap'), b3=$('sp3dBar');
+   ok(!wr.hidden&&!b3.hidden&&vp.contains(wr)&&vp.contains(b3)&&vp.dataset.dim==='3d'&&$('sp_combo').parentNode===cb0&&!!vp.querySelector('[data-dg="M"]')&&!!b3.querySelector('.sp-3dv')&&$('spSvg').style.display==='none',t+': 🧊 3D → ภาพ 3D ในกรอบจอภาพเดียวกับ 2D · แถบผล + ชุดแรงไม่ย้ายที่ · แถบมุมมอง 3D อยู่ในกรอบ (v2.14.1)');
+   ok(w.SupportUI._st.d3.dg==='G'&&d.querySelector('.sp-dg[data-dg="G"]').classList.contains('active')&&d.querySelector('.sp-dg[data-dg="3D"]').classList.contains('active'),t+': ผลที่เลือกใน 2D (G) ตามไปใน 3D');
+   ok(parseFloat($('sp3d').style.height)>=380,t+': จอ 3D สูงเท่ารูป 2D (≥380 px) ไม่กระโดด');
+   dg('V'); await sleep(80); ok(!wr.hidden&&w.SupportUI._st.d3.dg==='V',t+': กด V ใน 3D → อยู่ 3D แสดง V');
+   dg('3D'); await sleep(100);
+   ok(wr.hidden&&b3.hidden&&vp.dataset.dim==='2d'&&$('spSvg').style.display===''&&w.SupportUI._st.diag==='V'&&$('sp_combo').parentNode===cb0,t+': กด 🧊 3D อีกครั้ง → กลับ 2D แสดง V เดิม · แถบคำสั่งอยู่ที่เดิม');
  }
  /* ---------- ② สูตรในช่องตัวเลข ---------- */
  const E=CI.evalExpr; ok(E('2*45+10')===100&&E('300/2')===150&&Math.abs(E('1.2^2')-1.44)<1e-9&&E('(2+3)*4')===20&&E('7.5×2')===15&&E('9÷3')===3&&E('-2^2')===-4,'evalExpr: 2*45+10=100 · 300/2=150 · 1.2^2=1.44 · (2+3)*4=20 · × ÷');

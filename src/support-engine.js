@@ -378,13 +378,57 @@ const TEMPLATES = {
       groups:{arm:'คาน Trapeze (รับท่อ)',rod:'เหล็กแขวน + สปริง (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
       defSec:{arm:'C-125x65x6x8',rod:'RB-16'}, loadKeys:[['P','P1 (ท่อ 1, จุด P)'],['P2','P2 (ท่อ 2, จุด Q)']],
       plateDef:{sp_pB:15,sp_pN:20,sp_ptp:1.2,sp_pn:1,sp_ha:15,sp_cedge:20}, steam:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* ===== v2.14.0 กลุ่ม 💧 งานท่อน้ำประปา — รูปแบบที่ใช้ในงานประปาอาคารในไทย (ข้อกำหนดงานระบบประปา หมวดการแขวนโยงท่อ §20 · MSS SP-58)
+     ทุกแบบใช้เรขาคณิต/โมเดลของแบบเดิม (base) · น้ำหนัก = ท่อเหล็กเต็มน้ำ × ระยะแขวน (ไม่ใช้ชุด NFPA 13) · water:true */
+  T15:{grp:'water',name:'แบบ 15 — ท่อประปาริมผนัง: แขนยื่นเหล็กราง C + แคลมป์/ยูโบลท์ (MSS Type 24/26)', mount:'wall', base:'T2',
+      params:[['L','ระยะผิวผนัง → ศูนย์ท่อ (L)',20]], groups:{arm:'แขน (Bracket arm)'}, rootOpt:false, rootDefault:'fix',
+      defSec:{arm:'C-75x40x5x7'}, plateDef:{sp_pB:12,sp_pN:15,sp_ptp:0.6,sp_pn:1,sp_ha:15,sp_cedge:15}, pipe:true, water:true, dev:'ubolt', mountDef:[{type:'rcWall'}]},
+  T16:{grp:'water',name:'แบบ 16 — ท่อประปาแขวนเดี่ยว: Clevis/Swing hanger + เหล็กเกลียวจากใต้พื้น (MSS Type 1 · §20.4)', mount:'ceil', base:'T11',
+      params:[['H','ความยาวเหล็กแขวน ใต้พื้น → ศูนย์ท่อ (H)',40]], groups:{rod:'เหล็กแขวน (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{rod:'RB-12'}, loadKeys:[['P','P (ท่อ, จุด P)']], plateDef:{sp_pB:12,sp_pN:12,sp_ptp:0.6,sp_pn:1,sp_ha:12,sp_cedge:20}, pipe:true, water:true, dev:'hanger', mountDef:[{type:'rcWall'}]},
+  T17:{grp:'water',name:'แบบ 17 — สาแหรก (Trapeze) + ชะเนาะ: ท่อประปาหลายเส้นขนาน แขวนใต้พื้น (§20)', mount:'ceil', base:'T7',
+      params:[['S','ระยะห่างเหล็กแขวน ซ้าย–ขวา (S)',60],['H','ความยาวเหล็กแขวน ใต้พื้น → คาน (H)',50],['a1','เหล็กแขวนซ้าย → ท่อ 1 (a1)',18],['a2','เหล็กแขวนซ้าย → ท่อ 2 (a2)',42]],
+      groups:{arm:'คานสาแหรก (รับท่อ)',rod:'เหล็กแขวน + ชะเนาะ (Hanger rod)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{arm:'C-75x40x5x7',rod:'RB-12'}, loadKeys:[['P','P1 (ท่อ 1, จุด P)'],['P2','P2 (ท่อ 2, จุด Q)']],
+      plateDef:{sp_pB:12,sp_pN:15,sp_ptp:0.6,sp_pn:1,sp_ha:12,sp_cedge:20}, pipe:true, water:true, dev:'ubolt', mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  T18:{grp:'water',name:'แบบ 18 — Riser clamp ท่อประปายืน: Clamp วางบนพื้นทุกชั้น (§20.1 · MSS Type 8/42)', mount:'floor', base:'T12',
+      params:[['S','ระยะห่างจุดวาง Clamp ซ้าย–ขวา (S)',30]], groups:{arm:'เหล็ก Riser clamp (คิด 1 ข้าง)'}, rootOpt:false, rootDefault:'pin',
+      defSec:{arm:'C-75x40x5x7'}, loadKeys:[['P','P (ท่อยืน ต่อ Clamp 1 ข้าง = ½ น้ำหนัก, จุด P)']],
+      plateDef:{sp_pB:12,sp_pN:12,sp_ptp:0.6,sp_pn:1,sp_ha:12,sp_cedge:15}, pipe:true, water:true, mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  T19:{grp:'water',name:'แบบ 19 — Pipe stand ท่อประปา/ท่อปั๊มบนพื้น/ดาดฟ้า: เสาท่อเหลี่ยม + แขนรูป Γ (MSS Type 38)', mount:'floor', base:'T4',
+      params:[['H','ความสูงเสา พื้น → ใต้ท่อ (H)',60],['L','ความยาวแขนยื่น → ศูนย์ท่อ (L)',25]], groups:{post:'เสา (Post)',arm:'แขน (Arm)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'□-75x75x3.2',arm:'□-50x50x3.2'}, plateDef:{sp_pB:15,sp_pN:15,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:15}, pipe:true, water:true, dev:'ubolt', mountDef:[{type:'rcWall'}]},
+  T20:{grp:'water',name:'แบบ 20 — ท่อเมนประปาขนาดใหญ่ริมผนัง: แขนยื่น + ค้ำยันเฉียง (MSS Type 33)', mount:'wall', base:'T3',
+      params:[['L1','ระยะผนัง → จุดต่อค้ำยัน (L1)',35],['L2','ระยะจุดต่อค้ำยัน → ศูนย์ท่อ (L2)',10],['H','ระยะดิ่งจุดยึดค้ำยันใต้แขน (H)',35]],
+      groups:{arm:'แขน (Bracket arm)',brace:'ค้ำยัน (Knee brace)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{arm:'C-100x50x5x7.5',brace:'L-50x50x5'}, plateDef:{sp_pB:15,sp_pN:20,sp_ptp:0.9,sp_pn:1,sp_ha:15,sp_cedge:20}, pipe:true, water:true, dev:'ubolt', mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  /* ===== v2.14.0 กลุ่ม 🏭 Pipe Rack — โครงรับท่อในโรงงาน/อาคาร (Process Industry Practices PIP STC01015 · ASCE 7 · AISC 360-22)
+     ท่อวางบนคานพร้อม Shoe/Guide/Stop (MSS SP-58 Type 35/36/37) · แรงเสียดทาน μ = 0.3 (เหล็ก–เหล็ก) / 0.1 (PTFE) · rack:true */
+  T21:{grp:'rack',name:'แบบ 21 — Pipe rack เสาเดี่ยวแขนยื่นข้างเดียว (Cantilever / Γ rack)', mount:'floor', base:'T4',
+      params:[['H','ความสูงเสา = ระดับคานรับท่อ (H)',250],['L','ความยาวแขนยื่น (L)',90]], groups:{post:'เสา (Post)',arm:'แขนรับท่อ (Arm)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'H-150x150x7x10',arm:'H-150x75x5x7'}, plateDef:{sp_pB:30,sp_pN:30,sp_ptp:1.6,sp_pn:2,sp_ha:40,sp_cedge:25}, rack:true, dev:'rack', mountDef:[{type:'rcWall'}]},
+  T22:{grp:'rack',name:'แบบ 22 — Pipe rack เสาเดี่ยวรูป T (แขนสองข้าง · T-post rack)', mount:'floor', base:'T5',
+      params:[['H','ความสูงเสา = ระดับคานรับท่อ (H)',250],['L1','แขนซ้าย (L1)',75],['L2','แขนขวา (L2)',75]], groups:{post:'เสา (Post)',arm:'แขนรับท่อ (Arm)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'H-150x150x7x10',arm:'H-150x75x5x7'}, plateDef:{sp_pB:30,sp_pN:30,sp_ptp:1.6,sp_pn:2,sp_ha:40,sp_cedge:25}, rack:true, dev:'rack', mountDef:[{type:'rcWall'}]},
+  T23:{grp:'rack',name:'แบบ 23 — Pipe rack โครง ∏ ชั้นเดียว (Portal rack ท่อน้ำ/ลม/ไอน้ำในโรงงาน)', mount:'floor', base:'T9',
+      params:[['H','ความสูงเสา = ระดับคาน (H)',300],['S','ระยะห่างเสา (S)',200],['a1','เสาซ้าย → ท่อ 1 (a1)',50],['a2','เสาซ้าย → ท่อ 2 (a2)',100],['a3','เสาซ้าย → ท่อ 3 (a3)',150]],
+      groups:{post:'เสา (Post)',arm:'คาน (Beam)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'H-150x150x7x10',arm:'H-150x75x5x7'}, loadKeys:[['P','P1 (ท่อ 1)'],['P2','P2 (ท่อ 2)'],['P3','P3 (ท่อ 3)']], rack:true, dev:'rack', mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  T24:{grp:'rack',name:'แบบ 24 — Pipe rack โครง ∏ 2 ชั้น (Double-tier · ท่อ + รางสายไฟ)', mount:'floor', base:'T13',
+      params:[['H','ความสูงเสา = คานบน (H)',400],['H1','ความสูงคานล่าง (H1)',300],['S','ระยะห่างเสา (S)',200],['a1','เสาซ้าย → ท่อชั้นล่าง (a1)',100],['a2','เสาซ้าย → ท่อ/รางบน 1 (a2)',60],['a3','เสาซ้าย → ท่อ/รางบน 2 (a3)',140]],
+      groups:{post:'เสา (Post)',arm:'คาน 2 ชั้น (Beam)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{post:'H-200x200x8x12',arm:'H-150x75x5x7'}, loadKeys:[['P','P1 (ท่อชั้นล่าง)'],['P2','P2 (ชั้นบน 1)'],['P3','P3 (ชั้นบน 2)']], rack:true, dev:'rack', mountDef:[{type:'rcWall'},{type:'rcWall'}]},
+  T25:{grp:'rack',name:'แบบ 25 — Pipe rack ยึดผนัง/เสาอาคาร: แขนยื่น + ค้ำยัน (Wall-mounted rack)', mount:'wall', base:'T3',
+      params:[['L1','ระยะผนัง → จุดต่อค้ำยัน (L1)',60],['L2','ระยะจุดต่อค้ำยัน → ปลายแขน (L2)',30],['H','ระยะดิ่งจุดยึดค้ำยันใต้แขน (H)',60]],
+      groups:{arm:'แขนรับท่อ (Arm)',brace:'ค้ำยัน (Strut)'}, rootOpt:true, rootDefault:'fix',
+      defSec:{arm:'C-125x65x6x8',brace:'L-65x65x6'}, plateDef:{sp_pB:20,sp_pN:25,sp_ptp:1.2,sp_pn:2,sp_ha:20,sp_cedge:20}, rack:true, dev:'rack', mountDef:[{type:'rcWall'},{type:'rcWall'}]},
 };
 /* v2.13.0 แบบที่ใช้เรขาคณิตเดียวกับแบบเดิม (base) — โมเดล/การแอ่น/มิติใช้ของแบบ base · การตรวจเฉพาะ (NFPA/อุปกรณ์) แยกตามแบบจริง */
 const baseTpl=t=>(TEMPLATES[t]&&TEMPLATES[t].base)||t;
 function t13Geo(p){ const S=Math.max(20,+p.S||120), H=Math.max(40,+p.H||200), H1=Math.min(Math.max(10,+p.H1||H/2),H-10), cl=v=>Math.min(Math.max(1,+v||1),S-1);
   const a1=cl(p.a1); let a2=cl(p.a2), a3=cl(p.a3); if(a3<a2+1){ const t=a2; a2=Math.min(a2,a3); a3=Math.max(t,a3); if(a3<a2+1) a3=Math.min(a2+1,S-1); } return {S,H,H1,a1,a2,a3}; }
 /* v2.10.0 กลุ่มรูปแบบ (หน้ารวมรูปแบบตอนเปิดโปรแกรม) */
-const TPL_GROUPS=[{k:'gen',n:'งานทั่วไป — แขนยื่น / เสาตั้ง',ic:'🏗️'},{k:'fire',n:'งานท่อดับเพลิง (NFPA 13)',ic:'🧯'},{k:'steam',n:'งานท่อสตีม / ท่อร้อน (MSS SP-58)',ic:'♨️'}];
+const TPL_GROUPS=[{k:'gen',n:'งานทั่วไป — แขนยื่น / เสาตั้ง',ic:'🏗️'},{k:'fire',n:'งานท่อดับเพลิง (NFPA 13)',ic:'🧯'},{k:'steam',n:'งานท่อสตีม / ท่อร้อน (MSS SP-58)',ic:'♨️'},{k:'water',n:'งานท่อน้ำประปา (ข้อกำหนดงานประปา §20 · MSS SP-58)',ic:'💧'},{k:'rack',n:'Pipe Rack — โครงรับท่อในโรงงาน (PIP STC01015 · AISC 360-22)',ic:'🏭'}];
 /* แผ่นยึดแนวนอน (พื้น/ใต้พื้น) — 'ceil' ใช้เรขาคณิตเหมือน 'floor' แต่แรงอัด/ดึงกลับทิศ */
 const faceH=f=>f==='floor'||f==='ceil';
 function t7Geo(p){ const S=Math.max(10,p.S), H=Math.max(5,p.H); let a1=Math.min(Math.max(1,p.a1),S-2), a2=Math.min(Math.max(a1+1,p.a2),S-1); return {S,H,a1,a2}; }

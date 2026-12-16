@@ -215,7 +215,7 @@ const PE=(el,t,o)=>el.dispatchEvent(new w.MouseEvent(t,Object.assign({bubbles:tr
      const ov=U.overlay(L.cfg,L.an,cid,{dg:'M',loads:true,react:true}); const la=ov.arrows.filter(a=>a.kind==='load');
      const ok3=lc.nodal.every(f=>(Math.abs(f.Fy)<1e-9||la.some(a=>a.F&&Math.abs(a.F[1]-f.Fy)<0.01&&a.d[1]===Math.sign(f.Fy)&&/kg/.test(a.t)))&&(Math.abs(f.Fx)<1e-9||la.some(a=>a.F&&Math.abs(a.F[0]-f.Fx)<0.01&&a.d[0]===Math.sign(f.Fx))));
      ok(okd&&okr&&ok3&&okeq,tpl+' ['+cid+']: ลูกศรแรง 2D + 3D ตรงค่า/ทิศที่วิเคราะห์ ('+lc.nodal.map(f=>f.node+' Fy '+Math.round(f.Fy)+(f.Fx?' Fx '+Math.round(f.Fx):'')).join(', ')+') · Reaction 2D ครบ · ΣRy = '+Math.round(sRy)+(okeq?' สมดุล':' ✗'));
-     dgBtn('M').click(); await sleep(100); }
+     dgBtn('3D').click(); await sleep(60); dgBtn('M').click(); await sleep(100); } /* v2.14.1: 🧊 3D = สลับ 2D⇄3D (กด M ใน 3D = แสดง M ใน 3D) */
    /* แรงยก (D ติดลบ) → ลูกศรชี้ขึ้นทั้ง 2D และ 3D */
    d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(300);
    const iD=d.querySelector('#spLoads .sp-ld[data-c="D"]'), iL=d.querySelector('#spLoads .sp-ld[data-c="L"]'), iH=d.querySelector('#spLoads .sp-ld[data-c="H"]'), keep=[iD.value,iL.value,iH&&iH.value];
@@ -236,12 +236,12 @@ const PE=(el,t,o)=>el.dispatchEvent(new w.MouseEvent(t,Object.assign({bubbles:tr
      SL._set(S0); U.compute(); await sleep(200); }
    /* ผลวิเคราะห์ใน 3D: D M V N + Reaction เปิด/ปิด */
    dgBtn('3D').click(); await sleep(200); const L=U._st.last, nm=L.an.model.members.length;
-   for(const k of ['M','V','N','D']){ const b=d.querySelector('.sp-d3[data-d3="'+k+'"]'); b.click(); await sleep(150); const ov=U.overlay(L.cfg,L.an,U._st.combo,{dg:k});
+   for(const k of ['M','V','N','D']){ const b=dgBtn(k); b.click(); await sleep(150); if(U._st.diag!=='3D'||!b.classList.contains('active')||U._st.d3.dg!==k) ok(false,'v2.14.1: กด '+k+' ใน 3D ต้องอยู่ 3D และเลือก '+k); const ov=U.overlay(L.cfg,L.an,U._st.combo,{dg:k});
      ok(b.classList.contains('active')&&(k==='D'?ov.dash.length===nm&&ov.labels.some(l=>/δy/.test(l.t)):ov.dia.length===nm&&ov.labels.some(l=>new RegExp(k+' =').test(l.t))),'3D แสดง '+k+' ทุก Member ('+nm+') + ค่าสูงสุด'); }
    const rr=$('sp3dReact'); rr.checked=false; rr.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(100);
    ok(U._st.d3.react===false&&!U.overlay(L.cfg,L.an,U._st.combo,U._st.d3).arrows.some(a=>a.kind==='react'),'ปิด Reaction ใน 3D ได้'); rr.checked=true; rr.dispatchEvent(new w.Event('change',{bubbles:true}));
    ok(U.overlay(L.cfg,L.an,U._st.combo,{}).arrows.filter(a=>a.kind==='react').length>0,'Reaction แสดงใน 3D พร้อมค่า (kg)');
-   dgBtn('M').click(); await sleep(100); }
+   dgBtn('3D').click(); await sleep(60); dgBtn('M').click(); await sleep(100); }
  /* ⑱ ตรวจผลวิเคราะห์ 2D ด้วยมือ (Statics) ทุกแบบ: ΣFx = ΣFy = ΣM = 0 + โมเมนต์ที่จุดรองรับ = P × ระยะ (+ น้ำหนักโครง wL²/2) */
  { const U=w.SupportUI, SE=w.SupportEngine; w.showAppTab('support'); await sleep(150); d.querySelector('.sp-dg[data-dg="M"]').click(); await sleep(100);
    const rel=(a,b)=>Math.abs(a-b)/Math.max(1,Math.abs(b));
@@ -279,7 +279,7 @@ const PE=(el,t,o)=>el.dispatchEvent(new w.MouseEvent(t,Object.assign({bubbles:tr
        SD2.open('in'); await sleep(50); const el=k==='3D'?(d.querySelector('#sp3dWrap canvas,.sp-3d canvas,canvas')||$('spSvg')):$('spSvg'); PE(el,'pointerdown'); await sleep(40); ok(SD2.cur==='','Support ['+view+'] คลิกรูป '+k+' → ซ่อนแผงทันที'); }
      SD2.open('in'); await sleep(50); const sb=$('spMdlBar')||d.querySelector('.sm-bar'); PE(sb,'pointerdown'); await sleep(40); ok(SD2.cur==='','Support ['+view+'] คลิกแถบคำสั่ง → ซ่อนแผงทันที');
      const tg2=d.querySelector('[data-dock="in"]'); PE(tg2,'pointerdown'); tg2.click(); await sleep(50); ok(SD2.cur==='in','Support ['+view+'] ปุ่ม 📝 ป้อนค่า = เปิด'); PE(tg2,'pointerdown'); tg2.click(); await sleep(50); ok(SD2.cur==='','Support ['+view+'] ปุ่ม 📝 กดซ้ำ = ปิด');
-     d.querySelector('.sp-dg[data-dg="M"]').click(); await sleep(80); }
+     if(w.SupportUI._st.diag==='3D') d.querySelector('.sp-dg[data-dg="3D"]').click(); d.querySelector('.sp-dg[data-dg="M"]').click(); await sleep(80); }
    if(C&&C.setStepView) C.setStepView('free'); }
  ok(errors.length===0,'ไม่มี JS error '+errors.slice(0,3).join(' | '));
  console.log(fails?fails+' FAILED':'ALL PASS'); process.exit(fails?1:0);

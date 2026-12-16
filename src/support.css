@@ -929,19 +929,8 @@ tr.sp-ldp td{background:#f5f9ff;text-align:left}
 .sp-ptbl{font-size:12px;margin-top:6px}.sp-ptbl td,.sp-ptbl th{padding:3px 6px;text-align:center}
 .sp-ptc{cursor:pointer}.sp-ptc:hover{background:#e3effd}.sp-ptc.on{background:#2f6fd6;color:#fff}.sp-ptc.on b{color:#fff}
 .sw-ldp{grid-column:1/-1;background:#f5f9ff;border-radius:6px;padding:6px 8px;font-size:12px}
-/* v2.9.7 ภาพ 3D เต็มแท็บ + กรอบชุดคำสั่งด้านซ้ายของรูป */
-.sp-3dwrap.sp-3dfull{display:grid;grid-template-columns:210px minmax(0,1fr);gap:10px;align-items:start;}
-.sp-3dfull>.sp-3dpanel{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:10px;position:sticky;top:6px;}
-.sp-3dfull>canvas.sp-3d{grid-column:2;grid-row:1;height:calc(100vh - 210px);min-height:520px;border-radius:10px;border:1px solid var(--line,#d6dde6);}
-.sp-3dpanel .viewbar,.sp-3dpanel .sp-3dbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px;border:1px solid var(--line,#d6dde6);border-radius:10px;background:rgba(255,255,255,.65);}
-.sp-3dpanel .viewbar::before{content:'📊 มุมมองผล · ชุดแรง';font-weight:700;font-size:12px;opacity:.8;}
-.sp-3dpanel .sp-3dbar::before{content:'🧊 มุมมอง 3D';font-weight:700;font-size:12px;opacity:.8;}
-.sp-3dpanel .viewbtn{width:100%;text-align:left;margin:0;}
-.sp-3dpanel select.viewbtn{white-space:normal;}
-.sp-3dpanel .hint{font-size:11px;line-height:1.35;}
+/* v2.14.1: ลบ CSS แผงซ้ายของภาพ 3D (v2.9.7) — 2D/3D อยู่ในกรอบจอภาพเดียวแล้ว */
 .sp-epf input{background:#fffbe8;}
-@media (max-width:760px){ .sp-3dwrap.sp-3dfull{grid-template-columns:1fr;} .sp-3dfull>.sp-3dpanel{position:static;grid-row:1;} .sp-3dfull>canvas.sp-3d{grid-column:1;grid-row:2;min-height:300px;height:60vh;}
-  .sp-3dpanel .viewbar,.sp-3dpanel .sp-3dbar{flex-direction:row;flex-wrap:wrap;} .sp-3dpanel .viewbtn{width:auto;} }
 /* v2.9.7 ช่องตัวเลขพิมพ์สูตร (ระหว่างแก้ช่องเป็น type=text) + ✏️ กำหนดเอง */
 input[data-ce-num]:focus{outline:none;border-color:var(--blue,#1f6feb);background:#fff;box-shadow:0 0 0 3px rgba(31,111,235,.14);}
 body.theme-sci input[data-ce-num]:focus{border-color:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.20);}
@@ -1059,9 +1048,7 @@ svg.ps-hold .ae-hit .ae-sel{stroke-width:2.6}
 .dc-tb2w textarea,.dc-tb2w input[type=text]{width:100%;box-sizing:border-box;font:inherit;}
 
 /* v2.9.8 3D: ผลวิเคราะห์ + แรงกระทำ */
-.sp-3dsep{font-size:12px;font-weight:600;color:#0B2545;margin-top:4px;}
 .sp-3dchk{display:flex;align-items:center;gap:4px;font-size:12px;}
-.sp-d3.active{background:#0B2545;color:#fff;}
 /* v2.9.9 แก้จุดยึดในแผง 🎯 */
 .sp-mte{border:1px solid #c9d6e2;border-radius:8px;padding:6px 8px;margin:4px 0 8px;background:#f7fafc}
 .sp-mte .sp-mti{margin:4px 0;line-height:1.5}
@@ -1111,3 +1098,42 @@ table.dw-ct{font-size:7.5pt;width:100%;}table.dw-ct td{padding:1px 3px;}
 .sw-req input{border:2px solid #c69214!important;background:#fffaf0}
 input.sw-bad{border:2px solid #c0392b!important;background:#fff1f0!important;box-shadow:0 0 0 3px rgba(192,57,43,.2)}
 .oj-bar [data-oj="go|new"]{order:-1;font-size:15px;font-weight:800;padding:9px 18px;background:linear-gradient(180deg,#f5b82e,#c69214)!important;color:#1b1300!important;border:2px solid #8a5a00!important;box-shadow:0 3px 0 #8a5a00}
+
+/* ===== v2.14.1: แถบเลือกผล (Geometry/Deflection/M/V/N/3D + ชุดแรง) อยู่ในจอแสดงภาพ · สีประจำปุ่ม · เลือก/ไม่เลือกต่างกันชัด ===== */
+.sp-vp{position:relative;border:2px solid #cfd8e3;border-radius:14px;background:#fbfdff;padding:0 0 6px;margin:6px 0 10px;overflow:hidden;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(11,37,69,.06);}
+.sp-vp>.viewbar.sp-vpbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:7px 8px;background:linear-gradient(180deg,#f1f5fb,#e9eff7);border-bottom:1px solid #d6dde6;position:sticky;top:0;z-index:3;}
+.sp-vp>.sp-svg{display:block;width:100%;}
+.sp-vpbar .sp-dg{--c:#475569;--cl:rgba(71,85,105,.10);}
+.sp-dg[data-dg="D"]{--c:#7c3aed;--cl:rgba(124,58,237,.10);}
+.sp-dg[data-dg="M"]{--c:#dc2626;--cl:rgba(220,38,38,.10);}
+.sp-dg[data-dg="V"]{--c:#2563eb;--cl:rgba(37,99,235,.10);}
+.sp-dg[data-dg="N"]{--c:#059669;--cl:rgba(5,150,105,.10);}
+.sp-dg[data-dg="3D"]{--c:#0891b2;--cl:rgba(8,145,178,.10);}
+/* ไม่เลือก: พื้นขาว ขอบสีจาง ตัวอักษรสีปุ่ม มีวงกลมว่าง */
+.viewbtn.sp-dg{background:#fff!important;color:var(--c)!important;border:1.5px dashed var(--c)!important;opacity:.72;box-shadow:none!important;transform:none!important;font-weight:600!important;}
+.viewbtn.sp-dg::before{content:'○ ';font-weight:700;}
+.viewbtn.sp-dg:hover{opacity:1;background:var(--cl)!important;}
+/* เลือกแสดง: สีเต็ม ตัวอักษรขาว ขอบทึบ มีเครื่องหมายถูก */
+.viewbtn.sp-dg.active{background:var(--c)!important;color:#fff!important;border:1.5px solid var(--c)!important;opacity:1;box-shadow:0 3px 10px var(--cl),0 0 0 3px var(--cl)!important;font-weight:800!important;transform:scale(1.04)!important;}
+.viewbtn.sp-dg.active::before{content:'✓ ';}
+.viewbtn.sp-dg.active *{color:#fff!important;}
+/* ชุดแรง: ชิปสีอำพัน ชิดขวา */
+.sp-vpbar select.sp-cmbsel{margin-left:auto;background:#fff7e6!important;color:#92400e!important;border:1.5px solid #f59e0b!important;font-weight:700;}
+@media (max-width:700px){ .sp-vpbar select.sp-cmbsel{margin-left:0;width:100%;} }
+body.theme-sci .viewbtn.sp-dg:not(.active){background:#fff!important;}
+
+/* v2.14.1: 2D ⇄ 3D ในกรอบจอภาพเดียว — แถบมุมมอง 3D เป็นแถบที่ 2 ในกรอบ · ปุ่ม 🧊 3D แยกด้วยเส้นคั่น · ค่อย ๆ แสดง */
+.sp-vpbar .sp-dim{margin-left:10px;position:relative;}
+.sp-vpbar .sp-dim::after{content:'';position:absolute;left:-9px;top:15%;height:70%;border-left:2px solid #c7d2e0;}
+.sp-vp>.sp-vp3bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:6px 8px;background:linear-gradient(180deg,#e9f8fb,#e2f3f7);border-top:0;border-bottom:1px solid #bfe3ec;}
+.sp-vp>.sp-vp3bar[hidden]{display:none;}
+.sp-vp3bar::before{content:'🧊 มุมมอง 3D';font-weight:800;font-size:12px;color:#0e7490;margin-right:4px;}
+.sp-vp3bar .viewbtn{background:#fff;border:1px solid #9fd3e0;color:#0e7490;}
+.sp-vp3bar .hint{flex-basis:100%;font-size:11px;margin:0;}
+.sp-vp>.sp-3dwrap{border:0;border-radius:0;background:linear-gradient(180deg,#fbfdff,#eef4fa);}
+.sp-vp>.sp-3dwrap>canvas.sp-3d{width:100%;height:430px;display:block;border-radius:0;transition:height .25s ease;}
+.sp-vp[data-dim="3d"]{border-color:#67c6da;}
+.sp-fadein{animation:spFadeIn .28s ease both;}
+@keyframes spFadeIn{from{opacity:0;transform:scale(.985);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){ .sp-fadein{animation:none;} .sp-vp>.sp-3dwrap>canvas.sp-3d{transition:none;} }
+@media (max-width:700px){ .sp-vpbar .sp-dim{margin-left:0;} .sp-vpbar .sp-dim::after{display:none;} }

@@ -326,3 +326,31 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - แก้ src/support-gallery.js `render()` สาขา `!grp`: ลบ `<div class="sg-mini">${ks.slice(0,3).map(ic)}</div>` · คงไอคอน `.sg-g` ชื่อกลุ่ม และ `<small>N แบบ: …</small>` · ขั้นที่ 2/2 (`data-tpl`) ยังใช้ `ic(k)` แสดงรูปครบ · CSS `.sg-mini` ยังอยู่ (ไม่ได้ใช้ ไม่กระทบ).
 - เทสต์ tests/v2135.test.js (12 ข้อ, ตัวแรกใน release.sh): การ์ดกลุ่ม 0 svg · ยังมีไอคอน/ชื่อ/รายการ · ขั้นที่ 2 gen 5 / fire 6 / steam 3 แบบพร้อมรูป · v2100 เดิมยังผ่าน.
 - คู่มือ: หัวข้อเลือกแบบ Support (ขั้นที่ 1/2) อัปเดตรายการแบบในกลุ่ม (ดับเพลิง 6, 7, 8, 10, 11, 12 · สตีม 9, 13, 14) + บอกว่าไม่มีรูปย่อย · changelog 2.13.5.
+
+## v2.13.6 — ปุ่มสร้างงานใหม่สีทอง + ป๊อปอัปเริ่มงาน 3 ขั้น (16 ธ.ค. 2569)
+- ปุ่ม `#spNewTop` (ทอง, ด้านบนสุด) และ `#spNewFab` (มือถือ) เรียก `newJob()` → เปิด gallery ขั้นที่ 1/3 กลุ่ม → 2/3 แบบ → 3/3 ชื่องาน (ต้องใส่, `needName`) + ค่าตั้งต้น → เสร็จ
+- เปิดโปรแกรมครั้งแรกแสดงป๊อปอัปเดียวกันทันที; ชื่อว่างกด “เสร็จ” ไม่ได้ (ช่องขอบแดง)
+- test: tests/v2136.test.js · regression 49 ชุดผ่านทั้งหมด
+
+## v2.14.0 — 💧 Support ท่อน้ำประปา (แบบ 15–20) + 🏭 Pipe Rack (แบบ 21–25) + PWA ออนไลน์/ออฟไลน์ (16 ธ.ค. 2569)
+- แบบใหม่ใช้ `base:` ชี้เรขาคณิต/โมเดลเดิม (T15→T2, T16→T11, T17→T7, T18→T12, T19→T4, T20→T3, T21→T4, T22→T5, T23→T9, T24→T13, T25→T3); โค้ดทุกจุดที่เทียบชื่อแบบต้องใช้ `BT(tpl)` = `SE.baseTpl(tpl)` (support-ui/support-pipe) — ถ้าเทียบตรง `'T9'` แบบใหม่จะหลุดเกณฑ์
+- flag: `water:true` / `rack:true`, `dev:'ubolt'|'hanger'|'rack'` (rack → rest/guide/stop ตามลำดับจุด); `TPL_GROUPS` มี 5 กลุ่ม (gen, fire, steam, water, rack)
+- defSec ต้องอยู่ใน TYPE_OPTS (arm: H/C/RHS · post: H/RHS) — ใส่ L ที่ arm/post select จะตกเป็น H
+- กลุ่มประปา: ไม่ใช้ NFPA 13 (`fpCfg` off), ตัวช่วยน้ำหนักตรวจ §20.2.1 ระยะ ≤ 2.0 ม., §20.4 เหล็กแขวนขั้นต่ำ (≤3″ 3/8″, 4–5″ 1/2″, 6″ 5/8″, 8–12″ 3/4″), §20.1 ท่อยืน, §20.5 ห้ามโซ่/ลวด; อ้างอิง eprocurement.swu.ac.th/upload_att/A_2170.pdf
+- Pipe rack: autoSections bump เสานอกระนาบใช้ `BT(cfg.tpl)`; ตัวอย่างแบบ 23 (ท่อ 4/6/4″ ระยะ 6 ม.) ผ่าน max 0.976 แผ่นฐาน
+- PWA: sw.js navigation `fetch(...,{cache:'no-cache'})`, cache `anchor-design-v<ver>`, ตรวจอัปเดตทุก 30 นาที/visibility/online; ไม่มีค่าที่ป้อน → reload เอง, มีค่า → toast “อัปเดตเลย”; `#netBadge` ป้ายออฟไลน์
+- คู่มือ: หัวข้อ 9ฎ (ประปา + rack พร้อมตัวอย่างจริงแทนค่า) และ 9ฏ (ออฟไลน์/อัปเดต)
+- test: tests/v2140.test.js (แม่แบบ/กลุ่ม/แกลเลอรี/§20/คำนวณ 11 แบบ/เอกสาร/PWA); v2100 และ v2135 เปลี่ยนจำนวนกลุ่มเป็น `>=3`
+
+## v2.14.1 — เปิดแอปได้เวอร์ชันล่าสุดทันที + ตัดโค้ดที่ไม่ใช้ (16 ธ.ค. 2569)
+- อาการ: เปิดโปรแกรมแล้วเด้งหน้าเก่าก่อน · สาเหตุ (1) sw.js รุ่นก่อน v2.14.0 ดึงหน้าด้วย `fetch(r)` ธรรมดา → ได้ฉบับจาก HTTP cache ของ GitHub Pages (max-age 600 s) (2) SW ใหม่ค้างสถานะ waiting จนผู้ใช้กดปุ่ม “โหลดใหม่”
+- แก้: sw.template.js `install` เรียก `self.skipWaiting()` ทันที + `c.addAll(CORE.map(u=>new Request(u,{cache:'no-cache'})))` (ไม่เก็บ './' ซ้ำกับ index.html) — ห้ามเปลี่ยนเป็น fetch+put: test v23mobile จำลอง cache มีแค่ addAll และ fetch ล้มเหลว (offline) · `activate` ลบแคช `anchor-design-*` เก่า + `clients.claim()` · navigation `{cache:'no-cache'}`
+- mobile.js: `register('sw.js',{updateViaCache:'none'})`, `chk()` ทันทีที่เปิด + ทุก 30 นาที/visibility/online, `controllerchange` (เฉพาะเมื่อมี controller อยู่ก่อน `hadCtl`) → ยังไม่ป้อนค่า = reload ทันที · ป้อนค่าค้าง = toast “อัปเดตเลย”
+- ช่วงเปลี่ยนผ่านจาก v2.13.x: หน้าเก่าอาจโผล่แวบหนึ่งแล้ว reload เอง (SW เก่าฟัง controllerchange อยู่แล้ว)
+- ตรวจ SW อื่นบนโดเมนเดียวกัน: ใช้ `navigator.serviceWorker.getRegistrations()` บนหน้า /anchor-app/ ดู scope (Bobo Engineering Suite อยู่ scope /-1/ คุมหน้านี้ไม่ได้)
+- ตรวจโค้ดตาย: tools สแกน `/home/user/scan/dead.js` (ชื่อฟังก์ชันที่ปรากฏครั้งเดียวใน src+index+manual+build) → src ไม่มีฟังก์ชันตาย · ใน index.html ฐานเดิมลบ `toggleSummaryPanel`, `renderSummaryPanel`, `renderAllDetails` (อ้าง #summaryGrid ที่ไม่มีใน DOM) · ลบโฟลเดอร์ `webapp_v1_addon/` · DOCS_DATA (PDF 3.4 MB) ยังใช้ในปุ่ม 📚 คู่มือ/เอกสารอ้างอิง ห้ามลบ
+- test: tests/v2141.test.js · test v2135/v2136 เปลี่ยนการตรวจเลขเวอร์ชันเป็นเทียบตัวเลข (เดิม regex แตกเมื่อขึ้น 2.14)
+- แถบเลือกผลในจอภาพ: support-ui.js ห่อ viewbar + `#sp3dBar` + `#spSvg` + `#sp3dWrap` ใน `<div class="sp-vp" id="spVp" data-dim="2d|3d">` · สีปุ่ม `--c` (G #475569, D #7c3aed, M #dc2626, V #2563eb, N #059669, 3D #0891b2) · ไม่เลือก = พื้นขาว ขอบเส้นประ ○ · เลือก = สีเต็ม ✓ (`!important` ทับสีชมพูของ ui24.css) · ชุดแรง = ชิปอำพันชิดขวา · `aria-pressed`
+- 2D ⇄ 3D จอเดียว: ปุ่ม `.sp-dg[data-dg="3D"]` = สลับ 2D/3D · G/D/M/V/N ตั้ง `st.d3.dg` (ผลที่แสดง ใช้ร่วม) และถ้าอยู่ 2D ตั้ง `st.diag` ด้วย → กด M ใน 3D = ยังอยู่ 3D แสดง M · กด 🧊 3D อีกครั้ง → `st.diag=st.d3.dg` · `paintDg()` ทาสถานะ · `stage3D(is3)` ซ่อน/แสดง svg/3D/แถบมุมมอง 3D, ล็อกความสูง canvas = ความสูงรูป 2D ล่าสุด (`st.vpH`, 380 px ถึง 80% ของจอ), fade `.sp-fadein` · ลบ `layout3D`/`vbMark`/แผงซ้าย `#sp3dPanel` (.sp-3dfull/.sp-3dpanel) และปุ่มผล 3D ซ้ำ `.sp-d3` · test ที่เคยกด M เพื่อออกจาก 3D ต้องกด 🧊 3D ก่อน (แก้แล้วใน v22ax, v297, v298)
+- ปุ่ม 🔍 เปิดหน้าแก้ไขเต็มจอที่หัวการ์ด Support ถูกเอาออก (support-editor.js ลบ `.ae-open-btn[data-se-open]` ถ้ามี) · เข้าเต็มจอได้จาก Ribbon `[data-rb="sp-full"]` และดับเบิลคลิก · test v251editor ตรวจ 0 ปุ่ม
+- คู่มือ: §9ฎ ท่อประปา/Pipe Rack · §9ฏ ออนไลน์/ออฟไลน์/อัปเดตทันที · §9ฐ แถบผลในจอภาพ + §9ฐ.1 2D⇄3D (ตัวอย่างจริง T1)

@@ -113,16 +113,43 @@ function toast(msg,btn,onBtn){
 }
 
 /* ---------- Service Worker ---------- */
+/* v2.13.7 ใช้งานได้ทั้งออนไลน์/ออฟไลน์ + อัปเดตเองทุกครั้งที่ขึ้นเวอร์ชันใหม่
+   - เปิดโปรแกรมขณะมีเน็ต: หน้าโปรแกรมโหลดจากเว็บก่อนเสมอ (ได้เวอร์ชันล่าสุด) แล้วเก็บไว้ใช้ออฟไลน์
+   - เปิดค้างไว้: ตรวจเวอร์ชันใหม่ทุก 30 นาที · เมื่อกลับมาที่แอป · เมื่อเน็ตกลับมา
+   - พบเวอร์ชันใหม่: ถ้ายังไม่ได้เริ่มป้อนค่า → อัปเดตและโหลดใหม่ทันที · ถ้ากำลังทำงานอยู่ → แจ้ง (กด อัปเดตเลย) ไม่ล้างค่าที่ป้อนค้างไว้
+   - ออฟไลน์: แจ้ง 📴 และใช้ฉบับที่เก็บในเครื่องต่อได้ทุกเมนู (โปรแกรมเป็นไฟล์เดียว ไม่มีไฟล์ภายนอก) */
+const appVer=()=>((document.querySelector('meta[name="app-version"]')||{}).content)||window.APP_VERSION||((document.title.match(/v(\d+\.\d+\.\d+)/)||[])[1])||'';
+let touched=false;
+function netBadge(){ let b=document.getElementById('netBadge'); if(!b){ b=document.createElement('div'); b.id='netBadge'; b.className='net-badge'; document.body.appendChild(b); }
+  const off=navigator.onLine===false; b.textContent=off?'📴 ออฟไลน์ — ใช้ฉบับในเครื่อง v'+appVer():''; b.style.display=off?'':'none'; return b; }
 function registerSW(){
   if(!isWeb()||!('serviceWorker' in navigator)) return;
   let reloading=false;
-  navigator.serviceWorker.register('sw.js').then(reg=>{
+  ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{ if(e.target&&e.target.closest&&!e.target.closest('#spGallery,#mbToast')) touched=true; },true));
+  const apply=nw=>{ try{ sessionStorage.setItem('swUpd',appVer()); }catch(e){} nw.postMessage({type:'skip'}); };
+  const offer=nw=>{ if(!nw) return; if(!touched) return apply(nw);
+    toast('มีเวอร์ชันใหม่ของโปรแกรม (ค่าที่ป้อนค้างไว้ยังอยู่จนกว่าจะกดอัปเดต)','อัปเดตเลย',()=>apply(nw)); };
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound',()=>{ const nw=reg.installing; if(!nw) return;
-      nw.addEventListener('statechange',()=>{ if(nw.state==='installed'&&navigator.serviceWorker.controller)
-        toast('มีเวอร์ชันใหม่ของโปรแกรม','โหลดใหม่',()=>nw.postMessage({type:'skip'})); }); });
+      nw.addEventListener('statechange',()=>{ if(nw.state==='installed'&&navigator.serviceWorker.controller) offer(nw); }); });
+    const chk=()=>{ if(navigator.onLine!==false) reg.update().catch(()=>{}); };
+    chk(); setInterval(chk,30*60*1000);
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') chk(); });
+    window.addEventListener('online',chk);
   }).catch(()=>{});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(reloading) return; reloading=true; location.reload(); });
+  /* v2.14.1: SW ใหม่ทำงานเองทันที (skipWaiting) → controllerchange: ยังไม่ป้อนค่า = โหลดใหม่ทันที · ป้อนค่าค้าง = แจ้งให้กด "อัปเดตเลย" */
+  const hadCtl=!!navigator.serviceWorker.controller;
+  const reloadNow=()=>{ if(reloading) return; reloading=true; try{ sessionStorage.setItem('swUpd',appVer()); }catch(e){} location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!hadCtl||reloading) return;
+    if(!touched) return reloadNow();
+    toast('มีเวอร์ชันใหม่ของโปรแกรม (ค่าที่ป้อนค้างไว้ยังอยู่จนกว่าจะกดอัปเดต)','อัปเดตเลย',reloadNow); });
 }
+function netWatch(){ netBadge();
+  window.addEventListener('offline',()=>{ netBadge(); toast('📴 ออฟไลน์ — ใช้งานต่อได้จากฉบับที่เก็บในเครื่อง'); });
+  window.addEventListener('online',()=>{ netBadge(); toast('🌐 กลับมาออนไลน์ — กำลังตรวจหาเวอร์ชันใหม่'); });
+  let old=''; try{ old=sessionStorage.getItem('swUpd')||''; sessionStorage.removeItem('swUpd'); }catch(e){}
+  if(old) setTimeout(()=>toast('✅ อัปเดตโปรแกรมเป็นเวอร์ชันล่าสุด v'+appVer()+' แล้ว'),600); }
 
 /* ---------- init ---------- */
 function init(){
@@ -135,12 +162,12 @@ function init(){
   window.installApp=openInstall; showBtns();
   const h=(location.hash||'').slice(1); if(TABS.some(t=>t[0]===h)&&typeof window.showAppTab==='function') window.showAppTab(h);
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
-  registerSW();
+  registerSW(); try{ netWatch(); }catch(e){}
 }
 function matchMediaSafe(q){ try{ return !!(window.matchMedia&&window.matchMedia(q).matches); }catch(e){ return false; } }
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; showBtns(); });
 window.addEventListener('appinstalled',()=>{ deferred=null; document.documentElement.classList.add('is-app'); showBtns(); toast('ติดตั้งแอปเรียบร้อย ✅'); });
 
-window.MobileApp={platform,isStandalone,openInstall,closeSheet,sync,toast,LIVE_URL};
+window.MobileApp={platform,isStandalone,openInstall,closeSheet,sync,toast,LIVE_URL,netBadge,appVer};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

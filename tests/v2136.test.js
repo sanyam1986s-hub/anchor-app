@@ -5,7 +5,7 @@ let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) fails++
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(id);
 (async()=>{
  await sleep(900); w.showAppTab('support'); await sleep(100);
- ok(/2\.1[3-9]\.([6-9]|\d\d)/.test(d.title),'ชื่อหน้าเป็น v2.13.6 ขึ้นไป: '+d.title);
+ ok((m=>m&&(+m[1]*1e6+ +m[2]*1e3+ +m[3])>=2013006)(d.title.match(/v?(\d+)\.(\d+)\.(\d+)/)),'ชื่อหน้าเป็น v2.13.6 ขึ้นไป: '+d.title);
  const nb=$('spNewTop'), tabs=d.querySelector('.app-tabs');
  ok(!!nb&&tabs&&tabs.firstElementChild===nb&&/สร้างงานใหม่/.test(nb.textContent)&&nb.classList.contains('app-new'),'ปุ่ม 🆕 สร้างงานใหม่ อยู่หน้าสุดของแถบบน (sticky)');
  ok(!!$('spNewFab'),'มีปุ่มลอย 🆕 งานใหม่ สำหรับมือถือ');

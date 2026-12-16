@@ -8,7 +8,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 (async()=>{
  await sleep(800); const U=w.SupportUI, SE=w.SupportEngine, SP=w.SupportPipe, DC=w.DocCenter, G=w.SupportGallery;
  /* ① ข้อมูลแบบ + กลุ่ม */
- ok(['T7','T8','T9'].every(k=>SE.TEMPLATES[k])&&SE.TPL_GROUPS.length===3,'มีแบบ 7–9 และกลุ่มงาน 3 กลุ่ม (ทั่วไป · ดับเพลิง · สตีม)');
+ ok(['T7','T8','T9'].every(k=>SE.TEMPLATES[k])&&SE.TPL_GROUPS.length>=3,'มีแบบ 7–9 และกลุ่มงาน 3 กลุ่ม (ทั่วไป · ดับเพลิง · สตีม)');
  ok(Object.keys(SE.TEMPLATES).every(k=>SE.TPL_GROUPS.some(g=>g.k===SE.TEMPLATES[k].grp)),'ทุกแบบ (T1–T9) อยู่ในกลุ่มใดกลุ่มหนึ่ง');
  /* ② ฟังก์ชันวัสดุ/อุปกรณ์ (แทนค่าตรวจมือ) */
  const rc=SP.rodCap(12,Object.keys(SP.ROD_GRADES).find(k=>/A36/.test(k)));
@@ -62,13 +62,13 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(!!G&&$('spGallery')==null,'Gallery ไม่เด้งเองระหว่างทดสอบ (มีโหมดข้าม)');
  ok(!!$('sgTabBtn'),'มีปุ่ม 🖼️ เลือกแบบ Support ในแถบแท็บ');
  $('sgTabBtn').click(); await sleep(50); const gb=$('spGallery');
- ok(gb&&gb.style.display==='flex'&&gb.querySelectorAll('[data-grp]').length===3,'เปิด Gallery: ขั้นที่ 1 แสดงการ์ดกลุ่ม 3 กลุ่ม');
+ ok(gb&&gb.style.display==='flex'&&gb.querySelectorAll('[data-grp]').length>=3,'เปิด Gallery: ขั้นที่ 1 แสดงการ์ดกลุ่ม 3 กลุ่ม');
  gb.querySelector('[data-grp="fire"]').click(); await sleep(30);
  const cards=[...gb.querySelectorAll('[data-tpl]')].map(x=>x.dataset.tpl); ok(cards.join()==='T6,T7,T8,T10,T11,T12'&&gb.querySelectorAll('[data-tpl] svg').length===6,`ขั้นที่ 2 กลุ่มดับเพลิง: การ์ด ${cards.join(', ')} พร้อมรูป`);
  gb.querySelector('[data-tpl="T8"]').click(); await sleep(20); ok(!$('sgGo').disabled&&gb.querySelector('[data-tpl="T8"]').classList.contains('on'),'คลิกการ์ด = เลือก (ปุ่มเข้าออกแบบใช้ได้)');
  w.showAppTab('anchor'); gb.querySelector('[data-tpl="T8"]').dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true})); await sleep(350);
  ok(gb.style.display==='none'&&U._st.tpl==='T8'&&$('supportApp').style.display!=='none','ดับเบิลคลิกการ์ด T8 → ปิด Gallery เข้าหน้าออกแบบ Support แบบ 8 ทันที');
  G.open(); gb.querySelector('[data-grp="steam"]').click(); await sleep(20); ok([...gb.querySelectorAll('[data-tpl]')].map(x=>x.dataset.tpl).join()==='T9,T13,T14','กลุ่มสตีม: แบบ 9, 13, 14'); $('sgBack').click(); await sleep(20);
- ok(gb.querySelectorAll('[data-grp]').length===3,'ปุ่มกลับ → ขั้นที่ 1'); $('sgClose').click(); ok(gb.style.display==='none','ปุ่ม ✕ ปิด Gallery');
+ ok(gb.querySelectorAll('[data-grp]').length>=3,'ปุ่มกลับ → ขั้นที่ 1'); $('sgClose').click(); ok(gb.style.display==='none','ปุ่ม ✕ ปิด Gallery');
  ok(errors.length===0,'ไม่มี JS error '+errors.slice(0,3).join(' | '));
  console.log(fails?`FAILED ${fails}`:'ALL PASS'); process.exit(fails?1:0); })();

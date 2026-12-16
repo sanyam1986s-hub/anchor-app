@@ -42,7 +42,8 @@ function svgEv(e){
 }
 function wire(){ const s=$('spSvg'); if(s&&!s.dataset.se){ s.dataset.se='1'; s.addEventListener('click',svgEv); s.addEventListener('dblclick',svgEv); }
   const card=s&&s.closest('.card'), h=card&&card.querySelector('h2');
-  if(h&&!h.querySelector('.ae-open-btn')) h.insertAdjacentHTML('beforeend','<button type="button" class="ae-open-btn" data-se-open="1" data-tip="เปิดหน้าแก้ไขเต็มจอ|แก้หน้าตัด Member แรงบน Member และแผ่นยึด — ผัง 2D/3D และ Ratio อัปเดตทันที · ปรับอัตโนมัติได้ก่อนปิด">🔍 เปิดหน้าแก้ไขเต็มจอ</button>');
+  /* v2.14.1: ไม่แสดงปุ่ม 🔍 เปิดหน้าแก้ไขเต็มจอ ในหัวการ์ดแล้ว (ผู้ใช้ขอ) — เข้าเต็มจอได้จาก Ribbon 🔍 แก้ไขเต็มจอ หรือดับเบิลคลิกในรูป */
+  if(h){ const ob=h.querySelector('.ae-open-btn[data-se-open]'); if(ob) ob.remove(); }
   if(s&&!document.querySelector('.se-hint')) s.insertAdjacentHTML('beforebegin','<p class="hint se-hint">🖱️ คลิก Member / แผ่นยึด ในผัง 2D หรือภาพ 3D = เลือก (สีชมพู) · ดับเบิลคลิกชิ้นส่วน = เปิดหน้าแก้ไขเต็มจอที่ชิ้นนั้น · ดับเบิลคลิกแท่นคอนกรีต/ชิ้นส่วนรองรับ = popup แก้ชนิด ขนาด ระยะ และ f\'c ของจุดยึด · ดับเบิลคลิกที่ว่างในรูป = เปิดหน้าแก้ไขทั้งโครง</p>');
   viewers().forEach(hook);
 }

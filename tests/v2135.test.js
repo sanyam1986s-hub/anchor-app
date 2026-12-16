@@ -5,10 +5,10 @@ let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) fails++
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(id);
 (async()=>{
  await sleep(900); w.showAppTab('support'); await sleep(100);
- ok(/2\.1[3-9]\.([5-9]|\d\d)/.test(d.title),'ชื่อหน้าเป็น v2.13.5 ขึ้นไป: '+d.title);
+ ok((m=>m&&(+m[1]*1e6+ +m[2]*1e3+ +m[3])>=2013005)(d.title.match(/v?(\d+)\.(\d+)\.(\d+)/)),'ชื่อหน้าเป็น v2.13.5 ขึ้นไป: '+d.title);
  $('sgTabBtn').click(); await sleep(60); const gb=$('spGallery');
  const grp=[...gb.querySelectorAll('[data-grp]')];
- ok(grp.length===3,'ขั้นที่ 1: การ์ดกลุ่ม 3 กลุ่ม');
+ ok(grp.length>=3,'ขั้นที่ 1: การ์ดกลุ่ม 3 กลุ่ม');
  ok(grp.every(c=>c.querySelectorAll('svg').length===0)&&!gb.querySelector('.sg-mini'),'ขั้นที่ 1: การ์ดกลุ่มไม่มีรูปย่อย (svg = '+grp.map(c=>c.querySelectorAll('svg').length).join('/')+')');
  ok(grp.every(c=>c.querySelector('.sg-g')&&c.querySelector('b')&&/\d+ แบบ:/.test(c.querySelector('small').textContent)),'ขั้นที่ 1: ยังมีไอคอน ชื่อกลุ่ม และรายการเลขแบบ');
  ok(/แบบ 6 · แบบ 7 · แบบ 8 · แบบ 10 · แบบ 11 · แบบ 12/.test(gb.querySelector('[data-grp="fire"]').textContent),'การ์ดดับเพลิงแสดงรายการแบบ 6–12 ครบ');

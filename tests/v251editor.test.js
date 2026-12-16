@@ -126,7 +126,7 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  ok(sv.classList.contains('sp-selon')&&sv.querySelectorAll('.sp-hsel').length===1,'selected member drawn solid pink, rest dimmed');
  fire(sv.querySelector('.sp-phit[data-plate="D"]'),'click'); await sleep(30);
  ok(SE.sel==='plate:D'&&sv.querySelector('.sp-phit[data-plate="D"]').classList.contains('sp-hsel'),'click plate D → selected pink');
- const sButtons=[...d.querySelectorAll('#supportApp .ae-open-btn')]; ok(sButtons.length===1,'Support model card has the pink full-screen button');
+ const sButtons=[...d.querySelectorAll('#supportApp .ae-open-btn')]; ok(sButtons.length===0&&!!d.querySelector('[data-rb="sp-full"],#rb-sp-full,[data-id="sp-full"]'),'v2.14.1: no full-screen button in Support card header (ribbon 🔍 + double-click still open it)');
  fire(sv.querySelector(`.sp-mhit[data-mem="${mem}"]`),'dblclick'); await sleep(80);
  const se=$('seFull');
  ok(se&&se.classList.contains('open')&&$('seMain').contains(sv)&&SE.sel==='mem:'+mem,'double-click member → Support full-screen editor focused on '+mem);
