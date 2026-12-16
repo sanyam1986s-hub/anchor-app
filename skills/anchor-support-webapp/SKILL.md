@@ -298,3 +298,15 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - tests/v253auto: เกณฑ์ `tMax` ใช้ `V253_TMAX_MS` (ค่าเริ่ม 120000) เพราะคอนเทนเนอร์ช้าวัดได้ ~65 s ทั้งที่ผลผ่าน · เพิ่มเช็กค่าเฉลี่ย `tSum/24 < tLim/2` เพื่อจับการช้าลงทั้งชุด. เกณฑ์นี้มีไว้กันค้นไม่จบเท่านั้น.
 - คู่มือ 9ญ.6 (ตารางสเกล ISO/ไม่ ISO + ขั้นตอน + ตัวอย่างแบบ 3 PL1 1:15) + changelog 2.13.2.
 - เว็บจริงทดสอบผ่าน remote browser (bash proxy บล็อก github.io): ชื่อ v2.13.2, หน้า 📐 ชุดแบบก่อสร้าง, dropdown สเกลเฉพาะ ISO, ปุ่ม DXF.
+
+## v2.13.3 — มาตรฐานเขียนแบบปรับเองได้ + แผ่นแบบขยายมาตรฐาน (Typical) + ตรวจแบบ 10–14 / DXF (16 ธ.ค. 2569)
+- doc-center: `LGRP` (ISO 128-20 กลุ่มเส้น 0.35/0.5/0.7/1), `TXS=[1.8,2.5,3.5,5,7]`, `CAP=0.72` (font-size = h ÷ 0.72), `DIMS{term,gap,ext,du}`, `STD_DEF`; `stdAuto()` (A4/A3 → 0.5 · 2.5/3.5 ; A2–A0 → 0.7 · 3.5/5), `stdGet()`, `applyStd()` (เรียกต้น `dwgHtml`), `stdReset()` (เรียกใน render เมื่อไม่ใช่ dwg → รายการคำนวณ/BOQ ใช้ค่า A4 เสมอ). TXH.s ≥ 2.5 mm.
+- state: `S.dwg.std={lg,th,tt,term,gap,ext,du}` (ว่าง = อัตโนมัติ) · UI `data-dco="std-*"` ใน `<details class="dc-std">` + ปุ่ม `data-dca="stdreset"` · กระดาษ A1/A0 แสดงเฉพาะโหมด dwg · กรอบ/Title block ใช้ `kk=max(1,W/420)`.
+- `fz(h,k)` ใช้แทน font-size ทุกจุดในรูป · `dimLine` ตาม ISO 129-1 (เส้นช่วยเว้น gap เลย ext · ปลาย tick/arrow `path.dc-dimt`/dot `circle.dc-dimt` · ข้อความหมุนไม่เกิน ±90° · ไม่มี transform เมื่อมุม 0) · `dimT(v)` ตามหน่วย cm/mm · หมายเหตุข้อ 1 + ข้อสุดท้าย (มาตรฐานเขียนแบบที่ใช้) ตาม std.
+- แผ่นใหม่ `s4t` (TREE dwg หลัง s4): `typViews(c,aw,ah)` → `ancTypSvg` (เต็มกว้าง `.dw-span`), `weldTypSvg` (AISC 360-22 Table J2.4 `weldMin(t)` + J2.2b smax, คืน `.ok`), `boltTypSvg` (รู `stdHole` d+2 · L ปัดขึ้น 5 mm `r5` · grip). ส่วนโผล่ Anchor = ceil(แหวน + 0.8d + 3P) เป็น mm เต็ม (`pitchOf` ISO 261) → ผลรวมมิติลงตัว (T10 M12 hef 90 → L 117).
+- ป้ายชี้ `leadTxt` ประมาณความกว้างข้อความ = ตัวอักษร (ไม่นับสระบน/ล่าง/วรรณยุกต์) × h/0.72 × 0.58 — ข้อความยาวทำให้ autoScale เลือกสเกลเล็ก: ให้รูปที่มีข้อความยาวใช้เต็มกว้างหรือย่อข้อความ.
+- CSS ใหม่: `.dc-dimt .dc-rod .dc-thr .dc-hid .dc-adh .dc-note`, `.dw-grid .dw-span{grid-column:1/-1}`, `.dc-std .dc-stdg`. DXF CLS: dc-rod/dc-thr → S-ANCHOR, dc-hid → S-HIDDEN, dc-adh → S-CONC.
+- ตรวจ: ezdxf 1.4.5 (`recover.readfile` + `audit`) T3/T10/T11/T12/T14 × model/paper = 0 error · cp874 ไทยถูก · ความสูงตัวอักษร paper = {2.5, 3.5, 5} (v2.13.2 มี 1.58–1.87). LibreOffice ไม่อ่าน $DWGCODEPAGE → ไทยเพี้ยน (ข้อจำกัดของ LO ไม่ใช่ไฟล์).
+- ภาพตรวจในเครื่อง: ดึง SVG ของแผ่น → `soffice --headless --convert-to png` (ไม่มี rsvg/chromium) · soffice ไม่วาดข้อความ text-anchor=middle ขนาดเล็กมาก (สเกล 1:1) — ตรวจบนเบราว์เซอร์จริงแทน.
+- เทสต์ tests/v2133.test.js (38 ข้อ, ตัวแรกใน release.sh) · แก้ v292 (แผ่น 5+nCon เพราะเพิ่ม Typical) · v2132 เช็คชื่อ /2\.1[3-9]\.\d/.
+- คู่มือ 9ญ.7 (ตารางค่าเริ่มต้น · รูปเส้นบอกระยะ · รูป Anchor Typical · ตัวอย่างจริงแบบ 10) + changelog 2.13.3.

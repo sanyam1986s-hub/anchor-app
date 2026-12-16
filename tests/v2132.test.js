@@ -26,7 +26,7 @@ const fire=(el,v)=>{ if(el.type==='checkbox') el.checked=v; else el.value=v; el.
  const other=[...d.querySelectorAll('select.dc-sc')].filter(s=>s.dataset.dcsc!==id);
  ok(other.every(s=>opts(s).every(v=>ISO.includes(v))),'แผ่นอื่นยังเป็น ISO ล้วน');
  fire(s0,'auto'); await sleep(300); ok(opts(d.querySelector(`select.dc-sc[data-dcsc="${id}"]`)).every(v=>ISO.includes(v)),'กลับเป็น "อัตโนมัติ" แล้ว 1:15 หายจากรายการ');
- ok(/2\.13\.2/.test(d.title),'ชื่อหน้าเป็น v2.13.2 ('+d.title+')');
+ ok(/2\.1[3-9]\.\d/.test(d.title),'ชื่อหน้าเป็น v2.13.x ขึ้นไป ('+d.title+')');
  DC.close();
  ok(!errors.filter(e=>!/favicon|sw\.js|serviceWorker/i.test(e)).length,'ไม่มี error ในหน้า: '+errors.slice(0,3).join(' | '));
  console.log(fails?`\n${fails} FAIL`:'\nALL PASS'); process.exit(fails?1:0);

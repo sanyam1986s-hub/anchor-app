@@ -694,6 +694,7 @@ body.dc-lock{overflow:hidden;}
 .dw-vt{text-align:center;font-size:2.8mm;margin-top:1mm;} .dw-vt b{text-decoration:underline;font-size:3.5mm;} .dw-vt span{color:#334;}
 .dw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;align-items:end;}
 .dw-grid.dw-g2{grid-template-columns:repeat(2,1fr);}
+.dw-grid .dw-span{grid-column:1/-1;}   /* v2.13.3 รูปเต็มความกว้างในแผ่นแบบขยายมาตรฐาน */
 .dw-cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm;font-size:9pt;}
 .dw-col ol{padding-left:5mm;margin:1mm 0;} .dw-col li{margin:0.6mm 0;}
 .dc-svg{overflow:visible;font-family:"Sarabun",Tahoma,sans-serif;}
@@ -711,6 +712,8 @@ body.dc-lock{overflow:hidden;}
 .dc-svg .dc-ld{fill:none;} .dc-svg .dc-load{stroke:#c0392b;} .dc-svg .dc-lt{fill:#c0392b;}
 .dc-svg .dc-mk circle{fill:#fff;} .dc-svg .dc-mk text{font-weight:700;}
 .dc-svg .dc-weld{fill:#111;} .dc-svg .dc-nd{fill:#111;} .dc-svg .dc-nt{fill:#13315C;}
+.dc-svg .dc-dimt{fill:#222;stroke:none;} .dc-svg .dc-rod{fill:#c9ced4;} .dc-svg .dc-thr{stroke:#555;fill:none;} .dc-svg .dc-hid{fill:none;} .dc-svg .dc-adh{fill:#e6e6e6;stroke:none;} .dc-svg .dc-note{fill:#111;}   /* v2.13.3 ปลายเส้นบอกระยะ · เหล็กเส้น/เกลียว · เส้นซ่อน · กาว */
+.dc-std .dc-stdg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;} .dc-std .dc-stdg label{display:inline-flex;align-items:center;gap:4px;} .dc-std input[type=number]{width:56px;}
 /* ---------- BOQ ---------- */
 .dc-boq td:nth-child(1),.dc-boq td:nth-child(2){white-space:nowrap;}
 .dc-boq .dc-sum td{font-weight:700;background:#f2f5f9;text-align:right;}

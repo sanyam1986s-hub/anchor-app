@@ -5,6 +5,7 @@
      ตัวอักษรสูง = ความสูงบนกระดาษ × ตัวหารสเกล (เช่น 2.5 mm ที่ 1:10 → 25 mm)
    - mode 'paper': หน่วย mm บนกระดาษตามที่พิมพ์ (ตามสเกลของแต่ละรูป)
    - Layer ตามชนิดเส้น (ISO 128): S-PLATE/S-MEMBER หนา 0.50 · S-DIM/S-TEXT/S-CENTER บาง 0.25/0.18
+   - v2.13.3: ความสูงตัวอักษรตามมาตรฐานที่ตั้งในแผง “มาตรฐานเขียนแบบ” (ISO 3098 h ≥ 2.5 mm บนกระดาษ) · layer ใหม่ของแบบขยายมาตรฐาน (เหล็กเส้น/เกลียว → S-ANCHOR · รูเจาะ → S-HIDDEN · กาว → S-CONC)
    - DWG: เบราว์เซอร์สร้าง DWG เองไม่ได้ (รูปแบบปิดของ Autodesk) → เปิด DXF ใน AutoCAD แล้ว SAVEAS เป็น DWG
    =================================================================== */
 (function(){
@@ -19,7 +20,7 @@ const LAYERS=[
   ['S-DETAIL',7,'CONTINUOUS',0.25],['S-TITLE',2,'CONTINUOUS',0.35]];
 /* class ของ SVG → layer (ตรวจจาก element ขึ้นไปหา parent) */
 const CLS=[[/\bdc-dim\b/,'S-DIM'],[/\bdc-wsym\b/,'S-WELD'],[/\bdc-mk\b/,'S-MARK'],[/\bdc-pl\b/,'S-PLATE'],[/\bdc-(mem|sec|stl|brace)\b/,'S-MEMBER'],
-  [/\bdc-foot\b/,'S-HIDDEN'],[/\bdc-anc\b/,'S-ANCHOR'],[/\bdc-(nut|wsh)\b/,'S-NUT'],[/\bdc-hole\b/,'S-HOLE'],[/\bdc-cl\b/,'S-CENTER'],
+  [/\bdc-foot\b/,'S-HIDDEN'],[/\bdc-(anc|rod|thr)\b/,'S-ANCHOR'],[/\bdc-hid\b/,'S-HIDDEN'],[/\bdc-adh\b/,'S-CONC'],[/\bdc-(nut|wsh)\b/,'S-NUT'],[/\bdc-hole\b/,'S-HOLE'],[/\bdc-cl\b/,'S-CENTER'],
   [/\bdc-cut\b/,'S-CUT'],[/\bdc-weld\b/,'S-WELD'],[/\bdc-(conc|hl|grout)\b/,'S-CONC'],[/\bdc-ld\b/,'S-LEADER'],[/\bdc-(load|lt)\b/,'S-LOAD']];
 const SKIP=/^(defs|marker|clippath|style|title|desc|image|foreignobject|use|pattern|mask|symbol|metadata|script)$/i;
 
