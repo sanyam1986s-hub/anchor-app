@@ -22,6 +22,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    ok(vp.style.getPropertyValue('--ovt')!=='' ,'3D: ตั้งระยะเว้นด้านบนแล้ว --ovt='+vp.style.getPropertyValue('--ovt'));
    B('3D').click(); await sleep(250);
    ok(vp.dataset.dim==='2d'&&d.getElementById('sp3dBar').hidden&&U._st.diag==='M','กลับ 2D: แถบมุมมอง 3D ซ่อน · ผล M คงเดิม'); }
+ ok(/y="\$\{Hd-8\}" class="sp-lbl sp-rcleg"/.test(html),'v2.14.3: คำอธิบายสีลูกศรแรงอยู่ขอบล่างของภาพ ไม่ซ้อนชื่อรูป');
  const vj=JSON.parse(fs.readFileSync(path.join(dir,'version.json'),'utf8')); ok(vj.version===(m&&m.slice(1).join('.')),'version.json ตรงกับเวอร์ชันหน้า: '+vj.version);
  const MA=w.MobileApp; ok(MA&&typeof MA.verCheck==='function'&&typeof MA.vNewer==='function','MobileApp.verCheck / vNewer มีอยู่');
  if(MA&&MA.vNewer){ ok(MA.vNewer('2.14.2','2.14.1')&&!MA.vNewer('2.14.1','2.14.2')&&!MA.vNewer('2.14.2','2.14.2')&&MA.vNewer('2.15.0','2.14.9'),'vNewer เทียบเวอร์ชันถูก'); }

@@ -364,3 +364,8 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - release ต้อง copy `version.json` ไป repo ด้วย
 - test: tests/v2142.test.js (overlay, CSS absolute, --ovt, se-hint ใต้กรอบ, 2D⇄3D, version.json, vNewer)
 - คู่มือ: §9ฐ.2 แถบคำสั่งลอยอยู่ในภาพ (รูป 9ฐ-3, ขั้นตอน 1–4, ตัวอย่างจริง T1 M −0.6 kg-m ชุดแรง 1.4D+1.7L, วิธีแก้ถ้ายังเห็นแถบเก่า)
+
+## v2.14.3 — คำอธิบายสีลูกศรแรงย้ายไปขอบล่างของภาพ (16 ธ.ค. 2569)
+- พบจากตรวจเว็บจริง v2.14.2: ใน drawModel() คำอธิบาย `.sp-rcleg` (━ R / ━ −R) อยู่ y=14 ซ้อนกับชื่อรูปแบบ + ชุดแรงที่ y=18 (ซ้อนมาตั้งแต่ก่อน แต่เห็นชัดเมื่อแถบลอยอยู่เหนือมุมบนซ้าย) · โหมด EN ข้อความยาวเกินกรอบด้วย
+- แก้: `<text x="8" y="${Hd-8}" class="sp-lbl sp-rcleg">` (ขอบล่างของภาพ, Hd=430 ช่องว่างล่าง pad 80) · ชื่อรูปแบบคงที่ y=18 มุมบนซ้าย
+- test v2142 ตรวจ y=${Hd-8} · คู่มือ §9ฐ.2 + changelog v2.14.3
