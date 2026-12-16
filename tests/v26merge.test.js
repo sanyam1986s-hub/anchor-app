@@ -9,6 +9,7 @@ const near=(a,b,tol)=>Math.abs(a-b)<=(tol||1e-6)*Math.max(1,Math.abs(b));
  await sleep(500);
  w.showAppTab('support'); await sleep(150);
  d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(300);
+ { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const U=w.SupportUI, SE=w.SupportEngine, SEd=w.SupportEditor;
  ok(typeof SE.plateGap==='function'&&typeof SE.mergeForces==='function'&&typeof SE.mergedPlateCheck==='function','engine: plateGap / mergeForces / mergedPlateCheck');
  ok(near(SE.plateGap(0,30,20,20),-5)&&near(SE.plateGap(0,30,50,20),25),'plateGap: แผ่น N30@0 กับ N20@20 → −5 cm (ซ้อน) · @50 → +25 cm');

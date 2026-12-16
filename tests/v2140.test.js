@@ -56,12 +56,12 @@ const setL=(k,c,v)=>{ const i=d.querySelector(`#supportApp .sp-ld[data-k="${k}"]
    DC.setMode('dwg'); await sleep(250); ok($('dcView').querySelectorAll('.dc-sheet').length>=1,`${t}: แบบก่อสร้างสร้างได้`);
    const br=DC.boqRows(); ok(br.length>=3&&br.every(r=>isFinite(r.qty)&&isFinite(r.price)),`${t}: BOQ ${br.length} แถว`); DC.close(); }
  /* ⑦ PWA: ป้ายออฟไลน์ + เวอร์ชัน + sw ไม่ใช้ cache เก่าสำหรับหน้าเว็บ */
- ok(M&&typeof M.netBadge==='function'&&typeof M.appVer==='function'&&/2\.14/.test(M.appVer()),'MobileApp.netBadge / appVer มีและอ่านเวอร์ชันได้ ('+(M&&M.appVer&&M.appVer())+')');
+ ok(M&&typeof M.netBadge==='function'&&typeof M.appVer==='function'&&/^2\.1[4-9]/.test(M.appVer()),'MobileApp.netBadge / appVer มีและอ่านเวอร์ชันได้ ('+(M&&M.appVer&&M.appVer())+')');
  try{ Object.defineProperty(w.navigator,'onLine',{configurable:true,get:()=>false}); }catch(e){}
  M.netBadge(); const nb=$('netBadge'); ok(nb&&nb.style.display!=='none'&&/ออฟไลน์/.test(nb.textContent),'จำลองออฟไลน์: แสดงป้าย 📴 ออฟไลน์ — ใช้ฉบับในเครื่อง');
  try{ Object.defineProperty(w.navigator,'onLine',{configurable:true,get:()=>true}); }catch(e){} M.netBadge(); ok(!nb||nb.style.display==='none','ออนไลน์: ซ่อนป้าย');
  const fs=require('fs'), path=require('path'), sw=fs.readFileSync(path.join(path.dirname(process.argv[2]),'sw.js'),'utf8');
- ok(/no-cache/.test(sw)&&/anchor-design-v2\.14/.test(sw),'sw.js: หน้าเว็บดึงแบบ no-cache (ได้ฉบับล่าสุดเมื่อออนไลน์) · cache ตามเวอร์ชัน');
+ ok(/no-cache/.test(sw)&&/anchor-design-v2\.1[4-9]/.test(sw),'sw.js: หน้าเว็บดึงแบบ no-cache (ได้ฉบับล่าสุดเมื่อออนไลน์) · cache ตามเวอร์ชัน');
  ok(!errors.filter(e=>!/favicon|sw\.js|serviceWorker/i.test(e)).length,'ไม่มี error ในหน้า: '+errors.slice(0,3).join(' | '));
  console.log(fails?`\n${fails} FAIL`:'\nALL PASS'); w.close(); process.exit(fails?1:0);
 })();

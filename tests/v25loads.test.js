@@ -30,6 +30,7 @@ const near=(a,b,t)=>Math.abs(a-b)<=(t||1e-6)*Math.max(1,Math.abs(b));
  /* ---- UI: Support tab, card mounted ---- */
  SL._reset(); w.showAppTab('support'); await sleep(200);
  d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(300);
+ { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const card=$('spLoadDefs');
  ok(card&&card.classList.contains('sp-ldcard')&&/1ก\. Load Case/.test(card.textContent),'card 1ก. mounted');
  const base=UI._st.last; const u2=base.an.res.U2.reactions;

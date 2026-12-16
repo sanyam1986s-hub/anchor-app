@@ -46,6 +46,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  ok(st.last.cfg.plate.B===30&&st.lock.sp_pB,'quick edit B = 30 applied + 🔒');
  // model dims symbols
  d.querySelector('.sp-dg[data-dg="G"]').click(); await sleep(50);
+ { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } } /* v2.15.0 เปิดเป็น 3D ก่อน → กลับ 2D */ 
  const sL1=d.querySelector('#spSvg .cn-sym[data-f="sp_p_L1"]'); ok(!!sL1,'frame dimension L1 is a clickable symbol');
  sL1.dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await sleep(50); $('cnQv').value='120'; $('cnQok').click(); await sleep(400);
  ok(st.last.cfg.p.L1===120,'L1 edited via symbol → 120 cm');

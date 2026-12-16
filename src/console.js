@@ -56,7 +56,7 @@ function hook(){
   if(SU&&!SU._cmd){ SU._cmd=1; const sa=SU.sendToAnchor; SU.sendToAnchor=function(i){ const r=sa.apply(SU,arguments); log('⚓ ส่งแรงจาก Support ไปตรวจ Anchor (แผ่นที่ '+(i+1)+')'); setTimeout(()=>{ refreshSteps(); refreshKPI(); },50); return r; }; }
   const v=$('spVerdict'); if(v&&!v._cmdObs){ v._cmdObs=1; new MutationObserver(()=>{ if(curTab()==='support'){ clearDirty(); afterCalc(); } }).observe(v,{childList:true,characterData:true,subtree:true}); }
 }
-function afterCalc(){ refreshKPI(); refreshSteps(); setStatusFromResult(); }
+function afterCalc(){ refreshKPI(); refreshSteps(); setStatusFromResult(); { const q=$('sumPop'); if(q&&!q.hidden) sxPaint(); } }
 function clearDirty(){ S.dirty.forEach(el=>el.classList&&el.classList.remove('cmd-dirty-f')); S.dirty.clear(); const r=$('cmdRun'); if(r) r.classList.remove('need'); }
 
 /* ---------------- manual mode: hold number edits until ▶ คำนวณ ---------------- */
@@ -97,7 +97,7 @@ function kpi(l,v,s,cls,target,step){ return `<button type="button" class="kpi ${
 function refreshKPI(){
   const box=$('cmdKpis'); if(!box) return; const tab=curTab(); let h='';
   /* v2.9.2: หน้า Anchor ไม่แสดงแถบการ์ดสรุป (ผลเต็มอยู่ในการ์ดผลตรวจ) — ยังสร้างไว้ให้คู่มือ/ลิงก์ภายในใช้ */
-  box.classList.toggle('kpi-off',tab==='anchor');
+  box.classList.add('kpi-off');   /* v2.15.0 แถบการ์ดสรุปไม่แสดงค่า (ซ่อน) — ดูผ่าน 📊 สรุปผล (popup) · ยังสร้างไว้ให้ลิงก์ภายใน */
   if(tab==='anchor'&&S.last&&S.last.list.length){
     const A=S.last, g=A.list[A.governIdx], r=g.res, I=r.inputs;
     const tm=r.tensionModes.find(m=>!m.na&&Math.abs(m.val-r.phiNn)<1e-6)||{label:'-'}, sm=r.shearModes.find(m=>!m.na&&Math.abs(m.val-r.phiVn)<1e-6)||{label:'-'};
@@ -228,7 +228,7 @@ function inject(){
      <button type="button" class="cmd-btn" id="cmd3d">🧊 3D</button>
      <button type="button" class="cmd-btn" id="cmdPrint">🖨️ พิมพ์</button>
      <button type="button" class="cmd-btn" id="cmdHelp">📖 คู่มือ</button>
-     <button type="button" class="cmd-btn" id="cmdKpiT">📊 ค่าสรุป</button>
+     <button type="button" class="cmd-btn" id="cmdKpiT" title="กดเพื่อเปิดสรุปผล: อัตราการผ่าน · ทุกกลุ่มการตรวจ · ชิ้นส่วนวัสดุ + Ratio → กดดูรายการคำนวณ">📊 สรุปผล</button>
      <button type="button" class="cmd-btn" id="cmdLogT">📜 Log <span id="cmdLogN">0</span></button>
      <button type="button" class="cmd-btn" id="cmdTheme">🎨 ธีม</button>
    </div>
@@ -252,13 +252,12 @@ function inject(){
     else if(id==='cmd3d'){ if(curTab()!=='anchor') showAppTab('anchor'); if(S.view==='step') setStep('anchor',1,true); if(window.AnchorLayout&&AnchorLayout.setDualMode&&$('dualCard')){ AnchorLayout.setDualMode('3d'); $('dualCard').scrollIntoView({behavior:'smooth',block:'start'}); } else { if(window.setView) window.setView('3d'); const d=$('diagram')||$('a3dWrap'); if(d) d.closest('.card').scrollIntoView({behavior:'smooth',block:'start'}); } log('🧊 แสดงภาพ 3D'); }
     else if(id==='cmdPrint'){ const tab=curTab(); if(tab==='support'&&window.SupportUI) SupportUI.print(); else if(window.togglePrintOptions){ if(S.view==='step') setStep('anchor',3,true); togglePrintOptions(); window.scrollTo({top:0,behavior:'smooth'}); } log('🖨️ พิมพ์รายการคำนวณ'); }
     else if(id==='cmdHelp'){ showAppTab('help'); }
-    else if(id==='cmdKpiT'){ const k=$('cmdKpis'); const hid=k.style.display==='none'; k.style.display=hid?'':'none'; LS.set('anchorKpiHide',hid?'0':'1'); }
+    else if(id==='cmdKpiT'){ openSum(); }   /* v2.15.0 การ์ดสรุปไม่แสดงค่าในแถบ → กดแล้วเด้ง popup สรุปผล 2 ขั้น */
     else if(id==='cmdLogT') $('cmdLog').classList.toggle('open');
     else if(id==='cmdTheme'){ applyTheme(S.theme==='sci'?'classic':'sci'); log('🎨 เปลี่ยนธีมเป็น '+(S.theme==='sci'?'Sci-Green':'คลาสสิก')); }
   });
   wz.addEventListener('click',e=>{ const id=(e.target.closest('button')||{}).id; const tab=curTab();
     if(id==='wzPrev') setStep(tab,(S.step[tab]||1)-1); if(id==='wzNext') setStep(tab,(S.step[tab]||1)+1); });
-  if(LS.get('anchorKpiHide','0')==='1') $('cmdKpis').style.display='none';
   window.addEventListener('input',onHold,true); window.addEventListener('change',onHold,true);
   document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); run('(Ctrl+Enter) '); } });
   // tab switch → refresh
@@ -277,6 +276,103 @@ function init(){
   log('พร้อมทำงาน — v'+(document.querySelector('.ver-badge')||{textContent:''}).textContent.replace(/^v/,'')+' · โหมด'+(S.mode==='auto'?'อัตโนมัติ':'กดคำสั่ง')+' · มุมมอง'+(S.view==='step'?'ลำดับขั้นตอน':'อิสระ'));
   if(typeof window.update==='function') window.update(); else afterCalc();
 }
-window.AppConsole={init,run,setMode,setStepView,setStep,goTo,applyTheme,log,state:S,refresh:afterCalc,cardsOf};
+/* ---------------- v2.15.0 สรุปผลแบบ popup 2 ขั้น (กรอบสไตล์หุ่นยนต์/เทคโนโลยี) ----------------
+   แถบการ์ดสรุปไม่แสดงค่าแล้ว → กด 📊 สรุปผล = เด้ง popup
+   ขั้น ① ภาพรวม: อัตราการผ่าน (วงแหวน %) · กล่องกลุ่มการตรวจขนาดเท่ากัน · ชิ้นส่วนวัสดุ + Ratio
+   ขั้น ② รายละเอียดกลุ่ม: ทุกรายการ + Ratio → คลิกรายการ = แสดงรายการคำนวณชิ้นนั้นทันที · ↗ ไปยังรายการในหน้า · ✕ ปิด */
+const SX={g:null,open:-1};
+const noHtml=s=>String(s==null?'':s).replace(/<button[\s\S]*?<\/button>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const rOk=x=>x.ok!=null?!!x.ok:(x.r!=null?x.r<=1+1e-9:null);
+const rCls=x=>{ const o=rOk(x); if(o===null) return 'na'; if(!o) return 'ng'; return x.r!=null&&x.r>0.9?'warn':'ok'; };
+const rTxt=r=>r==null||!isFinite(r)?'—':(+r).toFixed(3);
+function sumModel(){
+  const tab=curTab(), G=[];
+  if(tab==='support'&&window.SupportUI&&SupportUI._st&&SupportUI._st.last){
+    const L=SupportUI._st.last;
+    G.push({k:'mem',ic:'🏗️',l:'ชิ้นส่วนเหล็ก (AISC)',go:'sp-d-member',mat:1,rows:(L.mcs||[]).map(x=>({n:`${x.m.id} · ${x.m.sec.name}`,i:noHtml(x.chk.govern||x.chk.method||''),r:x.chk.ratio,find:'ชิ้นส่วน '+x.m.id+' '}))});
+    G.push({k:'defl',ic:'📏',l:'การโก่งตัว (D+L)',go:'sp-d-defl',rows:(L.dfs||[]).map(x=>({n:x.name,i:`δ ${(+x.val).toFixed(3)} / ${(+x.lim).toFixed(3)} cm`,r:x.val/x.lim,find:'ค. '}))});
+    G.push({k:'plate',ic:'▭',l:'แผ่นเหล็ก + รอยเชื่อม',go:'sp-d-plate',mat:1,rows:(L.pcs||[]).flatMap(p=>[
+      {n:`แผ่นเหล็ก จุด ${p.node} · ${p.pl.B}×${p.pl.N}×${(p.pl.tp*10).toFixed(0)} มม.`,i:'แรงอัดใต้แผ่น/ดัดแผ่น',r:p.w.pc.ratio,find:'ที่จุด '+p.node},
+      {n:`รอยเชื่อม จุด ${p.node}`,i:'AWS / AISC J2',r:p.w.wc.ratio,find:'ที่จุด '+p.node}])});
+    G.push({k:'anc',ic:'⚓',l:'แรงต่อ Anchor (ส่งตรวจ ACI 17)',go:'sp-anc',mat:1,rows:(L.pcs||[]).map(p=>({n:`Anchor จุด ${p.node}`,i:`Tu ${f0(p.w.Tanc)} · Vu ${f0(p.w.Vanc)} kg/ดอก`,r:null,find:'ที่จุด '+p.node}))});
+    G.push({k:'jnt',ic:'🔩',l:'จุดต่อ Bolt',go:'sp-d-joint',mat:1,rows:(L.jcs||[]).map(j=>({n:j.label,i:noHtml(j.chk.combo||''),r:j.chk.ratio,find:j.label}))});
+    G.push({k:'dev',ic:'🧯',l:'อุปกรณ์รับท่อ',go:'spDetail',mat:1,rows:(L.dcs||[]).map(x=>({n:noHtml(x.name||x.label||x.t||'อุปกรณ์'),i:'NFPA 13 / AISC',r:x.ratio}))});
+    if(L.fnd&&window.SupportFound) G.push({k:'fnd',ic:'🧱',l:'เสา คสล. + ฐานราก',go:'fdBtn',mat:1,rows:SupportFound.rows(L.fnd).map(x=>({n:noHtml(x[0]),i:noHtml(x[1]),r:+x[3],find:noHtml(x[0]).slice(0,18)}))});
+    if(L.rc&&window.SupportRC) G.push({k:'rc',ic:'🏛️',l:'ชิ้นส่วนรองรับ คสล./เหล็ก',go:'spDetail',mat:1,rows:L.rc.res.map((x,i)=>({n:noHtml(x.m.name||x.m.id),i:noHtml(SupportRC.sizeTxt?SupportRC.sizeTxt(x.m):''),r:x.ratio,find:noHtml(x.m.name||x.m.id),rc:i}))});
+  } else if(tab==='anchor'&&S.last&&S.last.list&&S.last.list.length){
+    const A=S.last, g=A.list[A.governIdx], r=g.res, I=r.inputs, md=(ms,u)=>(ms||[]).filter(m=>!m.na&&m.val>0).map(m=>({n:m.label,i:`φ ${f0(m.val)} kg`,r:u/m.val,st:/เหล็ก|steel/i.test(m.label)}));
+    const ten=md(r.tensionModes,I.Nua), shr=md(r.shearModes,I.Vua), ly=$('lyCheck'), nBad=ly?+(ly.dataset.fail||0):0, nOk=ly?+(ly.dataset.pass||0):0;
+    G.push({k:'lc',ic:'📋',l:'ทุก Load Case',go:'lcSummary',rows:A.list.map(x=>({n:x.lc.name,i:x.ok?'ผ่าน':'ไม่ผ่าน',r:x.dcr,ok:x.ok}))});
+    G.push({k:'ten',ic:'⬆️',l:'กำลังรับแรงดึง φNn',go:'modeBars',rows:ten});
+    G.push({k:'shr',ic:'➡️',l:'กำลังรับแรงเฉือน φVn',go:'modeBars',rows:shr});
+    G.push({k:'int',ic:'🔀',l:'ปฏิสัมพันธ์ N+V (ACI 17.8)',go:'interactionCard',rows:[{n:'N/φNn + V/φVn',i:'≤ 1.2 (ACI 17.8.3)',r:r.ratioSum,ok:g.ok}]});
+    G.push({k:'ly',ic:'📐',l:'ระยะ/ผัง (ACI 17.9)',go:'lyCheck',rows:[{n:'ตรวจระยะขอบ ระยะห่าง hef แผ่นเหล็ก',i:`${nOk} ผ่าน · ${nBad} ไม่ผ่าน`,r:null,ok:nBad===0}]});
+    const mx=a=>a.length?Math.max(...a.map(x=>x.r)):null, stR=mx(ten.concat(shr).filter(x=>x.st)), coR=mx(ten.concat(shr).filter(x=>!x.st));
+    G.push({k:'mat',ic:'🧩',l:'วัสดุ',go:'coordTable',mat:1,rows:[{n:`Anchor ${I.sizeKey} × ${I.n} (${I.atype})`,i:`hef ${(+I.hef).toFixed(1)} cm · โหมดเหล็ก`,r:stR},{n:`คอนกรีต ${(+I.panelW).toFixed(0)}×${(+I.panelH).toFixed(0)}×${(+I.ha).toFixed(0)} cm`,i:`f'c ${I.fc} ksc · โหมดคอนกรีต`,r:coR,go:'diagram'}]});
+  }
+  G.forEach(x=>{ const rs=x.rows.filter(y=>y.r!=null&&isFinite(y.r)); x.r=rs.length?Math.max(...rs.map(y=>y.r)):null; const ks=x.rows.map(rOk).filter(o=>o!==null); x.ok=ks.every(Boolean); x.nOk=ks.filter(Boolean).length; x.nAll=ks.length; });
+  return {tab,G:G.filter(x=>x.rows.length)};
+}
+const bar=x=>{ const w=x.r==null||!isFinite(x.r)?0:Math.min(100,x.r*100/1.2); return `<span class="sx-bar"><i class="${rCls(x)}" style="width:${w.toFixed(1)}%"></i><em style="left:${(100/1.2).toFixed(1)}%"></em></span>`; };
+function ring(p){ const R=46, C=2*Math.PI*R, c=p>=99.99?'#34d399':p>=80?'#fbbf24':'#f87171';
+  return `<svg class="sx-ring" viewBox="0 0 120 120" role="img" aria-label="อัตราการผ่าน ${p.toFixed(0)}%"><circle cx="60" cy="60" r="${R}" class="sx-rbg"/><circle cx="60" cy="60" r="${R}" class="sx-rfg" stroke="${c}" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="58" class="sx-rp" fill="${c}">${p.toFixed(0)}%</text><text x="60" y="78" class="sx-rl">ผ่านเกณฑ์</text></svg>`; }
+function sxStep1(M){
+  const all=M.G.flatMap(x=>x.rows), ks=all.map(rOk).filter(o=>o!==null), nOk=ks.filter(Boolean).length, pct=ks.length?nOk*100/ks.length:0;
+  const rs=all.filter(x=>x.r!=null&&isFinite(x.r)), mx=rs.length?Math.max(...rs.map(x=>x.r)):null, ok=ks.every(Boolean);
+  const hero=`<div class="sx-hero"><div class="sx-cell sx-rc">${ring(pct)}</div>
+    <div class="sx-cell"><span class="sx-k">สถานะรวม</span><b class="sx-v ${ok?'ok':'ng'}">${ok?'✔ ผ่านทั้งหมด':'✘ มีรายการไม่ผ่าน'}</b><small>${M.tab==='support'?'Support · AISC 360 / ACI 318-25':'Anchor · ACI 318-25 บทที่ 17'}</small></div>
+    <div class="sx-cell"><span class="sx-k">รายการที่ตรวจ</span><b class="sx-v">${nOk} / ${ks.length}</b><small>ผ่าน / ทั้งหมด</small></div>
+    <div class="sx-cell"><span class="sx-k">Ratio สูงสุด</span><b class="sx-v ${mx!=null&&mx>1?'ng':'ok'}">${rTxt(mx)}</b>${bar({r:mx})}</div></div>`;
+  const grid=`<h3 class="sx-h">▣ กลุ่มการตรวจ <small>กดกล่องเพื่อดูรายละเอียด (ขั้น ②)</small></h3><div class="sx-grid">${M.G.map((x,i)=>`<button type="button" class="sx-card ${x.ok?'ok':'ng'}" data-sxg="${i}"><span class="sx-led ${x.ok?'ok':'ng'}"></span><span class="sx-ic">${x.ic}</span><b>${esc(x.l)}</b><span class="sx-cnt">${x.nAll?x.nOk+'/'+x.nAll+' ผ่าน':x.rows.length+' รายการ'}</span><span class="sx-rr">Ratio ${rTxt(x.r)}</span>${bar(x)}<span class="sx-more">รายละเอียด ›</span></button>`).join('')}</div>`;
+  const mats=M.G.filter(x=>x.mat).flatMap(x=>x.rows.map((y,j)=>({x,y,j,gi:M.G.indexOf(x)})));
+  const chips=mats.length?`<h3 class="sx-h">🧩 ชิ้นส่วนวัสดุ <small>Ratio ของแต่ละชิ้น · กดเพื่อดูรายการคำนวณ</small></h3><div class="sx-mats">${mats.map(o=>`<button type="button" class="sx-mat ${rCls(o.y)}" data-sxg="${o.gi}" data-sxr="${o.j}"><span class="sx-ic">${o.x.ic}</span><span class="sx-mn">${esc(o.y.n)}</span><span class="sx-rr">${rTxt(o.y.r)}</span>${bar(o.y)}</button>`).join('')}</div>`:'';
+  return hero+grid+chips;
+}
+function sxStep2(M,gi){
+  const x=M.G[gi]; if(!x) return sxStep1(M);
+  return `<div class="sx-ghd"><span class="sx-ic big">${x.ic}</span><div><b>${esc(x.l)}</b><small>${x.nAll?x.nOk+' / '+x.nAll+' รายการผ่าน':x.rows.length+' รายการ'} · Ratio สูงสุด ${rTxt(x.r)}</small></div><button type="button" class="sx-btn" data-sxgo="-1">↗ เปิดรายการคำนวณทั้งกลุ่ม</button></div>
+    <div class="sx-list">${x.rows.map((y,j)=>`<div class="sx-item ${SX.open===j?'open':''}"><button type="button" class="sx-row ${rCls(y)}" data-sxr="${j}" aria-expanded="${SX.open===j}"><span class="sx-led ${rCls(y)}"></span><span class="sx-mn"><b>${esc(y.n)}</b><small>${esc(y.i||'')}</small></span><span class="sx-rr">${rTxt(y.r)}</span>${bar(y)}<span class="sx-st">${rOk(y)===null?'ข้อมูล':rOk(y)?'✔ ผ่าน':'✘ ไม่ผ่าน'}</span></button>${SX.open===j?`<div class="sx-calc"><div class="sx-cact"><button type="button" class="sx-btn" data-sxgo="${j}">↗ ไปยังรายการนี้ในหน้า</button>${y.rc!=null?`<button type="button" class="sx-btn" data-sxrc="${y.rc}">✏️ แก้ขนาด/เหล็กเสริม</button>`:''}</div>${calcOf(x,y)}</div>`:''}</div>`).join('')}</div>`;
+}
+function detOf(y){ if(!y||!y.find) return null; return [...document.querySelectorAll('#spDetail details')].find(d=>{ const s=d.querySelector('summary'); return s&&s.textContent.includes(y.find); })||null; }
+function calcOf(x,y){
+  let src=null; const d=detOf(y);
+  if(d){ src=d.cloneNode(true); const s=src.querySelector('summary'); if(s) s.remove(); }
+  else { const el=findTarget(y.go||x.go); if(el&&el.id!=='cmdKpis') src=el.cloneNode(true); }
+  if(!src) return '<p class="sx-none">ยังไม่มีรายการคำนวณสำหรับรายการนี้ — กดคำนวณก่อน</p>';
+  src.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); src.removeAttribute&&src.removeAttribute('id');
+  src.querySelectorAll('button,input,select,textarea,script').forEach(e=>e.remove());
+  return `<div class="sx-calcbody">${src.innerHTML}</div>`;
+}
+function sxPaint(){
+  const p=$('sumPop'); if(!p) return; const M=SX.M=sumModel(), b=p.querySelector('.sx-body'), cr=p.querySelector('.sx-crumb');
+  if(!M.G.length){ b.innerHTML='<p class="sx-none">ยังไม่มีผลการคำนวณ — กด ▶ คำนวณ ก่อน</p>'; SX.g=null; }
+  else b.innerHTML=SX.g==null?sxStep1(M):sxStep2(M,SX.g);
+  const g=SX.g!=null&&M.G[SX.g];
+  cr.innerHTML=`<button type="button" class="sx-cb ${g?'':'on'}" data-sxback="1">① ภาพรวม</button><span>›</span><span class="sx-cb ${g?'on':'dim'}">② ${g?esc(g.l):'รายละเอียด'}</span>`;
+  p.querySelector('[data-sx="back"]').hidden=!g; }
+function sxJump(x,y){
+  closeSum(); goTo((y&&y.go)||x.go,3);
+  const d=detOf(y); if(d){ d.open=true; let pd=d.parentElement&&d.parentElement.closest('details'); while(pd){ pd.open=true; pd=pd.parentElement&&pd.parentElement.closest('details'); }
+    setTimeout(()=>{ try{ d.scrollIntoView({behavior:'smooth',block:'start'}); d.classList.remove('cmd-flash'); void d.offsetWidth; d.classList.add('cmd-flash'); }catch(e){} },60); } }
+function openSum(gi){
+  let p=$('sumPop');
+  if(!p){ p=document.createElement('div'); p.id='sumPop'; p.className='sx-pop'; p.setAttribute('role','dialog'); p.setAttribute('aria-modal','true'); p.setAttribute('aria-label','สรุปผลการออกแบบ');
+    p.innerHTML=`<div class="sx-box"><i class="sx-cn tl"></i><i class="sx-cn tr"></i><i class="sx-cn bl"></i><i class="sx-cn br"></i>
+      <div class="sx-hd"><span class="sx-bot" aria-hidden="true">🤖</span><div class="sx-tt"><b>สรุปผลการออกแบบ</b><small>AI DESIGN CHECK · 2 ขั้น: ① ภาพรวม → ② รายละเอียด</small></div><nav class="sx-crumb"></nav><button type="button" class="sx-x" data-sx="close" aria-label="ปิด">✕</button></div>
+      <div class="sx-body"></div>
+      <div class="sx-ft"><button type="button" class="sx-btn" data-sx="back">◀ กลับภาพรวม</button><span class="sx-sp"></span><button type="button" class="sx-btn pri" data-sx="close">✕ ปิด</button></div></div>`;
+    document.body.appendChild(p);
+    p.addEventListener('click',e=>{ const t=e.target; if(t===p){ closeSum(); return; }
+      const c=t.closest('[data-sx]'); if(c){ if(c.dataset.sx==='close') closeSum(); else { SX.g=null; SX.open=-1; sxPaint(); } return; }
+      if(t.closest('[data-sxback]')){ SX.g=null; SX.open=-1; sxPaint(); return; }
+      const rc=t.closest('[data-sxrc]'); if(rc){ closeSum(); if(window.SupportRC) SupportRC.open(+rc.dataset.sxrc); return; }
+      const go=t.closest('[data-sxgo]'); if(go){ const x=SX.M.G[SX.g], j=+go.dataset.sxgo; sxJump(x,j>=0?x.rows[j]:null); return; }
+      const gb=t.closest('[data-sxg]'); if(gb){ SX.g=+gb.dataset.sxg; SX.open=gb.dataset.sxr!=null?+gb.dataset.sxr:-1; sxPaint(); const o=p.querySelector('.sx-item.open'); if(o&&o.scrollIntoView) o.scrollIntoView({block:'nearest'}); return; }
+      const rw=t.closest('.sx-row[data-sxr]'); if(rw){ const j=+rw.dataset.sxr; SX.open=SX.open===j?-1:j; sxPaint(); return; } });
+    document.addEventListener('keydown',e=>{ const q=$('sumPop'); if(e.key==='Escape'&&q&&!q.hidden){ if(SX.g!=null){ SX.g=null; SX.open=-1; sxPaint(); } else closeSum(); } }); }
+  SX.g=gi==null?null:gi; SX.open=-1; p.hidden=false; sxPaint(); const x=p.querySelector('.sx-x'); if(x&&x.focus) try{ x.focus({preventScroll:true}); }catch(e){} log('📊 เปิดสรุปผล (popup)'); }
+function closeSum(){ const p=$('sumPop'); if(p) p.hidden=true; const b=$('cmdKpiT'); if(b&&b.focus) try{ b.focus({preventScroll:true}); }catch(e){} }
+
+window.AppConsole={init,run,setMode,setStepView,setStep,goTo,applyTheme,log,state:S,refresh:afterCalc,cardsOf,openSum,closeSum,sumModel};
 init();
 })();

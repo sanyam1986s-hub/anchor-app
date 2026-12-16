@@ -35,7 +35,7 @@ function merge(a,b){ const r=clone(a); Object.keys(b||{}).forEach(k=>{ if(b[k]&&
 function get(){ let o={}; try{ o=JSON.parse(($('sp_found')||{}).value||'{}')||{}; }catch(e){ o={}; } const t=window.SupportUI&&SupportUI._st?SupportUI._st.tpl:'T1'; return merge(DEF,o[t]||{}); }
 function set(F,tpl){ const e=$('sp_found'); if(!e) return; let o={}; try{ o=JSON.parse(e.value||'{}')||{}; }catch(_){ o={}; } const t=tpl||(window.SupportUI&&SupportUI._st?SupportUI._st.tpl:'T1'); o[t]=F; e.value=JSON.stringify(o); }
 const phiOf=F=>PHI[F.phi]||PHI.aci;
-const beta1=fc=>Math.max(0.65,Math.min(0.85,0.85-0.05*(fc-280)/70));
+const beta1=fc=>Math.max(0.65,Math.min(0.85,0.85-0.05*(fc*0.0980665-28)/7));   // v2.15.1 ACI 22.2.2.4.3 (f'c เป็น MPa)
 const lamS=d=>Math.min(1,sq(2/(1+0.004*d*10)));   // ACI 22.5.5.1.3 / 22.6.5.2 (d เป็น mm)
 const qaOf=F=>{ const s=SOIL.find(x=>x[0]===F.soil); return s&&s[0]!=='user'?s[2]:(+F.qa||0); };   // t/m²
 const pileQa=F=>{ const P=PILES[F.pile.k]||PILES.I22; if(F.pile.qsrc==='law'){ const L=Math.max(0,+F.pile.Lp||0); const fr=Math.min(L,10)*500+(L>10?(()=>{ const y=Math.min(L,15)-10; return 500*y+80*y*y; })():0)+(L>15?(L-15)*1300:0); return {Qa:fr*P.per/100,law:true,fr,L,per:P.per}; } return {Qa:+F.pile.Qa||P.Qa,law:false}; };
@@ -103,7 +103,7 @@ function colCheck(F,g,cs){
   /* เฉือน */
   let Vu=0, Nu=0; ult.forEach(x=>x.secs.forEach(s=>{ if(Math.abs(s.V)>Vu){ Vu=Math.abs(s.V); Nu=s.P; } }));
   const d=h-col.cov-col.dt-col.db/2, Vc=Math.max(0,(0.17*KS*sq(fc)+Math.max(0,Nu)/(6*Ag)))*b*d, smax=Math.min(16*col.db,48*col.dt,Math.min(b,h)), s=F.col.s>0?F.col.s:Math.max(5,Math.floor(smax/2.5)*2.5), Av=2*barA(col.dt), Vs=Av*F.fyt*d/s, phV=P.v*(Vc+Vs), vr=Vu/phV;
-  steps.push({t:'แรงเฉือนเสา (ACI 22.5.5.1 + 22.5.8.5)',h:`V<sub>u</sub> = <b>${f0(Vu)}</b> kg · d = ${f1(d)} cm · V<sub>c</sub> = [0.53√f'c + N<sub>u</sub>/(6A<sub>g</sub>)]b d = [0.53√${fc} + ${f0(Math.max(0,Nu))}/(6 × ${f0(Ag)})] × ${b} × ${f1(d)} = ${f0(Vc)} kg · V<sub>s</sub> = A<sub>v</sub>f<sub>yt</sub>d/s = ${f3(Av)} × ${F.fyt} × ${f1(d)} / ${s} = ${f0(Vs)} kg → φV<sub>n</sub> = ${P.v} × ${f0(Vc+Vs)} = <b>${f0(phV)}</b> kg → อัตราส่วน <b>${f3(vr)}</b>`,ok:vr<=1+1e-9,r:vr});
+  steps.push({t:'แรงเฉือนเสา (ACI 22.5.5.1 + 22.5.8.5)',h:`V<sub>u</sub> = <b>${f0(Vu)}</b> kg · d = ${f1(d)} cm · V<sub>c</sub> = [0.17λ√f'c (= ${f3(0.17*KS)}√f'c ksc) + N<sub>u</sub>/(6A<sub>g</sub>)]b d = [${f3(0.17*KS)}√${fc} + ${f0(Math.max(0,Nu))}/(6 × ${f0(Ag)})] × ${b} × ${f1(d)} = ${f0(Vc)} kg · V<sub>s</sub> = A<sub>v</sub>f<sub>yt</sub>d/s = ${f3(Av)} × ${F.fyt} × ${f1(d)} / ${s} = ${f0(Vs)} kg → φV<sub>n</sub> = ${P.v} × ${f0(Vc+Vs)} = <b>${f0(phV)}</b> kg → อัตราส่วน <b>${f3(vr)}</b>`,ok:vr<=1+1e-9,r:vr});
   const sOk=s<=smax+1e-9;
   steps.push({t:'เหล็กปลอก (ACI 25.7.2.1)',h:`${bn(col.dt)} @ ${s} cm · s ≤ min(16d<sub>b</sub>, 48d<sub>t</sub>, b<sub>min</sub>) = min(${f1(16*col.db)}, ${f1(48*col.dt)}, ${Math.min(b,h)}) = <b>${f1(smax)}</b> cm ${sOk?'✔':'✘'}`,ok:sOk,cmp:1,r:s/smax});
   const lawMin=Math.min(b,h)>=20;

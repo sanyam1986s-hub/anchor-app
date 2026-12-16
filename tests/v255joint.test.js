@@ -10,6 +10,7 @@ const near=(a,b,tol)=>Math.abs(a-b)<=(tol||1e-6)*Math.max(1,Math.abs(b));
  await sleep(500);
  w.showAppTab('support'); await sleep(150);
  d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(300);
+ { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const UI=w.SupportUI, SE=w.SupportEngine, SJ=w.SupportJoint, sv=$('spSvg');
  ok(!!SJ&&!!SE.jointGeoCheck&&!!SE.jointPattern,'modules SupportJoint + engine jointGeoCheck/jointPattern loaded');
  const mk=sv.querySelector('.sp-jhit[data-joint="B"]');

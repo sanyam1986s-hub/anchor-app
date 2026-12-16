@@ -134,6 +134,8 @@ function create(canvas, opts){
     if(label){ ctx.font='bold 13px Sarabun, Segoe UI, sans-serif'; const tx=b[0]+8*Math.cos(ang)+4, ty=b[1]+8*Math.sin(ang)+4; halo(label,tx,ty,color); }
   }
   /* v2.14.6 กระพริบชิ้นที่เลือก: สีชมพูเข้ม #8a0f52 ↔ ชมพูอ่อน #f9a8d4 */
+  /* v2.15.0 ยกเลิกการกระพริบ (เปิดได้ด้วย api.blink=true): ชิ้นที่เลือก = ชมพูเข้มทึบ #be185d · ชิ้นอื่นจางเบา (ผสมขาว 55% + โปร่ง) */
+  const SEL_RGB=[190,24,93], FADE=c=>c.map(v=>Math.round(v+(255-v)*0.55));
   const BLINK_MIX=k=>[Math.round(219+(249-219)*k),Math.round(39+(168-39)*k),Math.round(119+(212-119)*k)];
   function selLabel(key,w,h){ const raw=api.selInfo(key); if(!raw) return; const L=String(raw).split('\n').filter(Boolean); if(!L.length) return;
     const pts=[]; drawn.forEach(it=>{ if(it.p.key===key) it.sp.forEach(q=>pts.push(q)); }); if(!pts.length) return;
@@ -191,7 +193,7 @@ function create(canvas, opts){
       if(SEL){ const on=p.key===SEL||MS.includes(p.key);
         /* v2.14.6 ชิ้นที่เลือกกระพริบ เข้ม → อ่อน → เข้ม (BK = 0 เข้ม … 1 อ่อน) */
         const BK=(on&&p.key===SEL&&api.blinkOn)?api._bk:0, C=on?BLINK_MIX(BK):null;
-        ctx.fillStyle=on?shade(C,0.75+0.35*lit,1):shade(p.rgb,lit,p.alpha*0.28); ctx.fill();
+        ctx.fillStyle=on?shade(api.blinkOn?C:SEL_RGB,0.75+0.35*lit,1):shade(FADE(p.rgb),lit,p.alpha*0.2); ctx.fill();   /* v2.15.0 ไม่กระพริบ: ชิ้นที่เลือกสีเข้มนิ่ง · ชิ้นอื่นจางเบา */
         if(on){ ctx.strokeStyle='#8a0f52'; ctx.lineWidth=0.9; ctx.stroke(); } return; }
       ctx.fillStyle=shade(p.rgb,lit,p.alpha); ctx.fill();
       if(p.stroke){ ctx.strokeStyle=typeof p.stroke==='string'?p.stroke:'rgba(40,55,75,.55)'; ctx.lineWidth=p.tag==='concrete'?1.1:0.8; ctx.stroke(); }
@@ -277,7 +279,7 @@ function create(canvas, opts){
     redraw(){ draw(); },
     overlay:null, onOverlayDbl:null, _ovRows:[],
     select(k){ st.sel=k||null; api._lblShown=null; draw(); if(st.sel) blinkStart(); },
-    selInfo:null, _bk:0, _lblShown:null, get blinkOn(){ return api.blink!==false&&!reduced()&&!!st.sel; }, get blinking(){ return bkRun; }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
+    selInfo:null, _bk:0, _lblShown:null, get blinkOn(){ return api.blink===true&&!reduced()&&!!st.sel; }, get blinking(){ return bkRun; }, get selected(){ return st.sel||null; }, pick:pickAt, onPick:null, onDbl:null,
     // plan = มองตั้งฉากหน้าคอนกรีต (ตรงกับผัง 2D): wall → ด้านหน้า, floor → ด้านบน
     setView(v){ if(v==='plan') v=st.mount==='wall'?'front':st.mount==='ceil'?'bottom':'top'; if(st.mount==='ceil'&&v==='iso') v='isoU'; const V={iso:[-35,28],isoU:[-35,-28],bottom:[0,-90],top:[0,90],front:[0,0],side:[-90,0],back:[180,20]}[v]||[-35,28]; st.yaw=V[0]*DEG; st.el=V[1]*DEG; st.zoom=1; st.panX=0; st.panY=0; draw(); },
     toggle(k){ st.show[k]=!st.show[k]; build(); draw(); return st.show[k]; },

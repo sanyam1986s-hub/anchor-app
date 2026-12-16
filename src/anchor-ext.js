@@ -70,7 +70,7 @@ function forceInfo(res){
   const I=res.inputs, b=res.geom.bolts, n=b.length||1;
   const f={N:I.Nua,V:I.Vua,dir:I.shearDir,cx:b.reduce((s,q)=>s+q.x,0)/n,cy:b.reduce((s,q)=>s+q.y,0)/n};
   const fm=(($('diagForceSel')||{}).value)||'govern';
-  if(fm==='all' && typeof lastAll!=='undefined' && lastAll && lastAll.list) f.all=lastAll.list.map(x=>({dir:x.lc.shearDir,V:x.lc.Vua,name:x.lc.name}));
+  if(fm==='all' && typeof lastAll!=='undefined' && lastAll && lastAll.list){ const fs=(typeof forceSet!=='undefined')?forceSet:null; f.all=lastAll.list.map(x=>({dir:x.lc.shearDir,V:x.lc.Vua,name:x.lc.name})).filter((x,i)=>!fs||fs.includes(i)); }  /* v2.15.0 กรองตาม Load Case ที่ติ๊ก */
   return f;
 }
 function scene3D(res){

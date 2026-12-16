@@ -766,7 +766,7 @@ function memberCheck(sec, mat, F, opt){
     let phiVn, hv;
     if((sec.type==='H'||sec.type==='C')&&sec.axis==='minor'){
       // AISC G6 — แรงเฉือนแกนรอง: A_w = 2·b_f·t_f, k_v = 1.2
-      const bt=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf, l2=1.10*Math.sqrt(1.2*E/Fy), Cv=bt<=l2?1:l2/bt, Aw=2*sec.bf*sec.tf;
+      const bt=(sec.type==='H'?sec.bf/2:sec.bf)/sec.tf, l2=1.10*Math.sqrt(1.2*E/Fy), l3=1.37*Math.sqrt(1.2*E/Fy), Cv=bt<=l2?1:(bt<=l3?l2/bt:1.51*1.2*E/(bt*bt*Fy)), Aw=2*sec.bf*sec.tf;
       phiVn=0.9*0.6*Fy*Aw*Cv; hv=`แกนรอง (G6): A<sub>w</sub> = 2b<sub>f</sub>t<sub>f</sub> = 2×${sec.bf.toFixed(1)}×${sec.tf} = ${Aw.toFixed(2)} cm², C<sub>v2</sub> = ${Cv.toFixed(3)}<br>φV<sub>n</sub> = 0.90×0.6×${Fy}×${Aw.toFixed(2)}×${Cv.toFixed(3)} = ${phiVn.toFixed(0)} kg`;
     } else if(sec.type==='H'||sec.type==='C'){
       const htw=sec.h/sec.tw, lim=2.24*Math.sqrt(E/Fy);
@@ -774,7 +774,7 @@ function memberCheck(sec, mat, F, opt){
       else { const kv=5.34, l2=1.10*Math.sqrt(kv*E/Fy); const Cv=htw<=l2?1:l2/htw; phiVn=0.9*0.6*Fy*sec.Aw*Cv; hv=`φ<sub>v</sub>=0.90, k<sub>v</sub>=5.34, C<sub>v1</sub>=${Cv.toFixed(3)} (G2.1b)`; }
       hv+=`<br>φV<sub>n</sub> = φ×0.6F<sub>y</sub>·d·t<sub>w</sub> = 0.6×${Fy}×${sec.d.toFixed(1)}×${sec.tw} ×φC<sub>v1</sub> = ${phiVn.toFixed(0)} kg`;
     } else if(sec.type==='RHS'){
-      const ht=sec.hw/sec.t, l2=1.10*Math.sqrt(5*E/Fy), Cv=ht<=l2?1:l2/ht;
+      const ht=sec.hw/sec.t, l2=1.10*Math.sqrt(5*E/Fy), l3=1.37*Math.sqrt(5*E/Fy), Cv=ht<=l2?1:(ht<=l3?l2/ht:1.51*5*E/(ht*ht*Fy));   // v2.15.1 G2-9…G2-11
       phiVn=0.9*0.6*Fy*sec.Aw*Cv; hv=`h/t = ${ht.toFixed(1)}, C<sub>v2</sub>=${Cv.toFixed(3)} ; A<sub>w</sub> = 2ht = ${sec.Aw.toFixed(2)} cm² (G4)<br>φV<sub>n</sub> = 0.90×0.6×${Fy}×${sec.Aw.toFixed(2)}×${Cv.toFixed(3)} = ${phiVn.toFixed(0)} kg`;
     } else { phiVn=0.9*0.6*Fy*sec.A*0.5; hv=`ประมาณ φV<sub>n</sub> = 0.9×0.6F<sub>y</sub>×A/2 = ${phiVn.toFixed(0)} kg`; }
     const rv=F.V/phiVn; r.push(['เฉือน (G2/G4)',rv]); out.phiVn=phiVn;
@@ -973,10 +973,11 @@ function plateCheck(pl, f){
   /* v2.9.4 ชิ้นส่วนขนานแผ่น (เสาเชื่อมทาบแผ่นตลอดความยาว N): แผ่นถูกเสาค้ำตลอด N → ยื่นเฉพาะด้านข้าง n = (B − 0.95b)/2 */
   const dd=pl.par?N/0.95:(s.depth||s.d), bb=s.width||s.bf;
   const m=(N-0.95*dd)/2, n=(s.type==='H'||s.type==='C')&&!pl.par?(B-0.8*bb)/2:(B-0.95*bb)/2;
-  const l=Math.max(m,n,0.1);
+  const ln=(s.type==='H'||s.type==='C')&&!pl.par&&dd>0&&bb>0?Math.sqrt(dd*bb)/4:0;   // v2.15.1 DG1 Eq.3.1.3: λn′ = λ√(d·b_f)/4 (λ = 1 ค่าเผื่อปลอดภัย)
+  const l=Math.max(m,n,ln,0.1);
   let tb=0, ht='';
   if(Y>0 && q>0){ const fp=q/B; tb = Y>=l ? PM.c1*l*Math.sqrt(fp/Fy) : PM.c2*Math.sqrt(fp*Y*(l-Y/2)/Fy);
-    ht=`m = (N−0.95d)/2 = (${N}−0.95×${dd.toFixed(1)})/2 = ${m.toFixed(2)} ; n = ${n.toFixed(2)} → l = ${l.toFixed(2)} cm ; f<sub>p</sub> = ${fp.toFixed(1)} ksc<br>`+
+    ht=`m = (N−0.95d)/2 = (${N}−0.95×${dd.toFixed(1)})/2 = ${m.toFixed(2)} ; n = ${n.toFixed(2)}${ln>0?` ; λn′ = √(d·b<sub>f</sub>)/4 = √(${dd.toFixed(1)}×${bb.toFixed(1)})/4 = ${ln.toFixed(2)} (λ = 1)`:''} → l = max = ${l.toFixed(2)} cm ; f<sub>p</sub> = ${fp.toFixed(1)} ksc<br>`+
        (Y>=l?`Y ≥ l → ${PM.tTxt}<br>t<sub>p,req</sub> = ${PM.c1}×${l.toFixed(2)}×√(${fp.toFixed(1)}/${Fy}) = ${tb.toFixed(2)} cm (DG1 3.3.14a, ${PM.ref})`:`Y &lt; l → t<sub>p,req</sub> = ${PM.c2}√(f<sub>p</sub>Y(l−Y/2)/F<sub>y</sub>) = ${tb.toFixed(2)} cm (DG1 3.4.7b, ${PM.ref})`); }
   const flange=(s.type==='H'||s.type==='C')?(s.tf||0):(s.t||0);
   const x=pl.par?((pl.nPerRow>1?B/2-pl.ed2:0)-bb/2):(fr-dd/2+flange/2); let tt=0;

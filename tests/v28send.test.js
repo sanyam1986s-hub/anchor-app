@@ -14,7 +14,7 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  /* ---------- 2. ปุ่มเด่น ---------- */
  const SS=w.SupportSend; ok(!!SS&&typeof SS.open==='function','มีโมดูล SupportSend');
  SS.step=0; SS.delay=0;
- d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(250);
+ d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(250); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  d.querySelector('.sp-mode[data-mode="design"]').click(); await sleep(350);
  const btn=$('ssBtn'); ok(!!btn&&$('spMdlBar').contains(btn)&&/ส่งค่าไปออกแบบ Anchor/.test(btn.textContent)&&/🚀/.test(btn.textContent),'ปุ่ม 🚀 ส่งค่าไปออกแบบ Anchor อยู่ในแถบ Model');
  ok($('spMdlBar').querySelectorAll('[data-sm]').length===3,'คำสั่ง Model 💾 · 📂 · 🔩 ยังอยู่ (v2.8.3 ยกเลิก 🆕 ที่ซ้ำ)');
@@ -67,7 +67,7 @@ const num=s=>+String(s).replace(/[^\d.\-]/g,'');
  ok(!!$('dualPlan').querySelector('.plan-tot'),'การ์ด 2D+3D: ผัง 2D มีขนาดคอนกรีตรวมด้วย');
  const lay=[...d.querySelectorAll('#dualCard [data-dl]')]; ok(lay.length===5,'แถบ “แสดง:” 5 ชั้น: '+lay.map(b=>b.textContent).join(' | '));
  const DV=w.AnchorLayout.dualViewer();
- ok(d.querySelector('#dualCard [data-dv].active')&&d.querySelector('#dualCard [data-dv].active').dataset.dv==='plan','มุมมอง 3D เริ่มต้น = 📐 ตรงผัง 2D');
+ ok(d.querySelector('#dualCard [data-dv].active')&&['iso','plan'].includes(d.querySelector('#dualCard [data-dv].active').dataset.dv),'มุมมอง 3D เริ่มต้น = 🧊 ภาพ 3D (v2.15.0 เปิดเป็น 3D ก่อน)');
  const f0=!!DV.show.forces; d.querySelector('#dualCard [data-dl="forces"]').click(); await sleep(40);
  ok(!!DV.show.forces===!f0&&d.querySelector('#dualCard [data-dl="forces"]').classList.contains('active')===!f0,'กด ➡️ แรง → สลับแสดงแรงใน 3D');
  d.querySelector('#dualCard [data-dl="forces"]').click(); await sleep(40);

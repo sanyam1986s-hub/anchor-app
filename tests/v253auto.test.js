@@ -47,6 +47,7 @@ let seed=253; const rnd=()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147
 
  /* ---------------- Support ---------------- */
  w.showAppTab('support'); await sleep(400);
+ { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } } /* v2.15.0: เปิดเป็น 3D ก่อน — ทดสอบนี้วัดการคำนวณ จึงสลับเป็น 2D (jsdom วาด 3D ช้า) */
  const U=w.SupportUI, SE=w.SupportEditor; ok(!!U&&!!SE&&typeof SE.auto==='function','SupportEditor.auto พร้อม');
  const tpls=[...d.querySelectorAll('#spTpls .sp-tpl')].map(b=>b.dataset.tpl);
  const sbad=[]; let sOk=0, sTot=0;

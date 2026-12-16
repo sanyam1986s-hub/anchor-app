@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
 const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
 (async()=>{
  await sleep(700); const U=w.SupportUI, SE=w.SupportEngine, CI=w.CustomInput;
- w.showAppTab('support'); await sleep(150);
+ w.showAppTab('support'); await sleep(150); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const tpl=t=>{ $('spTpls').querySelector(`[data-tpl="${t}"]`).click(); };
  const dg=k=>{ d.querySelector(`.viewbar [data-dg="${k}"], #spSide [data-dg="${k}"], #sp3dPanel [data-dg="${k}"]`).click(); };
  /* ---------- ① 3D เต็มแท็บ ทุกแบบ ---------- */

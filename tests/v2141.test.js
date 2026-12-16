@@ -6,6 +6,7 @@ let fails=0; const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m); if(!c) fails++
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  await sleep(900);
+ const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } /* v2.15.0: เปิดเป็น 3D ก่อน → กลับ 2D สำหรับเทสต์เดิม */
  const m=d.title.match(/v?(\d+)\.(\d+)\.(\d+)/); ok(m&&(+m[1]*1e6+ +m[2]*1e3+ +m[3])>=2014001,'ชื่อหน้าเป็น v2.14.1 ขึ้นไป: '+d.title);
  const dir=path.dirname(process.argv[2]); const sw=fs.readFileSync(path.join(dir,'sw.js'),'utf8'); const html=fs.readFileSync(process.argv[2],'utf8');
  const inst=sw.slice(sw.indexOf("addEventListener('install'"),sw.indexOf("addEventListener('activate'"));

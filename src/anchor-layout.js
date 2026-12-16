@@ -425,7 +425,8 @@ function injectDual(){
     const l=e.target.closest('[data-dl]'); if(l){ dualLayer(l.dataset.dl); return; }
   });
   window.addEventListener('resize',()=>{ if(dualOn&&dualViewer) dualViewer.redraw(); });
-  let m0='both'; try{ m0=localStorage.getItem('anchorDualMode')||'both'; dualV=localStorage.getItem('anchorDualView')||'plan';
+  /* v2.15.0 เปิดหน้า Anchor มาแสดงภาพ 3D (มุมไอโซเมตริก) ก่อนเสมอ — กดเปลี่ยนเป็นผัง 2D / รูปตัด / 2D+3D ได้ตามเดิม */
+  let m0='3d'; try{ dualV='iso';
     const L=JSON.parse(localStorage.getItem('anchorDualLayers')||'null'); if(L&&dualViewer) Object.keys(L).forEach(k=>{ if(k!=='dims'&&k in dualViewer.show&&!!dualViewer.show[k]!==!!L[k]) dualViewer.toggle(k); }); }catch(e){}
   setDualMode(m0); if(dualViewer) dualViewer.setView(dualV); paintDual();
 }

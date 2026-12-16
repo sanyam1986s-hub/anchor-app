@@ -408,3 +408,18 @@ description: Use when continuing the Anchor & Support Design web app (repo sanya
 - forceValBtn ข้อความคงที่ "แสดงค่าแรง" (สถานะดูจากช่องติก) — แก้ใน template index.html `toggleForceVals`
 - เทสต์ v251editor ปรับ: tools อยู่ใน `#dualCard` / `.diagram-side` (ไม่ใช่ #dualTools ทั้งหมดแล้ว) · ใหม่ tests/v2148.test.js
 - คู่มือ 9ฑ.4 + รูป 9ฑ-3
+## v2.15.0 — ชิ้นส่วนรองรับ คสล./เหล็ก · 3D ก่อน · ดับเบิลคลิก · แผงค่า 2 ขั้น · Dock 4 ด้าน · เลิกกระพริบ · เหล็กเสริม 3D · 📊 สรุปผล popup (16 ธ.ค. 2569)
+- ใหม่ `src/support-rc.js` (`window.SupportRC`): ชิ้นส่วนรองรับจุดยึด col/beam/slab/wall (ACI 318-25) + sbeam/scol (AISC 360-22 ผ่าน `SupportEngine.memberCheck(secObj,mat,F,{kLb ratio})`) · `solve(L,cond,{P:[{a,P}],M,w})` · `autoMembers/sync/compute/rows/detail/open` · popup `#rcPop` (data-rca merge/split/undo/redo/ok · data-rcsel · data-rci) · `rebarFor(node,mnt,face)` / `openNode(node)` สำหรับ 3D
+- 3D ก่อน: support-ui `st.diag='3D'` (init อย่าตั้งกลับเป็น M) · anchor-layout injectDual `m0='3d'` iso · เทสต์ที่ทดสอบ 2D ต้องกด 📐 กลับ 2D ก่อน
+- ดับเบิลคลิกที่ว่างในกรอบ (#aVp/#spVp) → AnchorEditor.open() / SupportEditor.open(undefined,1) (anchor-vp.js ท้ายไฟล์ ยกเว้นปุ่ม/ช่อง/canvas/svg/แผง)
+- แผงค่าที่แสดง Anchor 2 ขั้น: `.vs-disp` (AnchorVP.paintDisp) · ใน index.html template `lblSet/forceSet/setLblSet/setForceSet/getDispState` · anchor-ext forceInfo กรองตาม forceSet (2D=3D)
+- Dock: AnchorVP `dockPos/setDock(l|t|b|r)/dockCls` · LS 'vsDock' · คลาส `.vs-dk-X` ทั้ง #aVp และ #spVp · #spChk/#aChk อยู่ใน `.vs-side` · support-ui `size3D()` (cache stickyTop 2 s — ห้ามเรียก getComputedStyle ทุก fitOvl ช้า 4 s)
+- เลิกกระพริบ: CSS `.ae-hit .ae-sel{animation:none;fill:#be185d}` + `svg:has(.ae-hit .ae-sel)>…{opacity:.32}` · anchor3d `blinkOn` ต้อง `api.blink===true` · 3D ชิ้นที่เลือก [190,24,93] ชิ้นอื่น mix 55% ขาว alpha×0.2
+- เหล็กเสริม 3D: support3d `rebar3(q,B)` วาดใน box คอนกรีตของ mount rc* (บันทึกผ่าน `lastB/rcQ`) · คาน/เสา = barPts + ปลอก (≤40 วง) · พื้น/ผนัง = ตะแกรง (≤24 เส้น/ทิศ) · tag 'rebar' key `rc:<node>` · onDbl ใน support-editor hook → `SupportRC.openNode` · ช่องติก `#sp3dRebar` (st.d3.rebar → scene.rebar)
+- 📊 สรุปผล: console.js `openSum/closeSum/sumModel` popup `#sumPop` (.sx-*) ขั้น ① hero ring % + `.sx-card` กลุ่ม + `.sx-mat` ชิ้นวัสดุ · ขั้น ② `.sx-row` → `.sx-calc` clone `#spDetail details` ที่ summary มี `find` · `[data-sxgo]` = goTo + เปิด details · แถบ `#cmdKpis` ใส่ `kpi-off` ทั้ง 2 โหมด (ยังสร้าง .kpi ไว้ให้เทสต์/ลิงก์)
+- เทสต์ใหม่ tests/v2150.test.js (3D ก่อน · SS PL/4 · 250 กรณีรวม/แยก · popup · ดับเบิลคลิก · แผงค่า · เหล็กเสริม 3D 18 กรณี · dock · สรุปผล popup) · คู่มือ 9ฒ.1–9ฒ.7
+
+### v2.15.0 — ตรวจสมการ (16 ธ.ค. 2569)
+- Hand-check scripts (keep as reference): Anchor = re-derive Nb, ANc, ψ, Ncbg, Vb, Vcbg, Vcpg, Np, Nba from `calculate(lc).steps` and check numbers appear in `buildDetails(res)`; RC = `SupportRC.pmc/pmRatio/solve` vs As·fy(d−a/2), 0.80φP0, PL/4, PL/8, 3PL/16, wL²/8, wL²/12; Steel = `memberCheck` vs Mp, E3 Fcr, G2.1a.
+- Fixed: Nb 5/3 law for cast-in hef 11–25 in; β1 from f'c in MPa (support-rc + support-found); HSS H3-6 includes V; Cv2 third branch (G2-11) in G4/G6; DG1 λn′=√(d·bf)/4 (λ=1); footing-column shear label shows 0.17λ√f'c = 0.543√f'c ksc.
+- Old tests assumed Support/Anchor open in 2D: before 2D assertions click `.sp-dg[data-dg="3D"]` once when `SupportUI._st.diag==='3D'`; v24dual default dm is now '3d'; selected 3D part colour is dark pink #be185d (not blinking).

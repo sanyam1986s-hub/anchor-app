@@ -23,7 +23,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  const md2=SE.buildModel({tpl:'T6',p:{a:10,H:30,Lb:90,L:70},secs:{arm:C,post:C,brace:C}});
  ok(md2.nodes.find(n=>n.id==='E').x<70&&!md2.nodes.find(n=>n.id==='T'),'Lb ยาวเกินจุดแขวน → ปลายค้ำยันถูกจำกัดก่อนจุด P · ไม่มีปลายยื่น');
  /* หน้าเว็บ */
- w.showAppTab('support'); await sleep(120);
+ w.showAppTab('support'); await sleep(120); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const card=d.querySelector('.sp-tpl[data-tpl="T6"]'); ok(!!card&&card.querySelector('svg circle'),'การ์ดแบบ 6 มีรูปไอคอน (ท่อแขวน)');
  const pB0=$('sp_pB').value;
  card.click(); await sleep(350);
@@ -72,9 +72,9 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok($('dcView').querySelectorAll('.dc-sheet').length>=8&&/แบบ 6/.test($('dcView').textContent),'รายการคำนวณอัตโนมัติของแบบ 6 สร้างได้');
  w.DocCenter.close&&w.DocCenter.close();
  /* ออกจากแบบ 6 → คืนค่าแผ่นเดิม */
- d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(300);
+ d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(300); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  ok(!U.isLocked('sp_ptp')||$('sp_ptp').value!=='0.9','กลับไปแบบ 2 → ไม่ติดค่าแผ่นของแบบ 6 (B เดิม '+pB0+')');
- d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(300);
+ d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(300); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  ok($('sp_pB').value==='25'&&mcA().ha===25,'กลับเข้าแบบ 6 → จำค่าแผ่น/คานที่แก้ไว้');
  /* จุดยึดคานเหล็ก (ข้าง) → Bolt AISC J3 แทน Anchor */
  d.querySelector('[data-spm-open="0"]').click(); await sleep(40); pop.querySelector('[data-mp-t="stBeam"]').click(); await sleep(20); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
@@ -90,11 +90,11 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok(L.mcs.every(x=>isFinite(x.chk.ratio))&&L.dfs.some(x=>/ยอดเสา/.test(x.name)),'วิเคราะห์แบบวางบนคาน: Member ครบ + ตรวจการเอียงตัวที่ยอดเสา');
  U.sendToAnchor(0); await sleep(300); ok($('ha').value==='50'&&+$('panelW').value===25,'ส่ง Anchor (บนคาน): h_a 50 · ความกว้างคอนกรีต 25 cm');
  /* แบบ 1 จุด D ยึดเสาเหล็ก · แบบ 4 ฐานบนเสาคอนกรีต */
- w.showAppTab('support'); d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(350);
+ w.showAppTab('support'); d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(350); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  d.querySelector('[data-spm-open="1"]').click(); await sleep(40); ok(pop.querySelectorAll('[data-mp-k]').length===2,'Popup แบบ 1 มีแท็บแยกจุดยึด 2 จุด (A, D)');
  pop.querySelector('[data-mp-t="stCol"]').click(); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
  ok(/ข้างเสาเหล็ก \(Bolt\) ที่จุด D/.test(L.pcs[L.pcs.length-1].label)&&L.pcs[L.pcs.length-1].sb,'แบบ 1 จุด D → ยึดข้างเสาเหล็กด้วย Bolt (ตรวจ AISC J3)');
- d.querySelector('.sp-tpl[data-tpl="T4"]').click(); await sleep(350); d.querySelector('[data-spm-open="0"]').click(); await sleep(40); pop.querySelector('[data-mp-t="rcCol"]').click(); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
+ d.querySelector('.sp-tpl[data-tpl="T4"]').click(); await sleep(350); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } } d.querySelector('[data-spm-open="0"]').click(); await sleep(40); pop.querySelector('[data-mp-t="rcCol"]').click(); pop.querySelector('[data-mp-ok]').click(); await sleep(400); L=U._st.last;
  ok(/แผ่นฐานเสา \(Base Plate\) บนเสาคอนกรีต/.test(L.pcs[0].label)&&mcA().ha===100,'แบบ 4 → Base Plate บนเสาคอนกรีต 40×40 · h_a 100 cm');
  ok(JSON.stringify(U.snapshot()).includes('rcCol'),'บันทึกโปรเจกต์เก็บจุดยึดทุกจุด');
  w.DocCenter.open('calc'); await sleep(200); ok(/จุดยึด:/.test($('dcView').textContent),'รายการคำนวณระบุจุดยึดของแต่ละแผ่น'); w.DocCenter.close&&w.DocCenter.close();

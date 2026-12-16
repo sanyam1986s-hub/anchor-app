@@ -42,6 +42,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  ok($('sp_axw_arm').style.visibility==='hidden','axis select hidden for RHS');
  $('sp_t_arm').value='H'; fire($('sp_t_arm'),'change'); await sleep(300);
  // 3D view
+ { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } } /* v2.15.0 เปิดเป็น 3D ก่อน → กลับ 2D */ 
  d.querySelector('.sp-dg[data-dg="3D"]').click(); await sleep(100);
  ok(!$('sp3dWrap').hidden&&$('spSvg').style.display==='none','3D view replaces 2D svg');
  const V=UI._viewer3(); ok(!!V&&V.polys().length>20,'3D scene built: '+(V?V.polys().length:0)+' faces');

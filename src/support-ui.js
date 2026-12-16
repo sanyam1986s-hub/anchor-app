@@ -36,7 +36,7 @@ const US=cfg=>{ const fpS=cfg&&cfg.fp&&cfg.fp.S;
   const u=pickU(cfg,fpS), s1=u.filter(c=>hasG(c,'S')); return s1.length?s1:u; };
 const PD=cfg=>isASD(cfg)?US(cfg):UB(cfg);
 const ancPl=pl=>Object.assign({},pl,{method:'LRFD'});
-const st={tpl:'T1', mode:'design', combo:'U2', diag:'M', d3:{dg:'M',loads:true,react:true}, pvals:{}, axes:{}, lock:{}, warn:[], last:null};
+const st={tpl:'T1', mode:'design', combo:'U2', diag:'3D',   /* v2.15.0 เปิดมาแสดงภาพ 3D ก่อน (กด 📐 กลับ 2D ได้) */ d3:{dg:'M',loads:true,react:true}, pvals:{}, axes:{}, lock:{}, warn:[], last:null};
 
 /* ---------------- template icons ---------------- */
 function icon(t){
@@ -122,7 +122,7 @@ function shell(){
      </div>
    </div>
    <div class="card"><h2>3. จุดต่อ: แผ่นเหล็กยึดคอนกรีต รอยเชื่อม และ Bolt</h2>
-     <input type="hidden" id="sp_mounts" value=""><input type="hidden" id="sp_anc" value=""><input type="hidden" id="sp_found" value=""><div id="spMountBar" class="spm-bar"></div>
+     <input type="hidden" id="sp_mounts" value=""><input type="hidden" id="sp_anc" value=""><input type="hidden" id="sp_found" value=""><input type="hidden" id="sp_rc" value=""><div id="spMountBar" class="spm-bar"></div>
      <h3>แผ่นเหล็กหลัก (จุด A) — B ตามแนวนอน, N ตามแนวแขนดัด</h3>
      <div class="row3">
        <div class="field"><label>B (cm)</label><input type="number" id="sp_pB" value="20" step="1"></div>
@@ -164,7 +164,7 @@ function shell(){
      </div>
      <svg id="spSvg" viewBox="0 0 640 430" class="sp-svg"></svg>
      <div id="sp3dWrap" class="sp-3dwrap" hidden><canvas id="sp3d" class="sp-3d"></canvas></div>
-     <div class="vs-chkbar" id="spChk" role="group" aria-label="ติกเลือกสิ่งที่แสดงในภาพ 3D" hidden><b class="vs-chkt">☑ แสดงในรูป:</b><label class="sp-3dchk"><input type="checkbox" id="sp3dLoads" checked> แรงกระทำ + ค่า</label><label class="sp-3dchk"><input type="checkbox" id="sp3dReact" checked> Reaction</label></div>
+     <div class="vs-chkbar" id="spChk" role="group" aria-label="ติกเลือกสิ่งที่แสดงในภาพ 3D" hidden><b class="vs-chkt">☑ แสดงในรูป:</b><label class="sp-3dchk"><input type="checkbox" id="sp3dLoads" checked> แรงกระทำ + ค่า</label><label class="sp-3dchk"><input type="checkbox" id="sp3dReact" checked> Reaction</label><label class="sp-3dchk" title="เหล็กเสริมในชิ้นส่วนรองรับ คสล. — ดับเบิลคลิกเหล็กเพื่อแก้"><input type="checkbox" id="sp3dRebar" checked> เหล็กเสริม คสล.</label></div>
      </div>
      <div id="spReact"></div>
    </div>
@@ -1082,8 +1082,8 @@ function draw3D(cfg,an){
   if(!viewer3) viewer3=Support3D.create($('sp3d'));
   if(!an.res[st.combo]) st.combo=(CBS(cfg).find(c=>c.id==='U2')||ULT(cfg)[0]||CBS(cfg)[0]).id;
   const sc=Support3D.buildScene(cfg,an,(st.last&&st.last.pcs)||[]); sc.ov=overlay(cfg,an,st.combo,st.d3); if(sc.ov) sc.title+=' — '+sc.ov.title+(st.d3.dg&&st.d3.dg!=='G'?' · '+({D:'การโก่งตัว',M:'โมเมนต์ M',V:'เฉือน V',N:'แรงตามแกน N'})[st.d3.dg]:'');
-  viewer3.setScene(sc); paint3dBar(); }
-function paint3dBar(){ paintDg(); const a=$('sp3dLoads'), b=$('sp3dReact'); if(a) a.checked=st.d3.loads!==false; if(b) b.checked=st.d3.react!==false; paint3v(); }
+  sc.rebar=st.d3.rebar!==false; viewer3.setScene(sc); paint3dBar(); }
+function paint3dBar(){ paintDg(); const a=$('sp3dLoads'), b=$('sp3dReact'), c=$('sp3dRebar'); if(a) a.checked=st.d3.loads!==false; if(b) b.checked=st.d3.react!==false; if(c) c.checked=st.d3.rebar!==false; paint3v(); }
 /* v2.14.1: 2D ⇄ 3D ในกรอบจอภาพเดียว — แถบคำสั่งไม่ย้ายที่ · ความสูงจอคงเดิม (ใช้ความสูงรูป 2D ล่าสุด) · ค่อย ๆ แสดง (fade) · ผลที่เลือก/ชุดแรง/มุมกล้องใช้ร่วมกัน */
 let r3o=null;
 function paintDg(){ const r=st.d3.dg||'M'; document.querySelectorAll('.sp-dg').forEach(b=>{ const on=b.dataset.dg==='3D'?st.diag==='3D':b.dataset.dg===r; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false');
@@ -1096,17 +1096,27 @@ function paint3v(){ const v=st.d3.view||'iso'; document.querySelectorAll('#sp3dB
 function stage3D(is3){ const svg=$('spSvg'), w3=$('sp3dWrap'), b3=$('sp3dBar'), vp=$('spVp'); if(!svg||!w3) return;
   if(is3&&svg.style.display!=='none'){ const h=svg.getBoundingClientRect().height; if(h>120) st.vpH=h; }
   const was3=!w3.hidden; svg.style.display=is3?'none':''; w3.hidden=!is3; if(b3) b3.hidden=!is3; { const ck=$('spChk'); if(ck) ck.hidden=!is3; } if(vp) vp.dataset.dim=is3?'3d':'2d';
-  if(is3){ const cv=$('sp3d'), vh=(window.innerHeight||900)*0.8; if(cv) cv.style.height=Math.round(Math.min(Math.max(st.vpH||430,380),Math.max(380,vh)))+'px';
+  if(is3){ size3D();
     if(!r3o&&window.ResizeObserver&&cv){ r3o=new ResizeObserver(()=>{ if(viewer3&&st.diag==='3D'&&viewer3.redraw) viewer3.redraw(); }); r3o.observe(cv); } }
   if(was3!==is3) fadeIn(is3?w3:svg); paintDg(); paint3v(); fitOvl(); }
 /* v2.14.2: แถบคำสั่งลอยอยู่ในภาพ (2D และ 3D) — เว้นที่บน/ล่างของภาพเท่าความสูงแถบ เพื่อไม่ให้บังรูป */
 let ovo=null;
+/* v2.15.0 ภาพ 3D สูงเต็มพื้นที่ tab (จอ − หัวที่ติดด้านบน − ขอบ) · ไม่เตี้ยกว่าเนื้อหาแผงข้าง · แผงบน/ล่างหักความสูงแผง */
+let s3need=0, s3hz=0, s3top=null, s3tt=0;
+function size3D(need,hzH){ if(need!==undefined){ s3need=need||0; s3hz=hzH||0; } const cv=$('sp3d'); if(!cv||st.diag!=='3D') return;
+  const AV=window.AnchorVP, now=Date.now(); if(s3top===null||now-s3tt>2000){ s3top=AV&&AV.stickyTop?AV.stickyTop():0; s3tt=now; } const top=s3top;   /* หัวที่ติดด้านบน: วัดไม่เกินทุก 2 วินาที */
+  let h=Math.round((window.innerHeight||900)-top-s3hz-44); h=Math.max(420,Math.min(1100,h)); if(s3need-20>h) h=Math.min(1400,s3need-20);
+  if(Math.abs((parseFloat(cv.style.height)||0)-h)>2) cv.style.height=h+'px'; }
+window.addEventListener('resize',()=>{ try{ fitOvl(); }catch(e){} });
 function fitOvl(){ const vp=$('spVp'); if(!vp) return; const sd=$('spSide'), b3=$('sp3dBar');
   /* v2.14.6: ชุดคำสั่งทั้งหมดอยู่ในแผงด้านขวาของจอรูป (จอกว้าง) — เว้นที่ขวาเท่าความกว้างแผง (--ovr) · จอแคบ ≤ 700 px = แผงอยู่เหนือรูป (ไม่ลอยทับ) */
   const side=!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches); vp.classList.toggle('sp-3dside',side); vp.classList.toggle('vs-wide',side);
+  const AV=window.AnchorVP, dk=AV&&AV.dockPos?AV.dockPos():'r', hz=dk==='t'||dk==='b'; if(AV&&AV.dockCls) AV.dockCls(vp);
+  { const ck=$('spChk'); if(ck&&sd&&ck.parentNode!==sd) sd.appendChild(ck); }   /* v2.15.0 ช่องติกอยู่ในแผงคำสั่ง */
   const col=!!(sd&&sd.classList.contains('vs-hide'));
-  const rr=side&&sd?Math.ceil(sd.getBoundingClientRect().width||(col?40:214))+16:0;
+  const rr=side&&sd&&!hz?Math.ceil(sd.getBoundingClientRect().width||(col?40:214))+16:0;
   vp.style.setProperty('--ovt',side?'10px':'0px'); vp.style.setProperty('--ovb','0px'); vp.style.setProperty('--ovr',rr+'px');
+  size3D(side&&!hz&&sd&&!col?sd.scrollHeight:0, hz&&sd?sd.getBoundingClientRect().height+8:0);
   if(!ovo&&window.ResizeObserver){ ovo=new ResizeObserver(()=>fitOvl()); if(sd) ovo.observe(sd); if(b3) ovo.observe(b3); } }
 function drawModel(cfg,an){
   const is3=st.diag==='3D'; stage3D(is3);
@@ -1251,6 +1261,7 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   st.last.dcs=dcs;
   dcs.forEach(x=>rows.push([x.label,x.N!=null?`N<sub>u</sub> ${f0(x.N)} · H<sub>u</sub> ${f0(x.H)} kg`:'—',x.combo?'LRFD φ · '+x.combo:'NFPA 13 / AISC',x.ratio]));
   const fnd=window.SupportFound?SupportFound.compute(cfg,an,pcs):null; st.last.fnd=fnd; if(fnd) SupportFound.rows(fnd).forEach(r=>rows.push(r));   // v2.11.0 เสา คสล. + ฐานราก
+  const rcm=window.SupportRC?SupportRC.compute(cfg,an,pcs):null; st.last.rc=rcm; if(rcm) SupportRC.rows(rcm).forEach(r=>rows.push(r));   // v2.15.0 ชิ้นส่วน คสล. เสา·คาน·พื้น·ผนัง
   jcs.forEach(j=>rows.push([j.label,`${cfg.bolt.n}-${cfg.bolt.d}`+(j.type==='endplate'?` / t ${(cfg.bolt.tp*10).toFixed(0)} มม.`:''),'AISC J3 · '+j.chk.combo,j.chk.ratio]));
   const allOk=rows.every(r=>r[3]<=1+1e-9);
   const worst=rows.reduce((a,b)=>b[3]>a[3]?b:a,rows[0]);
@@ -1281,8 +1292,9 @@ function render(cfg,an,mcs,dfs,pcs,jcs,log){
   d+=methodBlock(cfg)+`<p class="hint">อ้างอิง: ${METH(cfg)==='ASD89'?'AISC ASD 1989 9th Ed. (D1, E2, F1, F2, F3, F4, H1, H2, J2.5, J9, Table B5.1) · ':''}AISC 360-22 (D2, E3, B4.1, F2, F3, F7, G2, G4, H1, J2.4, J3.6, J3.7, J3.11, J8, App.8) · AISC Design Guide 1 (3rd Ed.) · ACI 318-25 บทที่ 17 (ตรวจ Anchor ในแท็บ Anchor) · ชุดผสมแรง: ${(SE.ANCHOR_SETS[cfg.aset]||SE.ANCHOR_SETS.TH).ref} — วิศวกรผู้ออกแบบต้องตรวจสอบรายละเอียดการต่อ ระยะขอบ Bolt (J3.4) และ Block Shear (J4.3) ประกอบ</p>`;
   if(st.last.dcs&&st.last.dcs.length) d+=`<details open><summary>ฉ. อุปกรณ์รับท่อ / เกณฑ์ท่อดับเพลิง–ท่อสตีม (v2.10)</summary>${st.last.dcs.map(x=>`<div class="sp-step"><div class="sp-st">${x.label} — ${okTag(x.ok)} อัตราส่วน ${f3(x.ratio)}</div>${stepsHtml(x.steps.map(s=>({t:s.t,h:s.h,ok:s.ok})))}</div>`).join('')}</details>`;
   if(st.last.fnd) d+=SupportFound.detail(st.last.fnd);   // v2.11.0
+  if(st.last.rc) d+=SupportRC.detail(st.last.rc);   // v2.15.0
   $('spDetail').innerHTML=d;
-  if(window.SupportFound) SupportFound.mountBtn();
+  if(window.SupportFound) SupportFound.mountBtn(); if(window.SupportRC) SupportRC.mountBtn();
 }
 const ancCb=w=>{ const t=w.cT&&w.cT.name, v=w.cV&&w.cV.name; return !t?(w.combo&&w.combo.name)||'':(t===v?t:'T: '+t+' · V: '+v); };
 /* v2.9.11 กล่องแบบรอยต่อคอนกรีตที่รับจากหน้า Anchor (ใช้ทั้งผลย่อ · รายการคำนวณ) — ค่าเดียวกับที่ตรวจ ACI 17 ในหน้า Anchor */
@@ -1506,7 +1518,7 @@ function init(){
     if(e.target.id==='sp_fc'&&$('sp_fcp')) $('sp_fcp').value='';
     if(/^sp_(pipe|pspan|pLL|psch)$/.test(e.target.id)){ if(e.target.id==='sp_pipe'){ const ps=$('sp_psch'); if(ps){ const v=ps.value; ps.innerHTML=opts(pipeSchOpts(e.target.value),v); ps.value=v; } } pipeOut(); return; }
     if((e.target.id==='sp_method'||e.target.id==='sp_aset')&&e.type==='change'){ applyMethod(true); return; }
-    if(e.target.id==='sp3dLoads'||e.target.id==='sp3dReact'){ st.d3[e.target.id==='sp3dLoads'?'loads':'react']=e.target.checked; paint3v(); if(st.last&&st.diag==='3D') draw3D(st.last.cfg,st.last.an); return; }
+    if(e.target.id==='sp3dLoads'||e.target.id==='sp3dReact'||e.target.id==='sp3dRebar'){ st.d3[{sp3dLoads:'loads',sp3dReact:'react',sp3dRebar:'rebar'}[e.target.id]]=e.target.checked; paint3v(); if(st.last&&st.diag==='3D') draw3D(st.last.cfg,st.last.an); return; }
     if(e.target.id==='sp_combo'){ st.combo=e.target.value; if(st.last) drawModel(st.last.cfg,st.last.an); return; }
     // manual edit of an auto-designed field in design mode → switch to check mode so the user's value is kept
     if(!e.spAuto&&AUTO_F.includes(e.target.id)){ st.lock[e.target.id]=true; if(window.SupportConn) SupportConn.paintLocks(); }
@@ -1516,11 +1528,11 @@ function init(){
   document.addEventListener('click',e=>{ const mo=e.target.closest&&e.target.closest('[data-spm-open]'); if(mo){ e.preventDefault(); mpOpen(+mo.dataset.spmOpen); return; }
     const b=e.target.closest&&e.target.closest('[data-spm]'); if(b){ e.preventDefault(); setMerge(b.dataset.spm); return; }
     const sp=e.target.closest&&e.target.closest('[data-se-plate]'); if(sp&&window.SupportEditor){ SupportEditor.open('plate:'+sp.dataset.sePlate); } });
-  st.diag='M'; st.d3.dg='M'; paintDg();
+  st.diag='3D'; st.d3.dg='M'; paintDg();   /* v2.15.0 เปิดมาเป็น 3D ก่อน */
   updMat(); compute();
 }
 function updMat(){ const m=SE.STEEL_MAT[$('sp_mat').value]; $('sp_fyfu').value=`Fy ${m.Fy} (t≤16) · ${m.Fy40} (≤40) · ${m.Fy100} (>40 มม.) / Fu ${m.Fu}`;
   const pk=($('sp_pmat')||{}).value, tp=parseFloat(($('sp_ptp')||{}).value)||1.6; if($('sp_pfy')&&pk) $('sp_pfy').value=`Fy ${SE.fyAt(pk,tp)} ksc ที่ t = ${(tp*10).toFixed(0)} มม. / Fu ${SE.STEEL_MAT[pk].Fu}`; }
 
-window.SupportUI={icon:k=>icon(k),setTpl:k=>{ if(!SE.TEMPLATES[k]) return; const f=st.tpl; st.tpl=k; tplSwitch(f,k); buildTplInputs(); setModeUI(); updMat(); compute(); },devCur:()=>devCur(),dirRows,dirHtml,overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,loadPlate:i=>loadPlate(i),mountEdit,mountForm,mountInfo,mountClose:mpClose,mountsOf,setMounts,mountTxt,ancRec,setAncRec,ancAll,adHtml:(p,cfg)=>adHtml(p,cfg),init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
+window.SupportUI={fitOvl:()=>fitOvl(),size3D:()=>size3D(),icon:k=>icon(k),setTpl:k=>{ if(!SE.TEMPLATES[k]) return; const f=st.tpl; st.tpl=k; tplSwitch(f,k); buildTplInputs(); setModeUI(); updMat(); compute(); },devCur:()=>devCur(),dirRows,dirHtml,overlay:(c,a,i,o)=>overlay(c,a,i,o),lcOf:(c,a,i)=>lcOf(c,a,i),phiTxt:()=>phiTxt(),US:c=>US(c),UB:c=>UB(c),PD:c=>PD(c),methodBlock:c=>methodBlock(c),applyMethod,pipeTbl,ldtRows,ldtPaint,ldtGet,ldtCalc,LDT_T,fpInfo,cbGet,CBSET_T,mountBox,mountOpen:mpOpen,loadPlate:i=>loadPlate(i),mountEdit,mountForm,mountInfo,mountClose:mpClose,mountsOf,setMounts,mountTxt,ancRec,setAncRec,ancAll,adHtml:(p,cfg)=>adHtml(p,cfg),init,compute,sendToAnchor,lcRows,isLocked:id=>isLocked(id),print,schedule:()=>schedule(),AUTO_F,STD,plateFootprint:c=>plateFootprint(c||readCfg(),0),_st:st,_readCfg:readCfg,_runAll:runAll,_viewer3:()=>viewer3,_draw:()=>{ if(st.last) drawModel(st.last.cfg,st.last.an); },_plateChecks:plateChecks,setMerge,typeOptions,sectionList,applyType,plateOptions,setPlateN,snapshot,restore,TYPE_OPTS,mergeInfo:c=>mergeInfo(c||readCfg()),_mergedAt:mergedAt,mergeCompare:()=>st.mcmp,_jointChecks:(c,a)=>jointChecks(c,a),_ult:c=>ULT(c),ensureOpt,readGeo};
 })();

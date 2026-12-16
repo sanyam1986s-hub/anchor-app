@@ -14,7 +14,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  const r=w.eval('lastResult'); ok(r&&isFinite(r.ratioN)&&isFinite(r.ratioV)&&isFinite(r.ratioSum),'Anchor แรง 0 → DCR เป็นตัวเลข (N '+(r&&r.ratioN)+' · V '+(r&&r.ratioV)+')');
  const vis=root=>{ const tw=d.createTreeWalker(root,4); let t='',n; while((n=tw.nextNode())) if(!/SCRIPT|STYLE|TEXTAREA/.test(n.parentNode.nodeName)) t+=n.nodeValue+' '; return t; };
  ok(!/NaN|Infinity/.test(vis(d.body)),'Anchor หน้าผล ไม่มี NaN / Infinity');
- w.showAppTab('support'); await sleep(250);
+ w.showAppTab('support'); await sleep(250); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  for(const t of ['T1','T2','T3','T4','T5','T6']){ d.querySelector('.sp-tpl[data-tpl="'+t+'"]').click(); await sleep(300);
    const ld=[...d.querySelectorAll('#spLoads .sp-ld')]; const L=U._st.last, rs=Object.values(L.an.res);
    const fin=rs.every(x=>Object.values(x.reactions).every(q=>isFinite(q.Rx)&&isFinite(q.Ry)&&isFinite(q.Mz||0)));

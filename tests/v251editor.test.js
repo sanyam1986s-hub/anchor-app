@@ -11,7 +11,7 @@ function fakeCanvas(){ const c=d.createElement('canvas'); const fills=[];
   const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:(k==='createLinearGradient'?()=>({addColorStop(){}}):k==='measureText'?()=>({width:40}):()=>{}),set:(o,k,v)=>{ if(k==='fillStyle') fills.push(v); o[k]=v; return true; }});
   c.getContext=()=>ctx; Object.defineProperty(c,'clientWidth',{value:640}); Object.defineProperty(c,'clientHeight',{value:430}); d.body.appendChild(c); return {c,fills}; }
 function scan(v){ const found={}; for(let y=2;y<430;y+=3) for(let x=2;x<640;x+=3){ const k=v.pick(x,y); if(k&&!found[k]) found[k]=[x,y]; } return found; }
-const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1]>180&&+m[2]<70&&+m[3]>100; };
+const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1]>130&&+m[2]<70&&+m[3]>55&&+m[1]>+m[3]; };   /* v2.15.0 ชิ้นที่เลือก = ชมพูเข้ม #be185d (ไม่กระพริบ) */
 (async()=>{
  await sleep(500);
  const AE=w.AnchorEditor, SE=w.SupportEditor;
@@ -118,6 +118,7 @@ const pinkish=s=>{ const m=/rgba\((\d+),(\d+),(\d+),1\)/.exec(s); return m&&+m[1
  /* ---------- Support ---------- */
  w.showAppTab('support'); await sleep(150);
  d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(300);
+ const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } /* v2.15.0: เปิดเป็น 3D ก่อน → กลับ 2D สำหรับเทสต์เดิม */
  const UI=w.SupportUI, sv=$('spSvg');
  ok(sv.querySelectorAll('.sp-phit').length===2&&sv.querySelector('.sp-phit[data-plate="A"]')&&sv.querySelector('.sp-phit[data-plate="D"]'),'T3: plates A and D clickable in 2D');
  const mem=UI._st.last.an.model.members.find(m=>m.group==='arm').id;

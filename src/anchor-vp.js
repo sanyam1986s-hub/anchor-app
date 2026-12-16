@@ -39,7 +39,7 @@ function build(){
   if(b3){ const g3=grp('vs-g3d','🧊 ภาพ 3D'); g3.appendChild(b3); sd.appendChild(g3); split3d(b3); }
   /* v2.14.8 ช่องติก (เปิด/ปิดการแสดง) อยู่แถบล่างรูป ภายในกรอบรูป */
   const ck=document.createElement('div'); ck.id='aChk'; ck.className='vs-chkbar a-chk'; ck.setAttribute('role','group'); ck.setAttribute('aria-label','ติกเลือกสิ่งที่แสดงในรูป');
-  ck.innerHTML='<b class="vs-chkt">☑ แสดงในรูป:</b>'; vp.appendChild(ck);
+  ck.innerHTML='<b class="vs-chkt">☑ แสดงในรูป:</b>'; sd.appendChild(ck);   /* v2.15.0 ช่องติกอยู่ในแผงคำสั่ง (ไม่อยู่ใต้รูป) */
   if(bl){ bl.querySelectorAll('.dual-sep').forEach(x=>x.remove()); const s3=document.createElement('div'); s3.className='vs-sub vs-chk3d'; s3.dataset.tslot='lay3'; s3.innerHTML='<h6>ภาพ 3D</h6>'; s3.appendChild(bl); ck.appendChild(s3); }
   arrange(tools);
   dc.addEventListener('click',e=>{ if(e.target.closest('[data-dm]')) setTimeout(fit,30); if(e.target.closest('[data-avcol]')) setHide(!sd.classList.contains('vs-hide')); });
@@ -51,7 +51,7 @@ function build(){
 /* ---------- v2.14.8 แยกกลุ่มตามชนิดการแสดง ----------
    กลุ่มย่อย (.vs-sub) อยู่ "ภายใน" กล่องเดิม (#dualTools · แถบรูปในหน้าแก้ไขเต็มจอ) — id/ตัวจับคลิกเดิมไม่เปลี่ยน
    ช่องติก ☑/☐ = เปิด/ปิดการแสดง (ค่าแรง · เส้นบอกระยะ · ชั้นใน 3D) · ปุ่มกลม ◉/○ = เลือกได้ 1 อย่าง (มุมมอง · ป้าย) */
-const SUBS={view:'🧭 มุมมองรูป <small>(เลือก 1)</small>',force:'⚖️ แรงที่แสดงในผัง',show:'ผัง 2D',label:'🏷️ ป้ายกำกับ Bolt <small>(เลือก 1)</small>',edit:'🛠️ แก้ไข · เลือกชิ้นส่วน'};
+const SUBS={view:'🧭 มุมมองรูป <small>(เลือก 1)</small>',force:'🎛️ ค่าที่แสดงในผัง <small>(2 ขั้น · รวมได้หลายชนิด)</small>',show:'ผัง 2D',label:'🏷️ ป้ายกำกับ Bolt <small>(เลือก 1)</small>',edit:'🛠️ แก้ไข · เลือกชิ้นส่วน'};
 const SLOT={diagForceSel:'force',forceValBtn:'show',dimToggleBtn:'show',labelModeBtn:'label',psBar:'edit'};
 const LBL='<div class="vs-radio" role="radiogroup" aria-label="ป้ายกำกับ Bolt"><button type="button" class="vs-rb" data-lblm="coord">พิกัด (X,Y)</button><button type="button" class="vs-rb" data-lblm="dim">ระยะห่าง (Spacing)</button></div>';
 function slotOf(c){ if(c.id&&SLOT[c.id]) return SLOT[c.id]; if(c.dataset&&c.dataset.view) return 'view'; return 'edit'; }
@@ -61,16 +61,55 @@ function chkHost(host){ if(host.id==='dualTools') return $('aChk');
   return c; }
 function sub(host,k){ const H=k==='show'?(chkHost(host)||host):host; let s=H.querySelector(`:scope > .vs-sub[data-tslot="${k}"]`); if(s) return s;
   if(H!==host){ s=host.querySelector(`:scope > .vs-sub[data-tslot="${k}"]`); if(s){ const l3=H.querySelector(':scope > .vs-chk3d'); if(l3) H.insertBefore(s,l3); else H.appendChild(s); return s; } }
-  s=document.createElement('div'); s.className='vs-sub'; s.dataset.tslot=k; s.innerHTML=`<h6>${SUBS[k]}</h6>`+(k==='label'?LBL:''); if(H!==host){ const l3=H.querySelector(':scope > .vs-chk3d'); if(l3) H.insertBefore(s,l3); else H.appendChild(s); } return s; }
+  s=document.createElement('div'); s.className='vs-sub'; s.dataset.tslot=k; s.innerHTML=`<h6>${SUBS[k]}</h6>`+(k==='label'?LBL:'')+(k==='force'?'<div class="vs-disp" data-disp="1"></div>':''); if(H!==host){ const l3=H.querySelector(':scope > .vs-chk3d'); if(l3) H.insertBefore(s,l3); else H.appendChild(s); } return s; }
 function arrange(host){ if(!host) return; const ed=host.id!=='dualTools';
   const order=ed?['view','force','show','label','edit']:['edit','force','show','label'];
   const loose=[...host.children].filter(c=>!c.classList.contains('vs-sub'));
   order.forEach(k=>{ const s=sub(host,k); if(!s.parentNode) host.appendChild(s); });
   loose.forEach(c=>{ const k=slotOf(c); if(!order.includes(k)) return; const s=sub(host,k); if(k==='label') s.insertBefore(c,s.querySelector('.vs-radio')); else s.appendChild(c); });
   if(ed) host.classList.add('ae-vside');
-  paintLbl(); }
+  paintLbl(); paintDisp(); }
 function lblNow(){ const b=$('labelModeBtn'); return b&&b.classList.contains('active')?'dim':'coord'; }
 function paintLbl(){ const m=lblNow(); document.querySelectorAll('[data-lblm]').forEach(b=>{ const on=b.dataset.lblm===m; b.classList.toggle('active',on); b.setAttribute('aria-checked',on?'true':'false'); b.setAttribute('role','radio'); }); }
+/* ---------- v2.15.0 แผง "ค่าที่แสดงในผัง" ใช้งาน 2 ขั้น ----------
+   ① ติ๊กชนิดค่า (รวมได้หลายชนิดพร้อมกัน): ⚖️ แรง Load Case · 🏷️ ป้าย Bolt · 📏 ระยะขอบ
+   ② ติ๊กค่าภายในชนิดที่เลือก: Load Case หลายกรณีพร้อมกัน (★ = วิกฤต) + ตัวเลขแรง · พิกัด (X,Y) + ระยะห่าง s พร้อมกัน · ca
+   ตัวขับเดิม (#diagForceSel · labelMode · showForceVals · showDims) ยังเป็นตัวจริง — แผงนี้แค่สั่งตัวเดิม */
+function dState(){ const st=typeof window.getDispState==='function'?window.getDispState():{}; const all=st.all, sel=$('diagForceSel');
+  const list=all&&all.list?all.list:[]; const gi=Math.max(0,list.findIndex(x=>all&&x.res===all.govern));
+  const v=sel?sel.value:'govern'; let S;
+  if(v==='govern') S=[gi]; else if(v==='all') S=st.forceSet?st.forceSet.slice():list.map((x,i)=>i); else S=[+v];
+  const ls=st.lblSet||{coord:st.labelMode!=='dim',dim:st.labelMode==='dim'};
+  return {list,gi,S,fval:!!st.showForceVals,coord:!!ls.coord,dim:!!ls.dim,dims:st.showDims!==false}; }
+function dHtml(D){ const ck=(a,on,t,tip)=>`<label class="vd-ck"${tip?` title="${tip}"`:''}><input type="checkbox" ${a}${on?' checked':''}> ${t}</label>`;
+  const lbl=D.coord||D.dim;
+  let h='<div class="vd-step"><b>① ชนิดค่า</b> <small>ติ๊กได้หลายชนิดพร้อมกัน</small><div class="vd-row">'
+   +ck('data-dt="force" disabled',1,'⚖️ แรง Load Case','แสดงเสมอ — เลือกกรณีในขั้น ②')+ck('data-dt="lbl"',lbl,'🏷️ ป้าย Bolt')+ck('data-dt="edge"',D.dims,'📏 ระยะขอบ ca')+'</div></div>';
+  h+='<div class="vd-step"><b>② ค่าในชนิดที่เลือก</b><div class="vd-g" data-dg="force"><i>⚖️ แรง</i><span class="vd-q"><button type="button" data-dq="gov">วิกฤต</button><button type="button" data-dq="all">ทั้งหมด</button></span>';
+  h+=D.list.map((x,i)=>ck(`data-dv="lc" value="${i}"`,D.S.includes(i),`${x.lc.name}${i===D.gi?' ★':''}`)).join('');
+  h+=ck('data-dv="fval"',D.fval,'🔢 ตัวเลขแรง')+'</div>';
+  if(lbl) h+='<div class="vd-g" data-dg="lbl"><i>🏷️ ป้าย Bolt</i>'+ck('data-dv="coord"',D.coord,'พิกัด (X,Y)')+ck('data-dv="dim"',D.dim,'ระยะห่าง s')+'</div>';
+  if(D.dims) h+='<div class="vd-g" data-dg="edge"><i>📏 ระยะขอบ</i>'+ck('data-dv="ca"',1,'ca1L · ca1R · ca2T · ca2B')+'</div>';
+  return h+'</div>'; }
+let dKey='';
+function paintDisp(){ const ps=document.querySelectorAll('.vs-disp'); if(!ps.length) return; const D=dState();
+  const k=JSON.stringify([D.list.map(x=>x.lc.name),D.gi,D.S,D.fval,D.coord,D.dim,D.dims]);
+  ps.forEach(p=>{ if(p.dataset.k!==k){ p.innerHTML=dHtml(D); p.dataset.k=k; } }); dKey=k; }
+function setLCs(S,n){ const sel=$('diagForceSel'); if(!sel) return; const D=dState(); S=[...new Set(S)].filter(i=>i>=0&&i<D.list.length).sort((a,b)=>a-b);
+  if(!S.length) S=[D.gi];
+  let v, fs=null; if(S.length===1) v=S[0]===D.gi?'govern':String(S[0]); else { v='all'; if(S.length<D.list.length) fs=S; }
+  if(typeof window.setForceSet==='function') window.setForceSet(fs);
+  sel.value=v; sel.dispatchEvent(new Event('change',{bubbles:true})); paintDisp(); }
+function dispAct(t){ const D=dState();
+  if(t.dataset.dq){ setLCs(t.dataset.dq==='all'?D.list.map((x,i)=>i):[D.gi]); return; }
+  const dt=t.dataset.dt, dv=t.dataset.dv;
+  if(dv==='lc'){ const i=+t.value; setLCs(t.checked?D.S.concat(i):D.S.filter(x=>x!==i)); return; }
+  if(dv==='fval'){ if(t.checked!==D.fval&&typeof window.toggleForceVals==='function') window.toggleForceVals(); paintDisp(); return; }
+  if(dt==='edge'||dv==='ca'){ if(t.checked!==D.dims&&typeof window.toggleDims==='function') window.toggleDims(); paintDisp(); return; }
+  if(dt==='lbl'){ if(typeof window.setLblSet==='function') window.setLblSet(t.checked?{coord:true,dim:false}:{coord:false,dim:false}); paintLbl(); paintDisp(); return; }
+  if(dv==='coord'||dv==='dim'){ const o={coord:D.coord,dim:D.dim}; o[dv]=t.checked; if(typeof window.setLblSet==='function') window.setLblSet(o); paintLbl(); paintDisp(); } }
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.closest&&t.closest('.vs-disp')&&(t.dataset.dt||t.dataset.dv)) dispAct(t); });
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('.vs-disp [data-dq]'); if(t){ e.preventDefault(); dispAct(t); } });
 /* แถบ 3D ของรูป Anchor: มุมมอง (เลือก 1) · หน้าคอนกรีต (เลือก 1) · คำแนะนำ */
 function split3d(b3){ if(!b3||b3.querySelector('.vs-sub')) return;
   const v=document.createElement('div'); v.className='vs-sub'; v.dataset.tslot='dv'; v.innerHTML='<h6>🧊 มุมมอง 3D <small>(เลือก 1)</small></h6>';
@@ -86,12 +125,14 @@ function fit(){
   const vp=$('aVp'); if(!vp) return; const sd=$('aSide'), m=mode();
   vp.dataset.dim=m==='3d'?'3d':m==='both'?'both':m==='off'?'off':'2d';
   const has3=m==='3d'||m==='both'; vp.classList.toggle('a-has3d',has3);
-  const wide=!narrow(); vp.classList.toggle('vs-wide',wide);
-  const rr=wide&&sd?Math.ceil(sd.getBoundingClientRect().width||(sd.classList.contains('vs-hide')?40:214))+16:0; vp.style.setProperty('--ovr',rr+'px');
+  const wide=!narrow(); vp.classList.toggle('vs-wide',wide); dockCls(vp); const hz=dk==='t'||dk==='b';
+  const rr=wide&&sd&&!hz?Math.ceil(sd.getBoundingClientRect().width||(sd.classList.contains('vs-hide')?40:214))+16:0; vp.style.setProperty('--ovr',rr+'px');
   /* เต็มหน้า tab: ความสูงรูป = ความสูงจอ − หัวที่ติดด้านบน − ขอบกรอบ (จอแคบหักความสูงแผงที่อยู่เหนือรูปด้วย) */
-  const top=wide?0:(sd?Math.ceil(sd.getBoundingClientRect().height||0):0);
+  const top=wide&&!hz?0:(sd?Math.ceil(sd.getBoundingClientRect().height||0)+8:0);
   const avail=Math.round((window.innerHeight||800)-stickyTop()-top-44);
-  const hgt=Math.max(wide?420:300,Math.min(m==='both'&&!wide?600:1100,avail));
+  let hgt=Math.max(wide?420:300,Math.min(m==='both'&&!wide?600:1100,avail));
+  /* v2.15.0 แผงข้าง (ซ้าย/ขวา): รูปสูงอย่างน้อยเท่าเนื้อหาแผง — แผงไม่ต้องเลื่อน ไม่บังรูป */
+  if(wide&&!hz&&sd&&!sd.classList.contains('vs-hide')){ const need=Math.min(1400,(sd.scrollHeight||0)-4); if(need>hgt) hgt=need; }
   vp.style.setProperty('--avh',hgt+'px');
   try{ const v=window.AnchorLayout&&AnchorLayout.dualViewer&&AnchorLayout.dualViewer(); if(v&&v.redraw&&has3) v.redraw(); }catch(e){}
 }
@@ -102,8 +143,13 @@ function dockBack(){ const b=$('ssBack'); if(!b||b.classList.contains('ss-inrb')
 
 /* ของที่สร้างทีหลัง (ตารางในรูป #dtMenu · แถบเลือกชิ้นส่วน #psBar) → เข้ากลุ่มของมัน */
 function tidy(){ const sd=$('aSide'); if(!sd) return; const dt=$('dtMenu');
+  paintDisp();
   if(dt&&!dt.closest('.vs-gtab')){ let g=sd.querySelector('.vs-gtab'); if(!g){ g=grp('vs-gtab','📋 ตารางในรูป'); const gm=sd.querySelector('.vs-gmode'); if(gm) gm.after(g); else sd.appendChild(g); } g.appendChild(dt); }
   const t=$('dualTools'); if(t&&[...t.children].some(c=>!c.classList.contains('vs-sub'))) arrange(t);
+  const dc=$('dualCard'); if(dc){ const x3=[...dc.querySelectorAll('.dual-3dbar')].find(b=>!sd.contains(b)); if(x3){ let g=sd.querySelector('.vs-g3d'); if(!g){ g=grp('vs-g3d','🧊 ภาพ 3D'); const ck=$('aChk'); if(ck) sd.insertBefore(g,ck); else sd.appendChild(g); } g.appendChild(x3); }
+    const xl=[...dc.querySelectorAll('.dual-layers')].find(b=>!sd.contains(b)), ck=$('aChk'); if(xl&&ck){ xl.querySelectorAll('.dual-sep').forEach(x=>x.remove()); let s3=ck.querySelector('.vs-chk3d'); if(!s3){ s3=document.createElement('div'); s3.className='vs-sub vs-chk3d'; s3.dataset.tslot='lay3'; s3.innerHTML='<h6>ภาพ 3D</h6>'; ck.appendChild(s3); } s3.appendChild(xl); } }
+  const ck0=$('aChk'); if(ck0&&ck0.parentNode!==sd) sd.appendChild(ck0);
+  dockCls($('aVp')); dockCls($('spVp'));
   const b3=sd.querySelector('.dual-3dbar'); if(b3) split3d(b3); }
 function init(){
   let tries=0; const go=()=>{ if(!build()&&tries++<40) setTimeout(go,150); }; go();
@@ -111,6 +157,26 @@ function init(){
   const sat=window.showAppTab; if(typeof sat==='function'&&!sat._avp){ const fn=function(){ const r=sat.apply(this,arguments); setTimeout(()=>{ build(); dockBack(); fit(); },60); return r; };
     Object.keys(sat).forEach(k=>{ fn[k]=sat[k]; }); fn._avp=1; window.showAppTab=fn; }
 }
-window.AnchorVP={fit,build,arrange,paintLbl,setHide,stickyTop,dockBack,get hidden(){ const s=$('aSide'); return !!(s&&s.classList.contains('vs-hide')); }};
+/* ---------- v2.15.0 ตำแหน่งแผงคำสั่ง: ขวา (มาตรฐาน) · ซ้าย · บน · ล่าง — ใช้ร่วมทุกจอรูป (Anchor #aVp · Support #spVp) ----------
+   ระยะมาตรฐานอัตโนมัติ: แผงห่างขอบกรอบ 8 px · รูปเว้นที่เท่าความกว้าง/สูงแผง + 8 px — แผงไม่ลอยทับรูป ข้อความ หรือตาราง */
+const DOCKS=[['l','◧','ซ้าย'],['t','⬒','บน'],['b','⬓','ล่าง'],['r','◨','ขวา']];
+let dk=(()=>{ const v=LS.get('vsDock','r'); return 'ltbr'.includes(v)&&v.length===1?v:'r'; })();
+function dockCls(vp){ if(!vp) return; DOCKS.forEach(([k])=>vp.classList.toggle('vs-dk-'+k,k===dk)); vp.dataset.vsdk=dk; if(vp.dataset.dock) delete vp.dataset.dock;   /* v2.15.0 fix: ห้ามใช้ data-dock บนกรอบรูป (ชนกับตัวจับ "คลิกนอกแผงปิดแผง") */
+  const hd=vp.querySelector(':scope > .vs-side > .vs-head'); if(hd&&!hd.querySelector('.vs-dock')){ const g=document.createElement('span'); g.className='vs-dock'; g.setAttribute('role','radiogroup'); g.setAttribute('aria-label','ตำแหน่งแผงคำสั่ง');
+    g.innerHTML=DOCKS.map(([k,i,t])=>`<button type="button" data-vsdock="${k}" role="radio" title="วางแผงคำสั่งด้าน${t}" data-tip="วางแผงคำสั่งด้าน${t}|รูปจะขยับเว้นที่ให้อัตโนมัติ ไม่บังรูป ข้อความ หรือตาราง">${i}</button>`).join('');
+    const c=hd.querySelector('.vs-col'); if(c) hd.insertBefore(g,c); else hd.appendChild(g); }
+  vp.querySelectorAll('[data-vsdock]').forEach(b=>{ const on=b.dataset.vsdock===dk; b.classList.toggle('active',on); b.setAttribute('aria-checked',on?'true':'false'); }); }
+function dockPos(){ return dk; }
+function setDock(p){ if(!'ltbr'.includes(p)||p.length!==1) return; dk=p; LS.set('vsDock',p); dockCls($('aVp')); dockCls($('spVp'));
+  fit(); const U=window.SupportUI; if(U&&U.fitOvl) U.fitOvl(); setTimeout(()=>{ fit(); if(U&&U.fitOvl) U.fitOvl(); },60); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-vsdock]'); if(!b) return; e.preventDefault(); setDock(b.dataset.vsdock); });
+window.AnchorVP={fit,build,arrange,paintLbl,paintDisp,dState,setLCs,dockPos,setDock,dockCls,setHide,stickyTop,dockBack,get hidden(){ const s=$('aSide'); return !!(s&&s.classList.contains('vs-hide')); }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+/* v2.15.0 ดับเบิลคลิกพื้นที่ว่างในกรอบรูป (Anchor #aVp · Support #spVp) → เด้งเข้าหน้าแก้ไขเต็มจอทันที
+   (คลิกบนผัง 2D / ภาพ 3D มีตัวจับเดิมอยู่แล้ว: เปิดหน้าแก้ไขที่ชิ้นที่คลิก) — แก้ค่าแล้วคำนวณใหม่ทันทีในหน้าแก้ไข */
+document.addEventListener('dblclick',e=>{ const t=e.target; if(e.defaultPrevented||!t||!t.closest) return;
+  const vp=t.closest('#aVp,#spVp'); if(!vp||t.closest('button,input,select,textarea,label,a,canvas,svg,.vs-side,.sp-3dbar,#spChk')) return;
+  e.preventDefault();
+  if(vp.id==='aVp'){ if(window.AnchorEditor&&AnchorEditor.open) AnchorEditor.open(); }
+  else if(window.SupportEditor&&SupportEditor.open) SupportEditor.open(undefined,1); });
 })();

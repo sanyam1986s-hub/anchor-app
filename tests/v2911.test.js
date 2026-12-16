@@ -9,7 +9,7 @@ const setv=(id,v)=>{ const e=$(id); e.value=String(v); ev(e,'input'); ev(e,'chan
  await sleep(700); const U=w.SupportUI, SE=w.SupportEngine, SS=w.SupportSend, AS=w.AnchorSync; SS.step=0; SS.delay=0;
  ok(!!AS&&['save','libPop','record','forceState','fkey'].every(k=>typeof AS[k]==='function'),'AnchorSync มี save · libPop · record · forceState · fkey');
  /* ---------- ① Support T2 + แรง → ส่งไป Anchor ---------- */
- d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(250);
+ d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(250); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const md=d.querySelector('.sp-mode[data-mode="design"]'); if(md){ md.click(); await sleep(250); }
  const lD=d.querySelector('#spLoads .sp-ld[data-c="D"]'); lD.value='300'; ev(lD,'input'); U.compute(); await sleep(200);
  SS.open(0); await sleep(60); $('ssPop').querySelector('[data-ss="ok"]').click(); await sleep(450);
@@ -73,13 +73,13 @@ const setv=(id,v)=>{ const e=$(id); e.value=String(v); ev(e,'input'); ev(e,'chan
  setv('sp_pB',32); U.compute(); await sleep(250);
  ok(!U._st.last.pcs[0].pl.bn&&!!U._st.last.pcs[0].pl.adOld&&!!d.querySelector('.sp-adbox.old,.sp-adbox.ng'),'แก้ B ใน Support → แบบรอยต่อเดิมไม่ใช้ + เตือนให้ส่งใหม่');
  /* ---------- ⑨ ยังไม่เชื่อม + หลายจุด → popup เลือกจุด ---------- */
- SS.state.sent=null; d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(300);
+ SS.state.sent=null; d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(300); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  w.showAppTab('anchor'); await sleep(50); AS.toSupport(); await sleep(60);
  ok(!$('asyPop').hidden&&$('asyPop').querySelectorAll('[data-asp="to"]').length===2,'ยังไม่เชื่อม + Support มี 2 จุด → popup เลือกจุดปลายทาง');
  $('asyPop').querySelector('[data-asp="to"][data-k="1"]').click(); await sleep(450);
  ok(d.querySelector('.app-tab.active').dataset.tab==='support'&&!!U._st.last.pcs[1].pl.ad,'เลือกจุด D → ส่งรอยต่อไปจุด D แล้วอยู่หน้า Support');
  /* ---------- ⑩ ทิศแรง −R ในรูป 2D + ตารางทิศแรง ---------- */
- d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(300);
+ d.querySelector('.sp-tpl[data-tpl="T1"]').click(); await sleep(300); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const ldT=d.querySelector('#spLoads .sp-ld[data-c="D"]'); ldT.value='1000'; ev(ldT,'input'); U.compute(); await sleep(250);
  const dg=d.querySelector('.sp-dg[data-dg="M"]'); if(dg){ dg.click(); await sleep(150); }
  const arrs=[...d.querySelectorAll('#spSvg .sp-ancarr[data-nn]')]; const aD=arrs.find(a=>a.dataset.n==='D'), aA=arrs.find(a=>a.dataset.n==='A');

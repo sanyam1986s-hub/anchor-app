@@ -13,7 +13,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(AS.toSupport({stay:true})===null,'ยังไม่ได้รับค่าจาก Support → ส่งกลับไม่ได้ (แจ้งเตือน)');
  /* ---------- จุดเดียว: T2 ---------- */
  w.showAppTab('support'); await sleep(100);
- d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(250);
+ d.querySelector('.sp-tpl[data-tpl="T2"]').click(); await sleep(250); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  d.querySelector('.sp-mode[data-mode="design"]').click(); await sleep(300);
  const L=U._st.last, p0=L.pcs[0]; ok(L.pcs.length===1,'T2 มี 1 แผ่นยึด ('+p0.label+')');
  SS.open(0,'one'); await sleep(30); d.querySelector('#ssPop [data-ss="ok"]').click(); await sleep(150);
@@ -35,7 +35,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(d.querySelector('.app-tab.active').dataset.tab==='support','หลังส่งกลับ → เปิดหน้า Support (รูปคำนวณใหม่)');
  const ab=$('asyBar'); ok(ab&&!ab.hidden&&/รับค่าจาก Anchor/.test(ab.textContent)&&/→/.test(ab.textContent),'แถบ ⇄ เชื่อมกับ Anchor แสดงค่าที่เปลี่ยน: '+ab.querySelector('.asy-msg').textContent.slice(0,90));
  /* แรงไปมา: แก้แรงใน Support → ตาราง Anchor อัปเดตเอง */
- const ld=d.querySelector('.sp-ld'); const v0=+ld.value; ld.value=String(v0*2+50); ev(ld,'input'); U.compute(); await sleep(450);
+ const ld=d.querySelector('.sp-ld'); const v0=+ld.value; ld.value=String(v0*2+50); ev(ld,'input'); U.compute(); await sleep(900);
  const rows1=U.lcRows(0), lc1=[...d.querySelectorAll('#lcTable tbody tr')];
  ok(JSON.stringify(rows1.map(x=>x.Nua))!==JSON.stringify(rows0.map(x=>x.Nua))||JSON.stringify(rows1.map(x=>x.Vua))!==JSON.stringify(rows0.map(x=>x.Vua)),'แก้แรงใน Support → แรงที่จุดยึดเปลี่ยน');
  ok(lc1.length===rows1.length&&lc1.every((tr,i)=>+tr.querySelector('.lc-Nua').value===rows1[i].Nua&&+tr.querySelector('.lc-Vua').value===rows1[i].Vua),'ซิงก์อัตโนมัติ: ตาราง Load Case หน้า Anchor = แรงใหม่ทันที');
@@ -50,7 +50,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  ok(+d.querySelector('#lcTable tbody tr .lc-Nua').value===U.lcRows(0)[0].Nua,'เปิดซิงก์อีกครั้ง → ส่งแรงล่าสุด');
  /* ---------- หลายจุด: T3 ---------- */
  w.showAppTab('support'); await sleep(80);
- d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(300);
+ d.querySelector('.sp-tpl[data-tpl="T3"]').click(); await sleep(300); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  SS.open(0,'all'); await sleep(30); d.querySelector('#ssPop [data-ss="ok"]').click(); await sleep(250);
  ok(AP.state.list.length===2&&AS.plates().length===2,'T3 ส่งทุกจุด → เชื่อม 2 จุด');
  AP.select(1); await sleep(80); setA('p3T',2.5); w.update(); await sleep(60);

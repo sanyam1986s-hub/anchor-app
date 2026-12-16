@@ -9,7 +9,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  await sleep(700); const SM=w.SupportModel, AL=w.AnchorLayout;
  /* v2.9.8: ทดสอบนี้เขียนสำหรับ AISC 360-22 LRFD + ASCE 7 (ค่าเริ่มต้นใหม่คือ ASD 89 + กฎกระทรวง) */ { const _m=w.document.getElementById('sp_method'), _a=w.document.getElementById('sp_aset'); if(_m&&_a){ _m.value='LRFD'; _a.value='ACI'; _m.dispatchEvent(new w.Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,300)); } }
  /* ---------- ① หน้าแรกเปิดงาน ---------- */
- w.showAppTab('support'); await sleep(150);
+ w.showAppTab('support'); await sleep(150); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  const strip=$('spTpls').parentNode, bar=$('ojBar');
  ok(!!bar&&strip.classList.contains('oj-off')&&w.getComputedStyle(strip).display==='none'&&!!bar.querySelector('#ojWiz[data-oj="wiz"]')&&/ดับเบิลคลิก/.test(bar.textContent),'หน้าแรก: แถบ 📂 เปิดงาน · ซ่อนการ์ด 🏗 รูปแบบโครงสร้าง (Model) · มีปุ่ม ⚙️ ตั้งค่างาน 2 ขั้น');
  ok(!!bar.querySelector('[data-oj="go|new"]')&&!!bar.querySelector('[data-oj="go|old"]')&&/รูปแบบ/.test($('ojCur').textContent),'แถบเปิดงานมีปุ่ม 🆕 สร้างงานใหม่ / 📂 เปิดงานเดิม + งานที่เปิดอยู่');
@@ -50,7 +50,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok(wz.classList.contains('open')&&w.SupportUI._st.tpl==='T2'&&SM.wiz.step===1,'ดับเบิลคลิกการ์ด T2 → popup ตั้งค่างาน ขั้น ①');
  SM.closeWiz(); $('ojWiz').click(); await sleep(150); ok(wz.classList.contains('open')&&SM.wiz.step===1&&w.SupportUI._st.tpl==='T2','กด ⚙️ ตั้งค่างาน 2 ขั้น ในแถบเปิดงาน → popup ขั้น ①');
  SM.closeWiz(); $('ojCur').dispatchEvent(new w.MouseEvent('dblclick',{bubbles:true})); await sleep(150); ok(wz.classList.contains('open')&&SM.wiz.step===1,'ดับเบิลคลิกแถบงานที่เปิดอยู่ → popup ขั้น ①');
- SM.closeWiz(); $('spTpls').querySelector('[data-tpl="T6"]').click(); await sleep(150);
+ SM.closeWiz(); $('spTpls').querySelector('[data-tpl="T6"]').click(); await sleep(150); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  $('ojBar').querySelector('[data-oj="go|new"]').click(); await sleep(30); $('ojTpl').value='T1'; $('ojName').value='งาน T1'; $('ojPop').querySelector('[data-oj="create"]').click(); await sleep(400); SM.closeWiz();
  ok(w.SupportUI._st.last.cfg.tpl==='T1','สร้างงานที่สอง T1');
  $('ojBar').querySelector('[data-oj="go|old"]').click(); await sleep(40);
@@ -121,13 +121,13 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
    const b=d.querySelector('[data-hefstd]'); ok(!!b,'h_ef ≠ มาตรฐาน → มีปุ่ม ↺ ใช้ค่ามาตรฐาน'); if(b){ b.click(); await sleep(150); }
    ok(Math.abs(parseFloat($('hef').value)-AL.hefStd($('anchorType').value,$('anchorSize').value,parseFloat($('ha').value)).hef)<1e-6&&AL.lock().hef===false,'กด ↺ → h_ef = ค่ามาตรฐาน และยังเป็น 🔓 (ไม่ล็อกเอง)'); }
  /* ---------- ⑥ข แบบ 6: สลับจุด P เป็น 💧 → ใช้ท่อตามตัวช่วยของแบบ (6" Sch40 @4.6 ม. = 215 kg) ไม่ลดเป็นค่า 4" ---------- */
- { w.showAppTab('support'); await sleep(100); $('spTpls').querySelector('[data-tpl="T6"]').click(); await sleep(300);
+ { w.showAppTab('support'); await sleep(100); $('spTpls').querySelector('[data-tpl="T6"]').click(); await sleep(300); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
    const s6=d.querySelector('#spLoads select.sp-ldt[data-k="P"]'); s6.value='pipe'; ev(s6,'change'); await sleep(300);
    const D6=+d.querySelector('#supportApp .sp-ld[data-k="P"][data-c="D"]').value, f6=d.querySelector('#spLoads tr.sp-ldp[data-k="P"] .sp-ldf[data-f="pipe"]');
    ok(Math.abs(D6-215.4)<0.6&&f6&&f6.value==='6in','แบบ 6: เลือก 💧 ท่อดับเพลิง → ใช้ท่อ 6" Sch40 @4.6 ม. ตามตัวช่วยของแบบ (D = '+D6+' kg)');
    s6.value='gen'; ev(s6,'change'); await sleep(200); }
  /* ---------- ⑥ ชนิดน้ำหนักต่อจุด: ทั่วไป / ท่อดับเพลิง / ท่อ + ทั่วไป ---------- */
- { w.showAppTab('support'); await sleep(100); $('spTpls').querySelector('[data-tpl="T1"]').click(); await sleep(300);
+ { w.showAppTab('support'); await sleep(100); $('spTpls').querySelector('[data-tpl="T1"]').click(); await sleep(300); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
    const sel=d.querySelector('#spLoads select.sp-ldt[data-k="P"]'); ok(!!sel&&sel.value==='gen'&&sel.options.length===3,'ตารางแรงมีช่อง ชนิดน้ำหนัก (ทั่วไป/ท่อดับเพลิง/ท่อ+ทั่วไป) ค่าตั้งต้น = ทั่วไป');
    const D=()=>d.querySelector('#supportApp .sp-ld[data-k="P"][data-c="D"]'), Lq=()=>d.querySelector('#supportApp .sp-ld[data-k="P"][data-c="L"]');
    sel.value='pipe'; ev(sel,'change'); await sleep(350);
@@ -170,7 +170,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
    const ws=wz.querySelector('.sm-ld select'); ws.value='gen'; ev(ws,'change'); await sleep(350);
    ok(d.querySelector('#spLoads select.sp-ldt[data-k="P"]').value==='gen'&&!D().readOnly&&!wz.querySelector('[data-ldw="P"]'),'เปลี่ยนเป็นน้ำหนักทั่วไปใน popup → ช่องเดิมกลับมาป้อนเองได้');
    ws.closest&&0; const ws2=wz.querySelector('.sm-ld select'); ws2.value='pipe'; ev(ws2,'change'); await sleep(350); SM.closeWiz();
-   const snap=w.SupportUI.snapshot(); $('spTpls').querySelector('[data-tpl="T2"]').click(); await sleep(250); w.SupportUI.restore(snap); await sleep(300);
+   const snap=w.SupportUI.snapshot(); $('spTpls').querySelector('[data-tpl="T2"]').click(); await sleep(250); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } } w.SupportUI.restore(snap); await sleep(300);
    ok(d.querySelector('#spLoads select.sp-ldt[data-k="P"]').value==='pipe'&&!!d.querySelector('#spLoads tr.sp-ldp'),'บันทึก/เปิดงาน: ชนิดน้ำหนักและค่าท่อกลับมาครบ');
    w.DocCenter.open('calc'); await sleep(400); const cv=$('dcView').textContent; ok(/ชนิดน้ำหนัก/.test(cv)&&/ท่อดับเพลิง/.test(cv)&&/NFPA 13/.test(cv)&&/แยกชุด Load Combination/.test(cv)&&/ACI 318-25/.test(cv),'รายการคำนวณแสดงชนิดน้ำหนัก + วิธีคำนวณท่อ + ชุด Load Combination ที่เลือก + หมายเหตุ ACI'); w.DocCenter.close&&w.DocCenter.close();
    const s3=d.querySelector('#spLoads select.sp-ldt[data-k="P"]'); s3.value='gen'; ev(s3,'change'); await sleep(200); }

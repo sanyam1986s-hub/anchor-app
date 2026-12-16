@@ -47,7 +47,7 @@ const ev=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true,cancelable:true}))
  /* ④ ชิ้นที่เลือกกระพริบ + ป้าย */
  const dv=w.AnchorLayout&&w.AnchorLayout.dualViewer(); if(dv&&w.AnchorEditor&&w.AnchorEditor.select){ w.AnchorEditor.select('bolt:0'); await sleep(200);
    ok(dv.selected==='bolt:0'&&typeof dv.selInfo==='function','เลือก Anchor #1 → รูปเล็กเลือกชิ้นเดียวกัน');
-   ok(dv.blinking===true||dv.blinkOn===true,'รูปเล็ก: เริ่มกระพริบ');
+   ok(dv.blinking!==true&&dv.blinkOn!==true,'v2.15.0 รูปเล็ก: ไม่กระพริบ (ชิ้นที่เลือกสีเข้มนิ่ง)');
    ok(/Anchor #1/.test(String(dv.selInfo('bolt:0'))),'ป้ายค่าชิ้นที่เลือก: '+String(dv.selInfo('bolt:0')).split('\n')[0]); }
  else ok(false,'ไม่พบ dualViewer / AnchorEditor.select');
  const css=[...d.querySelectorAll('style')].map(s=>s.textContent).join('\n');

@@ -10,7 +10,7 @@ const fire=(el,t)=>el.dispatchEvent(new w.Event(t,{bubbles:true}));
  /* ---------- 1. mode selector ---------- */
  const btns=[...d.querySelectorAll('#dualCard .dual-mode')];
  ok(btns.length===6&&btns.every(b=>b.classList.contains('viewbtn')),'dual card has 6 mode buttons (2D · section X · section Y · 3D · 2D+3D · hide) (viewbar style like Support): '+btns.map(b=>b.textContent).join(' | '));
- ok(d.querySelector('#dualCard .dual-mode.active').dataset.dm==='both','default mode = 2D + 3D');
+ ok(d.querySelector('#dualCard .dual-mode.active').dataset.dm==='3d','default mode = 3D (v2.15.0 เปิดเป็น 3D ก่อน)');
  const click=m=>d.querySelector(`#dualCard .dual-mode[data-dm="${m}"]`).click();
  click('2d'); await sleep(60);
  ok(!$('dualP2').hidden&&$('dualP3').hidden&&$('dualGrid').classList.contains('one'),'mode 2D → plan only, one column');

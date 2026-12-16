@@ -9,7 +9,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  w.showAppTab('support'); await sleep(200);
  const b3=$('sp3dBar');
  ok(b3.querySelector('.vs-s3v .sp-3dv[data-v="iso"]')&&!b3.querySelector('.sp-3dchk'),'Support 3D: แผงขวา = มุมมอง 3D (เลือก 1) เท่านั้น ไม่มีช่องติกปน');
- { const ck=$('spChk'); ok(ck&&$('spVp').contains(ck)&&ck.contains($('sp3dLoads'))&&ck.contains($('sp3dReact'))&&ck.previousElementSibling&&ck.previousElementSibling.id==='sp3dWrap','Support: ช่องติก แรงกระทำ + ค่า · Reaction อยู่แถบใต้รูป ในกรอบรูป');
+ { const ck=$('spChk'); ok(ck&&$('spVp').contains(ck)&&ck.contains($('sp3dLoads'))&&ck.contains($('sp3dReact'))&&!!ck.closest('.vs-side'),'Support: ช่องติก แรงกระทำ + ค่า · Reaction อยู่แถบใต้รูป ในกรอบรูป');
+   { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } } /* v2.15.0 เปิดเป็น 3D ก่อน → กลับ 2D */ 
    ok(ck.hidden,'โหมด 2D: แถบติก 3D ซ่อน');
    $('spSide').querySelector('.sp-dg[data-dg="3D"]').click(); await sleep(150); ok(!ck.hidden,'กด 🧊 ดู 3D → แถบติกใต้รูปแสดง');
    $('sp3dReact').click(); await sleep(60); ok(!$('sp3dReact').checked&&!$('sp3dReact').closest('.sp-3dchk').classList.contains('on'),'ไม่ติก Reaction → ช่องว่าง'); $('sp3dReact').click(); await sleep(40);
@@ -19,10 +20,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const $=id=>d.getElementById(i
  const t=$('dualTools'), sl=k=>t.querySelector(`:scope > .vs-sub[data-tslot="${k}"]`);
  ok(sl('force')&&sl('force').contains($('diagForceSel')),'Anchor: ⚖️ แรงที่แสดงในผัง = กลุ่มของตัวเลือกแรง');
  { const ck=$('aChk'), sh=ck&&ck.querySelector('.vs-sub[data-tslot="show"]');
-   ok(ck&&$('aVp').contains(ck)&&ck.previousElementSibling===$('dualGrid'),'Anchor: แถบช่องติกอยู่ใต้รูป ภายในกรอบรูป #aVp');
+   ok(ck&&$('aVp').contains(ck)&&!!ck.closest('.vs-side'),'Anchor: แถบช่องติกอยู่ในแผงคำสั่ง ภายในกรอบรูป #aVp (v2.15.0)');
    ok(sh&&sh.contains($('forceValBtn'))&&sh.contains($('dimToggleBtn')),'Anchor: ☑ ผัง 2D = ค่าแรง + เส้นบอกระยะ (ช่องติกใต้รูป)');
    ok(ck.querySelector('.vs-chk3d .dual-layers [data-dl="dims"]'),'Anchor: ☑ ภาพ 3D = ชั้นแสดง (ช่องติกใต้รูป)');
-   ok(!$('aSide').querySelector('.dimbtn:not(#labelModeBtn),.dual-lay'),'แผงขวาไม่มีช่องติก (เหลือแต่ตัวเลือก)'); }
+   ok(![...$('aSide').querySelectorAll('.dimbtn:not(#labelModeBtn),.dual-lay')].some(e=>!ck.contains(e)),'แผงขวา: ช่องติกอยู่ในกลุ่มช่องติกเท่านั้น'); }
  ok(sl('label')&&sl('label').contains($('labelModeBtn'))&&sl('label').querySelectorAll('[data-lblm]').length===2,'Anchor: 🏷️ ป้ายกำกับ = ปุ่มกลม พิกัด / ระยะห่าง');
  ok(sl('edit')&&sl('edit').querySelector('[data-ae-open="1"]')&&sl('edit').querySelector('[data-ae-open="bolt"]'),'Anchor: 🛠️ แก้ไข · เลือกชิ้นส่วน');
  ok(['diagForceSel','labelModeBtn'].every(id=>t.contains($(id)))&&$('dualCard').contains($('forceValBtn')),'ปุ่มยังอยู่ในการ์ดรูปเดิม (ตัวจับคลิกเดิม)');

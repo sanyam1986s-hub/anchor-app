@@ -25,7 +25,7 @@ const set=(id,v)=>{ $(id).value=v; ev($(id),'input'); ev($(id),'change'); };
  ok(all.every(m=>m.plates.length===1&&m.plates[0].node==='A'&&m.plates[0].par===true),'แผ่นยึดที่ A แบบเสาทาบแผ่น (par)');
  ok(all.every(m=>m.nodes.filter(n=>n.x===0).length>=2),'เสาแนบผิวคาน (x = 0)');
  /* UI */
- w.showAppTab('support'); await sleep(120); d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(350);
+ w.showAppTab('support'); await sleep(120); d.querySelector('.sp-tpl[data-tpl="T6"]').click(); await sleep(350); { const _b3=d.querySelector('.sp-dg[data-dg="3D"]'); if(w.SupportUI&&w.SupportUI._st&&w.SupportUI._st.diag==='3D'&&_b3){ _b3.click(); await sleep(250); } }
  ok(!$('sp_p_e')&&$('sp_p_a').getAttribute('min')==='0','หน้าจอไม่มีช่อง e · ช่อง a ใส่ 0 ได้');
  ok($('sp_s_arm')&&!$('sp_s_tip'),'กลุ่มหน้าตัดแขนเดียวคุม C–P');
  d.querySelector('.sp-mode[data-mode="check"]').click(); await sleep(250);
